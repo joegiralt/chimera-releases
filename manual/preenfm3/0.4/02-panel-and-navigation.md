@@ -72,7 +72,7 @@ The strip under the header reads the cell you last touched, with no timer, until
 
 - **the label and value**, large, with its unit;
 - **a glyph**: an arc for most knobs (from 12 o'clock when bipolar), a crossfader for blends (MORPH, BLEND), a level bar, a scope for waves, a spirit level for STABILITY, a loop for FEEDBACK; word choices (MODEL, MODE, STEAL) show as words;
-- **a note** where it helps: a route's source (`FREQ MOD LFO1`), an operator's ratio, the reserves booked (`RESERVES 3/8`);
+- **a note** where it helps: a route's source (`FREQ MOD LFO1`), an operator's ratio, the reserves booked (`RESERVES 3/12`);
 - **the reason** a cell is dimmed or a choice refused, in place of the hint (`GRAIN TYPE ONLY`, `OVER BUDGET`, `REVERSE NEEDS RAM`);
 - **the hint line** ([Hints](#panel-hints-in-the-focus-band)).
 

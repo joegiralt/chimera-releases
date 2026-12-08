@@ -416,7 +416,7 @@ In light mode accents darken only as far as they must. The boot splash keeps its
 1. Breadcrumb.
 2. LOAD, large, in %.
 3. Its arc.
-4. Chip revision, clock, last reset, and load against its 75 % budget.
+4. Chip revision, clock, last reset, and load against its 80 % budget.
 5. **LOAD**: share of each audio block's time used.
 6. **PEAK**.
 7. **OVER**: blocks that ran over.

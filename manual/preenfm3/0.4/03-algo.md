@@ -645,16 +645,16 @@ The voice pages work as on every engine (see [the voice chain](08-voice-chain.md
 
 ## ALGO: voices and what a patch costs
 
-The six Parts share 8 voices. An ALGO note is billed for what its Sound uses: operators with LEVEL above 0 or a route into LEVEL, each link (both algorithms' with MORPH), feedback, and formants (much more, more again when modulated). One Part alone, beside the TAPE delay and QUAD reverb:
+The six Parts share 12 voices. An ALGO note is billed for what its Sound uses: operators with LEVEL above 0 or a route into LEVEL, each link (both algorithms' with MORPH), feedback, and formants (much more, more again when modulated). One Part alone, beside the TAPE delay and QUAD reverb:
 
 | Sound type | Example | Voices |
 |---|---|---|
 | One or two operators | DRIFT ORGAN | 8 |
-| Typical | AIR RAID | 7 |
+| Typical | AIR RAID | 6 |
 | Heaviest | SOFT HORNS | 3 |
 | With formants | NULL CHOIR | 4 |
 
-**Why:** a flat worst-case bill would give a one-operator organ the voices of a six-operator morphing pad. INIT uses four operators so it plays all eight. See [limits](20-limits.md).
+**Why:** a flat worst-case bill would give a one-operator organ the voices of a six-operator morphing pad. INIT uses four operators so it plays eight. See [limits](20-limits.md).
 
 ## ALGO: starting points
 

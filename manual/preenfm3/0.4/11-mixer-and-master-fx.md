@@ -68,13 +68,13 @@ Beside each LEVEL bar is a meter taken after the EQ and before LEVEL: −48 to 0
 
 ## MIXER: the VOICES sub-page
 
-**VOICES** (VOI) sets the Part's share of the eight-voice pool.
+**VOICES** (VOI) sets the Part's share of the twelve-voice pool.
 
 ![VOICES page, annotated](img/mixer_voi.png)
 
 1. Header: `PART 1 · MIX VOICES`.
 2. Focused cell: MODE POLY.
-3. Hint: `MIX + B1-6 PART` (on RESERVE it shows the total, `RESERVES 2/8`).
+3. Hint: `MIX + B1-6 PART` (on RESERVE it shows the total, `RESERVES 2/12`).
 4. Levels and meters.
 5. **MODE**.
 6. **VOICES**.
@@ -85,12 +85,14 @@ Beside each LEVEL bar is a meter taken after the EQ and before LEVEL: −48 to 0
 | Cell | Options | Default | What it does |
 |---|---|---|---|
 | **MODE** | MONO, POLY | POLY | Same cell as on PRT |
-| **VOICES** | AUTO, 1 to 8 | AUTO | Cap: at it, the Part steals its own oldest tail, then oldest held note. Tails count |
-| **RESERVE** | 0 to 8 | 0 | Floor: this many held notes (or sounding DRUM hits) no other Part may steal |
+| **VOICES** | AUTO, 1 to 12 | AUTO | Cap: at it, the Part steals its own oldest tail, then oldest held note. Tails count |
+| **RESERVE** | 0 to 12 | 0 | Floor: this many held notes (or sounding DRUM hits) no other Part may steal |
 
-RESERVE may not pass the Part's VOICES, and all reserves together may not pass 8. A refused value shows dimmed with the reason (`RESERVE 2 · VOICES 1`, `RESERVES 9 · POOL HOLDS 8`) and nothing changes. Reserves never hold free voices back, released tails are never guarded, and a mono voice is never stolen.
+RESERVE may not pass the Part's VOICES, and all reserves together may not pass 12. A refused value shows dimmed with the reason (`RESERVE 2 · VOICES 1`, `RESERVES 13 · POOL HOLDS 12`) and nothing changes. Reserves never hold free voices back, released tails are never guarded, and a mono voice is never stolen.
 
-**Why:** six Parts share eight voices. VOICES stops a pad hogging the pool; RESERVE keeps the bass and the drum tail safe. A cap of 1 steals instead of retriggering, so each note gets its own envelope. More in [limits](20-limits.md).
+A TAPE Part playing a source from the card streams at most eight notes, whatever its VOICES ([limits](20-limits.md#limits-the-voice-pool)).
+
+**Why:** six Parts share twelve voices. VOICES stops a pad hogging the pool; RESERVE keeps the bass and the drum tail safe. A cap of 1 steals instead of retriggering, so each note gets its own envelope. More in [limits](20-limits.md).
 
 ## MIXER: the EQ sub-page
 
@@ -386,7 +388,7 @@ Under GRAIN, MECHANICS and SAT dim (`TAPE TYPE ONLY`) and keep their values.
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **SIZE** | 0 to 127 on screen, no unit: 10 to 500 ms | 76 | Grain length |
-| **DENSITY** | 1 to 128 a second | 76 | Grains started per second |
+| **DENSITY** | 0 to 127 on screen, no unit: 1 to 128 a second | 76 | Grains started per second |
 | **PITCH** | −24 to +24 | 0 | Shift in semitones |
 | **TEXTURE** | 0 to 127 | 25 | 0: a regular train TIME behind; up: random starts scattered round TIME |
 | **SYNC** | FREE, SYNC | FREE | Same as on CHARACTER |
@@ -776,7 +778,7 @@ Starting points: pumping from a DRUM Part 1, KEY PART 1, RATIO 4:1+, THRESH low,
 |---|---|---|---|
 | **VOL** | 0 to 127 | 127 | Master volume, after the limiter |
 | **PAN** | L63, C, R63 | C | Master balance |
-| **MAKEUP** | 0 to +24 dB | 0 | Compressor makeup |
+| **MAKEUP** | 0 to 127 on screen, no unit: 0 to +24 dB | 0 | Compressor makeup |
 | **SMART EQ** | OFF, ON | OFF | SMART EQ for every Part |
 | **AMOUNT** | 0 to 127 | 64 | SMART EQ depth ([SMART EQ](#mixer-smart-eq)) |
 | **REV ROLE** | FRONT, MID, BACK | BACK | Same as SMART ROLE on DUCK |

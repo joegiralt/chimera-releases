@@ -1,6 +1,6 @@
 # Known issues
 
-Check here before filing. Known and being worked on. Chimera 0.4.0.
+Check here before filing. Known and being worked on. Chimera 0.4.1.
 
 ## USB
 
@@ -11,27 +11,20 @@ Check here before filing. Known and being worked on. Chimera 0.4.0.
 
 ## DRUM
 
-- TONE TOM's NOISE is very subtle. It is planned for 0.5 ([issue 25](https://github.com/joegiralt/chimera-releases/issues/25)).
+- TONE TOM's NOISE is very subtle ([issue 25](https://github.com/joegiralt/chimera-releases/issues/25)).
 
 ## Sound
 
 - The ROOM reverb can leave a faint high-pitched ring in its tail after a sharp hit such as a snare
-- Under the heaviest load (every voice of every Part playing, all effects on), a big chord landing at once can cause a single tiny click
+- One key played on several MODAL Parts at once, under a heavy load, can still cause a single tiny click
 - VA: RING with saw waves can click at the start of a note
 - Some knobs only take effect at the next note: a held note doesn't follow them. Among them: MODAL's exciter and body controls, and TAPE's START, END, XFADE and DRAG
 
 ## TAPE
 
-- INIT TAPE has no source, so it is silent until you pick one on SRC. The screen doesn't yet say why
-- On WAVE, SOURCE lists every source, not only wavetables; a source that isn't one won't play there
 - A long source on a card that has been filled and emptied many times can read `FRAGMENTED · COPY IT AGAIN` and won't stream. Copying it again doesn't always help yet
 - Rarely, a streamed source drops out for a moment under fast, dense chords
 - Turning START while a streamed source plays can cut the note sharply
-
-## Screen
-
-- On the FILTER page, the picture for CLEAN's NOTCH2 mode is a sketch of the response, not the filter's real response
-- A cell's bar can follow modulation while its number shows the value you set, so the two can disagree
 
 ## MIDI
 

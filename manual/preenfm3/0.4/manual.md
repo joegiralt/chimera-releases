@@ -76,7 +76,7 @@ Chimera keeps the PreenFM3's USB identity, SD card and bootloader. It reads and 
 
 A **Part** is one instrument inside Chimera. There are six, one for each button **B1** to **B6**. Press **B*n*** for Part *n*'s sound pages; press it again for its mixer.
 
-Each Part has its own Sound (and so its own engine), its own MIDI channel (Part *n* listens on channel *n* out of the box; set it with **CH** on the Part's mixer page or in SETTINGS › MIDI CONFIG › CHANNELS, see [MIDI](#midi-channels-maps-and-controllers)), and its own mix: **LEVEL**, **PAN**, **MODE** (MONO or POLY), **OUT** (P1, P2 or P3), **BEND**, **VOICES**, **RESERVE** and its EQ (**TILT**, **LO CUT**, **ROLE**). The mix lives in the [MIXER](#the-mixer-and-the-master-effects), not in the Sound. All six Parts share one pool of eight voices ([Limits](#limits-the-voice-pool)).
+Each Part has its own Sound (and so its own engine), its own MIDI channel (Part *n* listens on channel *n* out of the box; set it with **CH** on the Part's mixer page or in SETTINGS › MIDI CONFIG › CHANNELS, see [MIDI](#midi-channels-maps-and-controllers)), and its own mix: **LEVEL**, **PAN**, **MODE** (MONO or POLY), **OUT** (P1, P2 or P3), **BEND**, **VOICES**, **RESERVE** and its EQ (**TILT**, **LO CUT**, **ROLE**). The mix lives in the [MIXER](#the-mixer-and-the-master-effects), not in the Sound. All six Parts share one pool of twelve voices ([Limits](#limits-the-voice-pool)).
 
 Two Parts on the same MIDI channel both play: that is how you layer Sounds.
 
@@ -254,7 +254,7 @@ The strip under the header reads the cell you last touched, with no timer, until
 
 - **the label and value**, large, with its unit;
 - **a glyph**: an arc for most knobs (from 12 o'clock when bipolar), a crossfader for blends (MORPH, BLEND), a level bar, a scope for waves, a spirit level for STABILITY, a loop for FEEDBACK; word choices (MODEL, MODE, STEAL) show as words;
-- **a note** where it helps: a route's source (`FREQ MOD LFO1`), an operator's ratio, the reserves booked (`RESERVES 3/8`);
+- **a note** where it helps: a route's source (`FREQ MOD LFO1`), an operator's ratio, the reserves booked (`RESERVES 3/12`);
 - **the reason** a cell is dimmed or a choice refused, in place of the hint (`GRAIN TYPE ONLY`, `OVER BUDGET`, `REVERSE NEEDS RAM`);
 - **the hint line** ([Hints](#panel-hints-in-the-focus-band)).
 
@@ -1166,16 +1166,16 @@ The voice pages work as on every engine (see [the voice chain](#voice-chain-diff
 
 ## ALGO: voices and what a patch costs
 
-The six Parts share 8 voices. An ALGO note is billed for what its Sound uses: operators with LEVEL above 0 or a route into LEVEL, each link (both algorithms' with MORPH), feedback, and formants (much more, more again when modulated). One Part alone, beside the TAPE delay and QUAD reverb:
+The six Parts share 12 voices. An ALGO note is billed for what its Sound uses: operators with LEVEL above 0 or a route into LEVEL, each link (both algorithms' with MORPH), feedback, and formants (much more, more again when modulated). One Part alone, beside the TAPE delay and QUAD reverb:
 
 | Sound type | Example | Voices |
 |---|---|---|
 | One or two operators | DRIFT ORGAN | 8 |
-| Typical | AIR RAID | 7 |
+| Typical | AIR RAID | 6 |
 | Heaviest | SOFT HORNS | 3 |
 | With formants | NULL CHOIR | 4 |
 
-**Why:** a flat worst-case bill would give a one-operator organ the voices of a six-operator morphing pad. INIT uses four operators so it plays all eight. See [limits](#limits-voices-cpu-and-memory).
+**Why:** a flat worst-case bill would give a one-operator organ the voices of a six-operator morphing pad. INIT uses four operators so it plays eight. See [limits](#limits-voices-cpu-and-memory).
 
 ## ALGO: starting points
 
@@ -1715,9 +1715,9 @@ A VA note's cost depends mostly on the filter and the FX slot. One Part alone, b
 
 | Sound type | Example | Voices |
 |---|---|---|
-| VA on the 2040 | SOLO PORTA | 7 |
-| VA with FUZZ | INIT VA, FX FUZZ | 6 |
-| VA on the LADDER with FOLD | GROWL BASS | 5 |
+| VA on the 2040 | INIT VA | 8 |
+| VA on the 2040, with glide | SOLO PORTA | 7 |
+| VA on the LADDER with FOLD | GROWL BASS | 6 |
 
 See [limits](#limits-voices-cpu-and-memory).
 
@@ -1757,7 +1757,7 @@ A TAPE Part's chain is **SRC · DECK · FLT · AMP · MOD**.
 | SCRUB | Moves through the source by hand, like a reel under your finger. Keys can place the finger. |
 | WAVE | Plays a wavetable source of single-cycle frames. |
 
-INIT TAPE has no source and is silent until you pick one. The factory TAPE Sounds bring their sources once the factory set is on the card.
+INIT TAPE has no source and is silent until you pick one; a key played meanwhile shows `NO SOURCE: PICK ONE, MIX + PLUS LOADS IT` (or, on a card source not yet loaded, `NOT LOADED · MIX + PLUS LOADS IT`). The factory TAPE Sounds bring their sources once the factory set is on the card.
 
 Each machine draws its picture in the focus band (a runner, an accordion, a sponge on the tape, film through a gate); DECK's knobs move it.
 
@@ -1795,7 +1795,7 @@ START and END read `137 MS` or `1.500 S`. A slow turn moves 1 ms a detent, a fas
 
 ### TAPE: picking a card source
 
-Turn **SOURCE** past the project's sources, over a divider, to the card's.
+Turn **SOURCE** past the project's sources, over a divider, to the card's. SOURCE stops only on sources the Part's machine can play: on WAVE, only wavetables; a file too big for a machine that needs it in memory is passed over. One that won't fit only for want of free memory still stops, with `WON'T FIT`.
 
 ![SOURCE on a card source, annotated](img/tape-src-card.png)
 
@@ -1822,7 +1822,7 @@ While it loads the screen shows BUSY; **MENU** cancels.
 | Streams full | FULL | STREAMS FULL | More than eight streamed sources at once. |
 | Fragmented | FRAG | FRAGMENTED · SILENT | File in too many pieces to stream. |
 | Bad file | BAD FILE | BAD FILE · DROPS OUT | Part of a streamed file is unreadable; only notes reading it drop out. |
-| Not a wavetable | NO WAVE | NEEDS A WAVE TABLE | WAVE needs a wavetable; SOURCE's band says `TURN SOURCE TO A WAVE TABLE`. |
+| Not a wavetable | NO WAVE | NEEDS A WAVE TABLE | The machine was turned to WAVE under a source that is not a wavetable; SOURCE's band says `TURN SOURCE TO A WAVE TABLE`. |
 
 ![SOURCE: CHOIR won't fit](img/tape_src_wont_fit.png)
 
@@ -3415,7 +3415,7 @@ A clean state-variable filter in the manner of the Cascadia's VCF; the home filt
 | NOTCH1 | One notch, at twice FREQ |
 | NOTCH2 | Two notches around FREQ (phaser-style); Q deepens them, never self-oscillates |
 
-At high Q, CLEAN self-oscillates (not in NOTCH2). LP4 fully open passes its input untouched. The NOTCH2 picture is a sketch, not the real response.
+At high Q, CLEAN self-oscillates (not in NOTCH2). LP4 fully open passes its input untouched.
 
 > **Design note:** CLEAN's controls and words are inspired by the Intellijel Cascadia's VCF: modes named by what they do (LP1, BP4, NOTCH2), not by a datasheet. Under it runs a zero-delay state-variable filter that can self-oscillate. NOTCH2 is four all-pass stages around the dry signal, after an application circuit in the SSM2040's own data sheet: a nice bit of family history for a filter that sits next to a 2040.
 
@@ -3585,7 +3585,7 @@ The page reads **INPUT · P1 · P2 / P3 · MIX · STABILITY**:
 |---|---|---|---|
 | **INPUT** | 0 to 127 | 64 | Level into the filter: 64 unity, up to four times; on the 2040 the chip's drive |
 | **DRIVE**, **SUSTAIN**, **FOLD** | 0 to 127 | 0 | The effect's amount |
-| **TONE**, **SYMMETRY** | 0 to 127 | 64 | The effect's colour |
+| **TONE**, **SYMMETRY** | −64 to +63 | 0 | The effect's colour |
 | **LEVEL**, **VOLUME** | 0 to 127 | 64 | Wet level: 64 unity, a quarter to four times |
 | **MIX** | −64 to +63 | +63 | Dry (−64) to wet (+63) |
 | **STABILITY** | 0 to 127 | 64 | 2040, LADDER, SEM: how alike each voice's filter is |
@@ -4316,13 +4316,13 @@ Beside each LEVEL bar is a meter taken after the EQ and before LEVEL: −48 to 0
 
 ## MIXER: the VOICES sub-page
 
-**VOICES** (VOI) sets the Part's share of the eight-voice pool.
+**VOICES** (VOI) sets the Part's share of the twelve-voice pool.
 
 ![VOICES page, annotated](img/mixer_voi.png)
 
 1. Header: `PART 1 · MIX VOICES`.
 2. Focused cell: MODE POLY.
-3. Hint: `MIX + B1-6 PART` (on RESERVE it shows the total, `RESERVES 2/8`).
+3. Hint: `MIX + B1-6 PART` (on RESERVE it shows the total, `RESERVES 2/12`).
 4. Levels and meters.
 5. **MODE**.
 6. **VOICES**.
@@ -4333,12 +4333,14 @@ Beside each LEVEL bar is a meter taken after the EQ and before LEVEL: −48 to 0
 | Cell | Options | Default | What it does |
 |---|---|---|---|
 | **MODE** | MONO, POLY | POLY | Same cell as on PRT |
-| **VOICES** | AUTO, 1 to 8 | AUTO | Cap: at it, the Part steals its own oldest tail, then oldest held note. Tails count |
-| **RESERVE** | 0 to 8 | 0 | Floor: this many held notes (or sounding DRUM hits) no other Part may steal |
+| **VOICES** | AUTO, 1 to 12 | AUTO | Cap: at it, the Part steals its own oldest tail, then oldest held note. Tails count |
+| **RESERVE** | 0 to 12 | 0 | Floor: this many held notes (or sounding DRUM hits) no other Part may steal |
 
-RESERVE may not pass the Part's VOICES, and all reserves together may not pass 8. A refused value shows dimmed with the reason (`RESERVE 2 · VOICES 1`, `RESERVES 9 · POOL HOLDS 8`) and nothing changes. Reserves never hold free voices back, released tails are never guarded, and a mono voice is never stolen.
+RESERVE may not pass the Part's VOICES, and all reserves together may not pass 12. A refused value shows dimmed with the reason (`RESERVE 2 · VOICES 1`, `RESERVES 13 · POOL HOLDS 12`) and nothing changes. Reserves never hold free voices back, released tails are never guarded, and a mono voice is never stolen.
 
-**Why:** six Parts share eight voices. VOICES stops a pad hogging the pool; RESERVE keeps the bass and the drum tail safe. A cap of 1 steals instead of retriggering, so each note gets its own envelope. More in [limits](#limits-voices-cpu-and-memory).
+A TAPE Part playing a source from the card streams at most eight notes, whatever its VOICES ([limits](#limits-the-voice-pool)).
+
+**Why:** six Parts share twelve voices. VOICES stops a pad hogging the pool; RESERVE keeps the bass and the drum tail safe. A cap of 1 steals instead of retriggering, so each note gets its own envelope. More in [limits](#limits-voices-cpu-and-memory).
 
 ## MIXER: the EQ sub-page
 
@@ -4633,7 +4635,7 @@ Under GRAIN, MECHANICS and SAT dim (`TAPE TYPE ONLY`) and keep their values.
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **SIZE** | 0 to 127 on screen, no unit: 10 to 500 ms | 76 | Grain length |
-| **DENSITY** | 1 to 128 a second | 76 | Grains started per second |
+| **DENSITY** | 0 to 127 on screen, no unit: 1 to 128 a second | 76 | Grains started per second |
 | **PITCH** | −24 to +24 | 0 | Shift in semitones |
 | **TEXTURE** | 0 to 127 | 25 | 0: a regular train TIME behind; up: random starts scattered round TIME |
 | **SYNC** | FREE, SYNC | FREE | Same as on CHARACTER |
@@ -5021,7 +5023,7 @@ Starting points: pumping from a DRUM Part 1, KEY PART 1, RATIO 4:1+, THRESH low,
 |---|---|---|---|
 | **VOL** | 0 to 127 | 127 | Master volume, after the limiter |
 | **PAN** | L63, C, R63 | C | Master balance |
-| **MAKEUP** | 0 to +24 dB | 0 | Compressor makeup |
+| **MAKEUP** | 0 to 127 on screen, no unit: 0 to +24 dB | 0 | Compressor makeup |
 | **SMART EQ** | OFF, ON | OFF | SMART EQ for every Part |
 | **AMOUNT** | 0 to 127 | 64 | SMART EQ depth ([SMART EQ](#mixer-smart-eq)) |
 | **REV ROLE** | FRONT, MID, BACK | BACK | Same as SMART ROLE on DUCK |
@@ -5774,7 +5776,7 @@ In light mode accents darken only as far as they must. The boot splash keeps its
 1. Breadcrumb.
 2. LOAD, large, in %.
 3. Its arc.
-4. Chip revision, clock, last reset, and load against its 75 % budget.
+4. Chip revision, clock, last reset, and load against its 80 % budget.
 5. **LOAD**: share of each audio block's time used.
 6. **PEAK**.
 7. **OVER**: blocks that ran over.
@@ -7180,21 +7182,24 @@ This chapter covers the instrument's ceilings and what happens at each: voices a
 
 ## Limits: the voice pool
 
-Chimera has **eight voices**, shared by all six Parts. A voice plays one note or one DRUM hit; any Part can use any free voice, and a MONO Part uses one at a time. Eight is the most that ever sound; how many a Sound gets depends on its cost ([the voice budget](#limits-the-voice-budget-why-rich-sounds-get-fewer-voices)).
+Chimera has **twelve voices**, shared by all six Parts. A voice plays one note or one DRUM hit; any Part can use any free voice, and a MONO Part uses one at a time. Twelve is the most that ever sound; how many a Sound gets depends on its cost ([the voice budget](#limits-the-voice-budget-why-rich-sounds-get-fewer-voices)).
 
-**Why eight:** each voice keeps its state in the chip's fastest memory, and a MODAL voice needs a delay line long enough for a bass guitar's low G. Eight of those are what that memory holds.
+**Why twelve:** each voice keeps its state in the chip's fastest memory, and a MODAL voice needs a delay line long enough for a bass guitar's low G. Twelve of those are what that memory holds beside everything else.
+
+Two things stay at eight. A TAPE Part streaming from the card plays at most eight notes at once, one for each of the card's streams; with a cap over 8 (AUTO included) its VOICES band reads `STREAMED NOTES MAX 8`. A DRUM kit has at most eight [voice groups](#drum-choke-groups-and-voice-groups).
 
 ## Limits: the voice budget, why rich Sounds get fewer voices
 
-Each 64-sample block (1.33 ms) must be computed before the next is due. About three quarters of the chip's time goes to audio; the rest runs the screen, controls, MIDI and card.
+Each 64-sample block (1.33 ms) must be computed before the next is due. About 80 % of the chip's time goes to audio; the rest runs the screen, controls, MIDI and card.
 
-Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Before a note starts, Chimera checks that it fits beside the voices sounding, the shared effects and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
+Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Each sounding Part also costs a little on its own, and an effect costs only while something feeds it. Before a note starts, Chimera checks that it fits beside the voices sounding, the Parts, the effects in use and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
 
 | Sound | Voices |
 |---|---|
-| Simple (a one-oscillator VA, a light ALGO patch) | All eight |
+| Lightest (INIT MODAL, a TAPE source played plainly) | Nine to twelve |
+| Simple (INIT ALGO, INIT VA, a light ALGO patch) | About eight |
 | Rich (two morphing six-operator algorithms, a modelled filter, a fuzz) | About six |
-| The costliest ALGO Sound | At least four; three with a formant operator |
+| The costliest ALGO Sound | Three or four |
 
 ALGO's formant (FRMT) and noise (NOIS) operators are the one place a choice is refused for cost: a WAVE or ALG that would go under that floor shows dimmed with `OVER BUDGET` (or `BUDGET FULL · OTHER FORMANTS`), and nothing changes ([ALGO](#algo-the-six-operator-engine)).
 
@@ -7228,20 +7233,20 @@ Two voice limits sit on the Part's mixer VOICES page (MIXER › PRT, then SEQ: P
 3. The hint: `MIX + B1-6 PART` opens another Part's VOICES.
 4. The picture: all six Parts' levels, the current one (1) in accent.
 5. **MODE** (encoder 1): MONO or POLY.
-6. **VOICES** (encoder 2): the cap, AUTO or 1–8.
-7. **RESERVE** (encoder 3): voices guarded, 0–8.
+6. **VOICES** (encoder 2): the cap, AUTO or 1–12.
+7. **RESERVE** (encoder 3): voices guarded, 0–12.
 8. The chain map: PRT lit.
 9. The sub-page row: PART, VOICES (underlined), EQ.
 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **MODE** | MONO, POLY | POLY | One voice at a time, or one a note |
-| **VOICES** | AUTO, 1–8 | AUTO | The most voices the Part sounds, tails included; at the cap a new note takes the Part's own oldest tail, else oldest held note |
-| **RESERVE** | 0–8 | 0 | Held notes up to this many can't be stolen by other Parts |
+| **VOICES** | AUTO, 1–12 | AUTO | The most voices the Part sounds, tails included; at the cap a new note takes the Part's own oldest tail, else oldest held note |
+| **RESERVE** | 0–12 | 0 | Held notes up to this many can't be stolen by other Parts |
 
-**VOICES** stops a long-release pad eating the pool; **RESERVE** keeps a bass or lead intact under busy chords. A reserve guards held notes (and DRUM hits until they end), never tails, and never holds free voices back. RESERVE's focus band shows the total booked, `RESERVES 3/8`.
+**VOICES** stops a long-release pad eating the pool; **RESERVE** keeps a bass or lead intact under busy chords. A reserve guards held notes (and DRUM hits until they end), never tails, and never holds free voices back. RESERVE's focus band shows the total booked, `RESERVES 3/12`.
 
-A Part's RESERVE can't exceed its VOICES, and all reserves together can't exceed eight. A turn past that is held dimmed with its reason (`RESERVE 3 · VOICES 2`, `RESERVES 9 · POOL HOLDS 8`); a CC or the editor asking the same gets the message as a toast.
+A Part's RESERVE can't exceed its VOICES, and all reserves together can't exceed twelve. A turn past that is held dimmed with its reason (`RESERVE 3 · VOICES 2`, `RESERVES 13 · POOL HOLDS 12`); a CC or the editor asking the same gets the message as a toast.
 
 **Why:** with one shared pool, the busiest Part would otherwise always win. The cap stops one Part taking everything; the reserve promises another what it needs. Both are off by default.
 
@@ -7266,7 +7271,7 @@ SETTINGS › SYSTEM › DIAGNOSTICS › AUDIO LOAD (AUD LOAD).
 1. Header: where you are in SETTINGS (`..` › DIAG › AUD LOAD).
 2. The focused cell, LOAD (23 %).
 3. Its glyph, an arc of the load.
-4. The picture: chip revision and clock (`REV V  480 MHZ`), last restart cause (`RST WDOG` for the watchdog), and a load bar with the 75 % mark.
+4. The picture: chip revision and clock (`REV V  480 MHZ`), last restart cause (`RST WDOG` for the watchdog), and a load bar with the 80 % mark.
 5. **LOAD** (encoder 1): average load, % of block time.
 6. **PEAK** (encoder 2): the worst block since power-on.
 7. **OVER** (encoder 3): blocks that missed their deadline, each a glitch; should stay 0.
@@ -7278,7 +7283,7 @@ SETTINGS › SYSTEM › DIAGNOSTICS › AUDIO LOAD (AUD LOAD).
 
 The numbers are read-only. If OVER or DROPS climb in normal playing, note what was playing and [report it](#recovery-reporting-a-bug).
 
-**Timing.** Notes land on block edges, every 1.33 ms. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
+**Timing.** Notes land on block edges, every 1.33 ms. Many notes arriving at once, a big chord or a burst of drum hits, start over a few blocks as the CPU allows rather than overload one; the last starts at most about 5 ms late. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
 
 ## Limits: the sound pool, the project's memory
 

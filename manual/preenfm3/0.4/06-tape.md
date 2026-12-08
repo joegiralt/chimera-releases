@@ -18,7 +18,7 @@ A TAPE Part's chain is **SRC · DECK · FLT · AMP · MOD**.
 | SCRUB | Moves through the source by hand, like a reel under your finger. Keys can place the finger. |
 | WAVE | Plays a wavetable source of single-cycle frames. |
 
-INIT TAPE has no source and is silent until you pick one. The factory TAPE Sounds bring their sources once the factory set is on the card.
+INIT TAPE has no source and is silent until you pick one; a key played meanwhile shows `NO SOURCE: PICK ONE, MIX + PLUS LOADS IT` (or, on a card source not yet loaded, `NOT LOADED · MIX + PLUS LOADS IT`). The factory TAPE Sounds bring their sources once the factory set is on the card.
 
 Each machine draws its picture in the focus band (a runner, an accordion, a sponge on the tape, film through a gate); DECK's knobs move it.
 
@@ -56,7 +56,7 @@ START and END read `137 MS` or `1.500 S`. A slow turn moves 1 ms a detent, a fas
 
 ### TAPE: picking a card source
 
-Turn **SOURCE** past the project's sources, over a divider, to the card's.
+Turn **SOURCE** past the project's sources, over a divider, to the card's. SOURCE stops only on sources the Part's machine can play: on WAVE, only wavetables; a file too big for a machine that needs it in memory is passed over. One that won't fit only for want of free memory still stops, with `WON'T FIT`.
 
 ![SOURCE on a card source, annotated](img/tape-src-card.png)
 
@@ -83,7 +83,7 @@ While it loads the screen shows BUSY; **MENU** cancels.
 | Streams full | FULL | STREAMS FULL | More than eight streamed sources at once. |
 | Fragmented | FRAG | FRAGMENTED · SILENT | File in too many pieces to stream. |
 | Bad file | BAD FILE | BAD FILE · DROPS OUT | Part of a streamed file is unreadable; only notes reading it drop out. |
-| Not a wavetable | NO WAVE | NEEDS A WAVE TABLE | WAVE needs a wavetable; SOURCE's band says `TURN SOURCE TO A WAVE TABLE`. |
+| Not a wavetable | NO WAVE | NEEDS A WAVE TABLE | The machine was turned to WAVE under a source that is not a wavetable; SOURCE's band says `TURN SOURCE TO A WAVE TABLE`. |
 
 ![SOURCE: CHOIR won't fit](img/tape_src_wont_fit.png)
 
