@@ -2335,7 +2335,7 @@ A hit's amount is its pad's VARIETY times KIT VARIETY. At VARIETY 0 a pad plays 
 | NIMBLE CLAP | TONE, BURST |
 
 NIMBLE TOM and PLAIN IMPULSE move nothing with the hit, only its level.
-- **Character:** each other knob below draws on its own, PITCH included. PITCH never moves on a TONAL note.
+- **Character:** every other knob draws on its own, PITCH included. PITCH never moves on a TONAL note.
 - **Never varied:** MACHINE, PAN, CHOKE, RETRIG, the pad's FLT, AMP, PENV, PLFO and ROUTE pages, and these knobs:
 
 | Machine | Never varied |
