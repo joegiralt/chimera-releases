@@ -176,7 +176,8 @@ Two keys snapping to one note share a voice. RE-SNAP works from the key held, so
 3. Hint: `TURN ROLLS THE SOUND`.
 4. The amounts: OSC, ENV, TONE, MOD (`OFF` leaves that part alone).
 5. **SEED**: each detent a new Sound; turn back and it returns.
-6. The project reads `* MODIFIED`.
+6. **TARGET**: dimmed here, on an ALGO Part; it acts on DRUM only.
+7. The project reads `* MODIFIED`.
 
 | Cell | Values | Default | What it rolls |
 |---|---|---|---|
@@ -185,12 +186,32 @@ Two keys snapping to one note share a voice. RE-SNAP works from the key held, so
 | **TONE** | OFF, SOFT, BRIGHT, WILD | BRIGHT | CUTOFF and RESO. ALGO: modulator depth, FEEDBACK, VEL. MODAL: BRIGHT, BODY, COLOR, BURST |
 | **MOD** | OFF, SUBTLE, MOVING, WILD | SUBTLE | LFO 2 and 3, ENV 2 and their depths to CUTOFF and RESO; MODAL's ensemble |
 | **SEED** | 0 to 255 | 0 | Which roll |
+| **TARGET** | PAD, KIT | PAD | DRUM only: roll the selected pad or every pad ([below](#part-randomize-on-a-drum-part)) |
 
-Each amount draws on its own stream. A roll never touches LEVEL, PITCH, sends, LFO 1, ENV 1's VCA route, the filter TYPE and MODE, or a TAPE source. ENV 2 only opens the filter. The five cells are not stored. To undo, **RELOAD FROM PROJ**. After an incomplete update they read `NEEDS UPDATE`.
+Each amount draws on its own stream. A roll never touches LEVEL, PITCH, sends, LFO 1, ENV 1's VCA route, the filter TYPE and MODE, or a TAPE source. ENV 2 only opens the filter. The six cells are not stored. To undo, **RELOAD FROM PROJ**. After an incomplete update they read `NEEDS UPDATE`.
 
 Starting points: plucks, ENV PLUCK, MOD OFF, turn SEED. Pads, ENV PAD, MOD MOVING. New envelopes on the same oscillators, OSC OFF.
 
 > **Design note:** the four amounts come from the stock PreenFM3 randomizer (OPER, ENV, IM, MODL), renamed for what they do. Behind them is a pure function, the Sound and five numbers in, a Sound out. ALGO carriers drop a little for each extra, so a six-carrier stack sums like one. A dice cup that never lands on a dead patch, which is more than most dice manage.
+
+#### PART: RANDOMIZE on a DRUM Part
+
+On DRUM the amounts roll pads, never the Part's Sound. **TARGET** picks which: PAD rolls the selected pad, KIT every pad but a NONE one. Turning TARGET rolls nothing; its hint reads `TURN PICKS PAD OR KIT`, and the other cells' `TURN ROLLS PAD OR KIT`.
+
+![RANDOMIZE on a DRUM Part, TARGET on KIT](img/randomize_kit.png)
+
+| Amount | What it rolls on a pad |
+|---|---|
+| **OSC** | The machine's structure knobs: SWEEP, SPREAD, SHAKE, JINGLES, GRAINS, RING, SHIMMER, TOP, HEAD, START, HARMONICS |
+| **ENV** | The machine's times (DECAY, SWEEP TIME, SNAP DECAY, GRAIN LENGTH) and a shaped AMP's attack, hold and decay |
+| **TONE** | TONE, CLICK, SNAP, NOISE, DRIVE, DAMP, HARDNESS, the machine's filters, and the pad filter's CUTOFF (down from open, at most two octaves) and RESO |
+| **MOD** | The pad's mod envelope, its LFO's speed and depth, and its routes' amounts. A CUTOFF route only opens; a VOLUME route never ducks past half |
+
+Each window is centred on the machine's own setting: PURE ±16 steps, RICH ±40, WILD ±64. A hat's NOISE and HIGH PASS and a shaker's HARDNESS never go past PURE: further out they drown or silence the pad. A pad rolls the same alone or with its kit, at the same seed.
+
+A roll never touches a pad's MACHINE, its tuning (PITCH, INTERVAL, TOP TUNE), LEVEL, PAN, CHOKE, RETRIG, VARIETY or AMP MODE and VEL, the kit's TONAL and KIT VARIETY, or a cell that would make a hit cost more (TONE COWBELL's BUMP, PLAIN IMPULSE's SWEEP, SWEEP TIME and WIDTH).
+
+Every roll starts from the kit as it was when the rolls began. All four amounts back at OFF bring back the selected pad as it was (with KIT, the whole kit), and SEED browses rolls of the same kit. An edit to the kit starts again from the kit as it then is.
 
 ## SETTINGS: ORBIT
 
