@@ -441,16 +441,16 @@ EDIT + B*n*, or EDIT from the mixer. It opens on the PROJECT tab, on the row of 
 
 ![The Sound browser, annotated](docs/img/sound-browser.png)
 
-1. **Tabs.** PROJECT lists the project's own Sounds; LIBRARY lists Sounds saved on the card; FACTORY lists the factory Sounds from the card. A long list comes in pages of 48: `NEXT ›` at the bottom turns to the next page, `‹ PREVIOUS` at the top goes back (LIBRARY says `OLDER ›` and `‹ NEWER`). The 140 factory Sounds fill three pages.
-2. `B ◂▸`: turn **encoder 2** to switch tab.
-3. The Part you are loading into.
-4. **INIT rows:** a clean Sound per engine (ALGO, MODAL, VA, TAPE), above the project's Sounds.
-5. DRUM reads COMING SOON and doesn't load yet.
-6. The slot number. Turn **encoder 1** to move.
+1. **Tabs.** PROJECT lists the project's own Sounds; LIBRARY lists Sounds saved on the card; FACTORY lists the factory Sounds from the card. A long list comes in pages of 48: `NEXT ›` at the bottom turns to the next page, `‹ PREVIOUS` at the top goes back (LIBRARY says `OLDER ›` and `‹ NEWER`). The 140 factory Sounds fill three pages. `B ◂▸` by the hints: turn **encoder 2** to switch tab.
+2. The Part you are loading into.
+3. **INIT rows:** a clean Sound per engine (ALGO, MODAL, VA, TAPE, DRUM), above the project's Sounds.
+4. The row's engine.
+5. The slot number. Turn **encoder 1** to move.
+6. What the Sound costs in the project's Sound memory.
 7. The selected row.
-8. What the Sound costs in the project's Sound memory.
-9. Its engine.
-10. **Hints:** EDIT loads, MIX + EDIT saves the Part's Sound, MIX + MINUS clears the slot, each with the memory it takes or frees.
+8. **EDIT** loads.
+9. **MIX + EDIT** saves the Part's Sound here, with the memory it takes.
+10. **MIX + MINUS** clears the slot, with the memory it frees.
 11. How full the project's Sound memory is.
 
 ## 15. SETTINGS
