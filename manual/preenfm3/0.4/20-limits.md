@@ -14,7 +14,7 @@ Two things stay at eight. A TAPE Part streaming from the card plays at most eigh
 
 Each 64-sample block (1.33 ms) must be computed before the next is due. About 80 % of the chip's time goes to audio; the rest runs the screen, controls, MIDI and card.
 
-Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Each sounding Part also costs a little on its own, and an effect costs only while something feeds it. Before a note starts, Chimera checks that it fits beside the voices sounding, the Parts, the effects in use and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
+Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Each sounding Part also costs a little on its own. CHORUS, the delay's TAPE type and the QUAD reverb cost only while a send feeds them; the GRAIN delay, every other reverb TYPE and a reverb with DUCK above 0 cost whenever they are selected. Before a note starts, Chimera checks that it fits beside the voices sounding, the Parts, the effects in use and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
 
 | Sound | Voices |
 |---|---|

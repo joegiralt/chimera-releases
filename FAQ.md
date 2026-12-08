@@ -118,7 +118,7 @@ LEVEL can be modulated in the MOD matrix and learned to a MIDI CC like SUB.
 On the VA page, how far each voice's oscillators drift; its glyph is a spirit level, the bubble further from the middle the more they drift. The 2040, LADDER and SEM filters have their own STABILITY, on FLT › FX: each voice gets a slightly different chip.
 
 **How do I play drums?**
-Load a factory kit from the FACTORY tab (NIMBLE, 6OH6, 8OH8, 9OH9, BOOM BOX and the rest), or **INIT DRUM** from the INIT rows. Each key plays a pad, C to B in every octave: C is pad 01. See [DRUM](manual/preenfm3/0.4/07-drum.md).
+Load a factory kit from the FACTORY tab (NIMBLE, 6OH6, 8OH8, 9OH9, BOOM BOX and the rest), or **INIT DRUM** from the INIT rows. Each key plays a pad, C to B in every octave: C is pad 01. A TONAL kit (RUST GAMELAN, SUB KEYS) plays one pad pitched across the keys from C1 up. See [DRUM](manual/preenfm3/0.4/07-drum.md).
 
 **What filter types are there?**
 On the FLT page, TYPE: CLEAN, 2040, DIRTY, LADDER and SEM. The cells change with the type, and the picture is drawn from the filter's real response. Every TYPE has FEEDBACK (FDBK, on FLT › MODULATION), and every voice has an FX slot before or after the filter. See the [quick start](QUICK-START.md#7-the-filter) for a tour of the FILTER pages.

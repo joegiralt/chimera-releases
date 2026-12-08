@@ -52,7 +52,7 @@ Voices one Part gets on its own on the rev V chip, beside the TAPE delay and the
 
 Each Sound's cost is the worst the unit has measured for it, so a Sound never asks for more than the processor can give. Because of that, some heavier Sounds play one voice fewer: on their own with the QUAD reverb, DEAD RADIO plays 7, BIT SHRED 6, SERVO 5, and YELLING LEAD 4. A TAPE Part streaming from the card plays at most 8 notes.
 
-The delay's GRAIN type and the ROOM, HALL and BLOOM reverbs cost about a voice while they are fed: with one of them in use, many Sounds play one voice fewer.
+The delay's GRAIN type and the ROOM, HALL and BLOOM reverbs cost about a voice whenever they are selected, sends or not: with one of them on, many Sounds play one voice fewer.
 
 These counts are for the rev V chip (480 MHz). A rev Y chip runs at 400 MHz and has less to share, so heavier Sounds play fewer voices. SETTINGS › SYSTEM › ABOUT shows which chip yours has.
 

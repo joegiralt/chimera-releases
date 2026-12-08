@@ -11,7 +11,7 @@ Load **INIT DRUM** from the Sound browser (**EDIT + B*n***, the INIT rows at the
 
 A note strikes a pad; the hit takes a copy of the pad at that moment and plays it through the Part's chain.
 
-DRUM plays 9 dB hotter than ALGO, so INIT DRUM's kick sits about level with INIT VA's middle C over a held chord. The factory kits are levelled to match.
+DRUM plays 9 dB hotter than ALGO, so INIT DRUM's kick sits about level with INIT VA's middle C over a held chord. The factory kits are trimmed to match ([the factory kits](#drum-the-factory-kits)).
 
 **Why:** a full Sound per pad would take more memory than six Parts have. A compact pad, as on an Analog Rytm, gives each drum what makes it a different drum, while the costly parts of the chain (FX slot, matrix) stay one per Part.
 
@@ -136,9 +136,46 @@ A hit's amount is its pad's VARIETY times KIT VARIETY. At VARIETY 0 a pad plays 
 
 ![KIT page, KIT VARIETY at 150%: SCALES ALL PADS](img/drum_kit_variety.png)
 
-- **How hard:** one draw per hit sets how hard it is. It lowers the level from the pad's setting and moves CLICK, DRIVE, NOISE, SNAP and HARDNESS with it, so a harder hit is louder and brighter. At most a kick peaks about 2 dB over its set level (KIT VARIETY 200%); other machines stay within 0.5 dB.
-- **Character:** each other character knob draws on its own, PITCH included. PITCH never moves on a TONAL note.
-- **Never varied:** MACHINE, INTERVAL and TOP TUNE, CLAPS, PAN, CHOKE, RETRIG, the pad's FLT, AMP, PENV, PLFO and ROUTE pages, TONE COWBELL's BUMP, and PLAIN IMPULSE's SWEEP, SWEEP TIME and WIDTH.
+- **How hard:** one draw per hit sets how hard it is. It lowers the level from the pad's setting and moves some knobs with it, so a harder hit is louder and brighter. At most a kick peaks about 2 dB over its set level (KIT VARIETY 200%); other machines stay within 0.5 dB. The knobs that move with the hit:
+
+| Machine | Moves with the hit |
+|---|---|
+| TONE KICK, NIMBLE BD | SWEEP, CLICK, DRIVE; NIMBLE BD's CLICK TONE too |
+| TONE SNARE | BUMP, SNAP, TONE, DRIVE |
+| TONE TOM | SWEEP, NOISE |
+| TONE CLAP | TONE, HARDNESS |
+| TONE COWBELL | TONE, DRIVE |
+| TONE CYMBAL | TONE, TOP |
+| METAL HAT, NIMBLE HAT | TONE; METAL HAT's NOISE, NIMBLE HAT's HIGH PASS |
+| METAL JINGLE | TONE, HEAD |
+| BODY SHAKER | TONE, HARDNESS |
+| PLAIN SINE | SWEEP |
+| PLAIN NOISE | TONE |
+| NIMBLE RIM | CLICK, DRIVE, CLICK TONE |
+| NIMBLE SD | SNAPPY, TONE, BEND, LOW PASS |
+| NIMBLE CLAP | TONE, BURST |
+
+NIMBLE TOM and PLAIN IMPULSE move nothing with the hit, only its level.
+- **Character:** each other knob below draws on its own, PITCH included. PITCH never moves on a TONAL note.
+- **Never varied:** MACHINE, PAN, CHOKE, RETRIG, the pad's FLT, AMP, PENV, PLFO and ROUTE pages, and these knobs:
+
+| Machine | Never varied |
+|---|---|
+| TONE KICK | START, HARMONICS |
+| TONE SNARE | INTERVAL |
+| TONE TOM | DRIVE, DRIVE TYPE |
+| TONE CLAP, NIMBLE CLAP | CLAPS; TONE CLAP's ROOM TONE, NIMBLE CLAP's Q |
+| TONE COWBELL | INTERVAL, BUMP |
+| TONE CYMBAL | TOP TUNE |
+| METAL HAT | SPREAD, LOW PASS |
+| METAL JINGLE | RING |
+| PLAIN IMPULSE | SWEEP, SWEEP TIME, WIDTH |
+| NIMBLE BD | CLICK DECAY |
+| NIMBLE TOM | CLICK TONE, CLICK DECAY |
+| NIMBLE RIM | SWEEP, SWEEP TIME, CLICK DECAY |
+| NIMBLE HAT | SPREAD, RES |
+
+BODY SHAKER, PLAIN SINE, PLAIN NOISE and NIMBLE SD vary every knob.
 
 VARIETY and KIT VARIETY are saved with the kit, in the project and with a library Sound. The factory kits ship at VARIETY 0. With the firmware's second half missing, as after an incomplete update, both cells read `NEEDS UPDATE` and every hit plays as set.
 
@@ -188,10 +225,10 @@ The FACTORY tab of the Sound browser holds twelve DRUM Sounds, each with its kit
 |---|---|---|
 | **BOOM BOX** | BOOMING KICK, SNAPPY SNARE | TONE, METAL, BODY, PLAIN |
 | **TICK BOX** | SMALL, TIGHT, BRIGHT, DRY | TONE, METAL, BODY, PLAIN |
-| **PUNCH BOX** | CLICKY KICK, BIG CLAP, CRASH | TONE, METAL, BODY, PLAIN |
-| **HAND DRUMS** | CONGAS, BONGOS, AGOGO, CLAVE | Mostly TONE TOM, TONE COWBELL, METAL JINGLE, BODY SHAKER |
-| **PATCH PERC** | SWEPT SINES, PINGS, NOISE | Mostly PLAIN |
-| **RUST GAMELAN** | BELLS AND GONG, KEYS PLAY 11 | Mostly TONE COWBELL; TONAL on 11 |
+| **PUNCH BOX** | CLICKY KICK, BIG CLAP, CRASH | TONE, METAL, PLAIN |
+| **HAND DRUMS** | CONGAS, BONGOS, AGOGO, CLAVE | Five TONE TOMs, with TONE COWBELL, METAL JINGLE, BODY SHAKER, PLAIN SINE and PLAIN IMPULSE |
+| **PATCH PERC** | SWEPT SINES, PINGS, NOISE | Half PLAIN |
+| **RUST GAMELAN** | BELLS AND GONG, KEYS PLAY 11 | Half TONE COWBELL; TONAL on 11 |
 | **WOBBLE KIT** | PAD FILTERS, STUTTER, SWELL | TONE, METAL, BODY, PLAIN, with moving pad filters |
 | **SUB KEYS** | DRIVEN SUB KICK, KEYS PLAY IT | TONE, METAL, BODY, PLAIN; TONAL on 01 |
 | **NIMBLE** | THE CHEAP LINE, 808 AND 909 | NIMBLE |
@@ -199,7 +236,7 @@ The FACTORY tab of the Sound browser holds twelve DRUM Sounds, each with its kit
 | **8OH8** | INSPIRED BY THE 808 | NIMBLE |
 | **9OH9** | INSPIRED BY THE 909 | NIMBLE, pad 12 on NONE |
 
-6OH6, 8OH8 and 9OH9 are original kits inspired by the character of those classic drum machines, not copies of them; no kit uses samples. Each factory kit is levelled so its own groove plays at the same loudness as the others. Loading one replaces the Part's kit ([the kit and the library](#drum-the-kit-and-the-library)).
+6OH6, 8OH8 and 9OH9 are original kits inspired by the character of those classic drum machines, not copies of them; no kit uses samples. Each factory kit is trimmed to the highest level at which its loudest hits still pass the kit limiter check. Loading one replaces the Part's kit ([the kit and the library](#drum-the-kit-and-the-library)).
 
 ## DRUM: the MCH and MORE pages
 
@@ -595,8 +632,9 @@ A pulse under a decay: a rimshot, a click.
 8. **LEVEL:** dimmed, kept.
 9. **PAN:** dimmed, kept.
 10. **TONAL:** live.
-11. **Chain map:** KIT lit.
-12. **Sub-page row:** KIT KEYS, KIT underlined.
+11. **KIT VAR:** live.
+12. **Chain map:** KIT lit.
+13. **Sub-page row:** KIT KEYS, KIT underlined.
 
 ![MCH page with MACHINE on NONE, annotated](img/drum_mch_none.png)
 
@@ -605,7 +643,7 @@ A pulse under a decay: a rimshot, a click.
 3. **Chain map:** MCH lit.
 4. **Sub-page row:** MACHINE MORE, MACHINE underlined.
 
-NONE plays nothing: a note books no voice and chokes nothing, though with PAD FOLLOW it still selects the pad. MCH and MORE are empty; every other pad cell is dimmed but keeps its value, so a machine chosen again gets back the pad's level, pan, chokes and sound (knobs at that machine's defaults). PAD, TONAL, FX and FX PLACE stay live. A ringing hit rings out.
+NONE plays nothing: a note books no voice and chokes nothing, though with PAD FOLLOW it still selects the pad. MCH and MORE are empty; every other pad cell is dimmed but keeps its value, so a machine chosen again gets back the pad's level, pan, chokes and sound (knobs at that machine's defaults). PAD, TONAL, KIT VARIETY, FX and FX PLACE stay live. A ringing hit rings out.
 
 **Why:** every hit is billed with the costliest filter, AMP and routes any pad of the kit uses, unused pads included. NONE takes a spare pad out of that bill.
 
@@ -613,7 +651,7 @@ NONE plays nothing: a note books no voice and chokes nothing, though with PAD FO
 
 The NIMBLE line is six light machines: **NIMBLE BD**, **NIMBLE TOM**, **NIMBLE RIM**, **NIMBLE SD**, **NIMBLE HAT** and **NIMBLE CLAP**, family letter **N**. Each costs about half of the lightest machine above it, so a NIMBLE kit leaves more room for hits and for other Parts ([voice cost](#drum-voice-cost-per-machine)).
 
-Every NIMBLE knob also follows a ringing hit: turn DECAY on an open hat and the ring it is playing changes. A turned knob glides to its new value, about a quarter of a second for a full turn, and never steps. On NIMBLE CLAP, CLAPS and SPREAD change the claps still to come. Envelopes, LFOs and routes don't reach machine knobs; the pad's own pages work as on every machine.
+Every NIMBLE knob also follows a ringing hit: turn DECAY on an open hat and the ring it is playing changes. A turned knob glides to its new value, a quarter to a third of a second for a full turn, and never steps. On NIMBLE CLAP, CLAPS and SPREAD change the claps still to come. Envelopes, LFOs and routes don't reach machine knobs; the pad's own pages work as on every machine.
 
 **Why:** the light machines let a whole kit play beside chords; live knobs let you play the drum while it sounds, as on an analogue drum machine.
 

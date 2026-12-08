@@ -516,10 +516,11 @@ SETTINGS › PART › RANDOMIZE rolls a new Sound on the Part you are on. Each r
 
 1. **Breadcrumb:** the Part being rolled.
 2. **The focused cell's value.**
-3. **The hint:** `TURN ROLLS THE SOUND`. Every cell on this page rolls when you turn it.
+3. **The hint:** `TURN ROLLS THE SOUND`. Every cell but TARGET rolls when you turn it.
 4. **The amounts:** OSC (the oscillators or operators), ENV (the envelopes), TONE (brightness and depth) and MOD (movement). `OFF` leaves that part of the Sound as it is.
 5. **SEED**, 0 to 255. Each detent rolls a new Sound. Turn back to a seed and its Sound comes back.
-6. **The project reads `* MODIFIED`.** The Part's row in SETTINGS › PART reads `* EDITED`.
+6. **TARGET**, PAD or KIT: on a DRUM Part, whether a roll changes the selected pad or every pad. Dimmed on other engines.
+7. **The project reads `* MODIFIED`.** The Part's row in SETTINGS › PART reads `* EDITED`.
 
 | Cell | Values | What it rolls |
 |---|---|---|
@@ -527,6 +528,7 @@ SETTINGS › PART › RANDOMIZE rolls a new Sound on the Part you are on. Each r
 | ENV | `OFF` `PLUCK` `PAD` `ANY` | The amp envelope's family: `PLUCK` strikes and decays, `PAD` swells and holds, `ANY` can be either or between. ALGO: every operator's envelope. VA and TAPE: ENV 1. MODAL: DAMP, how long it rings |
 | TONE | `OFF` `SOFT` `BRIGHT` `WILD` | The filter's cutoff and resonance (its TYPE and MODE stay). ALGO: the modulators' depth, FEEDBACK and VEL. MODAL: BRIGHT, BODY, COLOR and BURST |
 | MOD | `OFF` `SUBTLE` `MOVING` `WILD` | LFO 2 and LFO 3's rate and shape, ENV 2, and how far ENV 2 and LFO 2 move the cutoff and LFO 3 the resonance. MODAL: the ensemble too |
+| TARGET | `PAD` `KIT` | DRUM only: on DRUM the amounts roll pads, never the Sound. See [SETTINGS](manual/preenfm3/0.4/13-settings.md#part-randomize-on-a-drum-part) |
 
 Each amount draws on its own, so changing one leaves what the others rolled. A roll never touches the Part's LEVEL, PITCH or sends, LFO 1 (the mod wheel's vibrato), or a TAPE Sound's source, MODEL and place.
 

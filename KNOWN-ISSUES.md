@@ -16,7 +16,7 @@ Check here before filing. Known and being worked on. Chimera 0.4.1.
 ## Sound
 
 - The ROOM reverb can leave a faint high-pitched ring in its tail after a sharp hit such as a snare
-- One key played on several MODAL Parts at once, under a heavy load, can still cause a single tiny click
+- One key played on several MODAL Parts at once, under a heavy load, can cause a single tiny click
 - VA: RING with saw waves can click at the start of a note
 - Some knobs only take effect at the next note: a held note doesn't follow them. Among them: MODAL's exciter and body controls, and TAPE's START, END, XFADE and DRAG
 
