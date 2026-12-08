@@ -46,6 +46,7 @@ Short definitions of the words this manual and the screen use, each with a link 
 
 ## Glossary: terms N to R
 
+- **NIMBLE.** DRUM's light machines, BD, TOM, RIM, SD, HAT and CLAP, whose knobs follow a ringing hit. See [the NIMBLE machines](07-drum.md#drum-the-nimble-machines).
 - **NRPN.** A MIDI message that addresses a parameter by number. Every stored parameter of Chimera has a fixed NRPN address. See [NRPN addresses](14-midi.md#midi-nrpn-addresses).
 - **Node.** One stop on the chain map, such as FLT. A node can hold sub-pages. See [the D-pad](02-panel-and-navigation.md#panel-the-d-pad).
 - **ORBIT.** The ring sequencer: a chord ring and five step rings that play Parts or kit pads. See [ORBIT](12-orbit.md).
@@ -77,5 +78,6 @@ Short definitions of the words this manual and the screen use, each with a link 
 - **TAPE.** The sample engine, with its machines and 12-bit character. See [TAPE](06-tape.md).
 - **Toast.** A short message that appears over the screen and goes away by itself, such as SAVED. See [card messages](16-card-sounds-library.md#card-messages-and-what-to-do).
 - **VA.** The virtual analogue engine: two variable-wave oscillators combined by a MODE, with SUB and NOISE. See [VA](05-va.md).
+- **VARIETY.** How much each hit of a DRUM pad differs from the last; KIT VARIETY scales every pad's. See [VARIETY](07-drum.md#drum-variety).
 - **Voice.** One sounding note. Chimera shares a pool of voices among the six Parts. See [the voice pool](20-limits.md#limits-the-voice-pool).
 - **Voice chain.** The path a note takes: engine, filter, FX slot, AMP, stereo, sends. See [the voice chain](01-concepts.md#concepts-the-voice-chain).
