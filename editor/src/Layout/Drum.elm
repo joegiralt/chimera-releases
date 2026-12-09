@@ -44,7 +44,7 @@ wholeKit =
 
 
 {-| Six pads at a glance: level, pan, choke and retrig each, the first's
-kit band on top. The first six hold the kit's TONAL.
+kit band on top. The first six hold the kit's TONAL and KIT VARIETY.
 -}
 pads : ( Pad, List Pad ) -> Module
 pads ( first, rest ) =
@@ -66,7 +66,7 @@ pads ( first, rest ) =
         |> Shared.withScreen (strip (PadDrawn first PadKit))
         |> Shared.withGroups
             ((if first == Pad1 then
-                [ group "" [ menu (Addr.named Kit "TONAL") ] ]
+                [ group "" [ menu (Addr.named Kit "TONAL"), knob (Addr.named Kit "VARIETY") ] ]
 
               else
                 []
@@ -113,7 +113,7 @@ pad p =
     List.map this
         [ module_ Chip.Pad "PAD"
             |> Shared.withScreen (strip (on PadKit))
-            |> Shared.withGroups [ group "" [ heroFader (a Voice "LEVEL"), knob (a Voice "PAN") ], group "KEYS" [ auto (a Voice "CHOKE"), auto (a Voice "RETRIG") ] ]
+            |> Shared.withGroups [ group "" [ heroFader (a Voice "LEVEL"), knob (a Voice "PAN") ], group "KEYS" [ auto (a Voice "CHOKE"), auto (a Voice "RETRIG"), knob (a Voice "VARIETY") ] ]
         , module_ Chip.Pad "MACHINE"
             |> Shared.withHeader [ a Voice "MACHINE" ]
             |> Shared.withScreen (gauge (Scoped (PadScoped p PadMch)) CellA)
