@@ -3037,6 +3037,21 @@ Noise claps through a band-pass, then a tail. It has no PITCH: on TONAL it plays
 
 ### DRUM: NIMBLE BELL
 
+![MCH page, NIMBLE BELL, annotated](img/drum_mch_nimble-bell.png)
+
+1. **Header:** `PART 1 · 01 NIMBLE BELL`, page MCH.
+2. **Focused cell:** PITCH, 543 Hz.
+3. **Arc:** where the value sits in its range.
+4. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
+5. **Picture band:** a test wave.
+6. **PITCH.**
+7. **DECAY.**
+8. **STRIKE.**
+9. **TAIL.**
+10. **TONE.**
+11. **RES.**
+12. **Chain map:** MCH lit, MCH and MORE under it.
+
 A cowbell: two squares a fixed interval apart, summed into a band-pass, under a loud strike and a quieter tail. Shown as **BELL** on the MACHINE cell. Its defaults are the classic analogue cowbell, the squares at about 540 and 800 Hz; INIT's pad 11 plays it higher and shorter.
 
 | Cell | Range | Default | What it does |
