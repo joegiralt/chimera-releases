@@ -18,8 +18,9 @@ Each Sound has a **cost**, measured on the unit: more ALGO operators and links, 
 
 | Sound | Voices |
 |---|---|
-| Lightest (INIT MODAL, a TAPE source played plainly) | Nine to twelve |
-| Simple (INIT ALGO, INIT VA, a light ALGO patch) | About eight |
+| Lightest (INIT MODAL) | Twelve |
+| Simple (INIT ALGO, INIT VA, a light ALGO patch, a TAPE source in memory played plainly) | About eight |
+| A TAPE source streamed from the card | Seven on a loop, eight on a one-shot |
 | Rich (two morphing six-operator algorithms, a modelled filter, a fuzz) | About six |
 | The costliest ALGO Sound | Three or four |
 
@@ -105,7 +106,7 @@ SETTINGS › SYSTEM › DIAGNOSTICS › AUDIO LOAD (AUD LOAD).
 
 The numbers are read-only. If OVER or DROPS climb in normal playing, note what was playing and [report it](19-updating-and-recovery.md#recovery-reporting-a-bug).
 
-**Timing.** Notes land on block edges, every 1.33 ms. Many notes arriving at once, a big chord or a burst of drum hits, start over a few blocks as the CPU allows rather than overload one; the last starts at most about 5 ms late. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
+**Timing.** Notes land on block edges, every 1.33 ms. Many notes arriving at once, a big chord or a burst of drum hits, start over a few blocks as the CPU allows rather than overload one. A chord or a whole kit struck at once is spread over a few milliseconds and plays as one beat. A note waits at most four blocks (about 5 ms); then a synth note starts anyway, while a drum hit that still has no room is dropped and never plays, the newest first. A hit that chokes or takes a voice from a ringing hit starts when that hit has faded, a block or two later. So only a pile-up, two or more kits struck whole in the same instant, is heard as late or thinned: its last hits land up to about 8 ms late, and some don't sound. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
 
 ## Limits: the sound pool, the project's memory
 

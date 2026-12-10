@@ -154,9 +154,20 @@ A hit's amount is its pad's VARIETY times KIT VARIETY. At VARIETY 0 a pad plays 
 | NIMBLE RIM | CLICK, DRIVE, CLICK TONE |
 | NIMBLE SD | SNAPPY, TONE, BEND, LOW PASS |
 | NIMBLE CLAP | TONE, BURST |
+| NIMBLE BELL | TONE |
 
 NIMBLE TOM and PLAIN IMPULSE move nothing with the hit, only its level.
-- **Character:** every other knob draws on its own, PITCH included. PITCH never moves on a TONAL note.
+- **Character:** every other knob draws on its own, PITCH included. PITCH never moves on a TONAL note. At VARIETY 127 and KIT VARIETY 100%, PITCH moves at most this far either way (twice that at 200%), most hits much less:
+
+| Machine | PITCH, at most |
+|---|---|
+| TONE COWBELL, NIMBLE BELL | ±8 cents |
+| TONE CYMBAL, METAL JINGLE, PLAIN SINE, PLAIN IMPULSE | ±10 cents |
+| TONE KICK, TONE TOM, NIMBLE BD, NIMBLE TOM | ±15 cents |
+| TONE SNARE, METAL HAT, NIMBLE SD, NIMBLE HAT | ±20 cents |
+| NIMBLE RIM | ±25 cents |
+
+TONE CLAP, BODY SHAKER, PLAIN NOISE and NIMBLE CLAP never move in pitch.
 - **Never varied:** MACHINE, PAN, CHOKE, RETRIG, the pad's FLT, AMP, PENV, PLFO and ROUTE pages, and these knobs:
 
 | Machine | Never varied |
@@ -174,6 +185,7 @@ NIMBLE TOM and PLAIN IMPULSE move nothing with the hit, only its level.
 | NIMBLE TOM | CLICK TONE, CLICK DECAY |
 | NIMBLE RIM | SWEEP, SWEEP TIME, CLICK DECAY |
 | NIMBLE HAT | SPREAD, RES |
+| NIMBLE BELL | SPREAD |
 
 BODY SHAKER, PLAIN SINE, PLAIN NOISE and NIMBLE SD vary every knob.
 
@@ -202,18 +214,20 @@ Every pad on RETRIG CUT, LEVEL 127, PAN C:
 
 | Pad | MACHINE | CHOKE | Set from defaults |
 |---|---|---|---|
-| 01 | TONE KICK | OFF | |
-| 02 | TONE SNARE | OFF | |
-| 03 | PLAIN IMPULSE | A | a rimshot |
-| 04 | TONE CLAP | A | |
-| 05 | TONE TOM | OFF | PITCH 30, about 82 Hz |
-| 06 | TONE TOM | B | PITCH 50, 113 Hz |
-| 07 | TONE TOM | B | PITCH 70, about 157 Hz |
-| 08 | METAL HAT | C | DECAY 20 (39 ms): closed |
-| 09 | METAL HAT | C | DECAY 80 (about 0.3 s): open |
-| 10 | TONE CYMBAL | D | |
-| 11 | TONE COWBELL | D | |
-| 12 | BODY SHAKER | OFF | |
+| 01 | NIMBLE BD | OFF | |
+| 02 | NIMBLE SD | OFF | |
+| 03 | NIMBLE RIM | A | |
+| 04 | NIMBLE CLAP | A | |
+| 05 | NIMBLE TOM | OFF | PITCH 30, 86 Hz: low |
+| 06 | NIMBLE TOM | B | PITCH 50, 124 Hz: mid |
+| 07 | NIMBLE TOM | B | PITCH 70, 178 Hz: high |
+| 08 | NIMBLE HAT | C | DECAY 20 (38 ms): closed |
+| 09 | NIMBLE HAT | C | DECAY 80 (264 ms): open |
+| 10 | NIMBLE HAT | C | PITCH 40 (212 Hz), DECAY 105 (590 ms), TONE 80 (7.41 kHz): a cymbal |
+| 11 | NIMBLE BELL | OFF | PITCH 68 (567 Hz), DECAY 30 (120 ms): a cowbell |
+| 12 | NIMBLE HAT | OFF | DECAY 35 (62 ms), TONE 110 (12.1 kHz), SPREAD 100 (1.56x), NOISE 127 (50): a shaker |
+
+The TONE, METAL, BODY and PLAIN machines are all still there: turn a pad's MACHINE to any of them, or load a factory kit built on them.
 
 Every pad's sound starts as CLEAN LP4 at 20.0 kHz, Q 0; an open AMP (DECAY INF, 1-SHOT, VEL 127); no gate; PENV 0/0/64 at MED; PLFO SINE, SPEED 6, DEPTH 127; no routes.
 
@@ -261,7 +275,7 @@ The knobs, LEVEL, PAN and VEL are read at the strike; the filter, envelopes, LFO
 
 ## DRUM: every machine
 
-Eighteen machines in five families, and NONE. The letter is the badge on the pad's icon.
+Nineteen machines in five families, and NONE. The letter is the badge on the pad's icon.
 
 | Family | Machines | How it sounds |
 |---|---|---|
@@ -277,8 +291,9 @@ Eighteen machines in five families, and NONE. The letter is the badge on the pad
 | **NIMBLE** (N) | NIMBLE SD | Two heads under filtered noise |
 | **NIMBLE** (N) | NIMBLE HAT | Six squares through a band-pass, closed or open by DECAY |
 | **NIMBLE** (N) | NIMBLE CLAP | Noise claps through a band-pass, then a tail |
+| **NIMBLE** (N) | NIMBLE BELL | Two squares through a band-pass, a strike then a tail |
 
-MACHINE turns through them in this order, with NONE between PLAIN IMPULSE and NIMBLE BD.
+MACHINE turns through them in this order, with NONE between PLAIN IMPULSE and NIMBLE BD. The MACHINE cell shows the short name (NIMBLE BELL as BELL); the focus band and the header spell it out.
 
 Knobs are listed in cell order: six on MCH, then MORE's. Each MCH image's hint reads `MIX + -/+ PAD`, `SEQ+TURN FINE`.
 
@@ -649,13 +664,13 @@ NONE plays nothing: a note books no voice and chokes nothing, though with PAD FO
 
 ## DRUM: the NIMBLE machines
 
-The NIMBLE line is six light machines: **NIMBLE BD**, **NIMBLE TOM**, **NIMBLE RIM**, **NIMBLE SD**, **NIMBLE HAT** and **NIMBLE CLAP**, family letter **N**. Each costs about half of the lightest machine above it, so a NIMBLE kit leaves more room for hits and for other Parts ([voice cost](#drum-voice-cost-per-machine)).
+The NIMBLE line is seven light machines: **NIMBLE BD**, **NIMBLE TOM**, **NIMBLE RIM**, **NIMBLE SD**, **NIMBLE HAT**, **NIMBLE CLAP** and **NIMBLE BELL**, family letter **N**. Each costs about half of the lightest machine above it, so a NIMBLE kit leaves more room for hits and for other Parts ([voice cost](#drum-voice-cost-per-machine)).
 
 Every NIMBLE knob also follows a ringing hit: turn DECAY on an open hat and the ring it is playing changes. A turned knob glides to its new value, a quarter to a third of a second for a full turn, and never steps. On NIMBLE CLAP, CLAPS and SPREAD change the claps still to come. Envelopes, LFOs and routes don't reach machine knobs; the pad's own pages work as on every machine.
 
 **Why:** the light machines let a whole kit play beside chords; live knobs let you play the drum while it sounds, as on an analogue drum machine.
 
-> **Design note:** the NIMBLE machines were built clean-room from published research, prototyped on a computer, heard, and then ported so the instrument nulls against the prototype. The bass drum is a pulsed, damped resonator after Werner, Abel and Smith (DAFx 2014) on Gordon and Smith's coupled-form oscillator (ICMC 1985). The hat tunes six squares to the 808-style ratios (Werner, Abel and Smith, ICMC–SMC 2014) into a zero-delay band-pass after Zavalishin (2012) and Simper (2013). The snare and clap follow the structure of that drum machine's published service notes. The noise is Marsaglia's xorshift (2003). No code or tables come from any other firmware.
+> **Design note:** the NIMBLE machines were built clean-room from published research, prototyped on a computer, heard, and then ported so the instrument nulls against the prototype. The bass drum is a pulsed, damped resonator after Werner, Abel and Smith (DAFx 2014) on Gordon and Smith's coupled-form oscillator (ICMC 1985). The hat tunes six squares to the 808-style ratios (Werner, Abel and Smith, ICMC–SMC 2014) into a zero-delay band-pass after Zavalishin (2012) and Simper (2013). The snare and clap follow the structure of that drum machine's published service notes. The bell is two squares at the classic analogue cowbell's 540 and 800 Hz into the hat's band-pass, under a strike and a tail, after Werner, Abel and Smith (AES 2014). The noise is Marsaglia's xorshift (2003). No code or tables come from any other firmware.
 
 ### DRUM: NIMBLE BD
 
@@ -840,6 +855,22 @@ Noise claps through a band-pass, then a tail. It has no PITCH: on TONAL it plays
 | **TAIL** | 0–100 | 55 | Tail level |
 | **Q** | 0.50x–10.00x | 1.55x | Band-pass resonance |
 | **BURST** (MORE) | 1–20 ms | 4 ms | Each clap's fall |
+
+### DRUM: NIMBLE BELL
+
+A cowbell: two squares a fixed interval apart, summed into a band-pass, under a loud strike and a quieter tail. Shown as **BELL** on the MACHINE cell. Its defaults are the classic analogue cowbell, the squares at about 540 and 800 Hz; INIT's pad 11 plays it higher and shorter.
+
+| Cell | Range | Default | What it does |
+|---|---|---|---|
+| **PITCH** | 270 Hz–1.08 kHz | 543 Hz | Tunes the lower square; the upper follows at SPREAD's interval |
+| **DECAY** | 50 ms–2.00 s | 405 ms | The tail's ring |
+| **STRIKE** | 2–200 ms | 30 ms | The loud first stage: short is a clank, long a clang |
+| **TAIL** | 0–100 | 30 | The tail's level under the strike: 0 is all strike |
+| **TONE** | 500 Hz–10.0 kHz | 2.67 kHz | Band-pass centre: dark to tinny |
+| **RES** | 0.50x–8.00x | 1.01x | Band-pass resonance: higher rings narrower and more hollow |
+| **SPREAD** (MORE) | 0.00x–1.98x | 1.00x | The upper square's interval; 1.00x is the classic 540:800, lower or higher detunes it into other metals |
+
+VARIETY moves PITCH up to ±8 cents and never SPREAD; RANDOMIZE never moves PITCH or SPREAD.
 
 ## DRUM: the FLT page (the pad's filter)
 
@@ -1099,7 +1130,7 @@ A hit costs its own machine plus the pad chain: the costliest filter any pad of 
 
 | Cost | Machines |
 |---|---|
-| Cheapest (about half the lightest) | NIMBLE BD, NIMBLE TOM, NIMBLE RIM, NIMBLE SD, NIMBLE HAT, NIMBLE CLAP |
+| Cheapest (about half the lightest) | NIMBLE BD, NIMBLE TOM, NIMBLE RIM, NIMBLE SD, NIMBLE HAT, NIMBLE CLAP, NIMBLE BELL |
 | Lightest | TONE CLAP, PLAIN SINE, PLAIN NOISE, PLAIN IMPULSE |
 | Light | TONE TOM, TONE COWBELL, BODY SHAKER |
 | Medium | TONE KICK, TONE SNARE |
@@ -1108,7 +1139,7 @@ A hit costs its own machine plus the pad chain: the costliest filter any pad of 
 
 TONE COWBELL with BUMP (about 3× for its few-ms sweep) and PLAIN IMPULSE with SWEEP, or high PITCH with WIDTH near the top, are billed at that worst case.
 
-Many pads struck at once start over a few blocks, as the CPU allows, rather than overload it: the last starts at most about 5 ms late. A hit that chokes or cuts a ringing hit of its own Part may wait a block or two for that hit to fade.
+Many pads struck at once start over a few blocks, as the CPU allows, rather than overload it: a whole kit struck at once still plays as one beat. A hit that chokes or cuts a ringing hit of its own Part starts when that hit has faded, a block or two later. A hit waits at most four blocks (about 5 ms) for room; one that still doesn't fit is dropped, the newest first. So in a pile-up, two or more kits struck whole in the same instant, the last hits land up to about 8 ms late and some don't sound ([timing](20-limits.md)).
 
 More hits: set unused pads to **NONE**, use NIMBLE machines, keep costly filters (LADDER, 2040, moving routes) where needed, choke the metals, give the Part a RESERVE on MIXER › PRT › VOICES. See [Limits](20-limits.md).
 
@@ -1123,4 +1154,4 @@ From INIT DRUM:
 - **Distant clap:** TONE CLAP, CLAPS and SPREAD up, TAIL up, ROOM TONE down; some REVERB.
 - **Trashy kit:** FX FUZZ, FX PLACE POST.
 - **Falling tom:** TONE TOM, SWEEP high, SWEEP TIME long, LADDER LP4 with MOD ENV → CUTOFF.
-- **Choking hats:** both METAL HAT pads in one CHOKE group, the closed one short.
+- **Metal hats:** pads 08 and 09 on METAL HAT, the closed one short; they keep their CHOKE C, so the closed hat cuts the open one.

@@ -202,14 +202,14 @@ On DRUM the amounts roll pads, never the Part's Sound. **TARGET** picks which: P
 
 | Amount | What it rolls on a pad |
 |---|---|
-| **OSC** | The machine's structure knobs: SWEEP, SPREAD, SHAKE, JINGLES, GRAINS, RING, SHIMMER, TOP, HEAD, START, HARMONICS, BALANCE, BEND, RES, Q |
-| **ENV** | The machine's times (DECAY, SWEEP TIME, SNAP DECAY, GRAIN LENGTH, CLICK DECAY, BURST) and a shaped AMP's attack, hold and decay |
-| **TONE** | TONE, CLICK, CLICK TONE, SNAP, SNAPPY, NOISE, DRIVE, DAMP, HARDNESS, ROOM TONE, NIMBLE SD's LOW PASS, and the pad filter's CUTOFF (down from open: half an octave, one, two) and RESO |
+| **OSC** | The machine's structure knobs: SWEEP, SPREAD, SHAKE, JINGLES, GRAINS, RING, SHIMMER, TOP, HEAD, START, HARMONICS, BALANCE, BEND, RES, Q (not NIMBLE BELL's SPREAD or RES) |
+| **ENV** | The machine's times (DECAY, SWEEP TIME, SNAP DECAY, GRAIN LENGTH, CLICK DECAY, BURST, STRIKE) and a shaped AMP's attack, hold and decay |
+| **TONE** | TONE, CLICK, CLICK TONE, SNAP, SNAPPY, NOISE, DRIVE, DAMP, HARDNESS, ROOM TONE, NIMBLE SD's LOW PASS, NIMBLE BELL's RES, and the pad filter's CUTOFF (down from open: half an octave, one, two) and RESO |
 | **MOD** | The pad's mod envelope, its LFO's speed and depth, and its routes' amounts. A CUTOFF route only opens; a VOLUME route never ducks past half |
 
-Each window is centred on the machine's default for that knob, not the pad's current setting, and widens with the amount's position: the first value after OFF (OSC PURE, ENV PLUCK, TONE SOFT, MOD SUBTLE) ±16 steps, the second (RICH, PAD, BRIGHT, MOVING) ±40, the third (WILD, ANY, WILD, WILD) ±64. NOISE and HIGH PASS on METAL HAT and NIMBLE HAT, and BODY SHAKER's HARDNESS, roll with TONE but always in the first window: further out they drown or silence the pad. A pad rolls the same alone or with its kit, at the same seed.
+Each window is centred on the machine's default for that knob, not the pad's current setting, and widens with the amount's position: the first value after OFF (OSC PURE, ENV PLUCK, TONE SOFT, MOD SUBTLE) ±16 steps, the second (RICH, PAD, BRIGHT, MOVING) ±40, the third (WILD, ANY, WILD, WILD) ±64. NOISE and HIGH PASS on METAL HAT and NIMBLE HAT, BODY SHAKER's HARDNESS and NIMBLE BELL's TAIL roll with TONE but always in the first window: further out they drown or silence the pad. A pad rolls the same alone or with its kit, at the same seed.
 
-A roll never touches a pad's MACHINE, its tuning (PITCH, INTERVAL, TOP TUNE), LEVEL, PAN, CHOKE, RETRIG, VARIETY or AMP MODE and VEL, the kit's TONAL and KIT VARIETY, CLAPS, the claps' TAIL, TONE SNARE's BUMP, TONE TOM's DRIVE TYPE, METAL HAT's LOW PASS, or a cell that would make a hit cost more (TONE COWBELL's BUMP, PLAIN IMPULSE's SWEEP, SWEEP TIME and WIDTH).
+A roll never touches a pad's MACHINE, its tuning (PITCH, INTERVAL, TOP TUNE, NIMBLE BELL's SPREAD), LEVEL, PAN, CHOKE, RETRIG, VARIETY or AMP MODE and VEL, the kit's TONAL and KIT VARIETY, CLAPS, the claps' TAIL, TONE SNARE's BUMP, TONE TOM's DRIVE TYPE, METAL HAT's LOW PASS, or a cell that would make a hit cost more (TONE COWBELL's BUMP, PLAIN IMPULSE's SWEEP, SWEEP TIME and WIDTH).
 
 Every roll starts from the kit as it was when the rolls began. All four amounts back at OFF bring back the selected pad as it was (with KIT, the whole kit), and SEED browses rolls of the same kit. An edit to the kit starts again from the kit as it then is.
 

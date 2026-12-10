@@ -47,10 +47,10 @@ Voices one Part gets on its own on the rev V chip, beside the TAPE delay and the
 | MODAL STRING | NYLON | 10 |
 | MODAL BOWED | CELLO SWELL | 8 |
 | MODAL BANK | GAMELAN | 3 |
-| TAPE one-shot or loop | INIT TAPE with a source | 9 |
+| TAPE one-shot or loop | INIT TAPE with a source | 8 |
 | TAPE STRETCH GRAIN | INIT TAPE on STRETCH, GRAIN | 5 |
 
-Each Sound's cost is the worst the unit has measured for it, so a Sound never asks for more than the processor can give. Because of that, some heavier Sounds play one voice fewer: on their own with the QUAD reverb, DEAD RADIO plays 7, BIT SHRED 6, SERVO 5, and YELLING LEAD 4. A TAPE Part streaming from the card plays at most 8 notes.
+Each Sound's cost is the worst the unit has measured for it, so a Sound never asks for more than the processor can give. Because of that, some heavier Sounds play one voice fewer: on their own with the QUAD reverb, DEAD RADIO plays 7, BIT SHRED 6, SERVO 5, and YELLING LEAD 4. A TAPE source streamed from the card plays 7 notes on a loop, 8 on a one-shot.
 
 The delay's GRAIN type and the ROOM, HALL and BLOOM reverbs cost about a voice whenever they are selected, sends or not: with one of them on, many Sounds play one voice fewer.
 
