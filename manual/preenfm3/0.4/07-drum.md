@@ -11,7 +11,7 @@ Load **INIT DRUM** from the Sound browser (**EDIT + B*n***, the INIT rows at the
 
 A note strikes a pad; the hit takes a copy of the pad at that moment and plays it through the Part's chain.
 
-At the same velocity INIT DRUM's kick peaks 5 to 7 dB over one INIT ALGO middle C, with about the same body (within 3 dB). Against one INIT VA middle C it peaks 2 to 3 dB under, and its body sits 4 to 5 dB lower. The factory kits are trimmed to match ([the factory kits](#drum-the-factory-kits)).
+At the same velocity INIT DRUM's kick peaks 5 to 7 dB over one INIT ALGO middle C, with about the same body (within 3 dB). Against one INIT VA middle C it peaks 2 to 3 dB under, and its body sits 4 to 5 dB lower. The [factory kits](#drum-the-factory-kits) are trimmed so each kit's groove touches the output limiter by at most 1 dB, not to INIT's level: struck alone at the same velocity, their loudest pads peak 0 to 5 dB under INIT DRUM's.
 
 **Why:** a full Sound per pad would take more memory than six Parts have. A compact pad, as on an Analog Rytm, gives each drum what makes it a different drum, while the costly parts of the chain (FX slot, matrix) stay one per Part.
 
