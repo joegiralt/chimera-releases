@@ -59,3 +59,4 @@ Both are Elm 0.19.1, in `editor/` and `site/`, with small JavaScript files for w
 - The guides are the root Markdown files that `site/src/GuideId.elm` lists, and the site renders them. A new one needs its place there.
 - Labels are written as the screen shows them, and the text describes the current release. What changed goes in the release notes.
 - Pictures are in `manual/preenfm3/0.4/img/` and `docs/img/`.
+- At a release, add the outgoing version's manual to `site/src/PreviousManuals.elm`, one line, so a unit still on it can read its own.
