@@ -214,6 +214,7 @@ main.install .doc { grid-area: doc; }
 
 .source { margin-top: 3rem; }
 .source a { font-size: 0.75rem; letter-spacing: 0.12em; font-weight: 600; color: var(--mid); }
+.source + .source { margin-top: 1rem; }
 
 /* --- Rendered Markdown ------------------------------------------------- */
 
