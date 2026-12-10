@@ -441,7 +441,7 @@ memory source =
             "FITS IN MEMORY: " ++ kib source.cost ++ " of the " ++ kib source.free ++ " a project of NEW leaves · " ++ kib (source.free - source.cost) ++ " left"
 
         Streams ->
-            "STREAMS FROM THE CARD: " ++ kib source.cost ++ ", past the " ++ kib source.free ++ " a project of NEW leaves in memory. PLAY, TRON and REEL stream it; KIT, SCRUB, STRETCH and WAVE need it in memory."
+            "STREAMS FROM THE CARD: " ++ kib source.cost ++ ", past the " ++ kib source.free ++ " a project of NEW leaves in memory. WALK streams it forward, LOOP and TRON too; PING, REVERSE, SCRUB, STRETCH and WAVE need it in memory."
 
         WontLoad why ->
             "WON'T LOAD: " ++ kib source.cost ++ ", past the " ++ kib source.free ++ " a project of NEW leaves in memory, " ++ loadRefusalText why

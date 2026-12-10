@@ -408,11 +408,11 @@ suite =
                         |> placed
                         |> List.filter (\a -> not (String.startsWith "PAD3." a || String.startsWith "PAD3_" a))
                         |> Expect.equal []
-            , test "the_kit_view_holds_every_pads_level_and_the_kits_tonal" <|
+            , test "the_kit_view_holds_every_pads_level_and_the_kits_tonal_and_variety" <|
                 \_ ->
                     (EnginePage.layout Drum Kit).shown
                         |> placed
-                        |> (\xs -> List.all (\a -> List.member a xs) ("KIT.TONAL" :: List.map (\p -> "PAD" ++ String.fromInt (Pad.number p) ++ ".LEVEL") Pad.all))
+                        |> (\keys -> List.all (\key -> List.member key keys) ("KIT.TONAL" :: "KIT.VARIETY" :: List.map (\pad -> "PAD" ++ String.fromInt (Pad.number pad) ++ ".LEVEL") Pad.all))
                         |> Expect.equal True
             , test "a_pads_routes_are_its_bay" <|
                 \_ ->
@@ -422,6 +422,16 @@ suite =
                         |> List.map Addr.key
                         |> List.sort
                         |> Expect.equal (List.sort (List.concatMap (\k -> List.map (\f -> "PAD7_RT" ++ String.fromInt k ++ "." ++ f) [ "SOURCE", "DEST", "AMOUNT" ]) (List.range 1 4)))
+            , test "a_pads_keys_hold_its_variety" <|
+                \_ ->
+                    shownIn Drum (PadTab Pad.Pad5) [] "PAD"
+                        |> List.filter (\( key, _ ) -> key == "PAD5.VARIETY")
+                        |> Expect.equal [ ( "PAD5.VARIETY", "VARIETY" ) ]
+            , test "a_nimble_machine_names_its_knobs_and_leaves_out_the_ones_it_has_not" <|
+                \_ ->
+                    shownIn Drum (PadTab Pad.Pad3) [ ( "PAD3_MCH", "NIMBLE-CLAP" ) ] "MACHINE"
+                        |> List.map Tuple.second
+                        |> Expect.equal [ "TONE", "DECAY", "CLAPS", "SPREAD", "TAIL", "Q", "BURST" ]
             , test "the_machine_names_its_knobs" <|
                 \_ ->
                     shownIn Drum (PadTab Pad.Pad3) [ ( "PAD3_MCH", "TONE-SNARE" ) ] "MACHINE"
