@@ -47,6 +47,23 @@ A change in the editor on the page the unit shows moves the unit's focus to that
 
 The **TAPE · IMPORT** tab in the top bar opens **TAPE IMPORT**. It turns a WAV into a TAPE source in the browser, with the firmware's own converter, and copies it onto the unit's card over USB, into `/CHIMERA/TAPES`. Making the source needs no unit; sending it does.
 
+![TAPE IMPORT with a source made, annotated](img/editor_tape_import.png)
+
+1. **Header:** TAPE IMPORT and where it is: here READY TO SEND.
+2. **The link:** `UNIT · TAPE IMPORT` while the page holds it.
+3. **FILE and TAKE:** the WAV, its rate and length.
+4. **KIND:** SAMPLE or WAVETABLE, the one in use lit.
+5. **RATE:** the source's rate, the one in use lit.
+6. How long a source can be at that rate.
+7. **START (S)** and **END (S)**: the part of the WAV kept.
+8. **NAME:** the name SOURCE shows.
+9. The source made: NAME, FILE (its place on the card), SIZE, SOURCE and ROOT.
+10. **MEMORY:** whether it fits in a project's memory, and what is left.
+11. **PLAY:** audition the source.
+12. **SEND TO THE UNIT:** copy it onto the card.
+13. **CHOOSE ANOTHER WAV.**
+14. **CLOSE:** back to the editor; it follows the unit again.
+
 1. Drop a WAV on the page, or **CHOOSE A WAV**: 16- or 24-bit, mono or stereo (folded to mono), at any common rate.
 2. Set it up:
 
