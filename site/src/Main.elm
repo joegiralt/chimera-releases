@@ -29,6 +29,7 @@ import Markdown.Block exposing (Block)
 import Menu
 import Meta
 import NotFound
+import PreviousManuals
 import Release exposing (Asset, Release, Stage(..))
 import Remote exposing (Remote(..))
 import Route exposing (Base, Route(..))
@@ -405,6 +406,7 @@ page model =
                     Nothing ->
                         []
                 )
+            , PreviousManuals.view
             ]
 
         Chapter c ->
