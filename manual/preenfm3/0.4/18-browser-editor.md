@@ -52,8 +52,8 @@ The **TAPE · IMPORT** tab in the top bar opens **TAPE IMPORT**. It turns a WAV 
 1. **Header:** TAPE IMPORT and where it is: here READY TO SEND.
 2. **The link:** `UNIT · TAPE IMPORT` while the page holds it.
 3. **FILE and TAKE:** the WAV, its rate and length.
-4. **KIND:** SAMPLE or WAVETABLE, the one in use lit.
-5. **RATE:** the source's rate, the one in use lit.
+4. **KIND:** SAMPLE or WAVETABLE, a row of words; the one in use filled.
+5. **RATE:** the source's rate, 48 to 8 kHz in a row; the one in use filled.
 6. How long a source can be at that rate.
 7. **START (S)** and **END (S)**: the part of the WAV kept.
 8. **NAME:** the name SOURCE shows.
