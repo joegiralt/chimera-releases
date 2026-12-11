@@ -103,7 +103,7 @@ Any encoder but B moves the bar; **SEQ** goes back. **EDIT** loads (asking if th
 
 ## Sounds: INIT, the clean start for each engine
 
-The INIT rows above slot 01 are plain, working Sounds, one per engine, at factory level. Loading one is how you change a Part's engine from scratch. INIT TAPE has no source and is silent until you pick one on SRC ([TAPE](06-tape.md)). SETTINGS › PART › **CLEAR** resets a Part to its own engine's INIT. INIT rows cost nothing.
+The INIT rows above slot 01 are plain, working Sounds, one per engine, at factory level. Loading one is how you change a Part's engine from scratch. INIT TAPE has no source and is silent until you pick one on SRC ([TAPE](06-tape.md)); a key played meanwhile shows `NO SOURCE: PICK ONE, MIX + PLUS LOADS IT`. SETTINGS › PART › **CLEAR** resets a Part to its own engine's INIT. INIT rows cost nothing.
 
 ## Sounds: the PROJECT tab and the pool
 
@@ -164,13 +164,14 @@ Every library Sound carries the firmware version and build that saved it, on the
 
 ## Sounds: the FACTORY tab
 
-The FACTORY tab lists the read-only factory Sounds: 128 across ALGO, MODAL, VA and TAPE, in three pages (**NEXT ›**, **‹ PREVIOUS**).
+The FACTORY tab lists the read-only factory Sounds: 140 across ALGO, MODAL, VA, TAPE and DRUM, in three pages (**NEXT ›**, **‹ PREVIOUS**).
 
 ![The FACTORY tab, a Sound described](img/factory_described.png)
 
 - The second hint line is the Sound's description (`A PAD SOFT, BRASS PLAYED HARD`), the third the set and build (`FACTORY · 0.1.0 1A2B3C4D`).
 - **EDIT** loads it, copied into the pool. **MIX + EDIT** does nothing: save your edit to the LIBRARY or the project instead.
 - Factory TAPE Sounds play the factory sources in `/CHIMERA/TAPES/`.
+- Factory DRUM Sounds bring their kits ([the factory kits](07-drum.md#drum-the-factory-kits)).
 
 ![A factory TAPE Sound](img/factory_tape_row.png)
 

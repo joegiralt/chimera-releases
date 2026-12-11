@@ -441,16 +441,16 @@ EDIT + B*n*, or EDIT from the mixer. It opens on the PROJECT tab, on the row of 
 
 ![The Sound browser, annotated](docs/img/sound-browser.png)
 
-1. **Tabs.** PROJECT lists the project's own Sounds; LIBRARY lists Sounds saved on the card; FACTORY lists the factory Sounds from the card. A long list comes in pages of 48: `NEXT ›` at the bottom turns to the next page, `‹ PREVIOUS` at the top goes back (LIBRARY says `OLDER ›` and `‹ NEWER`). The 128 factory Sounds fill three pages.
-2. `B ◂▸`: turn **encoder 2** to switch tab.
-3. The Part you are loading into.
-4. **INIT rows:** a clean Sound per engine (ALGO, MODAL, VA, TAPE), above the project's Sounds.
-5. DRUM reads COMING SOON and doesn't load yet.
-6. The slot number. Turn **encoder 1** to move.
+1. **Tabs.** PROJECT lists the project's own Sounds; LIBRARY lists Sounds saved on the card; FACTORY lists the factory Sounds from the card. A long list comes in pages of 48: `NEXT ›` at the bottom turns to the next page, `‹ PREVIOUS` at the top goes back (LIBRARY says `OLDER ›` and `‹ NEWER`). The 140 factory Sounds fill three pages. `B ◂▸` by the hints: turn **encoder 2** to switch tab.
+2. The Part you are loading into.
+3. **INIT rows:** a clean Sound per engine (ALGO, MODAL, VA, TAPE, DRUM), above the project's Sounds.
+4. The row's engine.
+5. The slot number. Turn **encoder 1** to move.
+6. What the Sound costs in the project's Sound memory.
 7. The selected row.
-8. What the Sound costs in the project's Sound memory.
-9. Its engine.
-10. **Hints:** EDIT loads, MIX + EDIT saves the Part's Sound, MIX + MINUS clears the slot, each with the memory it takes or frees.
+8. **EDIT** loads.
+9. **MIX + EDIT** saves the Part's Sound here, with the memory it takes.
+10. **MIX + MINUS** clears the slot, with the memory it frees.
 11. How full the project's Sound memory is.
 
 ## 15. SETTINGS
@@ -516,10 +516,11 @@ SETTINGS › PART › RANDOMIZE rolls a new Sound on the Part you are on. Each r
 
 1. **Breadcrumb:** the Part being rolled.
 2. **The focused cell's value.**
-3. **The hint:** `TURN ROLLS THE SOUND`. Every cell on this page rolls when you turn it.
+3. **The hint:** `TURN ROLLS THE SOUND`. Every cell but TARGET rolls when you turn it.
 4. **The amounts:** OSC (the oscillators or operators), ENV (the envelopes), TONE (brightness and depth) and MOD (movement). `OFF` leaves that part of the Sound as it is.
 5. **SEED**, 0 to 255. Each detent rolls a new Sound. Turn back to a seed and its Sound comes back.
-6. **The project reads `* MODIFIED`.** The Part's row in SETTINGS › PART reads `* EDITED`.
+6. **TARGET**, PAD or KIT: on a DRUM Part, whether a roll changes the selected pad or every pad. Dimmed on other engines.
+7. **The project reads `* MODIFIED`.** The Part's row in SETTINGS › PART reads `* EDITED`.
 
 | Cell | Values | What it rolls |
 |---|---|---|
@@ -527,6 +528,7 @@ SETTINGS › PART › RANDOMIZE rolls a new Sound on the Part you are on. Each r
 | ENV | `OFF` `PLUCK` `PAD` `ANY` | The amp envelope's family: `PLUCK` strikes and decays, `PAD` swells and holds, `ANY` can be either or between. ALGO: every operator's envelope. VA and TAPE: ENV 1. MODAL: DAMP, how long it rings |
 | TONE | `OFF` `SOFT` `BRIGHT` `WILD` | The filter's cutoff and resonance (its TYPE and MODE stay). ALGO: the modulators' depth, FEEDBACK and VEL. MODAL: BRIGHT, BODY, COLOR and BURST |
 | MOD | `OFF` `SUBTLE` `MOVING` `WILD` | LFO 2 and LFO 3's rate and shape, ENV 2, and how far ENV 2 and LFO 2 move the cutoff and LFO 3 the resonance. MODAL: the ensemble too |
+| TARGET | `PAD` `KIT` | DRUM only: on DRUM the amounts roll pads, never the Sound. See [SETTINGS](manual/preenfm3/0.4/13-settings.md#part-randomize-on-a-drum-part) |
 
 Each amount draws on its own, so changing one leaves what the others rolled. A roll never touches the Part's LEVEL, PITCH or sends, LFO 1 (the mod wheel's vibrato), or a TAPE Sound's source, MODEL and place.
 

@@ -76,7 +76,7 @@ Chimera keeps the PreenFM3's USB identity, SD card and bootloader. It reads and 
 
 A **Part** is one instrument inside Chimera. There are six, one for each button **B1** to **B6**. Press **B*n*** for Part *n*'s sound pages; press it again for its mixer.
 
-Each Part has its own Sound (and so its own engine), its own MIDI channel (Part *n* listens on channel *n* out of the box; set it with **CH** on the Part's mixer page or in SETTINGS › MIDI CONFIG › CHANNELS, see [MIDI](#midi-channels-maps-and-controllers)), and its own mix: **LEVEL**, **PAN**, **MODE** (MONO or POLY), **OUT** (P1, P2 or P3), **BEND**, **VOICES**, **RESERVE** and its EQ (**TILT**, **LO CUT**, **ROLE**). The mix lives in the [MIXER](#the-mixer-and-the-master-effects), not in the Sound. All six Parts share one pool of eight voices ([Limits](#limits-the-voice-pool)).
+Each Part has its own Sound (and so its own engine), its own MIDI channel (Part *n* listens on channel *n* out of the box; set it with **CH** on the Part's mixer page or in SETTINGS › MIDI CONFIG › CHANNELS, see [MIDI](#midi-channels-maps-and-controllers)), and its own mix: **LEVEL**, **PAN**, **MODE** (MONO or POLY), **OUT** (P1, P2 or P3), **BEND**, **VOICES**, **RESERVE** and its EQ (**TILT**, **LO CUT**, **ROLE**). The mix lives in the [MIXER](#the-mixer-and-the-master-effects), not in the Sound. All six Parts share one pool of twelve voices ([Limits](#limits-the-voice-pool)).
 
 Two Parts on the same MIDI channel both play: that is how you layer Sounds.
 
@@ -254,7 +254,7 @@ The strip under the header reads the cell you last touched, with no timer, until
 
 - **the label and value**, large, with its unit;
 - **a glyph**: an arc for most knobs (from 12 o'clock when bipolar), a crossfader for blends (MORPH, BLEND), a level bar, a scope for waves, a spirit level for STABILITY, a loop for FEEDBACK; word choices (MODEL, MODE, STEAL) show as words;
-- **a note** where it helps: a route's source (`FREQ MOD LFO1`), an operator's ratio, the reserves booked (`RESERVES 3/8`);
+- **a note** where it helps: a route's source (`FREQ MOD LFO1`), an operator's ratio, the reserves booked (`RESERVES 3/12`);
 - **the reason** a cell is dimmed or a choice refused, in place of the hint (`GRAIN TYPE ONLY`, `OVER BUDGET`, `REVERSE NEEDS RAM`);
 - **the hint line** ([Hints](#panel-hints-in-the-focus-band)).
 
@@ -1166,16 +1166,16 @@ The voice pages work as on every engine (see [the voice chain](#voice-chain-diff
 
 ## ALGO: voices and what a patch costs
 
-The six Parts share 8 voices. An ALGO note is billed for what its Sound uses: operators with LEVEL above 0 or a route into LEVEL, each link (both algorithms' with MORPH), feedback, and formants (much more, more again when modulated). One Part alone, beside the TAPE delay and QUAD reverb:
+The six Parts share 12 voices. An ALGO note is billed for what its Sound uses: operators with LEVEL above 0 or a route into LEVEL, each link (both algorithms' with MORPH), feedback, and formants (much more, more again when modulated). One Part alone, beside the TAPE delay and QUAD reverb:
 
 | Sound type | Example | Voices |
 |---|---|---|
 | One or two operators | DRIFT ORGAN | 8 |
-| Typical | AIR RAID | 7 |
+| Typical | AIR RAID | 6 |
 | Heaviest | SOFT HORNS | 3 |
 | With formants | NULL CHOIR | 4 |
 
-**Why:** a flat worst-case bill would give a one-operator organ the voices of a six-operator morphing pad. INIT uses four operators so it plays all eight. See [limits](#limits-voices-cpu-and-memory).
+**Why:** a flat worst-case bill would give a one-operator organ the voices of a six-operator morphing pad. INIT uses four operators so it plays eight. See [limits](#limits-voices-cpu-and-memory).
 
 ## ALGO: starting points
 
@@ -1715,9 +1715,9 @@ A VA note's cost depends mostly on the filter and the FX slot. One Part alone, b
 
 | Sound type | Example | Voices |
 |---|---|---|
-| VA on the 2040 | SOLO PORTA | 7 |
-| VA with FUZZ | INIT VA, FX FUZZ | 6 |
-| VA on the LADDER with FOLD | GROWL BASS | 5 |
+| VA on the 2040 | INIT VA | 8 |
+| VA on the 2040, with glide | SOLO PORTA | 7 |
+| VA on the LADDER with FOLD | GROWL BASS | 6 |
 
 See [limits](#limits-voices-cpu-and-memory).
 
@@ -1757,7 +1757,7 @@ A TAPE Part's chain is **SRC · DECK · FLT · AMP · MOD**.
 | SCRUB | Moves through the source by hand, like a reel under your finger. Keys can place the finger. |
 | WAVE | Plays a wavetable source of single-cycle frames. |
 
-INIT TAPE has no source and is silent until you pick one. The factory TAPE Sounds bring their sources once the factory set is on the card.
+INIT TAPE has no source and is silent until you pick one; a key played meanwhile shows `NO SOURCE: PICK ONE, MIX + PLUS LOADS IT` (or, on a card source not yet loaded, `NOT LOADED · MIX + PLUS LOADS IT`). The factory TAPE Sounds bring their sources once the factory set is on the card.
 
 Each machine draws its picture in the focus band (a runner, an accordion, a sponge on the tape, film through a gate); DECK's knobs move it.
 
@@ -1795,7 +1795,7 @@ START and END read `137 MS` or `1.500 S`. A slow turn moves 1 ms a detent, a fas
 
 ### TAPE: picking a card source
 
-Turn **SOURCE** past the project's sources, over a divider, to the card's.
+Turn **SOURCE** past the project's sources, over a divider, to the card's. SOURCE stops only on sources the Part's machine can play: on WAVE, only wavetables; a file too big for a machine that needs it in memory is passed over. One that won't fit only for want of free memory still stops, with `WON'T FIT`.
 
 ![SOURCE on a card source, annotated](img/tape-src-card.png)
 
@@ -1822,7 +1822,7 @@ While it loads the screen shows BUSY; **MENU** cancels.
 | Streams full | FULL | STREAMS FULL | More than eight streamed sources at once. |
 | Fragmented | FRAG | FRAGMENTED · SILENT | File in too many pieces to stream. |
 | Bad file | BAD FILE | BAD FILE · DROPS OUT | Part of a streamed file is unreadable; only notes reading it drop out. |
-| Not a wavetable | NO WAVE | NEEDS A WAVE TABLE | WAVE needs a wavetable; SOURCE's band says `TURN SOURCE TO A WAVE TABLE`. |
+| Not a wavetable | NO WAVE | NEEDS A WAVE TABLE | The machine was turned to WAVE under a source that is not a wavetable; SOURCE's band says `TURN SOURCE TO A WAVE TABLE`. |
 
 ![SOURCE: CHOIR won't fit](img/tape_src_wont_fit.png)
 
@@ -2179,16 +2179,18 @@ From the factory TAPE Sounds; 0–127 unless the cell shows a unit.
 
 # DRUM, the kit engine
 
-A DRUM Part plays a kit of twelve pads. Each pad is a drum machine of its own (a kick, a snare, a hat, a plain sine...) with its own knobs, level, pan, choke group, filter, amp envelope, mod envelope, LFO and four routes. This chapter covers the kit and its keymap, the pad pages, every MACHINE, choke and voice groups, saving kits, and voice cost. Filter TYPEs, the FX slot and the Part's modulation are explained once in [the voice chain](#the-voice-chain-pitch-filter-fx-amp-stereo-and-sends), [envelopes and LFOs](#envelopes-and-lfos) and [the mod matrix](#the-mod-matrix-and-routes).
+A DRUM Part plays a kit of twelve pads. Each pad is a drum machine of its own (a kick, a snare, a hat, a plain sine...) with its own knobs, level, pan, choke group, filter, amp envelope, mod envelope, LFO and four routes. This chapter covers the kit and its keymap, the pad pages, VARIETY, every MACHINE, choke and voice groups, the factory kits, saving kits, and voice cost. Filter TYPEs, the FX slot and the Part's modulation are explained once in [the voice chain](#the-voice-chain-pitch-filter-fx-amp-stereo-and-sends), [envelopes and LFOs](#envelopes-and-lfos) and [the mod matrix](#the-mod-matrix-and-routes).
 
 ## DRUM: what a kit is
 
-Load **INIT DRUM** from the Sound browser (**EDIT + B*n***, the INIT rows at the top) and the Part becomes a kit, in two layers:
+Load **INIT DRUM** from the Sound browser (**EDIT + B*n***, the INIT rows at the top), or a [factory kit](#drum-the-factory-kits), and the Part becomes a kit, in two layers:
 
 - **Twelve pads.** Each holds a MACHINE and its knobs, LEVEL, PAN, CHOKE, RETRIG, a filter, an AMP envelope with a gate, a mod envelope, an LFO and four routes.
 - **The Part's Sound, shared by every pad:** the FX slot, filter modulation and jacks, envelopes, LFOs, matrix, WIDTH and sends.
 
 A note strikes a pad; the hit takes a copy of the pad at that moment and plays it through the Part's chain.
+
+At the same velocity INIT DRUM's kick peaks 5 to 7 dB over one INIT ALGO middle C, with about the same body (within 3 dB). Against one INIT VA middle C it peaks 2 to 3 dB under, and its body sits 4 to 5 dB lower. The [factory kits](#drum-the-factory-kits) are trimmed so each kit's groove touches the output limiter by at most 1 dB, not to INIT's level: struck alone at the same velocity, their loudest pads peak 0 to 5 dB under INIT DRUM's.
 
 **Why:** a full Sound per pad would take more memory than six Parts have. A compact pad, as on an Analog Rytm, gives each drum what makes it a different drum, while the costly parts of the chain (FX slot, matrix) stay one per Part.
 
@@ -2235,18 +2237,20 @@ The hint line shows `MIX + -/+ PAD` on every pad cell. Pad cells have no MIDI-le
 8. **LEVEL.**
 9. **PAN.**
 10. **TONAL.**
-11. **Chain map:** KIT lit.
-12. **Sub-page row:** KIT KEYS, KIT underlined.
+11. **KIT VAR** (KIT VARIETY): 100%.
+12. **Chain map:** KIT lit.
+13. **Sub-page row:** KIT KEYS, KIT underlined.
 
-Family letters: **T** TONE, **M** METAL, **B** BODY, **P** PLAIN. A pad lights while it sounds.
+Family letters: **T** TONE, **M** METAL, **B** BODY, **P** PLAIN, **N** NIMBLE. A pad lights while it sounds.
 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **PAD** | 01 to 12 | 01 | Which pad every pad page edits |
-| **MACHINE** | twelve machines, NONE | per pad | What the pad plays ([every machine](#drum-every-machine)) |
+| **MACHINE** | nineteen machines, NONE | per pad | What the pad plays ([every machine](#drum-every-machine)) |
 | **LEVEL** | 0 to 127 | 127 | Pad level, before the filter |
 | **PAN** | L64 to R63 | C | Pad position, constant power |
 | **TONAL** | OFF, 01 to 12 | OFF | The kit's keymap ([below](#drum-the-kit-keymap-and-tonal)); the same whichever pad is selected |
+| **KIT VARIETY** (KIT VAR) | 0 to 200% | 100% | Scales every pad's VARIETY ([VARIETY](#drum-variety)); the same whichever pad is selected |
 
 A new MACHINE takes its own knob defaults; the pad's other settings stay.
 
@@ -2264,7 +2268,7 @@ A new MACHINE takes its own knob defaults; the pad's other settings stay.
 
 - The note moves the machine's PITCH knob; the rest of the pad stays.
 - The pad keeps RETRIG and CHOKE: set RETRIG to STACK for chords.
-- Machines with no PITCH (TONE CLAP, BODY SHAKER, PLAIN NOISE) play the same hit everywhere: `NO PITCH ON CLAP`.
+- Machines with no PITCH (TONE CLAP, BODY SHAKER, PLAIN NOISE, NIMBLE CLAP) play the same hit everywhere: `NO PITCH ON CLAP`.
 - TONAL on a NONE pad plays nothing from C1 up: `NONE PLAYS NOTHING`.
 
 ![TONAL on 04, a TONE CLAP pad: NO PITCH ON CLAP](img/drum_kit_tonal_clap.png)
@@ -2283,22 +2287,96 @@ A new MACHINE takes its own knob defaults; the pad's other settings stay.
 6. **PAD.**
 7. **CHOKE:** OFF.
 8. **RETRIG:** CUT.
-9. **Chain map:** KIT lit.
-10. **Sub-page row:** KIT KEYS, KEYS underlined.
+9. **VARIETY:** 0.
+10. **Chain map:** KIT lit.
+11. **Sub-page row:** KIT KEYS, KEYS underlined.
 
-KEYS (**SEQ** from KIT) sets how the pad's hits meet.
+KEYS (**SEQ** from KIT) sets how the pad's hits meet, and how much they differ.
 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **PAD** | 01 to 12 | | As on KIT |
 | **CHOKE** | OFF, A, B, C, D | per pad | A hit ends every other pad in the group. OFF: chokes nothing |
 | **RETRIG** | STACK, CUT | CUT | CUT: a hit ends the pad's own ringing hit. STACK: hits overlap |
+| **VARIETY** | 0 to 127 | 0 | How much each hit of the pad differs ([below](#drum-variety)) |
 
 An ended hit fades quickly, so a choke never clicks. Classic use: open and closed hats in one group.
 
+## DRUM: VARIETY
+
+VARIETY makes each hit of a pad a little different, as a drummer's strokes are. A hit draws once, when it strikes, and keeps that draw while it rings.
+
+- **VARIETY** on KEYS sets how far one pad's hits wander. Its focus band reads `EACH HIT DIFFERS`.
+- **KIT VARIETY** (KIT VAR) on KIT scales every pad's VARIETY at once, 0 to 200%. Its focus band reads `SCALES ALL PADS`.
+
+A hit's amount is its pad's VARIETY times KIT VARIETY. At VARIETY 0 a pad plays exactly as set, at any KIT VARIETY.
+
+![KEYS page, VARIETY turned to 64 on pad 01: EACH HIT DIFFERS](img/drum_keys_variety.png)
+
+![KIT page, KIT VARIETY at 150%: SCALES ALL PADS](img/drum_kit_variety.png)
+
+- **How hard:** one draw per hit sets how hard it is. It lowers the level from the pad's setting and moves some knobs with it, so a harder hit is louder and brighter. At most a kick peaks about 2 dB over its set level (KIT VARIETY 200%); other machines stay within 0.5 dB. The knobs that move with the hit:
+
+| Machine | Moves with the hit |
+|---|---|
+| TONE KICK, NIMBLE BD | SWEEP, CLICK, DRIVE; NIMBLE BD's CLICK TONE too |
+| TONE SNARE | BUMP, SNAP, TONE, DRIVE |
+| TONE TOM | SWEEP, NOISE |
+| TONE CLAP | TONE, HARDNESS |
+| TONE COWBELL | TONE, DRIVE |
+| TONE CYMBAL | TONE, TOP |
+| METAL HAT, NIMBLE HAT | TONE; METAL HAT's NOISE, NIMBLE HAT's HIGH PASS |
+| METAL JINGLE | TONE, HEAD |
+| BODY SHAKER | TONE, HARDNESS |
+| PLAIN SINE | SWEEP |
+| PLAIN NOISE | TONE |
+| NIMBLE RIM | CLICK, DRIVE, CLICK TONE |
+| NIMBLE SD | SNAPPY, TONE, BEND, LOW PASS |
+| NIMBLE CLAP | TONE, BURST |
+| NIMBLE BELL | TONE |
+
+NIMBLE TOM and PLAIN IMPULSE move nothing with the hit, only its level.
+- **Character:** every other knob draws on its own, PITCH included. PITCH never moves on a TONAL note. At VARIETY 127 and KIT VARIETY 100%, PITCH moves at most this far either way (twice that at 200%), most hits much less:
+
+| Machine | PITCH, at most |
+|---|---|
+| TONE COWBELL, NIMBLE BELL | ±8 cents |
+| TONE CYMBAL, METAL JINGLE, PLAIN SINE, PLAIN IMPULSE | ±10 cents |
+| TONE KICK, TONE TOM, NIMBLE BD, NIMBLE TOM | ±15 cents |
+| TONE SNARE, METAL HAT, NIMBLE SD, NIMBLE HAT | ±20 cents |
+| NIMBLE RIM | ±25 cents |
+
+TONE CLAP, BODY SHAKER, PLAIN NOISE and NIMBLE CLAP never move in pitch.
+- **Never varied:** MACHINE, PAN, CHOKE, RETRIG, the pad's FLT, AMP, PENV, PLFO and ROUTE pages, and these knobs:
+
+| Machine | Never varied |
+|---|---|
+| TONE KICK | START, HARMONICS |
+| TONE SNARE | INTERVAL |
+| TONE TOM | DRIVE, DRIVE TYPE |
+| TONE CLAP, NIMBLE CLAP | CLAPS; TONE CLAP's ROOM TONE, NIMBLE CLAP's Q |
+| TONE COWBELL | INTERVAL, BUMP |
+| TONE CYMBAL | TOP TUNE |
+| METAL HAT | SPREAD, LOW PASS |
+| METAL JINGLE | RING |
+| PLAIN IMPULSE | SWEEP, SWEEP TIME, WIDTH |
+| NIMBLE BD | CLICK DECAY |
+| NIMBLE TOM | CLICK TONE, CLICK DECAY |
+| NIMBLE RIM | SWEEP, SWEEP TIME, CLICK DECAY |
+| NIMBLE HAT | SPREAD, RES |
+| NIMBLE BELL | SPREAD |
+
+BODY SHAKER, PLAIN SINE, PLAIN NOISE and NIMBLE SD vary every knob.
+
+VARIETY and KIT VARIETY are saved with the kit, in the project and with a library Sound. The factory kits ship at VARIETY 0. With the firmware's second half missing, as after an incomplete update, both cells read `NEEDS UPDATE` and every hit plays as set.
+
+To roll new pad settings instead, see RANDOMIZE's **TARGET** ([SETTINGS](#part-randomize)).
+
+**Why:** a drum machine gives itself away by hitting the same way every time. One draw for how hard a hit is keeps its level and brightness together, as a real stroke does, and KIT VARIETY loosens or tightens the whole kit with one knob.
+
 ## DRUM: choke groups and voice groups
 
-A Part has eight voices. A choke group sounds one pad at a time; each group in use and each CHOKE OFF pad counts as one voice group. A kit holds at most **8 voice groups**; NONE pads count too.
+A choke group sounds one pad at a time; each group in use and each CHOKE OFF pad counts as one voice group. A kit holds at most **8 voice groups**; NONE pads count too.
 
 - On CHOKE the hint reads `GROUPS n/8`; INIT DRUM reads `GROUPS 8/8`.
 - A turn that would make a ninth lands dimmed with `9 GROUPS · KIT HOLDS 8`; nothing is written. From a controller, the reason shows as a toast.
@@ -2307,7 +2385,7 @@ A Part has eight voices. A choke group sounds one pad at a time; each group in u
 
 A STACK pad short of a voice ends its own oldest hit, never another pad's. A CUT pad takes a voice as any note does.
 
-**Why:** a steal is a choke nobody chose. Stealing from other pads sounded worse everywhere but the busiest breakbeat; eight groups in eight voices means a kit never steals from itself.
+**Why:** a steal is a choke nobody chose. Stealing from other pads sounded worse everywhere but the busiest breakbeat; with at most eight groups, a kit never steals from itself.
 
 ## DRUM: the INIT kit
 
@@ -2315,20 +2393,43 @@ Every pad on RETRIG CUT, LEVEL 127, PAN C:
 
 | Pad | MACHINE | CHOKE | Set from defaults |
 |---|---|---|---|
-| 01 | TONE KICK | OFF | |
-| 02 | TONE SNARE | OFF | |
-| 03 | PLAIN IMPULSE | A | a rimshot |
-| 04 | TONE CLAP | A | |
-| 05 | TONE TOM | OFF | PITCH 30, about 82 Hz |
-| 06 | TONE TOM | B | PITCH 50, 113 Hz |
-| 07 | TONE TOM | B | PITCH 70, about 157 Hz |
-| 08 | METAL HAT | C | DECAY 20 (39 ms): closed |
-| 09 | METAL HAT | C | DECAY 80 (about 0.3 s): open |
-| 10 | TONE CYMBAL | D | |
-| 11 | TONE COWBELL | D | |
-| 12 | BODY SHAKER | OFF | |
+| 01 | NIMBLE BD | OFF | |
+| 02 | NIMBLE SD | OFF | |
+| 03 | NIMBLE RIM | A | |
+| 04 | NIMBLE CLAP | A | |
+| 05 | NIMBLE TOM | OFF | PITCH 30, 86 Hz: low |
+| 06 | NIMBLE TOM | B | PITCH 50, 124 Hz: mid |
+| 07 | NIMBLE TOM | B | PITCH 70, 178 Hz: high |
+| 08 | NIMBLE HAT | C | DECAY 20 (38 ms): closed |
+| 09 | NIMBLE HAT | C | DECAY 80 (264 ms): open |
+| 10 | NIMBLE HAT | C | PITCH 40 (212 Hz), DECAY 105 (590 ms), TONE 80 (7.41 kHz): a cymbal |
+| 11 | NIMBLE BELL | OFF | PITCH 68 (567 Hz), DECAY 30 (120 ms): a cowbell |
+| 12 | NIMBLE HAT | OFF | DECAY 35 (62 ms), TONE 110 (12.1 kHz), SPREAD 100 (1.56x), NOISE 127 (50): a shaker |
+
+Every pad can play any machine: turn its MACHINE to a TONE, METAL, BODY or PLAIN machine, or load a factory kit built on them.
 
 Every pad's sound starts as CLEAN LP4 at 20.0 kHz, Q 0; an open AMP (DECAY INF, 1-SHOT, VEL 127); no gate; PENV 0/0/64 at MED; PLFO SINE, SPEED 6, DEPTH 127; no routes.
+
+## DRUM: the factory kits
+
+The FACTORY tab of the Sound browser holds twelve DRUM Sounds, each with its kit ([the card, Sounds and the library](#sounds-the-factory-tab)). Most keep INIT's layout (kick on 01, snare on 02, hats on 08 and 09), so the DRUM factory controller map and a pad controller play them the same way. The browser shows each kit's line in capitals, as in the table.
+
+| Kit | On the browser | Machines |
+|---|---|---|
+| **BOOM BOX** | BOOMING KICK, SNAPPY SNARE | TONE, METAL, BODY, PLAIN |
+| **TICK BOX** | SMALL, TIGHT, BRIGHT, DRY | TONE, METAL, BODY, PLAIN |
+| **PUNCH BOX** | CLICKY KICK, BIG CLAP, CRASH | TONE, METAL, PLAIN |
+| **HAND DRUMS** | CONGAS, BONGOS, AGOGO, CLAVE | Five TONE TOMs and two TONE COWBELLs, with TONE CLAP, METAL JINGLE, BODY SHAKER, PLAIN SINE and PLAIN IMPULSE |
+| **PATCH PERC** | SWEPT SINES, PINGS, NOISE | Half PLAIN |
+| **RUST GAMELAN** | BELLS AND GONG, KEYS PLAY 11 | Half TONE COWBELL; TONAL on 11 |
+| **WOBBLE KIT** | PAD FILTERS, STUTTER, SWELL | TONE, METAL, BODY, PLAIN, with moving pad filters |
+| **SUB KEYS** | DRIVEN SUB KICK, KEYS PLAY IT | TONE, METAL, BODY, PLAIN; TONAL on 01 |
+| **NIMBLE** | THE CHEAP LINE, 808/909-STYLE | NIMBLE |
+| **6OH6** | INSPIRED BY THE 606 | NIMBLE, unused pads on NONE |
+| **8OH8** | INSPIRED BY THE 808 | NIMBLE |
+| **9OH9** | INSPIRED BY THE 909 | NIMBLE, pad 12 on NONE |
+
+6OH6, 8OH8 and 9OH9 are original kits inspired by the character of those classic drum machines, not copies of them; no kit uses samples. Each factory kit is trimmed to the highest level at which its loudest hits still pass the kit limiter check. Loading one replaces the Part's kit ([the kit and the library](#drum-the-kit-and-the-library)).
 
 ## DRUM: the MCH and MORE pages
 
@@ -2347,13 +2448,13 @@ Every pad's sound starts as CLEAN LP4 at 20.0 kHz, Q 0; an open AMP (DECAY INF, 
 9. **Chain map:** MCH lit.
 10. **Sub-page row:** MACHINE MORE, MORE underlined.
 
-The knobs, LEVEL, PAN and VEL are read at the strike; the filter, envelopes, LFO and route amounts follow a ringing hit ([what a ringing hit follows](#drum-what-a-ringing-hit-follows)).
+The knobs, LEVEL, PAN and VEL are read at the strike; the filter, envelopes, LFO and route amounts follow a ringing hit ([what a ringing hit follows](#drum-what-a-ringing-hit-follows)). The NIMBLE machines' knobs follow a ringing hit too ([NIMBLE](#drum-the-nimble-machines)).
 
-**Why:** the knobs set up the strike itself; latching them keeps every machine exact and cheap, while the filter and envelopes carry the movement.
+**Why:** the knobs set up the strike itself; latching them keeps the TONE, METAL, BODY and PLAIN machines exact and cheap, while the filter and envelopes carry the movement.
 
 ## DRUM: every machine
 
-Twelve machines in four families, and NONE. The letter is the badge on the pad's icon.
+Nineteen machines in five families, and NONE. The letter is the badge on the pad's icon.
 
 | Family | Machines | How it sounds |
 |---|---|---|
@@ -2365,6 +2466,13 @@ Twelve machines in four families, and NONE. The letter is the badge on the pad's
 | **BODY** (B) | BODY SHAKER | Noise grains in a shake, through a band-pass |
 | **PLAIN** (P) | PLAIN SINE, PLAIN NOISE, PLAIN IMPULSE | One source under one decay |
 | | NONE | Plays nothing |
+| **NIMBLE** (N) | NIMBLE BD, NIMBLE TOM, NIMBLE RIM | A resonator struck by a pulse, swept down, with a click |
+| **NIMBLE** (N) | NIMBLE SD | Two heads under filtered noise |
+| **NIMBLE** (N) | NIMBLE HAT | Six squares through a band-pass, closed or open by DECAY |
+| **NIMBLE** (N) | NIMBLE CLAP | Noise claps through a band-pass, then a tail |
+| **NIMBLE** (N) | NIMBLE BELL | Two squares through a band-pass, a strike then a tail |
+
+MACHINE turns through them in this order, with NONE between PLAIN IMPULSE and NIMBLE BD. The MACHINE cell shows the short name (NIMBLE BELL as BELL); the focus band and the header spell it out.
 
 Knobs are listed in cell order: six on MCH, then MORE's. Each MCH image's hint reads `MIX + -/+ PAD`, `SEQ+TURN FINE`.
 
@@ -2718,8 +2826,9 @@ A pulse under a decay: a rimshot, a click.
 8. **LEVEL:** dimmed, kept.
 9. **PAN:** dimmed, kept.
 10. **TONAL:** live.
-11. **Chain map:** KIT lit.
-12. **Sub-page row:** KIT KEYS, KIT underlined.
+11. **KIT VAR:** live.
+12. **Chain map:** KIT lit.
+13. **Sub-page row:** KIT KEYS, KIT underlined.
 
 ![MCH page with MACHINE on NONE, annotated](img/drum_mch_none.png)
 
@@ -2728,9 +2837,235 @@ A pulse under a decay: a rimshot, a click.
 3. **Chain map:** MCH lit.
 4. **Sub-page row:** MACHINE MORE, MACHINE underlined.
 
-NONE, MACHINE's last choice, plays nothing: a note books no voice and chokes nothing, though with PAD FOLLOW it still selects the pad. MCH and MORE are empty; every other pad cell is dimmed but keeps its value, so a machine chosen again gets back the pad's level, pan, chokes and sound (knobs at that machine's defaults). PAD, TONAL, FX and FX PLACE stay live. A ringing hit rings out.
+NONE plays nothing: a note books no voice and chokes nothing, though with PAD FOLLOW it still selects the pad. MCH and MORE are empty; every other pad cell is dimmed but keeps its value, so a machine chosen again gets back the pad's level, pan, chokes and sound (knobs at that machine's defaults). PAD, TONAL, KIT VARIETY, FX and FX PLACE stay live. A ringing hit rings out.
 
-**Why:** a kit is billed for its costliest pad, unused ones included. NONE takes a spare pad out of the bill.
+**Why:** every hit is billed with the costliest filter, AMP and routes any pad of the kit uses, unused pads included. NONE takes a spare pad out of that bill.
+
+## DRUM: the NIMBLE machines
+
+The NIMBLE line is seven light machines: **NIMBLE BD**, **NIMBLE TOM**, **NIMBLE RIM**, **NIMBLE SD**, **NIMBLE HAT**, **NIMBLE CLAP** and **NIMBLE BELL**, family letter **N**. Each costs about half of the lightest machine above it, so a NIMBLE kit leaves more room for hits and for other Parts ([voice cost](#drum-voice-cost-per-machine)).
+
+Every NIMBLE knob also follows a ringing hit: turn DECAY on an open hat and the ring it is playing changes. A turned knob glides to its new value, a quarter to a third of a second for a full turn, and never steps. On NIMBLE CLAP, CLAPS and SPREAD change the claps still to come. Envelopes, LFOs and routes don't reach machine knobs; the pad's own pages work as on every machine.
+
+**Why:** the light machines let a whole kit play beside chords; live knobs let you play the drum while it sounds, as on an analogue drum machine.
+
+> **Design note:** the NIMBLE machines were built clean-room from published research, prototyped on a computer, heard, and then ported so the instrument nulls against the prototype. The bass drum is a pulsed, damped resonator after Werner, Abel and Smith (DAFx 2014) on Gordon and Smith's coupled-form oscillator (ICMC 1985). The hat tunes six squares to the 808-style ratios (Werner, Abel and Smith, ICMC–SMC 2014) into a zero-delay band-pass after Zavalishin (2012) and Simper (2013). The snare and clap follow the structure of that drum machine's published service notes. The bell is two squares at the classic analogue cowbell's 540 and 800 Hz into the hat's band-pass, under a strike and a tail, after Werner, Abel and Smith (AES 2014). The noise is Marsaglia's xorshift (2003). No code or tables come from any other firmware.
+
+### DRUM: NIMBLE BD
+
+![MCH page, NIMBLE BD, annotated](img/drum_mch_nimble-bd.png)
+
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page MCH.
+2. **Focused cell:** PITCH, 46 Hz.
+3. **Arc:** where the value sits in its range.
+4. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
+5. **Picture band:** a test wave.
+6. **PITCH.**
+7. **DECAY.**
+8. **SWEEP.**
+9. **SWPT.**
+10. **CLICK.**
+11. **DRIVE.**
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
+
+A bass drum: a resonator struck by a pulse, its pitch swept down, with a click on top.
+
+| Cell | Range | Default | What it does |
+|---|---|---|---|
+| **PITCH** | 30–120 Hz | 46 Hz | Where the body settles |
+| **DECAY** | 80 ms–2.50 s | 533 ms | Body ring |
+| **SWEEP** | 0.0 to +48.0 | +7.6 | Start, semitones above PITCH |
+| **SWEEP TIME** (SWPT) | 4–120 ms | 9 ms | Sweep fall |
+| **CLICK** | 0–60 | 12 | Attack click |
+| **DRIVE** | 0–100 | 8 | Saturation |
+| **CLICK TONE** (MORE, CTON) | 200 Hz–20.0 kHz | 3.26 kHz | The click's brightness |
+| **CLICK DECAY** (MORE, CDEC) | 1–50 ms | 4 ms | The click's length |
+
+### DRUM: NIMBLE TOM
+
+![MCH page, NIMBLE TOM, annotated](img/drum_mch_nimble-tom.png)
+
+1. **Header:** `PART 1 · 01 NIMBLE TOM`, page MCH.
+2. **Focused cell:** PITCH, 124 Hz.
+3. **Arc:** where the value sits in its range.
+4. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
+5. **Picture band:** a test wave.
+6. **PITCH.**
+7. **DECAY.**
+8. **SWEEP.**
+9. **SWPT.**
+10. **CLICK.**
+11. **DRIVE.**
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
+
+NIMBLE BD's resonator tuned and timed for toms.
+
+| Cell | Range | Default | What it does |
+|---|---|---|---|
+| **PITCH** | 50–500 Hz | 124 Hz | Where the body settles |
+| **DECAY** | 50 ms–2.00 s | 382 ms | Ring |
+| **SWEEP** | 0.0 to +24.0 | +5.7 | Start, semitones above PITCH |
+| **SWEEP TIME** (SWPT) | 4–300 ms | 22 ms | Sweep fall |
+| **CLICK** | 0–60 | 9 | Attack click |
+| **DRIVE** | 0–100 | 0 | Saturation |
+| **CLICK TONE** (MORE, CTON) | 200 Hz–20.0 kHz | 3.26 kHz | The click's brightness |
+| **CLICK DECAY** (MORE, CDEC) | 1–50 ms | 4 ms | The click's length |
+
+### DRUM: NIMBLE RIM
+
+![MCH page, NIMBLE RIM, annotated](img/drum_mch_nimble-rim.png)
+
+1. **Header:** `PART 1 · 01 NIMBLE RIM`, page MCH.
+2. **Focused cell:** PITCH, 1.71 kHz.
+3. **Arc:** where the value sits in its range.
+4. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
+5. **Picture band:** a test wave.
+6. **PITCH.**
+7. **DECAY.**
+8. **SWEEP.**
+9. **SWPT.**
+10. **CLICK.**
+11. **DRIVE.**
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
+
+The same resonator, high and short: a rimshot or a stick click.
+
+| Cell | Range | Default | What it does |
+|---|---|---|---|
+| **PITCH** | 200 Hz–4.00 kHz | 1.71 kHz | Where the ring settles |
+| **DECAY** | 5–500 ms | 30 ms | Ring |
+| **SWEEP** | 0.0 to +24.0 | +1.9 | Start, semitones above PITCH |
+| **SWEEP TIME** (SWPT) | 1–50 ms | 3 ms | Sweep fall |
+| **CLICK** | 0–100 | 39 | Attack click |
+| **DRIVE** | 0–100 | 71 | Saturation |
+| **CLICK TONE** (MORE, CTON) | 200 Hz–20.0 kHz | 7.51 kHz | The click's brightness |
+| **CLICK DECAY** (MORE, CDEC) | 1–50 ms | 3 ms | The click's length |
+
+### DRUM: NIMBLE SD
+
+![MCH page, NIMBLE SD, annotated](img/drum_mch_nimble-sd.png)
+
+1. **Header:** `PART 1 · 01 NIMBLE SD`, page MCH.
+2. **Focused cell:** PITCH, 177 Hz.
+3. **Arc:** where the value sits in its range.
+4. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
+5. **Picture band:** a test wave.
+6. **PITCH.**
+7. **DECAY.**
+8. **SNAPPY.**
+9. **SDEC.**
+10. **TONE.**
+11. **BALANCE.**
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
+
+Two tuned heads under a burst of filtered noise, the snare wires.
+
+| Cell | Range | Default | What it does |
+|---|---|---|---|
+| **PITCH** | 120–320 Hz | 177 Hz | Lower head |
+| **DECAY** | 50–500 ms | 113 ms | Heads' decay |
+| **SNAPPY** | 0–90 | 43 | Snare-wire noise level |
+| **SNAP DECAY** (SDEC) | 50–600 ms | 133 ms | Noise length |
+| **TONE** | 400 Hz–4.00 kHz | 754 Hz | The wires' high-pass |
+| **BALANCE** | 0–100 | 31 | Upper head against lower |
+| **BEND** (MORE) | 0.0 to +24.0 | +7.0 | Both heads start this many semitones up, falling in 8 ms |
+| **LOW PASS** (MORE) | 1.00–20.0 kHz | 8.97 kHz | The wires' low-pass |
+
+### DRUM: NIMBLE HAT
+
+![MCH page, NIMBLE HAT, annotated](img/drum_mch_nimble-hat.png)
+
+1. **Header:** `PART 1 · 01 NIMBLE HAT`, page MCH.
+2. **Focused cell:** PITCH, 261 Hz.
+3. **Arc:** where the value sits in its range.
+4. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
+5. **Picture band:** a test wave.
+6. **PITCH.**
+7. **DECAY.**
+8. **TONE.**
+9. **SPREAD.**
+10. **NOISE.**
+11. **HP.**
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
+
+Six squares through a band-pass and a high-pass, with noise. DECAY makes it closed (short) or open (long).
+
+| Cell | Range | Default | What it does |
+|---|---|---|---|
+| **PITCH** | 150–450 Hz | 261 Hz | Tunes the six squares |
+| **DECAY** | 20 ms–1.20 s | 38 ms | Short closed, long open |
+| **TONE** | 2.00–16.0 kHz | 9.32 kHz | Band-pass |
+| **SPREAD** | 0.00x–1.98x | 1.00x | How far the squares spread above the lowest; 1.00x is the 808-style ratios |
+| **NOISE** | 0–50 | 8 | Noise layer |
+| **HIGH PASS** (HP) | 500 Hz–12.0 kHz | 5.52 kHz | High-pass |
+| **RES** (MORE) | 0.50x–8.00x | 1.40x | Band-pass resonance |
+
+### DRUM: NIMBLE CLAP
+
+![MCH page, NIMBLE CLAP, annotated](img/drum_mch_nimble-clap.png)
+
+1. **Header:** `PART 1 · 01 NIMBLE CLAP`, page MCH.
+2. **Focused cell:** TONE, 1.27 kHz.
+3. **Arc:** where the value sits in its range.
+4. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
+5. **Picture band:** a test wave.
+6. **TONE.**
+7. **DECAY.**
+8. **CLAPS.**
+9. **SPREAD.**
+10. **TAIL.**
+11. **Q.**
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
+
+Noise claps through a band-pass, then a tail. It has no PITCH: on TONAL it plays the same hit on every key.
+
+| Cell | Range | Default | What it does |
+|---|---|---|---|
+| **TONE** | 300 Hz–5.00 kHz | 1.27 kHz | Band-pass |
+| **DECAY** | 50 ms–2.00 s | 240 ms | Tail length |
+| **CLAPS** | 1–8 | 4 | How many hands |
+| **SPREAD** | 2–40 ms | 9 ms | Time between claps |
+| **TAIL** | 0–100 | 55 | Tail level |
+| **Q** | 0.50x–10.00x | 1.55x | Band-pass resonance |
+| **BURST** (MORE) | 1–20 ms | 4 ms | Each clap's fall |
+
+### DRUM: NIMBLE BELL
+
+![MCH page, NIMBLE BELL, annotated](img/drum_mch_nimble-bell.png)
+
+1. **Header:** `PART 1 · 01 NIMBLE BELL`, page MCH.
+2. **Focused cell:** PITCH, 543 Hz.
+3. **Arc:** where the value sits in its range.
+4. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
+5. **Picture band:** a test wave.
+6. **PITCH.**
+7. **DECAY.**
+8. **STRIKE.**
+9. **TAIL.**
+10. **TONE.**
+11. **RES.**
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
+
+A cowbell: two squares a fixed interval apart, summed into a band-pass, under a loud strike and a quieter tail. Shown as **BELL** on the MACHINE cell. Its defaults are the classic analogue cowbell, the squares at about 540 and 800 Hz; INIT's pad 11 plays it higher and shorter.
+
+| Cell | Range | Default | What it does |
+|---|---|---|---|
+| **PITCH** | 270 Hz–1.08 kHz | 543 Hz | Tunes the lower square; the upper follows at SPREAD's interval |
+| **DECAY** | 50 ms–2.00 s | 405 ms | The tail's ring |
+| **STRIKE** | 2–200 ms | 30 ms | The loud first stage: short is a clank, long a clang |
+| **TAIL** | 0–100 | 30 | The tail's level under the strike: 0 is all strike |
+| **TONE** | 500 Hz–10.0 kHz | 2.67 kHz | Band-pass centre: dark to tinny |
+| **RES** | 0.50x–8.00x | 1.01x | Band-pass resonance: higher rings narrower and more hollow |
+| **SPREAD** (MORE) | 0.00x–1.98x | 1.00x | The upper square's interval; 1.00x is the classic 540:800, lower or higher detunes it into other metals |
+
+VARIETY moves PITCH up to ±8 cents and never SPREAD; RANDOMIZE never moves PITCH or SPREAD.
 
 ## DRUM: the FLT page (the pad's filter)
 
@@ -2928,8 +3263,9 @@ CUTOFF and RESO move at audio rate. **VOLUME** never boosts: positive opens with
 
 ## DRUM: what a ringing hit follows
 
-- **Set at the strike:** MACHINE and knobs, LEVEL, PAN, VEL, CHOKE, RETRIG, filter TYPE and MODE/VOICE, PLFO WAVE and MODE, route SOURCE and DEST, both SPEEDs, AMP MODE.
+- **Set at the strike:** MACHINE and knobs (but NIMBLE's), LEVEL, PAN, VEL, CHOKE, RETRIG, filter TYPE and MODE/VOICE, PLFO WAVE and MODE, route SOURCE and DEST, both SPEEDs, AMP MODE.
 - **Glide on a ringing hit:** CUTOFF/FREQ, Q/RES, SEM's MODE sweep, AMP and PENV times, LPG, gate DECAY and STRIKE, PLFO SPEED, DEPTH, PHASE, route AMOUNT.
+- **Glide on a ringing NIMBLE hit:** its machine knobs too ([NIMBLE](#drum-the-nimble-machines)).
 
 **Why:** after the Analog Rytm's split: continuous values glide so a sweep is smooth on a ringing cymbal; choices latch so nothing clicks.
 
@@ -2985,10 +3321,11 @@ See [the SD card, Sounds and the library](#the-sd-card-projects-sounds-and-the-l
 
 ## DRUM: voice cost per machine
 
-A hit costs its machine plus the pad chain (filter, AMP, routes, gate). The Part's voice count comes from its costliest pad, every pad's filter, routes and gate included.
+A hit costs its own machine plus the pad chain: the costliest filter any pad of the kit plays, the costliest pad AMP and routes, and the gate if any pad uses one. A heavy machine costs only while it plays; a heavy pad filter raises every hit's cost.
 
 | Cost | Machines |
 |---|---|
+| Cheapest (about half the lightest) | NIMBLE BD, NIMBLE TOM, NIMBLE RIM, NIMBLE SD, NIMBLE HAT, NIMBLE CLAP, NIMBLE BELL |
 | Lightest | TONE CLAP, PLAIN SINE, PLAIN NOISE, PLAIN IMPULSE |
 | Light | TONE TOM, TONE COWBELL, BODY SHAKER |
 | Medium | TONE KICK, TONE SNARE |
@@ -2997,7 +3334,9 @@ A hit costs its machine plus the pad chain (filter, AMP, routes, gate). The Part
 
 TONE COWBELL with BUMP (about 3× for its few-ms sweep) and PLAIN IMPULSE with SWEEP, or high PITCH with WIDTH near the top, are billed at that worst case.
 
-More hits: set unused pads to **NONE**, keep costly filters (LADDER, 2040, moving routes) where needed, choke the metals, give the Part a RESERVE on MIXER › PRT › VOICES. See [Limits](#limits-voices-cpu-and-memory).
+Many pads struck at once start over a few blocks, as the CPU allows, rather than overload it: a whole kit struck at once still plays as one beat. A hit that chokes or cuts a ringing hit of its own Part starts when that hit has faded, a block or two later. A hit waits at most four blocks (about 5 ms) for room; one that still doesn't fit is dropped, the newest first. So in a pile-up, two or more kits struck whole in the same instant, the last hits land up to about 8 ms late and some don't sound ([timing](#limits-voices-cpu-and-memory)).
+
+More hits: set unused pads to **NONE**, use NIMBLE machines, keep costly filters (LADDER, 2040, moving routes) where needed, choke the metals, give the Part a RESERVE on MIXER › PRT › VOICES. See [Limits](#limits-voices-cpu-and-memory).
 
 **Why:** one bill for every machine would overload the audio on metals or starve a light kit; billing per machine keeps both right.
 
@@ -3010,7 +3349,7 @@ From INIT DRUM:
 - **Distant clap:** TONE CLAP, CLAPS and SPREAD up, TAIL up, ROOM TONE down; some REVERB.
 - **Trashy kit:** FX FUZZ, FX PLACE POST.
 - **Falling tom:** TONE TOM, SWEEP high, SWEEP TIME long, LADDER LP4 with MOD ENV → CUTOFF.
-- **Choking hats:** both METAL HAT pads in one CHOKE group, the closed one short.
+- **Metal hats:** pads 08 and 09 on METAL HAT, the closed one short; they keep their CHOKE C, so the closed hat cuts the open one.
 
 # The voice chain: pitch, filter, FX, amp, stereo and sends
 
@@ -3161,7 +3500,7 @@ A clean state-variable filter in the manner of the Cascadia's VCF; the home filt
 | NOTCH1 | One notch, at twice FREQ |
 | NOTCH2 | Two notches around FREQ (phaser-style); Q deepens them, never self-oscillates |
 
-At high Q, CLEAN self-oscillates (not in NOTCH2). LP4 fully open passes its input untouched. The NOTCH2 picture is a sketch, not the real response.
+At high Q, CLEAN self-oscillates (not in NOTCH2). LP4 fully open passes its input untouched.
 
 > **Design note:** CLEAN's controls and words are inspired by the Intellijel Cascadia's VCF: modes named by what they do (LP1, BP4, NOTCH2), not by a datasheet. Under it runs a zero-delay state-variable filter that can self-oscillate. NOTCH2 is four all-pass stages around the dry signal, after an application circuit in the SSM2040's own data sheet: a nice bit of family history for a filter that sits next to a 2040.
 
@@ -3331,7 +3670,7 @@ The page reads **INPUT · P1 · P2 / P3 · MIX · STABILITY**:
 |---|---|---|---|
 | **INPUT** | 0 to 127 | 64 | Level into the filter: 64 unity, up to four times; on the 2040 the chip's drive |
 | **DRIVE**, **SUSTAIN**, **FOLD** | 0 to 127 | 0 | The effect's amount |
-| **TONE**, **SYMMETRY** | 0 to 127 | 64 | The effect's colour |
+| **TONE**, **SYMMETRY** | −64 to +63 | 0 | The effect's colour |
 | **LEVEL**, **VOLUME** | 0 to 127 | 64 | Wet level: 64 unity, a quarter to four times |
 | **MIX** | −64 to +63 | +63 | Dry (−64) to wet (+63) |
 | **STABILITY** | 0 to 127 | 64 | 2040, LADDER, SEM: how alike each voice's filter is |
@@ -4062,13 +4401,13 @@ Beside each LEVEL bar is a meter taken after the EQ and before LEVEL: −48 to 0
 
 ## MIXER: the VOICES sub-page
 
-**VOICES** (VOI) sets the Part's share of the eight-voice pool.
+**VOICES** (VOI) sets the Part's share of the twelve-voice pool.
 
 ![VOICES page, annotated](img/mixer_voi.png)
 
 1. Header: `PART 1 · MIX VOICES`.
 2. Focused cell: MODE POLY.
-3. Hint: `MIX + B1-6 PART` (on RESERVE it shows the total, `RESERVES 2/8`).
+3. Hint: `MIX + B1-6 PART` (on RESERVE it shows the total, `RESERVES 2/12`).
 4. Levels and meters.
 5. **MODE**.
 6. **VOICES**.
@@ -4079,12 +4418,14 @@ Beside each LEVEL bar is a meter taken after the EQ and before LEVEL: −48 to 0
 | Cell | Options | Default | What it does |
 |---|---|---|---|
 | **MODE** | MONO, POLY | POLY | Same cell as on PRT |
-| **VOICES** | AUTO, 1 to 8 | AUTO | Cap: at it, the Part steals its own oldest tail, then oldest held note. Tails count |
-| **RESERVE** | 0 to 8 | 0 | Floor: this many held notes (or sounding DRUM hits) no other Part may steal |
+| **VOICES** | AUTO, 1 to 12 | AUTO | Cap: at it, the Part steals its own oldest tail, then oldest held note. Tails count |
+| **RESERVE** | 0 to 12 | 0 | Floor: this many held notes (or sounding DRUM hits) no other Part may steal |
 
-RESERVE may not pass the Part's VOICES, and all reserves together may not pass 8. A refused value shows dimmed with the reason (`RESERVE 2 · VOICES 1`, `RESERVES 9 · POOL HOLDS 8`) and nothing changes. Reserves never hold free voices back, released tails are never guarded, and a mono voice is never stolen.
+RESERVE may not pass the Part's VOICES, and all reserves together may not pass 12. A refused value shows dimmed with the reason (`RESERVE 2 · VOICES 1`, `RESERVES 13 · POOL HOLDS 12`) and nothing changes. Reserves never hold free voices back, released tails are never guarded, and a mono voice is never stolen.
 
-**Why:** six Parts share eight voices. VOICES stops a pad hogging the pool; RESERVE keeps the bass and the drum tail safe. A cap of 1 steals instead of retriggering, so each note gets its own envelope. More in [limits](#limits-voices-cpu-and-memory).
+A TAPE source streamed from the card plays at most eight notes, whatever its VOICES. Any TAPE Part with a source and VOICES over 8 (AUTO included) reads `STREAMED NOTES MAX 8` on this page, a source in memory too ([limits](#limits-the-voice-pool)).
+
+**Why:** six Parts share twelve voices. VOICES stops a pad hogging the pool; RESERVE keeps the bass and the drum tail safe. A cap of 1 steals instead of retriggering, so each note gets its own envelope. More in [limits](#limits-voices-cpu-and-memory).
 
 ## MIXER: the EQ sub-page
 
@@ -4379,7 +4720,7 @@ Under GRAIN, MECHANICS and SAT dim (`TAPE TYPE ONLY`) and keep their values.
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **SIZE** | 0 to 127 on screen, no unit: 10 to 500 ms | 76 | Grain length |
-| **DENSITY** | 1 to 128 a second | 76 | Grains started per second |
+| **DENSITY** | 0 to 127 on screen, no unit: 1 to 128 a second | 76 | Grains started per second |
 | **PITCH** | −24 to +24 | 0 | Shift in semitones |
 | **TEXTURE** | 0 to 127 | 25 | 0: a regular train TIME behind; up: random starts scattered round TIME |
 | **SYNC** | FREE, SYNC | FREE | Same as on CHARACTER |
@@ -4767,7 +5108,7 @@ Starting points: pumping from a DRUM Part 1, KEY PART 1, RATIO 4:1+, THRESH low,
 |---|---|---|---|
 | **VOL** | 0 to 127 | 127 | Master volume, after the limiter |
 | **PAN** | L63, C, R63 | C | Master balance |
-| **MAKEUP** | 0 to +24 dB | 0 | Compressor makeup |
+| **MAKEUP** | 0 to 127 on screen, no unit: 0 to +24 dB | 0 | Compressor makeup |
 | **SMART EQ** | OFF, ON | OFF | SMART EQ for every Part |
 | **AMOUNT** | 0 to 127 | 64 | SMART EQ depth ([SMART EQ](#mixer-smart-eq)) |
 | **REV ROLE** | FRONT, MID, BACK | BACK | Same as SMART ROLE on DUCK |
@@ -5280,7 +5621,8 @@ Two keys snapping to one note share a voice. RE-SNAP works from the key held, so
 3. Hint: `TURN ROLLS THE SOUND`.
 4. The amounts: OSC, ENV, TONE, MOD (`OFF` leaves that part alone).
 5. **SEED**: each detent a new Sound; turn back and it returns.
-6. The project reads `* MODIFIED`.
+6. **TARGET**: dimmed here, on an ALGO Part; it acts on DRUM only.
+7. The project reads `* MODIFIED`.
 
 | Cell | Values | Default | What it rolls |
 |---|---|---|---|
@@ -5289,12 +5631,32 @@ Two keys snapping to one note share a voice. RE-SNAP works from the key held, so
 | **TONE** | OFF, SOFT, BRIGHT, WILD | BRIGHT | CUTOFF and RESO. ALGO: modulator depth, FEEDBACK, VEL. MODAL: BRIGHT, BODY, COLOR, BURST |
 | **MOD** | OFF, SUBTLE, MOVING, WILD | SUBTLE | LFO 2 and 3, ENV 2 and their depths to CUTOFF and RESO; MODAL's ensemble |
 | **SEED** | 0 to 255 | 0 | Which roll |
+| **TARGET** | PAD, KIT | PAD | DRUM only: roll the selected pad or every pad ([below](#part-randomize-on-a-drum-part)) |
 
-Each amount draws on its own stream. A roll never touches LEVEL, PITCH, sends, LFO 1, ENV 1's VCA route, the filter TYPE and MODE, or a TAPE source. ENV 2 only opens the filter. The five cells are not stored. To undo, **RELOAD FROM PROJ**. After an incomplete update they read `NEEDS UPDATE`.
+Each amount draws on its own stream. A roll never touches LEVEL, PITCH, sends, LFO 1, ENV 1's VCA route, the filter TYPE and MODE, or a TAPE source. ENV 2 only opens the filter. The six cells are not stored. To undo, **RELOAD FROM PROJ**. After an incomplete update they read `NEEDS UPDATE`.
 
 Starting points: plucks, ENV PLUCK, MOD OFF, turn SEED. Pads, ENV PAD, MOD MOVING. New envelopes on the same oscillators, OSC OFF.
 
 > **Design note:** the four amounts come from the stock PreenFM3 randomizer (OPER, ENV, IM, MODL), renamed for what they do. Behind them is a pure function, the Sound and five numbers in, a Sound out. ALGO carriers drop a little for each extra, so a six-carrier stack sums like one. A dice cup that never lands on a dead patch, which is more than most dice manage.
+
+#### PART: RANDOMIZE on a DRUM Part
+
+On DRUM the amounts roll pads, never the Part's Sound. **TARGET** picks which: PAD rolls the selected pad, KIT every pad but a NONE one. Turning TARGET rolls nothing; its hint reads `TURN PICKS PAD OR KIT`, and the other cells' `TURN ROLLS PAD OR KIT`.
+
+![RANDOMIZE on a DRUM Part, TARGET on KIT](img/randomize_kit.png)
+
+| Amount | What it rolls on a pad |
+|---|---|
+| **OSC** | The machine's structure knobs: SWEEP, SPREAD, SHAKE, JINGLES, GRAINS, RING, SHIMMER, TOP, HEAD, START, HARMONICS, BALANCE, BEND, RES, Q (not NIMBLE BELL's SPREAD or RES) |
+| **ENV** | The machine's times (DECAY, SWEEP TIME, SNAP DECAY, GRAIN LENGTH, CLICK DECAY, BURST, STRIKE) and a shaped AMP's attack, hold and decay |
+| **TONE** | TONE, CLICK, CLICK TONE, SNAP, SNAPPY, NOISE, DRIVE, DAMP, HARDNESS, ROOM TONE, NIMBLE SD's LOW PASS, NIMBLE BELL's RES, and the pad filter's CUTOFF (down from open: half an octave, one, two) and RESO |
+| **MOD** | The pad's mod envelope, its LFO's speed and depth, and its routes' amounts. A CUTOFF route only opens; a VOLUME route never ducks past half |
+
+Each window is centred on the machine's default for that knob, not the pad's current setting, and widens with the amount's position: the first value after OFF (OSC PURE, ENV PLUCK, TONE SOFT, MOD SUBTLE) ±16 steps, the second (RICH, PAD, BRIGHT, MOVING) ±40, the third (WILD, ANY, WILD, WILD) ±64. NOISE and HIGH PASS on METAL HAT and NIMBLE HAT, BODY SHAKER's HARDNESS and NIMBLE BELL's TAIL roll with TONE but always in the first window: further out they drown or silence the pad. A pad rolls the same alone or with its kit, at the same seed.
+
+A roll never touches a pad's MACHINE, its tuning (PITCH, INTERVAL, TOP TUNE, NIMBLE BELL's SPREAD), LEVEL, PAN, CHOKE, RETRIG, VARIETY or AMP MODE and VEL, the kit's TONAL and KIT VARIETY, CLAPS, the claps' TAIL, TONE SNARE's BUMP, TONE TOM's DRIVE TYPE, METAL HAT's LOW PASS, or a cell that would make a hit cost more (TONE COWBELL's BUMP, PLAIN IMPULSE's SWEEP, SWEEP TIME and WIDTH).
+
+Every roll starts from the kit as it was when the rolls began. All four amounts back at OFF bring back the selected pad as it was (with KIT, the whole kit), and SEED browses rolls of the same kit. An edit to the kit starts again from the kit as it then is.
 
 ## SETTINGS: ORBIT
 
@@ -5499,7 +5861,7 @@ In light mode accents darken only as far as they must. The boot splash keeps its
 1. Breadcrumb.
 2. LOAD, large, in %.
 3. Its arc.
-4. Chip revision, clock, last reset, and load against its 75 % budget.
+4. Chip revision, clock, last reset, and load against its 80 % budget.
 5. **LOAD**: share of each audio block's time used.
 6. **PEAK**.
 7. **OVER**: blocks that ran over.
@@ -6358,7 +6720,7 @@ Any encoder but B moves the bar; **SEQ** goes back. **EDIT** loads (asking if th
 
 ## Sounds: INIT, the clean start for each engine
 
-The INIT rows above slot 01 are plain, working Sounds, one per engine, at factory level. Loading one is how you change a Part's engine from scratch. INIT TAPE has no source and is silent until you pick one on SRC ([TAPE](#tape-the-sample-engine)). SETTINGS › PART › **CLEAR** resets a Part to its own engine's INIT. INIT rows cost nothing.
+The INIT rows above slot 01 are plain, working Sounds, one per engine, at factory level. Loading one is how you change a Part's engine from scratch. INIT TAPE has no source and is silent until you pick one on SRC ([TAPE](#tape-the-sample-engine)); a key played meanwhile shows `NO SOURCE: PICK ONE, MIX + PLUS LOADS IT`. SETTINGS › PART › **CLEAR** resets a Part to its own engine's INIT. INIT rows cost nothing.
 
 ## Sounds: the PROJECT tab and the pool
 
@@ -6419,13 +6781,14 @@ Every library Sound carries the firmware version and build that saved it, on the
 
 ## Sounds: the FACTORY tab
 
-The FACTORY tab lists the read-only factory Sounds: 128 across ALGO, MODAL, VA and TAPE, in three pages (**NEXT ›**, **‹ PREVIOUS**).
+The FACTORY tab lists the read-only factory Sounds: 140 across ALGO, MODAL, VA, TAPE and DRUM, in three pages (**NEXT ›**, **‹ PREVIOUS**).
 
 ![The FACTORY tab, a Sound described](img/factory_described.png)
 
 - The second hint line is the Sound's description (`A PAD SOFT, BRASS PLAYED HARD`), the third the set and build (`FACTORY · 0.1.0 1A2B3C4D`).
 - **EDIT** loads it, copied into the pool. **MIX + EDIT** does nothing: save your edit to the LIBRARY or the project instead.
 - Factory TAPE Sounds play the factory sources in `/CHIMERA/TAPES/`.
+- Factory DRUM Sounds bring their kits ([the factory kits](#drum-the-factory-kits)).
 
 ![A factory TAPE Sound](img/factory_tape_row.png)
 
@@ -6601,7 +6964,7 @@ The page is laid out like a hardware panel, built from what the unit describes, 
 
 | Part of the page | What it does |
 |---|---|
-| Top bar | **CHIMERA**, tabs **P1**–**P6** named by engine (clicking one moves the unit to that Part), **MIXER**, the **DAY \| NIGHT** theme switch and the link |
+| Top bar | **CHIMERA**, tabs **P1**–**P6** named by engine (clicking one moves the unit to that Part), **MIXER**, **TAPE · IMPORT** ([below](#editor-tape-import-a-wav-onto-the-card)), the **DAY \| NIGHT** theme switch and the link |
 | **SHOW** | Chips that show or hide module groups (**ALGORITHM**, **PITCH**, **OPERATORS**, **OSCILLATORS**, **RESONATOR**, **TAPE**, **FILTER**, **FX**, **AMP**, **ENVELOPES**, **LFOS**, **MOD**, **KIT**, **OUT**, **PAD**…); **FOLD ALL**, **OPEN ALL** |
 | Screens | Each page's picture (algorithm, filter response, envelope, LFO), drawn as the unit draws it |
 | Knobs, faders, choices | Drag, mouse wheel or arrow keys to turn; **double-click** for the default; more than eight options open a list |
@@ -6615,6 +6978,47 @@ A change in the editor on the page the unit shows moves the unit's focus to that
 **Why the editor follows the unit:** the editor keeps no copy of a Sound; every value is read back from the unit after each change, so screen and synth always agree.
 
 > **Design note:** the pictures in the editor aren't copies of the unit's screens. They are the unit's own drawing code, compiled for the browser and fed the unit's values: when the filter curve bends in the editor, it bends by exactly the same maths as on the synth. DAY is a cream panel in the spirit of a Cascadia; NIGHT is the dark of the unit itself.
+
+## Editor: TAPE IMPORT, a WAV onto the card
+
+The **TAPE · IMPORT** tab in the top bar opens **TAPE IMPORT**. It turns a WAV into a TAPE source in the browser, with the firmware's own converter, and copies it onto the unit's card over USB, into `/CHIMERA/TAPES`. Making the source needs no unit; sending it does.
+
+![TAPE IMPORT with a source made, annotated](img/editor_tape_import.png)
+
+1. **Header:** TAPE IMPORT and where it is: here READY TO SEND.
+2. **The link:** `UNIT · TAPE IMPORT` while the page holds it.
+3. **FILE and TAKE:** the WAV, its rate and length.
+4. **KIND:** SAMPLE or WAVETABLE, a row of words; the one in use filled.
+5. **RATE:** the source's rate, 48 to 8 kHz in a row; the one in use filled.
+6. How long a source can be at that rate.
+7. **START (S)** and **END (S)**: the part of the WAV kept.
+8. **NAME:** the name SOURCE shows.
+9. The source made: NAME, FILE (its place on the card), SIZE, SOURCE and ROOT.
+10. **MEMORY:** whether it fits in a project's memory, and what is left.
+11. **PLAY:** audition the source.
+12. **SEND TO THE UNIT:** copy it onto the card.
+13. **CHOOSE ANOTHER WAV.**
+14. **CLOSE:** back to the editor; it follows the unit again.
+
+1. Drop a WAV on the page, or **CHOOSE A WAV**: 16- or 24-bit, mono or stereo (folded to mono), at any common rate.
+2. Set it up:
+
+| Field | Options | What it does |
+|---|---|---|
+| **KIND** | SAMPLE, WAVETABLE | A sample for WALK, STRETCH and SCRUB, or a wavetable for WAVE |
+| **RATE** | 48, 32, 24, 16, 12, 8 kHz | SAMPLE: the source's rate. Lower holds longer; the page says how long a source can be |
+| **CYCLE** | samples | WAVETABLE: the length of one frame in the WAV (2048 by default) |
+| **FRAMES** | 1 to 32 | WAVETABLE: how many frames, taken from across the take |
+| **TOP** | 512, 1024 | WAVETABLE: each frame's largest size |
+| **START (S)**, **END (S)** | seconds | The part of the WAV kept |
+| **NAME** | up to 16 characters | The name SOURCE shows |
+
+3. **MAKE THE SOURCE**. The page lists NAME, FILE, SIZE, SOURCE (length or frames, 12-BIT), ROOT and MEMORY: **FITS IN MEMORY**, **STREAMS FROM THE CARD** (a sample too big for memory, which only some machines play) or **WON'T LOAD**, with the reason. **PLAY** and **STOP** audition it.
+4. **SEND TO THE UNIT**. The header reads **COPYING**, then **ON THE CARD**: pick the source on TAPE's SOURCE. If the same audio is already on the card nothing is copied. A failed copy reads **NOT COPIED**, leaves nothing half-written, and offers **SEND AGAIN**.
+
+A copy holds up to 1 MiB.
+
+**Why:** the source is made by the same code the unit plays it with, so what you audition and what the card holds are the same 12-bit source.
 
 ## Editor: messages
 
@@ -6904,21 +7308,25 @@ This chapter covers the instrument's ceilings and what happens at each: voices a
 
 ## Limits: the voice pool
 
-Chimera has **eight voices**, shared by all six Parts. A voice plays one note or one DRUM hit; any Part can use any free voice, and a MONO Part uses one at a time. Eight is the most that ever sound; how many a Sound gets depends on its cost ([the voice budget](#limits-the-voice-budget-why-rich-sounds-get-fewer-voices)).
+Chimera has **twelve voices**, shared by all six Parts. A voice plays one note or one DRUM hit; any Part can use any free voice, and a MONO Part uses one at a time. Twelve is the most that ever sound; how many a Sound gets depends on its cost ([the voice budget](#limits-the-voice-budget-why-rich-sounds-get-fewer-voices)).
 
-**Why eight:** each voice keeps its state in the chip's fastest memory, and a MODAL voice needs a delay line long enough for a bass guitar's low G. Eight of those are what that memory holds.
+**Why twelve:** each voice keeps its state in the chip's fastest memory, and a MODAL voice needs a delay line long enough for a bass guitar's low G. Twelve of those are what that memory holds beside everything else.
+
+A TAPE source streamed from the card plays at most eight notes at once, one for each of the card's streams. Any TAPE Part with a source and a cap over 8 (AUTO included) shows `STREAMED NOTES MAX 8` on its VOICES band, whether its source streams or sits in memory; a source in memory isn't held to eight. A DRUM kit has at most eight [voice groups](#drum-choke-groups-and-voice-groups).
 
 ## Limits: the voice budget, why rich Sounds get fewer voices
 
-Each 64-sample block (1.33 ms) must be computed before the next is due. About three quarters of the chip's time goes to audio; the rest runs the screen, controls, MIDI and card.
+Each 64-sample block (1.33 ms) must be computed before the next is due. About 80 % of the chip's time goes to audio; the rest runs the screen, controls, MIDI and card.
 
-Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Before a note starts, Chimera checks that it fits beside the voices sounding, the shared effects and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
+Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Each sounding Part also costs a little on its own. CHORUS, the delay's TAPE type and the QUAD reverb cost only while a send feeds them; the GRAIN delay, every other reverb TYPE and a reverb with DUCK above 0 cost whenever they are selected. Before a note starts, Chimera checks that it fits beside the voices sounding, the Parts, the effects in use and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
 
 | Sound | Voices |
 |---|---|
-| Simple (a one-oscillator VA, a light ALGO patch) | All eight |
+| Lightest (INIT MODAL) | Twelve |
+| Simple (INIT ALGO, INIT VA, a light ALGO patch, a TAPE source in memory played plainly) | About eight |
+| A TAPE source streamed from the card | Seven on a loop, eight on a one-shot |
 | Rich (two morphing six-operator algorithms, a modelled filter, a fuzz) | About six |
-| The costliest ALGO Sound | At least four; three with a formant operator |
+| The costliest ALGO Sound | Three or four |
 
 ALGO's formant (FRMT) and noise (NOIS) operators are the one place a choice is refused for cost: a WAVE or ALG that would go under that floor shows dimmed with `OVER BUDGET` (or `BUDGET FULL · OTHER FORMANTS`), and nothing changes ([ALGO](#algo-the-six-operator-engine)).
 
@@ -6952,20 +7360,20 @@ Two voice limits sit on the Part's mixer VOICES page (MIXER › PRT, then SEQ: P
 3. The hint: `MIX + B1-6 PART` opens another Part's VOICES.
 4. The picture: all six Parts' levels, the current one (1) in accent.
 5. **MODE** (encoder 1): MONO or POLY.
-6. **VOICES** (encoder 2): the cap, AUTO or 1–8.
-7. **RESERVE** (encoder 3): voices guarded, 0–8.
+6. **VOICES** (encoder 2): the cap, AUTO or 1–12.
+7. **RESERVE** (encoder 3): voices guarded, 0–12.
 8. The chain map: PRT lit.
 9. The sub-page row: PART, VOICES (underlined), EQ.
 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **MODE** | MONO, POLY | POLY | One voice at a time, or one a note |
-| **VOICES** | AUTO, 1–8 | AUTO | The most voices the Part sounds, tails included; at the cap a new note takes the Part's own oldest tail, else oldest held note |
-| **RESERVE** | 0–8 | 0 | Held notes up to this many can't be stolen by other Parts |
+| **VOICES** | AUTO, 1–12 | AUTO | The most voices the Part sounds, tails included; at the cap a new note takes the Part's own oldest tail, else oldest held note |
+| **RESERVE** | 0–12 | 0 | Held notes up to this many can't be stolen by other Parts |
 
-**VOICES** stops a long-release pad eating the pool; **RESERVE** keeps a bass or lead intact under busy chords. A reserve guards held notes (and DRUM hits until they end), never tails, and never holds free voices back. RESERVE's focus band shows the total booked, `RESERVES 3/8`.
+**VOICES** stops a long-release pad eating the pool; **RESERVE** keeps a bass or lead intact under busy chords. A reserve guards held notes (and DRUM hits until they end), never tails, and never holds free voices back. RESERVE's focus band shows the total booked, `RESERVES 3/12`.
 
-A Part's RESERVE can't exceed its VOICES, and all reserves together can't exceed eight. A turn past that is held dimmed with its reason (`RESERVE 3 · VOICES 2`, `RESERVES 9 · POOL HOLDS 8`); a CC or the editor asking the same gets the message as a toast.
+A Part's RESERVE can't exceed its VOICES, and all reserves together can't exceed twelve. A turn past that is held dimmed with its reason (`RESERVE 3 · VOICES 2`, `RESERVES 13 · POOL HOLDS 12`); a CC or the editor asking the same gets the message as a toast.
 
 **Why:** with one shared pool, the busiest Part would otherwise always win. The cap stops one Part taking everything; the reserve promises another what it needs. Both are off by default.
 
@@ -6990,7 +7398,7 @@ SETTINGS › SYSTEM › DIAGNOSTICS › AUDIO LOAD (AUD LOAD).
 1. Header: where you are in SETTINGS (`..` › DIAG › AUD LOAD).
 2. The focused cell, LOAD (23 %).
 3. Its glyph, an arc of the load.
-4. The picture: chip revision and clock (`REV V  480 MHZ`), last restart cause (`RST WDOG` for the watchdog), and a load bar with the 75 % mark.
+4. The picture: chip revision and clock (`REV V  480 MHZ`), last restart cause (`RST WDOG` for the watchdog), and a load bar with the 80 % mark.
 5. **LOAD** (encoder 1): average load, % of block time.
 6. **PEAK** (encoder 2): the worst block since power-on.
 7. **OVER** (encoder 3): blocks that missed their deadline, each a glitch; should stay 0.
@@ -7002,7 +7410,7 @@ SETTINGS › SYSTEM › DIAGNOSTICS › AUDIO LOAD (AUD LOAD).
 
 The numbers are read-only. If OVER or DROPS climb in normal playing, note what was playing and [report it](#recovery-reporting-a-bug).
 
-**Timing.** Notes land on block edges, every 1.33 ms. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
+**Timing.** Notes land on block edges, every 1.33 ms. Many notes arriving at once, a big chord or a burst of drum hits, start over a few blocks as the CPU allows rather than overload one. A chord or a whole kit struck at once is spread over a few milliseconds and plays as one beat. A note waits at most four blocks (about 5 ms); then a synth note starts anyway, while a drum hit that still has no room is dropped and never plays, the newest first. A hit that chokes or takes a voice from a ringing hit starts when that hit has faded, a block or two later. So only a pile-up, two or more kits struck whole in the same instant, is heard as late or thinned: its last hits land up to about 8 ms late, and some don't sound. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
 
 ## Limits: the sound pool, the project's memory
 
@@ -7133,6 +7541,7 @@ Short definitions of the words this manual and the screen use, each with a link 
 
 ## Glossary: terms N to R
 
+- **NIMBLE.** DRUM's seven light machines, BD, TOM, RIM, SD, HAT, CLAP and BELL, whose knobs follow a ringing hit. See [the NIMBLE machines](#drum-the-nimble-machines).
 - **NRPN.** A MIDI message that addresses a parameter by number. Every stored parameter of Chimera has a fixed NRPN address. See [NRPN addresses](#midi-nrpn-addresses).
 - **Node.** One stop on the chain map, such as FLT. A node can hold sub-pages. See [the D-pad](#panel-the-d-pad).
 - **ORBIT.** The ring sequencer: a chord ring and five step rings that play Parts or kit pads. See [ORBIT](#orbit-the-ring-sequencer).
@@ -7164,5 +7573,6 @@ Short definitions of the words this manual and the screen use, each with a link 
 - **TAPE.** The sample engine, with its machines and 12-bit character. See [TAPE](#tape-the-sample-engine).
 - **Toast.** A short message that appears over the screen and goes away by itself, such as SAVED. See [card messages](#card-messages-and-what-to-do).
 - **VA.** The virtual analogue engine: two variable-wave oscillators combined by a MODE, with SUB and NOISE. See [VA](#va-the-variable-wave-engine).
+- **VARIETY.** How much each hit of a DRUM pad differs from the last; KIT VARIETY scales every pad's. See [VARIETY](#drum-variety).
 - **Voice.** One sounding note. Chimera shares a pool of voices among the six Parts. See [the voice pool](#limits-the-voice-pool).
 - **Voice chain.** The path a note takes: engine, filter, FX slot, AMP, stereo, sends. See [the voice chain](#concepts-the-voice-chain).

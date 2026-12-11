@@ -22,7 +22,7 @@ SETTINGS › PART › SAVE TO LIBRARY, or **MIX + EDIT** on the browser's LIBRAR
 In the browser's PROJECT tab, select it and press **MIX + MINUS**. It asks before clearing.
 
 **Where are the factory Sounds?**
-Unzip `factory-v1.zip` from the releases page and copy what's in its **CHIMERA** folder onto the card over USB (hold MENU at power-on, then button 3), as in the [README](README.md#step-3-copy-the-files-to-the-card). It holds the Sounds, the sources the TAPE Sounds play and four demo projects. Then **EDIT + B1** and turn **encoder 2** to the FACTORY tab. Its 128 Sounds (ALGO, MODAL, VA and TAPE) fill three pages: turn encoder 1 down to `NEXT ›` and press **EDIT** for the next, and `‹ PREVIOUS` at the top goes back. Every new project starts with the factory Sounds in its PROJECT tab: TX BASS, TX EPIANO, TX BRASS, TX BELL, SAW LEAD, SQR BASS, MORPH PAD, MORPH KEYS, and the formant Sounds CHOIR, TALK BASS, BREATH and VOX. Parts 1 to 5 start on some of them. To get them back, start a new project: SETTINGS › PROJECT › LOAD PROJECT › + CREATE NEW.
+Unzip `factory-v1.zip` from the releases page and copy what's in its **CHIMERA** folder onto the card over USB (hold MENU at power-on, then button 3), as in the [README](README.md#step-3-copy-the-files-to-the-card). It holds the Sounds, the sources the TAPE Sounds play and four demo projects. Then **EDIT + B1** and turn **encoder 2** to the FACTORY tab. Its 140 Sounds (ALGO, MODAL, VA, TAPE and DRUM) fill three pages: turn encoder 1 down to `NEXT ›` and press **EDIT** for the next, and `‹ PREVIOUS` at the top goes back. Every new project starts with the factory Sounds in its PROJECT tab: TX BASS, TX EPIANO, TX BRASS, TX BELL, SAW LEAD, SQR BASS, MORPH PAD, MORPH KEYS, and the formant Sounds CHOIR, TALK BASS, BREATH and VOX. Parts 1 to 5 start on some of them. To get them back, start a new project: SETTINGS › PROJECT › LOAD PROJECT › + CREATE NEW.
 
 **How do I add Sounds from my computer?**
 Use SD card access (hold MENU at power-on, then button 3) and copy the Sound files into the card's `CHIMERA/SOUNDS` folder. They show up on the LIBRARY tab.
@@ -117,8 +117,8 @@ LEVEL can be modulated in the MOD matrix and learned to a MIDI CC like SUB.
 **What is STABILITY?**
 On the VA page, how far each voice's oscillators drift; its glyph is a spirit level, the bubble further from the middle the more they drift. The 2040, LADDER and SEM filters have their own STABILITY, on FLT › FX: each voice gets a slightly different chip.
 
-**Why does DRUM say COMING SOON?**
-It isn't in this release. EDIT on its row only shows COMING SOON.
+**How do I play drums?**
+Load a factory kit from the FACTORY tab (NIMBLE, 6OH6, 8OH8, 9OH9, BOOM BOX and the rest), or **INIT DRUM** from the INIT rows. Each key plays a pad, C to B in every octave: C is pad 01. A TONAL kit (RUST GAMELAN, SUB KEYS) plays one pad pitched across the keys from C1 up. See [DRUM](manual/preenfm3/0.4/07-drum.md).
 
 **What filter types are there?**
 On the FLT page, TYPE: CLEAN, 2040, DIRTY, LADDER and SEM. The cells change with the type, and the picture is drawn from the filter's real response. Every TYPE has FEEDBACK (FDBK, on FLT › MODULATION), and every voice has an FX slot before or after the filter. See the [quick start](QUICK-START.md#7-the-filter) for a tour of the FILTER pages.
