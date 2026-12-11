@@ -93,8 +93,8 @@ describe("TAPE IMPORT", { skip }, () => {
     const from = bridge.flow.sent.length;
     await button("CHOOSE ANOTHER WAV").waitFor();
     // A choice changed and back makes the same source: SEND again.
-    await page.locator(".upd.tape .tpicks button", { hasText: "32 kHz" }).click();
-    await page.locator(".upd.tape .tpicks button", { hasText: "24 kHz" }).click();
+    await page.locator(".upd.tape .words button", { hasText: "32 kHz" }).click();
+    await page.locator(".upd.tape .words button", { hasText: "24 kHz" }).click();
     await button("MAKE THE SOURCE").click();
     await made();
     await send(/already on the card/);
@@ -104,7 +104,7 @@ describe("TAPE IMPORT", { skip }, () => {
   test("T3: a source past one chunk goes in chunks, each on its ACK, and lands whole", async () => {
     const wav = noiseWav(48000, 4);
     await choose(wav);
-    await page.locator(".upd.tape .tpicks button", { hasText: "48 kHz" }).click();
+    await page.locator(".upd.tape .words button", { hasText: "48 kHz" }).click();
     await field("name").fill("long noise");
     await button("MAKE THE SOURCE").click();
     const stem = await made();
@@ -120,7 +120,7 @@ describe("TAPE IMPORT", { skip }, () => {
 
   test("T4: a wavetable: the CLI's own file, on the card", async () => {
     await choose(path.join(refs, "wave16m48.wav"));
-    await page.locator(".upd.tape .tpicks button", { hasText: "WAVETABLE" }).click();
+    await page.locator(".upd.tape .words button", { hasText: "WAVETABLE" }).click();
     await field("cycle").fill("480");
     await field("frames").selectOption("8");
     await button("MAKE THE SOURCE").click();
@@ -139,6 +139,38 @@ describe("TAPE IMPORT", { skip }, () => {
     const pollsBefore = polls();
     await button("CLOSE").click();
     await until("the editor polling the unit again", async () => polls() > pollsBefore + 2, 10000);
+  });
+
+  test("T6: KIND and RATE are the panel's row of words: clear in DAY and NIGHT, no menu caret", async () => {
+    for (const theme of ["DAY", "NIGHT"]) {
+      await page.locator(".themesw button", { hasText: theme }).click();
+      await openTape();
+      await choose(path.join(refs, "sine16m48.wav"));
+      await page.locator(".upd.tape .words button").first().waitFor();
+      const picks = await page.locator(".upd.tape .words button").evaluateAll((buttons) => {
+        const rgb = (css) => css.match(/[\d.]+/g).map(Number);
+        const linear = (channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+        const luminance = ([red, green, blue]) => 0.2126 * linear(red / 255) + 0.7152 * linear(green / 255) + 0.0722 * linear(blue / 255);
+        // The first opaque background behind the button.
+        const ground = (element) => {
+          for (let at = element; at; at = at.parentElement) {
+            const colour = rgb(getComputedStyle(at).backgroundColor);
+            if (colour.length < 4 || colour[3] > 0) return colour;
+          }
+          return [255, 255, 255];
+        };
+        return buttons.map((button) => {
+          const [lighter, darker] = [luminance(rgb(getComputedStyle(button).color)), luminance(ground(button))].sort((one, other) => other - one);
+          return { caption: button.innerText.trim(), contrast: (lighter + 0.05) / (darker + 0.05), caret: getComputedStyle(button, "::after").content };
+        });
+      });
+      assert.ok(picks.length >= 7, `KIND and RATE's choices: ${JSON.stringify(picks)}`);
+      for (const pick of picks) {
+        assert.ok(pick.contrast >= 3, `${theme} ${pick.caption}: contrast ${pick.contrast.toFixed(2)}`);
+        assert.equal(pick.caret, "none", `${theme} ${pick.caption}: a menu caret on a choice`);
+      }
+      await button("CLOSE").click();
+    }
   });
 });
 

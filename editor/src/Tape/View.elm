@@ -9,7 +9,7 @@ the room left), its preview, and its copy onto the card.
 -}
 
 import Html exposing (Html, button, div, input, label, option, p, select, span, text)
-import Html.Attributes exposing (attribute, class, disabled, id, maxlength, selected, style, type_, value)
+import Html.Attributes exposing (attribute, class, classList, disabled, id, maxlength, selected, style, type_, value)
 import Html.Events exposing (onClick, onInput)
 import Tape.Reply as Reply
 import Tape.Report as Report exposing (Fit(..), LoadRefusal(..), Problem(..), Refusal, Shape(..), Source, Take)
@@ -17,6 +17,7 @@ import Tape.Settings as Settings exposing (Form(..), Settings, Top(..))
 import Tape.Step as Step
 import Tape.Types exposing (Console(..), Dropped(..), Failure(..), Hand(..), Held, Link(..), Model(..), Msg(..), Outcome(..), Playback(..), Send(..), Stage(..), Work(..))
 import Ui.Chip as Chip
+import Ui.Control as Control
 import Ui.Module as Module
 import Ui.Page as Page
 
@@ -103,27 +104,16 @@ say line =
     p [] [ text line ]
 
 
-{-| A pick among a few: each a button, the chosen one pressed.
+{-| A pick among a few: the panel's own row of words, the chosen one on.
 -}
 picks : String -> List ( String, Hand, Bool ) -> Html Hand
 picks key options =
     div [ class "uline" ]
         [ span [ class "k" ] [ text key ]
-        , div [ class "tpicks" ]
+        , div [ class "words", Control.ariaRole "radiogroup", Control.ariaLabel key ]
             (List.map
                 (\( caption, msg, chosen ) ->
-                    button
-                        [ class "hbtn"
-                        , onClick msg
-                        , attribute "aria-pressed"
-                            (if chosen then
-                                "true"
-
-                             else
-                                "false"
-                            )
-                        ]
-                        [ text caption ]
+                    button [ classList [ ( "on", chosen ) ], Control.ariaRole "radio", Control.ariaChecked chosen, onClick msg ] [ text caption ]
                 )
                 options
             )
