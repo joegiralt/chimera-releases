@@ -851,13 +851,13 @@ padName : Pad -> String
 padName p =
     case p of
         Pad1 ->
-            "KICK"
+            "BD"
 
         Pad2 ->
-            "SNARE"
+            "SD"
 
         Pad3 ->
-            "IMPULSE"
+            "RIM"
 
         Pad4 ->
             "CLAP"
@@ -878,13 +878,13 @@ padName p =
             "HAT"
 
         Pad10 ->
-            "CYMBAL"
+            "HAT"
 
         Pad11 ->
-            "COWBELL"
+            "BELL"
 
         Pad12 ->
-            "SHAKER"
+            "HAT"
 
 
 catalogue : Which -> Menu.State -> Model -> List (Module.Config Msg)

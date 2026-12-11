@@ -432,6 +432,24 @@ suite =
                     shownIn Drum (PadTab Pad.Pad3) [ ( "PAD3_MCH", "NIMBLE-CLAP" ) ] "MACHINE"
                         |> List.map Tuple.second
                         |> Expect.equal [ "TONE", "DECAY", "CLAPS", "SPREAD", "TAIL", "Q", "BURST" ]
+            , test "nimble_bell_names_its_knobs" <|
+                \_ ->
+                    shownIn Drum (PadTab Pad.Pad11) [ ( "PAD11_MCH", "NIMBLE-BELL" ) ] "MACHINE"
+                        |> List.map Tuple.second
+                        |> Expect.equal [ "PITCH", "DECAY", "STRIKE", "TAIL", "TONE", "RES", "SPREAD" ]
+            , test "the_init_kit_is_nimble_with_bell_on_pad_11" <|
+                \_ ->
+                    Fixture.initVariants Drum
+                        |> Dict.toList
+                        |> List.filter (\( panel, _ ) -> String.endsWith "_MCH" panel)
+                        |> List.map (\( panel, variant ) -> ( panel, Protocol.variantText variant ))
+                        |> List.sort
+                        |> Expect.equal
+                            (List.sort
+                                (List.indexedMap (\idx machine -> ( "PAD" ++ String.fromInt (idx + 1) ++ "_MCH", "NIMBLE-" ++ machine ))
+                                    [ "BD", "SD", "RIM", "CLAP", "TOM", "TOM", "TOM", "HAT", "HAT", "HAT", "BELL", "HAT" ]
+                                )
+                            )
             , test "the_machine_names_its_knobs" <|
                 \_ ->
                     shownIn Drum (PadTab Pad.Pad3) [ ( "PAD3_MCH", "TONE-SNARE" ) ] "MACHINE"
