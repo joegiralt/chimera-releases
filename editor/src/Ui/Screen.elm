@@ -67,9 +67,9 @@ type Shape
     | Tall
 
 
-{-| What of the page the renderer paints: the page's art, the focus band's
-gauge (the focused cell's own picture, right of its big value), or one DRUM
-pad's machine icon.
+{-| What of the page the renderer paints: the page's art, the focused
+cell's gauge (its own picture, alone, its box centred), or one DRUM pad's
+machine icon.
 -}
 type Region
     = ScreenArt
@@ -189,9 +189,8 @@ drawn e n s =
 
 
 {-| The focus band's gauge on page `n`, cell `f` focused: the picture the
-unit draws for that cell (VA's WAVE morph, a knob's arc, a machine), alone
-and centred: `<chimera-screen>` leaves the band's hint row out and moves the
-glyph's ink to the middle.
+unit draws for that cell (VA's WAVE morph, a knob's arc, a machine), alone:
+the firmware's box for it centred in the 120 by 90.
 -}
 gauge : Engine -> PageNo -> Focus -> Config
 gauge e n f =
@@ -322,7 +321,7 @@ regionName r =
             "screen"
 
         Gauge ->
-            "gauge"
+            "glyph"
 
         PadIconOf _ ->
             "padicon"

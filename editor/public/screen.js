@@ -8,9 +8,10 @@
 // engine  a name from screen.wasm's list (the firmware's PLAYABLE, which
 //         editor/tests/fixtures/engines.txt holds, then MIXER: its FX pages)
 // page    `ed describe`'s page number
-// region  "screen" (the page's art), "gauge" (the focus band's glyph
-//         alone, centred),
-//         "full", or "padicon" (pad `pad`'s machine icon alone)
+// region  "screen" (the page's art), "gauge" (the focus band right of
+//         the value), "glyph" (the focused cell's gauge alone, its box
+//         centred in the gauge's 120x90), "full", or "padicon" (pad
+//         `pad`'s machine icon alone)
 // focus   null (slot a, the unit's until a turn) or knob a-f as 0-5.
 //         ALGO's algorithm page (0) morphs its chart with MORPH only with
 //         focus 2 (MORPH's own knob); on ALG A it shows ALG A
@@ -21,7 +22,10 @@
 //         unit's 20 frames a second, each paint the next frame, while the
 //         element is on the page; one still frame under reduced motion
 // crop    [x, y, w, h]: that box of the region's own pixels alone (an FX
-//         gauge's centred picture, its box alone)
+//         glyph's box and the room round it)
+//
+// A painted glyph says where its box sits in the picture:
+// data-box="<x> <y> <w> <h>".
 //
 // One live mirror per engine keeps every value it was sent: a paint writes
 // only the values the mirror doesn't hold, so a spec with the page's own
@@ -31,7 +35,9 @@
 // data-refused="<n> values refused" and mark the paint's corner.
 var ChimeraScreen = (function () {
   var W = 240, H = 320;
-  var REGIONS = { full: 0, screen: 1, gauge: 2, padicon: 3 }; // `Region`
+  var REGIONS = { full: 0, screen: 1, gauge: 2, padicon: 3, glyph: 4 }; // `Region`
+  // The frame a glyph's box is centred in: the gauge region's size.
+  var GLYPH = { w: 120, h: 90 };
   // `abi::Status`.
   var STATUS = { ok: 0, refused: 1, badBatch: -1, noSuchEngine: -2, notShown: -3,
                  noSuchCell: -4, noSuchRegion: -5, noRegion: -6, noSuchPad: -7 };
@@ -110,117 +116,58 @@ var ChimeraScreen = (function () {
     return x.apply(engine, vals.length, text.length);
   }
 
-  // The gauge region is the unit's focus band right of the big value: each
-  // glyph flush with the right margin on the arc's centre line, the band's
-  // hint row under it from this row (hint::FOCUS_Y_LARGE's cap, screen row
-  // 106). The editor shows the glyph alone, centred.
-  var GLYPH_ROWS = 78;
-  // An animated glyph's frames looked at for its extent: every effect's
-  // whole cycle (the reverb's, the longest, 74 frames).
-  var SWEEP = 96;
-
-  // The last show's region `rect` and its pixels.
-  function shown(x) {
-    var edges = new Uint16Array(x.memory.buffer, x.rect_ptr(), 4);
-    var rect = { x: edges[0], y: edges[1], w: edges[2], h: edges[3] };
-    var px = new Uint16Array(x.memory.buffer, x.buf_ptr(), W * H);
-    return { rect: rect, rgba: toRgba(px, W, rect, new Uint8ClampedArray(rect.w * rect.h * 4)) };
-  }
-
-  // The glyph's ink in `img` ({ rect, rgba }): the box of its pixels unlike
-  // the corner's (the screen's black) above the hint row, joined to `box`;
-  // null if none.
-  function ink(img, box) {
-    var width = img.rect.w, pixels = img.rgba;
-    for (var y = 0; y < Math.min(GLYPH_ROWS, img.rect.h); y++) {
-      for (var x = 0; x < width; x++) {
-        var at = (y * width + x) * 4;
-        if (pixels[at] === pixels[0] && pixels[at + 1] === pixels[1] && pixels[at + 2] === pixels[2]) continue;
-        box = box || { left: x, top: y, right: x + 1, bottom: y + 1 };
-        box.left = Math.min(box.left, x);
-        box.right = Math.max(box.right, x + 1);
-        box.top = Math.min(box.top, y);
-        box.bottom = Math.max(box.bottom, y + 1);
-      }
-    }
-    return box;
-  }
-
-  // `img`'s pixels with only the ink in `box`, moved to the region's centre.
-  function centre(img, box) {
-    var width = img.rect.w, pixels = img.rgba;
-    var out = new Uint8ClampedArray(pixels.length);
-    for (var at = 0; at < out.length; at += 4) out.set(pixels.subarray(0, 4), at);
-    if (!box) return out;
-    var dx = Math.floor((width - (box.right - box.left)) / 2) - box.left;
-    var dy = Math.floor((img.rect.h - (box.bottom - box.top)) / 2) - box.top;
-    for (var y = box.top; y < box.bottom; y++) {
-      out.set(pixels.subarray((y * width + box.left) * 4, (y * width + box.right) * 4), ((y + dy) * width + box.left + dx) * 4);
-    }
-    return out;
-  }
-
-  // An animated glyph's extent: its ink over a whole cycle, so it holds
-  // still while it moves. Kept by spec, the last few.
-  var swept = new Map();
-  function sweep(x, spec) {
-    var key = JSON.stringify([spec.engine, spec.page, spec.focus, spec.pad, spec.vals]);
-    if (swept.has(key)) return swept.get(key);
-    var box = null;
-    for (var frame = 0; frame < SWEEP; frame++) {
-      if (x.show(spec.engine, spec.page, spec.region, spec.focus, spec.pad, frame) !== STATUS.ok) break;
-      box = ink(shown(x), box);
-    }
-    if (swept.size >= 16) swept.delete(swept.keys().next().value);
-    swept.set(key, box);
-    return box;
-  }
-
-  // `img`'s box `crop` ([x, y, w, h]) alone.
-  function cut(img, crop) {
-    var width = crop[2], height = crop[3];
-    var out = new Uint8ClampedArray(width * height * 4);
-    for (var y = 0; y < height; y++) {
-      var from = ((crop[1] + y) * img.rect.w + crop[0]) * 4;
-      out.set(img.rgba.subarray(from, from + width * 4), y * width * 4);
-    }
-    return { rect: { x: img.rect.x + crop[0], y: img.rect.y + crop[1], w: width, h: height }, rgba: out };
-  }
-
   // One decoded spec's pixels at UI frame `frame` (an animated picture's
   // phase; 0 for a still): `{ rect, rgba, refused }` (the values the
   // mirror refused, 0 if none), `{ hidden }` where the Sound doesn't show
-  // the page or region, or `{ error }`. A gauge is its glyph alone,
-  // centred in the region (an animated one by its whole cycle's extent);
-  // then the crop.
+  // the page or region, or `{ error }`. A glyph is its box centred in
+  // `GLYPH`, then the crop.
   function draw(x, s, frame) {
     var got = apply(x, s.engine, s.vals);
     var refused = 0;
     if (got === STATUS.refused) refused = x.refused();
     else if (got !== STATUS.ok) return { error: 'vals refused whole (' + got + ')' };
-    var cycle = s.region === REGIONS.gauge && s.animate ? sweep(x, s) : undefined;
     got = x.show(s.engine, s.page, s.region, s.focus, s.pad, (frame >>> 0) || 0);
     if (got === STATUS.notShown || got === STATUS.noRegion) return { hidden: true };
     if (got !== STATUS.ok) return { error: 'show refused (' + got + ')' };
-    var img = shown(x);
-    if (s.region === REGIONS.gauge) img.rgba = centre(img, cycle === undefined ? ink(img, null) : cycle);
-    if (s.crop) {
-      var crop = s.crop;
-      if (crop[0] + crop[2] > img.rect.w || crop[1] + crop[3] > img.rect.h) return { error: 'crop ' + JSON.stringify(crop) + ' past the region ' + img.rect.w + 'x' + img.rect.h };
-      img = cut(img, crop);
+    var edges = new Uint16Array(x.memory.buffer, x.rect_ptr(), 4);
+    var rect = { x: edges[0], y: edges[1], w: edges[2], h: edges[3] };
+    var px = new Uint16Array(x.memory.buffer, x.buf_ptr(), W * H);
+    // A glyph: its box, where the firmware lays it out, centred in the
+    // frame on the page's ground (the cleared screen's corner).
+    var frameRect = rect;
+    if (s.region === REGIONS.glyph) {
+      if (rect.w > GLYPH.w || rect.h > GLYPH.h) return { error: 'glyph box ' + rect.w + 'x' + rect.h + ' past ' + GLYPH.w + 'x' + GLYPH.h };
+      frameRect = { x: rect.x - ((GLYPH.w - rect.w) >> 1), y: rect.y - ((GLYPH.h - rect.h) >> 1), w: GLYPH.w, h: GLYPH.h };
     }
-    return { rect: img.rect, rgba: img.rgba, refused: refused };
+    var crop = s.crop;
+    if (crop && (crop[0] + crop[2] > frameRect.w || crop[1] + crop[3] > frameRect.h)) return { error: 'crop ' + JSON.stringify(crop) + ' past the region ' + frameRect.w + 'x' + frameRect.h };
+    var out = crop ? { x: frameRect.x + crop[0], y: frameRect.y + crop[1], w: crop[2], h: crop[3] } : frameRect;
+    var rgba = new Uint8ClampedArray(out.w * out.h * 4);
+    if (s.region === REGIONS.glyph) {
+      // Ground everywhere, then the box's own pixels: none past the screen.
+      toRgba(px, W, { x: 0, y: 0, w: 1, h: 1 }, rgba.subarray(0, 4));
+      for (var at = 4; at < rgba.length; at += 4) rgba.copyWithin(at, 0, 4);
+      var left = Math.max(out.x, rect.x), right = Math.min(out.x + out.w, rect.x + rect.w);
+      var top = Math.max(out.y, rect.y), bottom = Math.min(out.y + out.h, rect.y + rect.h);
+      for (var row = top; row < bottom && left < right; row++) {
+        var line = { x: left, y: row, w: right - left, h: 1 };
+        toRgba(px, W, line, rgba.subarray(((row - out.y) * out.w + left - out.x) * 4, ((row - out.y) * out.w + right - out.x) * 4));
+      }
+      return { rect: out, rgba: rgba, refused: refused, box: [rect.x - out.x, rect.y - out.y, rect.w, rect.h] };
+    }
+    return { rect: out, rgba: toRgba(px, W, out, rgba), refused: refused };
   }
 
   // What a paint says on the element: each attribute's value (null:
   // removed), and whether it draws the mark.
   function state(got) {
-    if (got.error) return { 'data-error': got.error, 'data-refused': null, 'data-painted': null, mark: true };
+    if (got.error) return { 'data-error': got.error, 'data-refused': null, 'data-painted': null, 'data-box': null, mark: true };
     var n = got.refused || 0;
     return {
       'data-error': null,
       'data-refused': n ? n + (n === 1 ? ' value refused' : ' values refused') : null,
       'data-painted': got.hidden ? null : '',
+      'data-box': got.box ? got.box.join(' ') : null,
       mark: n > 0
     };
   }
