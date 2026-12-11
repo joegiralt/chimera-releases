@@ -26,10 +26,6 @@ Check here before filing. Known and being worked on. Chimera 0.4.1.
 - Rarely, a streamed source drops out for a moment under fast, dense chords
 - Turning START while a streamed source plays can cut the note sharply
 
-## Screen
-
-- A cell's bar can follow modulation while its number shows the value you set, so the two can disagree
-
 ## MIDI
 
 - A MIDI CC move can be lost while a Sound or project loads from the card
