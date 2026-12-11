@@ -2246,7 +2246,7 @@ Family letters: **T** TONE, **M** METAL, **B** BODY, **P** PLAIN, **N** NIMBLE. 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **PAD** | 01 to 12 | 01 | Which pad every pad page edits |
-| **MACHINE** | eighteen machines, NONE | per pad | What the pad plays ([every machine](#drum-every-machine)) |
+| **MACHINE** | nineteen machines, NONE | per pad | What the pad plays ([every machine](#drum-every-machine)) |
 | **LEVEL** | 0 to 127 | 127 | Pad level, before the filter |
 | **PAN** | L64 to R63 | C | Pad position, constant power |
 | **TONAL** | OFF, 01 to 12 | OFF | The kit's keymap ([below](#drum-the-kit-keymap-and-tonal)); the same whichever pad is selected |
@@ -2406,7 +2406,7 @@ Every pad on RETRIG CUT, LEVEL 127, PAN C:
 | 11 | NIMBLE BELL | OFF | PITCH 68 (567 Hz), DECAY 30 (120 ms): a cowbell |
 | 12 | NIMBLE HAT | OFF | DECAY 35 (62 ms), TONE 110 (12.1 kHz), SPREAD 100 (1.56x), NOISE 127 (50): a shaker |
 
-The TONE, METAL, BODY and PLAIN machines are all still there: turn a pad's MACHINE to any of them, or load a factory kit built on them.
+Every pad can play any machine: turn its MACHINE to a TONE, METAL, BODY or PLAIN machine, or load a factory kit built on them.
 
 Every pad's sound starts as CLEAN LP4 at 20.0 kHz, Q 0; an open AMP (DECAY INF, 1-SHOT, VEL 127); no gate; PENV 0/0/64 at MED; PLFO SINE, SPEED 6, DEPTH 127; no routes.
 
@@ -2419,7 +2419,7 @@ The FACTORY tab of the Sound browser holds twelve DRUM Sounds, each with its kit
 | **BOOM BOX** | BOOMING KICK, SNAPPY SNARE | TONE, METAL, BODY, PLAIN |
 | **TICK BOX** | SMALL, TIGHT, BRIGHT, DRY | TONE, METAL, BODY, PLAIN |
 | **PUNCH BOX** | CLICKY KICK, BIG CLAP, CRASH | TONE, METAL, PLAIN |
-| **HAND DRUMS** | CONGAS, BONGOS, AGOGO, CLAVE | Five TONE TOMs, with TONE COWBELL, METAL JINGLE, BODY SHAKER, PLAIN SINE and PLAIN IMPULSE |
+| **HAND DRUMS** | CONGAS, BONGOS, AGOGO, CLAVE | Five TONE TOMs and two TONE COWBELLs, with TONE CLAP, METAL JINGLE, BODY SHAKER, PLAIN SINE and PLAIN IMPULSE |
 | **PATCH PERC** | SWEPT SINES, PINGS, NOISE | Half PLAIN |
 | **RUST GAMELAN** | BELLS AND GONG, KEYS PLAY 11 | Half TONE COWBELL; TONAL on 11 |
 | **WOBBLE KIT** | PAD FILTERS, STUTTER, SWELL | TONE, METAL, BODY, PLAIN, with moving pad filters |
@@ -3050,7 +3050,8 @@ Noise claps through a band-pass, then a tail. It has no PITCH: on TONAL it plays
 9. **TAIL.**
 10. **TONE.**
 11. **RES.**
-12. **Chain map:** MCH lit, MCH and MORE under it.
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
 
 A cowbell: two squares a fixed interval apart, summed into a band-pass, under a loud strike and a quieter tail. Shown as **BELL** on the MACHINE cell. Its defaults are the classic analogue cowbell, the squares at about 540 and 800 Hz; INIT's pad 11 plays it higher and shorter.
 
@@ -4422,7 +4423,7 @@ Beside each LEVEL bar is a meter taken after the EQ and before LEVEL: −48 to 0
 
 RESERVE may not pass the Part's VOICES, and all reserves together may not pass 12. A refused value shows dimmed with the reason (`RESERVE 2 · VOICES 1`, `RESERVES 13 · POOL HOLDS 12`) and nothing changes. Reserves never hold free voices back, released tails are never guarded, and a mono voice is never stolen.
 
-A TAPE Part playing a source from the card streams at most eight notes, whatever its VOICES ([limits](#limits-the-voice-pool)).
+A TAPE source streamed from the card plays at most eight notes, whatever its VOICES. Any TAPE Part with a source and VOICES over 8 (AUTO included) reads `STREAMED NOTES MAX 8` on this page, a source in memory too ([limits](#limits-the-voice-pool)).
 
 **Why:** six Parts share twelve voices. VOICES stops a pad hogging the pool; RESERVE keeps the bass and the drum tail safe. A cap of 1 steals instead of retriggering, so each note gets its own envelope. More in [limits](#limits-voices-cpu-and-memory).
 
@@ -7311,7 +7312,7 @@ Chimera has **twelve voices**, shared by all six Parts. A voice plays one note o
 
 **Why twelve:** each voice keeps its state in the chip's fastest memory, and a MODAL voice needs a delay line long enough for a bass guitar's low G. Twelve of those are what that memory holds beside everything else.
 
-Two things stay at eight. A TAPE Part streaming from the card plays at most eight notes at once, one for each of the card's streams; with a cap over 8 (AUTO included) its VOICES band reads `STREAMED NOTES MAX 8`. A DRUM kit has at most eight [voice groups](#drum-choke-groups-and-voice-groups).
+A TAPE source streamed from the card plays at most eight notes at once, one for each of the card's streams. Any TAPE Part with a source and a cap over 8 (AUTO included) shows `STREAMED NOTES MAX 8` on its VOICES band, whether its source streams or sits in memory; a source in memory isn't held to eight. A DRUM kit has at most eight [voice groups](#drum-choke-groups-and-voice-groups).
 
 ## Limits: the voice budget, why rich Sounds get fewer voices
 
@@ -7540,7 +7541,7 @@ Short definitions of the words this manual and the screen use, each with a link 
 
 ## Glossary: terms N to R
 
-- **NIMBLE.** DRUM's light machines, BD, TOM, RIM, SD, HAT and CLAP, whose knobs follow a ringing hit. See [the NIMBLE machines](#drum-the-nimble-machines).
+- **NIMBLE.** DRUM's seven light machines, BD, TOM, RIM, SD, HAT, CLAP and BELL, whose knobs follow a ringing hit. See [the NIMBLE machines](#drum-the-nimble-machines).
 - **NRPN.** A MIDI message that addresses a parameter by number. Every stored parameter of Chimera has a fixed NRPN address. See [NRPN addresses](#midi-nrpn-addresses).
 - **Node.** One stop on the chain map, such as FLT. A node can hold sub-pages. See [the D-pad](#panel-the-d-pad).
 - **ORBIT.** The ring sequencer: a chord ring and five step rings that play Parts or kit pads. See [ORBIT](#orbit-the-ring-sequencer).

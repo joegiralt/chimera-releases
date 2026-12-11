@@ -46,7 +46,7 @@ Short definitions of the words this manual and the screen use, each with a link 
 
 ## Glossary: terms N to R
 
-- **NIMBLE.** DRUM's light machines, BD, TOM, RIM, SD, HAT and CLAP, whose knobs follow a ringing hit. See [the NIMBLE machines](07-drum.md#drum-the-nimble-machines).
+- **NIMBLE.** DRUM's seven light machines, BD, TOM, RIM, SD, HAT, CLAP and BELL, whose knobs follow a ringing hit. See [the NIMBLE machines](07-drum.md#drum-the-nimble-machines).
 - **NRPN.** A MIDI message that addresses a parameter by number. Every stored parameter of Chimera has a fixed NRPN address. See [NRPN addresses](14-midi.md#midi-nrpn-addresses).
 - **Node.** One stop on the chain map, such as FLT. A node can hold sub-pages. See [the D-pad](02-panel-and-navigation.md#panel-the-d-pad).
 - **ORBIT.** The ring sequencer: a chord ring and five step rings that play Parts or kit pads. See [ORBIT](12-orbit.md).

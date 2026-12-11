@@ -8,7 +8,7 @@ Chimera has **twelve voices**, shared by all six Parts. A voice plays one note o
 
 **Why twelve:** each voice keeps its state in the chip's fastest memory, and a MODAL voice needs a delay line long enough for a bass guitar's low G. Twelve of those are what that memory holds beside everything else.
 
-Two things stay at eight. A TAPE Part streaming from the card plays at most eight notes at once, one for each of the card's streams; with a cap over 8 (AUTO included) its VOICES band reads `STREAMED NOTES MAX 8`. A DRUM kit has at most eight [voice groups](07-drum.md#drum-choke-groups-and-voice-groups).
+A TAPE source streamed from the card plays at most eight notes at once, one for each of the card's streams. Any TAPE Part with a source and a cap over 8 (AUTO included) shows `STREAMED NOTES MAX 8` on its VOICES band, whether its source streams or sits in memory; a source in memory isn't held to eight. A DRUM kit has at most eight [voice groups](07-drum.md#drum-choke-groups-and-voice-groups).
 
 ## Limits: the voice budget, why rich Sounds get fewer voices
 

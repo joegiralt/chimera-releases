@@ -90,7 +90,7 @@ Beside each LEVEL bar is a meter taken after the EQ and before LEVEL: −48 to 0
 
 RESERVE may not pass the Part's VOICES, and all reserves together may not pass 12. A refused value shows dimmed with the reason (`RESERVE 2 · VOICES 1`, `RESERVES 13 · POOL HOLDS 12`) and nothing changes. Reserves never hold free voices back, released tails are never guarded, and a mono voice is never stolen.
 
-A TAPE Part playing a source from the card streams at most eight notes, whatever its VOICES ([limits](20-limits.md#limits-the-voice-pool)).
+A TAPE source streamed from the card plays at most eight notes, whatever its VOICES. Any TAPE Part with a source and VOICES over 8 (AUTO included) reads `STREAMED NOTES MAX 8` on this page, a source in memory too ([limits](20-limits.md#limits-the-voice-pool)).
 
 **Why:** six Parts share twelve voices. VOICES stops a pad hogging the pool; RESERVE keeps the bass and the drum tail safe. A cap of 1 steals instead of retriggering, so each note gets its own envelope. More in [limits](20-limits.md).
 

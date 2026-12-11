@@ -67,7 +67,7 @@ Family letters: **T** TONE, **M** METAL, **B** BODY, **P** PLAIN, **N** NIMBLE. 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **PAD** | 01 to 12 | 01 | Which pad every pad page edits |
-| **MACHINE** | eighteen machines, NONE | per pad | What the pad plays ([every machine](#drum-every-machine)) |
+| **MACHINE** | nineteen machines, NONE | per pad | What the pad plays ([every machine](#drum-every-machine)) |
 | **LEVEL** | 0 to 127 | 127 | Pad level, before the filter |
 | **PAN** | L64 to R63 | C | Pad position, constant power |
 | **TONAL** | OFF, 01 to 12 | OFF | The kit's keymap ([below](#drum-the-kit-keymap-and-tonal)); the same whichever pad is selected |
@@ -227,7 +227,7 @@ Every pad on RETRIG CUT, LEVEL 127, PAN C:
 | 11 | NIMBLE BELL | OFF | PITCH 68 (567 Hz), DECAY 30 (120 ms): a cowbell |
 | 12 | NIMBLE HAT | OFF | DECAY 35 (62 ms), TONE 110 (12.1 kHz), SPREAD 100 (1.56x), NOISE 127 (50): a shaker |
 
-The TONE, METAL, BODY and PLAIN machines are all still there: turn a pad's MACHINE to any of them, or load a factory kit built on them.
+Every pad can play any machine: turn its MACHINE to a TONE, METAL, BODY or PLAIN machine, or load a factory kit built on them.
 
 Every pad's sound starts as CLEAN LP4 at 20.0 kHz, Q 0; an open AMP (DECAY INF, 1-SHOT, VEL 127); no gate; PENV 0/0/64 at MED; PLFO SINE, SPEED 6, DEPTH 127; no routes.
 
@@ -240,7 +240,7 @@ The FACTORY tab of the Sound browser holds twelve DRUM Sounds, each with its kit
 | **BOOM BOX** | BOOMING KICK, SNAPPY SNARE | TONE, METAL, BODY, PLAIN |
 | **TICK BOX** | SMALL, TIGHT, BRIGHT, DRY | TONE, METAL, BODY, PLAIN |
 | **PUNCH BOX** | CLICKY KICK, BIG CLAP, CRASH | TONE, METAL, PLAIN |
-| **HAND DRUMS** | CONGAS, BONGOS, AGOGO, CLAVE | Five TONE TOMs, with TONE COWBELL, METAL JINGLE, BODY SHAKER, PLAIN SINE and PLAIN IMPULSE |
+| **HAND DRUMS** | CONGAS, BONGOS, AGOGO, CLAVE | Five TONE TOMs and two TONE COWBELLs, with TONE CLAP, METAL JINGLE, BODY SHAKER, PLAIN SINE and PLAIN IMPULSE |
 | **PATCH PERC** | SWEPT SINES, PINGS, NOISE | Half PLAIN |
 | **RUST GAMELAN** | BELLS AND GONG, KEYS PLAY 11 | Half TONE COWBELL; TONAL on 11 |
 | **WOBBLE KIT** | PAD FILTERS, STUTTER, SWELL | TONE, METAL, BODY, PLAIN, with moving pad filters |
@@ -871,7 +871,8 @@ Noise claps through a band-pass, then a tail. It has no PITCH: on TONAL it plays
 9. **TAIL.**
 10. **TONE.**
 11. **RES.**
-12. **Chain map:** MCH lit, MCH and MORE under it.
+12. **Chain map:** MCH lit.
+13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
 
 A cowbell: two squares a fixed interval apart, summed into a band-pass, under a loud strike and a quieter tail. Shown as **BELL** on the MACHINE cell. Its defaults are the classic analogue cowbell, the squares at about 540 and 800 Hz; INIT's pad 11 plays it higher and shorter.
 
