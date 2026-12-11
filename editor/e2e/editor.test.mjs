@@ -123,20 +123,24 @@ test("contract: every describe and since line the unit writes, the editor reads"
     return r.lines.some((l) => l.startsWith("refused "));
   }, 2000);
   await unit.ok("ed set OP_A.WAVE #0");
-  // Sets the DRUM pad's machine lacks: the unit's refusals, as `refused` or ERR.
+  // A set to a knob the pad's machine lacks is dropped, not refused: OK, the knob unchanged, nothing in a since diff.
   await unit.ok("ed part 5");
-  // INIT's NIMBLE machines have all six knobs; PLAIN IMPULSE (#11) has four, so its other sets are refused at their turn.
   const pad3Was = await unit.get("PAD3.MACHINE");
-  await unit.ok("ed set PAD3.MACHINE #11");
-  ({ gen } = await since(0));
-  for (const k of "ABCDEF") await take("set refused", await unit.ask(`ed set PAD3.KNOB_${k} 100`));
-  await until("the refusal in a since diff", async () => {
+  try {
+    await unit.ok("ed set PAD3.MACHINE #11"); // PLAIN IMPULSE: knobs A–D, no E or F
+    ({ gen } = await since(0));
+    for (const k of "EF") {
+      const before = await unit.ask(`ed get PAD3.KNOB_${k}`);
+      await take("set to a knob the machine lacks", await unit.ok(`ed set PAD3.KNOB_${k} 100`));
+      assert.deepEqual(await unit.ask(`ed get PAD3.KNOB_${k}`), before, `PAD3.KNOB_${k} moved on PLAIN IMPULSE`);
+    }
     const r = await since(gen);
     gen = r.gen;
-    await take("since after a refusal", r.lines);
-    return r.lines.some((l) => l.startsWith("refused "));
-  }, 1000).catch((e) => t.diagnostic(`no refused line: ${e.message}`));
-  await unit.ok(`ed set PAD3.MACHINE #${pad3Was.stored}`);
+    await take("since after sets to knobs the machine lacks", r.lines);
+    assert.deepEqual(r.lines.filter((l) => /PAD3\.KNOB_[EF]\b/.test(l)), [], "a dropped knob set in the since diff");
+  } finally {
+    await unit.ok(`ed set PAD3.MACHINE #${pad3Was.stored}`);
+  }
 
   const unseen = Object.keys(KINDS).filter((k) => !seen.has(k));
   t.diagnostic(`kinds seen: ${seen.size} of ${Object.keys(KINDS).length}; not written by the unit in this run: ${unseen.join(" ") || "none"}`);
