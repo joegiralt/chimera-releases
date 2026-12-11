@@ -19,7 +19,7 @@ Chimera keeps the PreenFM3's USB identity, SD card and bootloader. It reads and 
 
 A **Part** is one instrument inside Chimera. There are six, one for each button **B1** to **B6**. Press **B*n*** for Part *n*'s sound pages; press it again for its mixer.
 
-Each Part has its own Sound (and so its own engine), its own MIDI channel (Part *n* listens on channel *n* out of the box; set it with **CH** on the Part's mixer page or in SETTINGS › MIDI CONFIG › CHANNELS, see [MIDI](14-midi.md)), and its own mix: **LEVEL**, **PAN**, **MODE** (MONO or POLY), **OUT** (P1, P2 or P3), **BEND**, **VOICES**, **RESERVE** and its EQ (**TILT**, **LO CUT**, **ROLE**). The mix lives in the [MIXER](11-mixer-and-master-fx.md), not in the Sound. All six Parts share one pool of eight voices ([Limits](20-limits.md#limits-the-voice-pool)).
+Each Part has its own Sound (and so its own engine), its own MIDI channel (Part *n* listens on channel *n* out of the box; set it with **CH** on the Part's mixer page or in SETTINGS › MIDI CONFIG › CHANNELS, see [MIDI](14-midi.md)), and its own mix: **LEVEL**, **PAN**, **MODE** (MONO or POLY), **OUT** (P1, P2 or P3), **BEND**, **VOICES**, **RESERVE** and its EQ (**TILT**, **LO CUT**, **ROLE**). The mix lives in the [MIXER](11-mixer-and-master-fx.md), not in the Sound. All six Parts share one pool of twelve voices ([Limits](20-limits.md#limits-the-voice-pool)).
 
 Two Parts on the same MIDI channel both play: that is how you layer Sounds.
 

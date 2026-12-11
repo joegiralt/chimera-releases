@@ -217,7 +217,7 @@ We recommend starting here:
 
 **[MIDI control](MIDI.md)** covers controllers, MPE, sequencers and USB, and **[Tuning](TUNING.md)** the tunings each Part can play in.
 
-`factory-v1.zip` holds 128 factory Sounds across ALGO, MODAL, VA and TAPE, the sources the TAPE Sounds play, four demo projects and the five factory controller maps. For drums, press **EDIT + B1** and pick **INIT DRUM**. If you skipped it, copy it onto the card as in [Step 3](#step-3-copy-the-files-to-the-card) at any time.
+`factory-v1.zip` holds 140 factory Sounds across ALGO, MODAL, VA, TAPE and DRUM, the sources the TAPE Sounds play, four demo projects and the five factory controller maps. For drums, load a factory kit or press **EDIT + B1** and pick **INIT DRUM**. If you skipped it, copy it onto the card as in [Step 3](#step-3-copy-the-files-to-the-card) at any time.
 
 ---
 
@@ -315,18 +315,18 @@ If possible, include a photo, screenshot, or short recording.
 - **MODAL**, struck, plucked and bowed resonators: STRING, BANK, BOWED and SYMP.
 - **VA**, two variable-wave oscillators combined by MODE (MIX, SYNC, SOFT SYNC, RING, AM, FM, PHASE, LOOPFM, MAX, XOR, BITS), with a SUB, a NOISE source and STABILITY drift.
 - **TAPE**, which plays sound sources from the card through four machines: WALK (one-shots, loops, ping-pong and Mellotron-style tapes), STRETCH, SCRUB and WAVE.
-- **DRUM**, a drum engine with twelve pads per kit, each with its own machine. Start from **INIT DRUM**.
+- **DRUM**, a drum engine with twelve pads per kit, each with its own machine, including the light NIMBLE line, and VARIETY to make each hit differ. Start from a factory kit or **INIT DRUM**.
 - **A filter for every voice**: CLEAN, 2040, DIRTY, LADDER and SEM, with an FX slot (SOFT drive, FUZZ or FOLD) before or after it, and FEEDBACK.
 - **A low-pass gate** in every voice's VCA: LPG, DECAY and STRIKE on AMP.
 - **Per-Part EQ and SMART EQ**, to carve room for each Part in the mix.
-- **VOICES and RESERVE** per Part, to say how many of the eight shared voices a Part may use and how many it keeps for itself.
+- **VOICES and RESERVE** per Part, to say how many of the twelve shared voices a Part may use and how many it keeps for itself.
 - **Deep MIDI control**, per Part: the General MIDI CCs (volume, pan, expression, cutoff, resonance, attack, release, sends) with no setup; learn any knob, fader, endless encoder, button, 14-bit control, NRPN, pressure or SysEx programmer; flat controller maps of up to 90 rows kept on the card for every project, with a factory map for each engine; MPE; program change and bank select; channels for the mixer, ORBIT and the Part you are on; values sent back to your controller. See [MIDI control](MIDI.md).
 - **USB MIDI and audio**, with no driver: one MIDI port, the main out as an audio input for your DAW, and an audio output that plays your computer through Chimera.
 - **A browser editor** for every engine, the mixer, the effects, SETTINGS, MIDI MAP, ORBIT and DRUM's pads, over the USB cable. Open the [editor](https://joegiralt.github.io/chimera-releases/editor/); it needs Chimera 0.4 or later on the unit.
 - **Tunings per Part**: just, Pythagorean, meantone, Werckmeister III, Scala files from the card and MIDI Tuning Standard. See [Tuning](TUNING.md).
-- **RANDOMIZE**, which rolls a musical new Sound from a seed.
+- **RANDOMIZE**, which rolls a musical new Sound from a seed, or new pads for a DRUM kit.
 - **ORBIT**, a ring sequencer that plays Chimera by itself: a chord progression round five rhythm rings.
-- **128 factory Sounds** in `factory-v1.zip`, with the TAPE sources they play, four demo projects and five factory MIDI maps.
+- **140 factory Sounds**, twelve of them DRUM kits, in `factory-v1.zip`, with the TAPE sources they play, four demo projects and five factory MIDI maps.
 
 Watch this repository for new releases.
 

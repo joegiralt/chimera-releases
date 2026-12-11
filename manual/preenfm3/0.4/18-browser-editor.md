@@ -28,7 +28,7 @@ The page is laid out like a hardware panel, built from what the unit describes, 
 
 | Part of the page | What it does |
 |---|---|
-| Top bar | **CHIMERA**, tabs **P1**–**P6** named by engine (clicking one moves the unit to that Part), **MIXER**, the **DAY \| NIGHT** theme switch and the link |
+| Top bar | **CHIMERA**, tabs **P1**–**P6** named by engine (clicking one moves the unit to that Part), **MIXER**, **TAPE · IMPORT** ([below](#editor-tape-import-a-wav-onto-the-card)), the **DAY \| NIGHT** theme switch and the link |
 | **SHOW** | Chips that show or hide module groups (**ALGORITHM**, **PITCH**, **OPERATORS**, **OSCILLATORS**, **RESONATOR**, **TAPE**, **FILTER**, **FX**, **AMP**, **ENVELOPES**, **LFOS**, **MOD**, **KIT**, **OUT**, **PAD**…); **FOLD ALL**, **OPEN ALL** |
 | Screens | Each page's picture (algorithm, filter response, envelope, LFO), drawn as the unit draws it |
 | Knobs, faders, choices | Drag, mouse wheel or arrow keys to turn; **double-click** for the default; more than eight options open a list |
@@ -42,6 +42,47 @@ A change in the editor on the page the unit shows moves the unit's focus to that
 **Why the editor follows the unit:** the editor keeps no copy of a Sound; every value is read back from the unit after each change, so screen and synth always agree.
 
 > **Design note:** the pictures in the editor aren't copies of the unit's screens. They are the unit's own drawing code, compiled for the browser and fed the unit's values: when the filter curve bends in the editor, it bends by exactly the same maths as on the synth. DAY is a cream panel in the spirit of a Cascadia; NIGHT is the dark of the unit itself.
+
+## Editor: TAPE IMPORT, a WAV onto the card
+
+The **TAPE · IMPORT** tab in the top bar opens **TAPE IMPORT**. It turns a WAV into a TAPE source in the browser, with the firmware's own converter, and copies it onto the unit's card over USB, into `/CHIMERA/TAPES`. Making the source needs no unit; sending it does.
+
+![TAPE IMPORT with a source made, annotated](img/editor_tape_import.png)
+
+1. **Header:** TAPE IMPORT and where it is: here READY TO SEND.
+2. **The link:** `UNIT · TAPE IMPORT` while the page holds it.
+3. **FILE and TAKE:** the WAV, its rate and length.
+4. **KIND:** SAMPLE or WAVETABLE, a row of words; the one in use filled.
+5. **RATE:** the source's rate, 48 to 8 kHz in a row; the one in use filled.
+6. How long a source can be at that rate.
+7. **START (S)** and **END (S)**: the part of the WAV kept.
+8. **NAME:** the name SOURCE shows.
+9. The source made: NAME, FILE (its place on the card), SIZE, SOURCE and ROOT.
+10. **MEMORY:** whether it fits in a project's memory, and what is left.
+11. **PLAY:** audition the source.
+12. **SEND TO THE UNIT:** copy it onto the card.
+13. **CHOOSE ANOTHER WAV.**
+14. **CLOSE:** back to the editor; it follows the unit again.
+
+1. Drop a WAV on the page, or **CHOOSE A WAV**: 16- or 24-bit, mono or stereo (folded to mono), at any common rate.
+2. Set it up:
+
+| Field | Options | What it does |
+|---|---|---|
+| **KIND** | SAMPLE, WAVETABLE | A sample for WALK, STRETCH and SCRUB, or a wavetable for WAVE |
+| **RATE** | 48, 32, 24, 16, 12, 8 kHz | SAMPLE: the source's rate. Lower holds longer; the page says how long a source can be |
+| **CYCLE** | samples | WAVETABLE: the length of one frame in the WAV (2048 by default) |
+| **FRAMES** | 1 to 32 | WAVETABLE: how many frames, taken from across the take |
+| **TOP** | 512, 1024 | WAVETABLE: each frame's largest size |
+| **START (S)**, **END (S)** | seconds | The part of the WAV kept |
+| **NAME** | up to 16 characters | The name SOURCE shows |
+
+3. **MAKE THE SOURCE**. The page lists NAME, FILE, SIZE, SOURCE (length or frames, 12-BIT), ROOT and MEMORY: **FITS IN MEMORY**, **STREAMS FROM THE CARD** (a sample too big for memory, which only some machines play) or **WON'T LOAD**, with the reason. **PLAY** and **STOP** audition it.
+4. **SEND TO THE UNIT**. The header reads **COPYING**, then **ON THE CARD**: pick the source on TAPE's SOURCE. If the same audio is already on the card nothing is copied. A failed copy reads **NOT COPIED**, leaves nothing half-written, and offers **SEND AGAIN**.
+
+A copy holds up to 1 MiB.
+
+**Why:** the source is made by the same code the unit plays it with, so what you audition and what the card holds are the same 12-bit source.
 
 ## Editor: messages
 
