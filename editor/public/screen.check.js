@@ -92,6 +92,54 @@ S.load(fs.readFileSync(path.join(__dirname, 'screen.wasm'))).then(function (x) {
   }
   if (!/past the region/.test(S.paintSpec(x, names, JSON.stringify({ engine: 'VA', page: 0, region: 'gauge', focus: 0, pad: null, vals: [], crop: [100, 0, 80, 60] })).error || '')) fail('a crop past the region');
 
+  // Every gauge is its glyph alone, centred within a pixel both ways (the
+  // hint row left out); an animated one by its whole cycle's ink, so it
+  // holds still while it moves.
+  var inkOf = function (got, box) {
+    var px = got.rgba;
+    for (var y = 0; y < got.rect.h; y++) for (var col = 0; col < got.rect.w; col++) {
+      var at = (y * got.rect.w + col) * 4;
+      if (px[at] === px[0] && px[at + 1] === px[1] && px[at + 2] === px[2]) continue;
+      box = box || { left: col, top: y, right: col + 1, bottom: y + 1 };
+      box.left = Math.min(box.left, col); box.right = Math.max(box.right, col + 1);
+      box.top = Math.min(box.top, y); box.bottom = Math.max(box.bottom, y + 1);
+    }
+    return box;
+  };
+  var offCentre = function (got, box) {
+    var dx = (box.left + box.right - got.rect.w) / 2, dy = (box.top + box.bottom - got.rect.h) / 2;
+    return Math.abs(dx) > 1 || Math.abs(dy) > 1 ? 'off centre by ' + dx + ', ' + dy + ' (ink ' + JSON.stringify(box) + ' in ' + got.rect.w + 'x' + got.rect.h + ')' : null;
+  };
+  var gauges = 0;
+  fixture.forEach(function (engine) {
+    var sc = schema(engine.toLowerCase());
+    reset(engine);
+    sc.pages.forEach(function (_, pageNo) {
+      for (var cell = 0; cell < 6; cell++) {
+        var got = paint({ engine: engine, page: pageNo, region: 'gauge', focus: cell, pad: engine === 'DRUM' ? 1 : null });
+        if (!got.rgba) continue;
+        var box = inkOf(got, null);
+        if (!box) continue;
+        var off = offCentre(got, box);
+        if (off) fail(engine + ' page ' + pageNo + ' cell ' + cell + '\'s glyph ' + off);
+        gauges++;
+      }
+    });
+  });
+  if (gauges < 100) fail('only ' + gauges + ' gauges looked at');
+  var mixerText = fs.readFileSync(path.join(__dirname, '../tests/fixtures/mixer-schema.txt'), 'utf8');
+  [['CHR', 0], ['DLY', 2], ['REV', 5]].forEach(function (fx) {
+    var mixPage = Number(new RegExp('^page (\\d+) ' + fx[0] + ' of', 'm').exec(mixerText)[1]);
+    var box = null, got = null;
+    for (var frame = 0; frame < 120; frame++) {
+      got = S.paintSpec(x, names, JSON.stringify({ engine: 'MIXER', page: mixPage, region: 'gauge', focus: fx[1], pad: null, vals: [], animate: true }), frame);
+      box = inkOf(got, box);
+    }
+    var off = offCentre(got, box);
+    if (off) fail('MIXER ' + fx[0] + '\'s glyph over its cycle ' + off);
+  });
+  console.log('screen.check: ' + gauges + ' gauges and the MIXER\'s three, each centred');
+
   // ALGO's algorithm page morphs its chart with MORPH focused (2), as Elm
   // sends it; on ALG A (no focus) it shows ALG A.
   var at = function (morph, focus, region) {
