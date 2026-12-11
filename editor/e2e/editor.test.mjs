@@ -125,8 +125,10 @@ test("contract: every describe and since line the unit writes, the editor reads"
   await unit.ok("ed set OP_A.WAVE #0");
   // Sets the DRUM pad's machine lacks: the unit's refusals, as `refused` or ERR.
   await unit.ok("ed part 5");
+  // INIT's NIMBLE machines have all six knobs; PLAIN IMPULSE (#11) has four, so its other sets are refused at their turn.
+  const pad3Was = await unit.get("PAD3.MACHINE");
+  await unit.ok("ed set PAD3.MACHINE #11");
   ({ gen } = await since(0));
-  // PAD3's machine (PLAIN-IMPULSE) lacks some of the six knobs: those sets are refused at their turn.
   for (const k of "ABCDEF") await take("set refused", await unit.ask(`ed set PAD3.KNOB_${k} 100`));
   await until("the refusal in a since diff", async () => {
     const r = await since(gen);
@@ -134,6 +136,7 @@ test("contract: every describe and since line the unit writes, the editor reads"
     await take("since after a refusal", r.lines);
     return r.lines.some((l) => l.startsWith("refused "));
   }, 1000).catch((e) => t.diagnostic(`no refused line: ${e.message}`));
+  await unit.ok(`ed set PAD3.MACHINE #${pad3Was.stored}`);
 
   const unseen = Object.keys(KINDS).filter((k) => !seen.has(k));
   t.diagnostic(`kinds seen: ${seen.size} of ${Object.keys(KINDS).length}; not written by the unit in this run: ${unseen.join(" ") || "none"}`);

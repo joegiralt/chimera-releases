@@ -115,6 +115,7 @@ S.load(fs.readFileSync(path.join(__dirname, 'screen.wasm'))).then(function (x) {
   var i0 = icon(0), i5 = icon(5);
   if (i0.rect.w !== 80 || i0.rect.h !== 48) fail('pad icon rect ' + JSON.stringify(i0.rect));
   if (differ(i0, i5) === 0) fail('a pad icon ignores its machine');
+  if (differ(icon(19), icon(12)) === 0) fail('NIMBLE BELL draws no icon');
   var kit = function (pad) { return paint({ engine: 'DRUM', page: 9, region: 'screen', pad: pad }); };
   if (differ(kit(5), kit(1)) === 0) fail('KIT ignores the spec\'s pad');
   if (differ(kit(5), kit(5)) !== 0) fail('KIT pad 5 twice differs');
