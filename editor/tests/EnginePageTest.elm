@@ -180,6 +180,26 @@ cutoff =
     addr "FILTER.CUTOFF"
 
 
+kind : Addr
+kind =
+    addr "FILTER.KIND"
+
+
+{-| The line a step sent to the unit, if it sent one.
+-}
+sentLine : Model.Effect -> Maybe String
+sentLine effect =
+    case effect of
+        Model.Send out ->
+            Just (Protocol.outgoingLine out)
+
+        Model.Recall _ ->
+            Nothing
+
+        Model.Keep _ _ ->
+            Nothing
+
+
 cutoffParam : Schema.Param
 cutoffParam =
     Fixture.param "FILTER.CUTOFF"
@@ -349,10 +369,53 @@ suite =
                         , \_ -> Expect.equal (Just (Num (notches 3))) (Model.pending cutoff unit)
                         ]
                         ()
-            , test "a_double_click_restores_the_units_default" <|
+            , test "a_double_click_asks_the_unit_for_its_default" <|
                 \_ ->
                     run [ Hand (Control.Reset cutoff), Frame ]
-                        |> Expect.equal [ Model.Edit cutoff (Num cutoffParam.default) ]
+                        |> Expect.equal [ Model.Edit cutoff (Name "default") ]
+            , test "the_double_click_goes_out_as_ed_set_default" <|
+                \_ ->
+                    run [ Hand (Control.Reset cutoff), Frame ]
+                        |> List.foldl (\ask ( unit, lines ) -> Model.step ask unit |> Tuple.mapSecond (\effects -> lines ++ List.filterMap sentLine effects)) ( model, [] )
+                        |> Tuple.second
+                        |> Expect.equal [ "ed set FILTER.CUTOFF default" ]
+            , test "an_old_units_refusal_sets_describes_default_and_the_session_keeps_it" <|
+                -- Firmware older than `ed set <addr> default` takes no such word.
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Frame
+                        , Unit (Model.Line "ERR ed set FILTER.CUTOFF takes a number")
+                        , Frame
+                        , Hand (Control.Reset kind)
+                        , Frame
+                        ]
+                        model
+                        |> Tuple.second
+                        |> Expect.equal
+                            ([ Model.Edit cutoff (Name "default")
+                             , Model.Line "ERR ed set FILTER.CUTOFF takes a number"
+                             , Model.Edit cutoff (Num cutoffParam.default)
+                             ]
+                                ++ pick "FILTER.KIND" 0
+                            )
+            , test "a_unit_that_takes_the_default_keeps_being_asked" <|
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Frame
+                        , Unit (Model.Line "OK queued")
+                        , Frame
+                        , Hand (Control.Reset kind)
+                        , Frame
+                        ]
+                        model
+                        |> Tuple.second
+                        |> Expect.equal
+                            [ Model.Edit cutoff (Name "default")
+                            , Model.Line "OK queued"
+                            , Model.Edit kind (Name "default")
+                            ]
             , describe "every shown control answers a hand with the unit's edit"
                 (List.map
                     (\( name, unit ) ->

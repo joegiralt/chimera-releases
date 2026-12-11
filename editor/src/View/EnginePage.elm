@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module View.EnginePage exposing (BayId(..), Layout, Msg(..), Showing(..), State, follow, framed, init, layout, mixerGlyph, other, partBay, screenSpec, subscriptions, update, view)
+module View.EnginePage exposing (BayId(..), Layout, Msg(..), Restore, Showing(..), State, follow, framed, init, layout, mixerGlyph, other, partBay, screenSpec, subscriptions, update, view)
 
 {-| An engine's page: the unit's schema, placed by the engine's layout,
 read from `Model`, drawn with the Ui components. What the unit describes and
@@ -79,7 +79,19 @@ type alias State =
 
     -- The MIXER's effect tab (its block, `DELAY`); none picked: the first.
     , fx : Maybe String
+
+    -- Where a double-click's default comes from this session.
+    , restore : Restore
     }
+
+
+{-| A double-click's default: the unit's, a push's, asked with `ed set
+<addr> default` (the cell last asked watched until the unit answers), or,
+once a unit too old for the word refused it (`takes …`), describe's.
+-}
+type Restore
+    = AskUnit (Maybe Addr)
+    | Described
 
 
 type Msg
@@ -124,6 +136,7 @@ init t =
     , seat = Nothing
     , showing = EngineScreen
     , fx = Nothing
+    , restore = AskUnit Nothing
     }
 
 
@@ -145,7 +158,20 @@ wants (a value's, or a route amount's) wait to be sent.
 -}
 framed : State -> Bool
 framed s =
-    not (Control.isEmpty s.wanted && Dict.isEmpty s.routeWanted)
+    not (Control.isEmpty s.wanted && Dict.isEmpty s.routeWanted) || watching s
+
+
+watching : State -> Bool
+watching state =
+    case state.restore of
+        AskUnit (Just _) ->
+            True
+
+        AskUnit Nothing ->
+            False
+
+        Described ->
+            False
 
 
 {-| The page follows the box: when the box takes another Part (a new
@@ -279,10 +305,14 @@ update msg m s0 =
 
         Frame ->
             let
+                heard : State
+                heard =
+                    restoreHeard m s
+
                 ( wants, rest ) =
-                    Control.flush s.wanted
+                    Control.flush heard.wanted
             in
-            ( { s | wanted = rest, routeWanted = Dict.empty }
+            ( { heard | wanted = rest, routeWanted = Dict.empty }
             , List.map
                 (\( a, w ) ->
                     case w of
@@ -291,6 +321,9 @@ update msg m s0 =
 
                         Option i ->
                             Model.Pick a i
+
+                        Default ->
+                            Model.Edit a defaultWord
                 )
                 wants
                 ++ List.filterMap (\( c, n ) -> Protocol.amount n |> Maybe.map (Model.EditRoute c << Protocol.RouteAmount)) (Dict.values s.routeWanted)
@@ -726,6 +759,9 @@ paramTarget m s a =
                         Just (Number _) ->
                             Control.current (chosen m p)
 
+                        Just Default ->
+                            Control.current (chosen m p)
+
                         Nothing ->
                             Control.current (chosen m p)
                     )
@@ -742,6 +778,9 @@ paramTarget m s a =
                                                 Control.normOf p x
 
                                             Just (Option _) ->
+                                                v.norm
+
+                                            Just Default ->
                                                 v.norm
 
                                             Nothing ->
@@ -830,14 +869,64 @@ intendParam m intent s =
         Restore a ->
             on a
                 (\p ->
-                    if isChoice p then
-                        Protocol.optIndex (round p.default)
-                            |> Maybe.map (\i -> want p.addr (Option i) s)
-                            |> Maybe.withDefault s
+                    case s.restore of
+                        AskUnit _ ->
+                            want p.addr Default { s | restore = AskUnit (Just p.addr) }
 
-                    else
-                        want p.addr (Number p.default) s
+                        Described ->
+                            described p s
                 )
+
+
+{-| `p` set to describe's default: INIT's value (ADR 0337).
+-}
+described : Param -> State -> State
+described param state =
+    if isChoice param then
+        Protocol.optIndex (round param.default)
+            |> Maybe.map (\idx -> want param.addr (Option idx) state)
+            |> Maybe.withDefault state
+
+    else
+        want param.addr (Number param.default) state
+
+
+{-| `ed set <addr> default`'s value word.
+-}
+defaultWord : Value
+defaultWord =
+    Name "default"
+
+
+{-| The cell last asked its unit default, once the unit has answered: a
+unit too old for the word refuses it (`ERR ed set <addr> takes …`), and from
+then on, this session, a double-click sets describe's default, that cell's
+now; else the watch ends once the unit has reported the cell. Until then it
+waits.
+-}
+restoreHeard : Model -> State -> State
+restoreHeard model state =
+    case state.restore of
+        AskUnit (Just cell) ->
+            if Control.wanted cell state.wanted /= Nothing then
+                state
+
+            else if Model.refusal cell model |> Maybe.map (String.startsWith "takes ") |> Maybe.withDefault False then
+                paramOf model cell
+                    |> Maybe.map (\param -> described param { state | restore = Described })
+                    |> Maybe.withDefault { state | restore = Described }
+
+            else if Model.pending cell model /= Nothing then
+                state
+
+            else
+                { state | restore = AskUnit Nothing }
+
+        AskUnit Nothing ->
+            state
+
+        Described ->
+            state
 
 
 {-| The last want of a control this frame.
