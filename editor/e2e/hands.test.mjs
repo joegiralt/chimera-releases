@@ -251,6 +251,9 @@ describe("knobs", () => {
       await drawn((q) => q.kind === "stepped" && q.def !== q.max),
     ];
     // The 0.4.0 firmware's answer to a word for a number.
+    // The old unit's refusal is said once, as any refused set is.
+    expectNotice(new RegExp(`^THE UNIT REFUSED ed set ${first.addr} default: takes a number$`));
+    const at = bridge.flow.sent.length;
     const old = bridge.flow.rule({ match: (l) => l === `ed set ${first.addr} default`, act: "answer", lines: [`ERR ed set ${first.addr} takes a number`] });
     try {
       for (const p of [first, second]) {
@@ -260,7 +263,7 @@ describe("knobs", () => {
         await until(`${p.addr} at describe's default ${p.def}`, async () => Math.abs((await unit.get(p.addr)).stored - p.def) <= Math.max(p.step / 2, 1e-4 * Math.abs(p.def)), 3000);
       }
       assert.equal(old.hits, 1, "the old unit was asked once");
-      assert.ok(!bridge.flow.sent.includes(`ed set ${second.addr} default`), "asked again after the refusal");
+      assert.ok(!bridge.flow.sent.slice(at).includes(`ed set ${second.addr} default`), "asked again after the refusal");
     } finally {
       old.off();
     }
