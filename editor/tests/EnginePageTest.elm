@@ -497,6 +497,12 @@ suite =
                         |> Query.fromHtml
                         |> Query.findAll [ Sel.class "hmn", Sel.containing [ Sel.text "??" ] ]
                         |> Query.count (Expect.equal 1)
+            , test "a_held_choice_shows_dimmed_as_the_box_shows_it" <|
+                \_ ->
+                    Page.view (feed [ "val FILTER.KIND 0 0 \"CLEAN\"", "held FILTER.KIND 0.75 \"LADDER\"", "OK 2" ] model) (Page.init Day)
+                        |> Query.fromHtml
+                        |> Query.find [ Sel.class "hmn", Sel.class "dimmed" ]
+                        |> Query.has [ Sel.attribute (attribute "title" "HELD, NOT STORED: LADDER"), Sel.text "LADDER" ]
             ]
         , describe "the screens' spec"
             [ test "the_algo_chart_is_drawn_with_morphs_cell_in_focus" <|
@@ -516,6 +522,14 @@ suite =
                         |> Maybe.andThen Screen.spec
                         |> Maybe.map (.vals >> List.map (Tuple.first >> Addr.key))
                         |> Expect.equal (Just [ "ALGO.ALG_A", "ALGO.ALG_B", "ALGO.MORPH", "ALGO.TRNSP", "OUT.LEVEL", "ALGO.VOWEL" ])
+            , test "the_screen_draws_the_choice_the_unit_holds_dimmed" <|
+                \_ ->
+                    Shared.screen algorithmModule
+                        |> Maybe.andThen (Page.screenSpec (feed [ "val ALGO.ALG_B 0.2580645 8 \"A1\"", "held ALGO.ALG_B 0.3225806 \"A3\"", "OK 2" ] (reported model)) Unit.Algo)
+                        |> Maybe.andThen Screen.spec
+                        |> Maybe.andThen (.vals >> List.filter (Tuple.first >> Addr.key >> (==) "ALGO.ALG_B") >> List.head)
+                        |> Maybe.map (Tuple.second >> round)
+                        |> Expect.equal (Just 10)
             , test "a_variant_pages_screen_carries_its_selector" <|
                 \_ ->
                     Page.screenSpec (reported model) Unit.Algo (Shared.tall Flt)

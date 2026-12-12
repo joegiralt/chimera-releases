@@ -77,10 +77,11 @@ import Transport exposing (Link(..))
 import Unit exposing (Engine, Gen, Part)
 
 
-{-| One value as the unit reported it: its text is the box's own.
+{-| One value as the unit reported it: its text is the box's own. `dimmed`: a
+choice the box shows dimmed in its place, refused and never stored.
 -}
 type alias Reading =
-    { norm : Float, stored : Float, text : String }
+    { norm : Float, stored : Float, text : String, dimmed : Maybe { norm : Float, text : String } }
 
 
 {-| A route as the unit reported it: its amount and the box's text.
@@ -1420,7 +1421,7 @@ tick t m0 =
         let
             timedOut : Bool
             timedOut =
-                m.asked |> Maybe.map (\at -> ms t - ms at >= answerTimeoutMs) |> Maybe.withDefault False
+                m.asked |> Maybe.map (\at -> Time.posixToMillis t - Time.posixToMillis at >= answerTimeoutMs) |> Maybe.withDefault False
 
             silent : ( Model, List Command )
             silent =
@@ -1429,7 +1430,7 @@ tick t m0 =
             -- The unit answered a read `ERR busy`: the reads wait a while.
             shut : Bool
             shut =
-                m.readShut |> Maybe.map (\u -> ms t < ms u) |> Maybe.withDefault False
+                m.readShut |> Maybe.map (\u -> Time.posixToMillis t < Time.posixToMillis u) |> Maybe.withDefault False
         in
         case m.stage of
             Halted _ ->
@@ -1605,11 +1606,6 @@ connecting timedOut silent go m =
 
     else
         ( m, [] )
-
-
-ms : Time.Posix -> Int
-ms =
-    Time.posixToMillis
 
 
 {-| An edit goes through the window (`Flow`): sent now if no set is on the
@@ -2168,10 +2164,14 @@ answer a m =
 
             else
                 { m
-                    | values = Dict.insert (Addr.key v.addr) { norm = v.norm, stored = v.stored, text = v.text } m.values
+                    | values = Dict.insert (Addr.key v.addr) { norm = v.norm, stored = v.stored, text = v.text, dimmed = Nothing } m.values
                     , refusals = Dict.remove (Addr.key v.addr) m.refusals
                     , flow = Flow.heard (Flow.SetTo v.addr (Protocol.Num v.stored)) (tookValue v.stored) m.flow
                 }
+
+        -- After its `val`, which drops it again.
+        Dimmed dim ->
+            { m | values = Dict.update (Addr.key dim.addr) (Maybe.map (\value -> { value | dimmed = Just { norm = dim.norm, text = dim.text } })) m.values }
 
         -- The followed Part's, in a diff: a whole answer (a new Part, or
         -- `since 0`) starts afresh, and an address the schema lacks is

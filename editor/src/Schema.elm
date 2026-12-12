@@ -374,6 +374,9 @@ add line (Schema s) =
         Protocol.Val _ ->
             Schema s
 
+        Protocol.Dimmed _ ->
+            Schema s
+
         Protocol.PartIs _ _ ->
             Schema s
 
