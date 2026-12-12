@@ -209,7 +209,8 @@ describe("the unit's hello", () => {
     await reconnect("socket");
     await until("the halt", async () => (await connectSays()).includes("THE UNIT STOPPED ANSWERING"), 5000);
     // The halt waits 3 s with nothing heard (a busy host can hold a live unit's bytes 2 s).
-    assert.ok(Date.now() - t0 < 4500, `said after ${Date.now() - t0} ms`);
+    const took = Date.now() - t0;
+    assert.ok(took >= 2900 && took < 4500, `said after ${took} ms`);
     await backOnSocket();
   });
 

@@ -349,10 +349,11 @@ expire now ms (Flow f0) =
 
         -- A landed edit past the timeout that a report has answered for is
         -- given up quietly: the unit's value is the base again. One still
-        -- awaiting a report stays, as the unit may yet name it.
+        -- awaiting a report stays, as the unit may yet name it, until the
+        -- unit has been silent `busyUnit` timeouts: then it goes the same way.
         f : { wire : Maybe Sent, pending : Dict String ( Int, Edit ), seq : Int, landed : Dict String Landed, shut : Maybe Time.Posix, busyRun : Int }
         f =
-            { f0 | landed = Dict.filter (\_ was -> was.word == Awaiting || not (late was.at)) f0.landed }
+            { f0 | landed = Dict.filter (\_ was -> not (late was.at) || (was.word == Awaiting && Time.posixToMillis now - Time.posixToMillis was.at < busyUnit * ms)) f0.landed }
     in
     case f.wire of
         Nothing ->

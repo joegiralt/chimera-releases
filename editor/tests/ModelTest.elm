@@ -1825,6 +1825,18 @@ suite =
                     \_ -> Expect.equal Nothing (Model.pending cutoff (feed [ cutoffLine "300", "OK 3" ] queued))
                  , test "a_report_past_the_timeout_ends_it" <|
                     \_ -> Expect.equal Nothing (Model.pending cutoff (run [ Line "OK 3", Tick (at (now + 1000)) ] queued |> Tuple.first))
+                 , test "a_since_timeout_leaves_the_set_on_the_wire_awaited_and_a_held_report_never_lands_it" <|
+                    \_ ->
+                        run [ Tick (at (now + 33)), Tick (at (now + 1033)), Tick (at (now + 1066)), Edit cutoff (Num 300), Tick (at (now + 2040)), Line "OK 3", Tick (at (now + 3100)) ] following
+                            |> Tuple.first
+                            |> Model.pending cutoff
+                            |> Expect.equal (Just (Num 300))
+                 , test "ok_more_is_no_whole_report" <|
+                    \_ ->
+                        run [ Line "OK 7 more", Tick (at (now + 1100)) ] queued
+                            |> Tuple.first
+                            |> (\model -> ( Model.pending cutoff model, Model.notices model |> List.map .notice |> List.filter (not << isRefusalOrUnread) ))
+                            |> Expect.equal ( Just (Num 300), [] )
                  , test "with_no_report_heard_the_timeout_keeps_it" <|
                     \_ -> Expect.equal (Just (Num 300)) (Model.pending cutoff (run [ Tick (at (now + 1000)) ] queued |> Tuple.first))
                  ]

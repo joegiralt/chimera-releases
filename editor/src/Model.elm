@@ -381,30 +381,9 @@ cacheKey s h =
     String.join "/" [ String.fromInt Protocol.supported, schemaToken s, Hash.toHex h ]
 
 
-{-| A request unanswered this long has timed out. While connecting, a wait
-with nothing heard for `haltMs` halts: a late `OK` could not be told from
-the next request's, so it would skip a step. Following never halts. A `since` is asked once more with the last
-number we did get, and no further until every answer owed (`owed`) has come;
-the unit answers in order, so a late `OK` is only counted, and its `val` lines
-are true, as the number only moves forward. An `OK` that leaves answers owed
-restarts the clock (`leftover`): if the rest never come, the next timeout
-counts them lost and asks afresh, as does a re-ask that is lost too. The unit
-heals a lost answer on the next ask.
-
-A recall from the cache gets the same clock: a store that never answers is
-a miss, and the schema is described. So does the edits' window (`Flow`).
-
--}
-answerTimeoutMs : Int
-answerTimeoutMs =
-    1000
-
-
-{-| A halt is final, and a busy host can hold a live unit's bytes for 2 s.
--}
-haltMs : Int
-haltMs =
-    3000
+pollMs : Float
+pollMs =
+    33
 
 
 init : Model
@@ -475,7 +454,7 @@ subscriptions =
         , Transport.linkState (Transport.parseLink >> LinkChanged)
         , Cache.got (Cache.decode >> Maybe.map Recalled >> Maybe.withDefault RecallGarbled)
         , Transport.writeFailed WriteFailed
-        , Time.every 33 Tick
+        , Time.every pollMs Tick
         ]
 
 
@@ -1038,8 +1017,29 @@ again): a hand now is held, not sent against a page that may change.
 -}
 readingPage : Model -> Bool
 readingPage m =
-    -- Only a halt has a stage notice.
-    m.link == Just Open && stageNotice m == Nothing && not (takesEdits m && not (unchecked m))
+    m.link == Just Open && not (halted m) && not (takesEdits m && not (unchecked m))
+
+
+halted : Model -> Bool
+halted m =
+    case m.stage of
+        Halted _ ->
+            True
+
+        Greeting ->
+            False
+
+        Checking _ _ ->
+            False
+
+        Recalling _ _ ->
+            False
+
+        Describing _ _ _ ->
+            False
+
+        Following ->
+            False
 
 
 {-| A hand's want held for the read, the latest of what it edits.
@@ -1408,12 +1408,11 @@ tick t m0 =
         let
             timedOut : Bool
             timedOut =
-                m.asked |> Maybe.map (\at -> Time.posixToMillis t - Time.posixToMillis at >= answerTimeoutMs) |> Maybe.withDefault False
+                Pace.timedOut t m.asked
 
-            -- Nothing heard since the ask, nor since the last line of its answer.
             stalled : Bool
             stalled =
-                m.asked |> Maybe.map (\at -> Time.posixToMillis t - max (Time.posixToMillis at) (Time.posixToMillis m.heard) >= haltMs) |> Maybe.withDefault False
+                Pace.stalled t m.asked m.heard
 
             silent : ( Model, List Command )
             silent =
@@ -1422,7 +1421,7 @@ tick t m0 =
             -- The unit answered a read `ERR busy`: the reads wait a while.
             shut : Bool
             shut =
-                m.readShut |> Maybe.map (\opens -> Time.posixToMillis t < Time.posixToMillis opens) |> Maybe.withDefault False
+                m.readShut |> Maybe.map (\u -> Time.posixToMillis t < Time.posixToMillis u) |> Maybe.withDefault False
         in
         case m.stage of
             Halted _ ->
@@ -1451,7 +1450,9 @@ tick t m0 =
 
                     else if timedOut then
                         -- Answers still owed after a re-ask: count them lost and ask afresh.
-                        Tuple.mapFirst (\fresh -> { fresh | owed = 1, awaiting = [] }) again
+                        -- Only the sinces: a set on the wire keeps its own clock (`Flow`),
+                        -- and acked unanswered it would land on a report given before it.
+                        Tuple.mapFirst (\fresh -> { fresh | owed = 1, awaiting = List.filter (\command -> askedBy command /= AskedSince) fresh.awaiting }) again
 
                     else
                         ( mf, window )
@@ -1494,10 +1495,10 @@ expire m0 =
     let
         m : Model
         m =
-            List.foldl untakenSet m0 (Flow.untaken m0.now answerTimeoutMs m0.flow)
+            List.foldl untakenSet m0 (Flow.untaken m0.now Pace.answerTimeoutMs m0.flow)
 
         ( flow, ex ) =
-            Flow.expire m.now answerTimeoutMs m.flow
+            Flow.expire m.now Pace.answerTimeoutMs m.flow
 
         dropped : Command -> Model
         dropped c =
@@ -1589,15 +1590,15 @@ removeFirst x xs =
 
 
 connecting : Bool -> ( Model, List Command ) -> ( Model, List Command ) -> Model -> ( Model, List Command )
-connecting stalled silent go model =
-    if stalled then
+connecting timedOut silent go m =
+    if timedOut then
         silent
 
-    else if model.asked == Nothing then
+    else if m.asked == Nothing then
         go
 
     else
-        ( model, [] )
+        ( m, [] )
 
 
 {-| An edit goes through the window (`Flow`): sent now if no set is on the
@@ -2134,7 +2135,7 @@ answer a m =
         MixerIs ->
             -- MIXER's section whole: what was held for it goes.
             { m
-                | values = Dict.filter (\wireKey _ -> not (keyIs isMixer wireKey m)) m.values
+                | values = Dict.filter (\k _ -> not (isMixerKey k m)) m.values
                 , variants = Dict.filter (\k _ -> not (Schema.hasPanel k m.mixer)) m.variants
             }
 
@@ -2307,7 +2308,7 @@ answer a m =
         -- ORBIT's section whole: its state and values go; it repeats them.
         OrbitIs ->
             { m
-                | values = Dict.filter (\wireKey _ -> not (keyIs isOrbit wireKey m)) m.values
+                | values = Dict.filter (\k _ -> not (isOrbitKey k m)) m.values
                 , song = Nothing
                 , slots = Dict.empty
                 , chords = Dict.empty
@@ -2342,14 +2343,24 @@ kept: the Part's section starts afresh.
 mixerOnly : Model -> Model
 mixerOnly m =
     { m
-        | values = Dict.filter (\wireKey _ -> keyIs isMixer wireKey m || keyIs isSettings wireKey m || keyIs isOrbit wireKey m) m.values
+        | values = Dict.filter (\k _ -> isMixerKey k m || isSettingsKey k m || isOrbitKey k m) m.values
         , variants = Dict.filter (\k _ -> Schema.hasPanel k m.mixer) m.variants
     }
 
 
-keyIs : (Addr -> Model -> Bool) -> String -> Model -> Bool
-keyIs isIn wireKey model =
-    Addr.fromWire wireKey |> Maybe.map (\at -> isIn at model) |> Maybe.withDefault False
+isMixerKey : String -> Model -> Bool
+isMixerKey k m =
+    Addr.fromWire k |> Maybe.map (\a -> isMixer a m) |> Maybe.withDefault False
+
+
+isSettingsKey : String -> Model -> Bool
+isSettingsKey k m =
+    Addr.fromWire k |> Maybe.map (\a -> isSettings a m) |> Maybe.withDefault False
+
+
+isOrbitKey : String -> Model -> Bool
+isOrbitKey k m =
+    Addr.fromWire k |> Maybe.map (\a -> isOrbit a m) |> Maybe.withDefault False
 
 
 {-| A schema read this connection, or none.

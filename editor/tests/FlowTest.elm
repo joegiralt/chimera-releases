@@ -203,6 +203,7 @@ suite =
                 in
                 ( Flow.untaken (at 3005) 1000 landed
                 , Flow.target (SetTo a (Num 0)) (Flow.expire (at 3005) 1000 landed |> Tuple.first)
+                , Flow.target (SetTo a (Num 0)) (Flow.expire (at 5005) 1000 landed |> Tuple.first)
                 )
-                    |> Expect.equal ( [], Just (SetTo a (Num 1)) )
+                    |> Expect.equal ( [], Just (SetTo a (Num 1)), Nothing )
         ]
