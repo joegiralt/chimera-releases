@@ -125,35 +125,50 @@ test("contract: every describe and since line the unit writes, the editor reads"
   await unit.ok("ed set OP_A.WAVE #0");
   // A choice the box holds, dimmed and never stored (ADR 0394): on Part 1's WAVE page, FORMANT turned onto
   // one operator after another until the budget refuses it. The box goes back to the page it was on.
+  // The page `want`, by MINUS then PLUS: the keys that moved it, which `pageBack` turns back without asserting,
+  // so the scene's own error shows. An edge costs a turn's wait, so the way back retraces rather than searches.
+  const turnPage = async (key) => {
+    const before = await unit.at();
+    await unit.ok(`key ${key}`);
+    return until(`${key} to turn the page`, async () => (await unit.at()) !== before, 2000).catch(() => false);
+  };
   const pageTo = async (want) => {
+    const moves = [];
     for (const key of ["MINUS", "PLUS"]) {
       for (let tries = 0; tries < 8 && (await unit.at()) !== want; tries++) {
-        const before = await unit.at();
-        await unit.ok(`key ${key}`);
-        const moved = await until(`${key} to turn the page`, async () => (await unit.at()) !== before, 500).catch(() => false);
-        if (!moved) break;
+        if (!(await turnPage(key))) break;
+        moves.push(key);
       }
     }
     assert.equal(await unit.at(), want, "the box's page");
+    return moves;
   };
-  const pageWas = await unit.at();
+  const pageBack = async (moves) => {
+    for (const key of moves.reverse()) await turnPage(key === "MINUS" ? "PLUS" : "MINUS");
+  };
+  // FORMANT by its describe name, and the wave before it, which one turn moves onto it.
+  const algo = await describeAll(unit, "ALGO");
+  const formantOpt = algo.pages.flatMap((pg) => pg.lines).map((line) => /^opt OP_A\.WAVE (\d+) "FRMT"$/.exec(line)).find(Boolean);
+  assert.ok(formantOpt, "OP A's WAVE lists FRMT");
+  const formant = Number(formantOpt[1]);
+  assert.ok(formant > 0, "a wave before FRMT");
   const ops = ["A", "B", "C", "D", "E", "F"];
   const wavesWas = [];
   for (const op of ops) wavesWas.push((await unit.get(`OP_${op}.WAVE`)).stored);
-  await pageTo("PART 1 > WAVE");
+  const moves = await pageTo("PART 1 > WAVE");
   try {
-    await unit.ok("ed set OP_A.WAVE #16");
-    await until("OP A on FORMANT", async () => (await unit.get("OP_A.WAVE")).stored === 16);
+    await unit.ok(`ed set OP_A.WAVE #${formant}`);
+    await until("OP A on FORMANT", async () => (await unit.get("OP_A.WAVE")).stored === formant);
     let held = false;
     for (const [idx, op] of ops.entries()) {
       if (held || idx === 0) continue;
-      await unit.ok(`ed set OP_${op}.WAVE #15`);
-      await until(`OP ${op} beside FORMANT`, async () => (await unit.get(`OP_${op}.WAVE`)).stored === 15);
+      await unit.ok(`ed set OP_${op}.WAVE #${formant - 1}`);
+      await until(`OP ${op} beside FORMANT`, async () => (await unit.get(`OP_${op}.WAVE`)).stored === formant - 1);
       await unit.ok(`turn ${idx + 1} 1`);
       const landed = await until(`OP ${op}'s turn to land or be held`, async () => {
         const got = await unit.ask(`ed get OP_${op}.WAVE`);
         if (got.some((line) => line.startsWith("held "))) return "held";
-        return tokens(got[0] ?? "")[3] === "16" && "stored";
+        return Number(tokens(got[0] ?? "")[3]) === formant && "stored";
       });
       held = landed === "held";
     }
@@ -166,7 +181,7 @@ test("contract: every describe and since line the unit writes, the editor reads"
     });
   } finally {
     for (const [idx, op] of ops.entries()) await unit.ok(`ed set OP_${op}.WAVE #${wavesWas[idx]}`);
-    await pageTo(pageWas);
+    await pageBack(moves);
   }
   // A set to a knob the pad's machine lacks is dropped, not refused: OK, the knob unchanged, nothing in a since diff.
   await unit.ok("ed part 5");

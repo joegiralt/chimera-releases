@@ -581,7 +581,7 @@ suite =
 
                     heldText : Model.Model -> Maybe String
                     heldText =
-                        Model.shown (addr "ENV1.HOLD") >> Maybe.andThen .held >> Maybe.map .text
+                        Model.shown (addr "ENV1.HOLD") >> Maybe.andThen .dimmed >> Maybe.map .text
                 in
                 Expect.all
                     [ \_ -> Expect.equal (Just "GATE EXT") (heldText holding)

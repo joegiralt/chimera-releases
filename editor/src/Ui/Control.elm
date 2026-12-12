@@ -30,19 +30,20 @@ module Ui.Control exposing
     , chosen
     , chosenMark
     , current
+    , dimmedChoice
     , drag
     , dragIndex
     , dragNorm
     , empty
     , flush
     , grab
-    , heldChoice
     , idle
     , isBipolar
     , isEmpty
     , labelPx
     , mark
     , markAttrs
+    , marked
     , missing
     , noValue
     , nonEmpty
@@ -103,13 +104,13 @@ import Ui.Tokens as Tokens exposing (Chars, Face(..))
 
 
 {-| Whether the unit took the last edit: a refusal carries the unit's own
-reason, until the unit next reports the value. A held choice is one the box
-shows dimmed in its cell, refused and never stored: its words.
+reason, until the unit next reports the value. A dimmed choice is one the box
+holds in its cell (`held` on the wire), refused and never stored: its words.
 -}
 type Mark
     = Clear
     | Refused String
-    | Held String
+    | Dimmed String
 
 
 {-| A continuous control's reading: where it points (0 to 1) and the unit's
@@ -139,6 +140,13 @@ missing =
 refused : String -> Reading -> Reading
 refused why (Reading r) =
     Reading { r | mark = Refused why }
+
+
+{-| `r` with a choice's mark (`chosenMark`), for a choice drawn as a knob.
+-}
+marked : Mark -> Reading -> Reading
+marked given (Reading r) =
+    Reading { r | mark = given }
 
 
 norm : Reading -> Maybe Float
@@ -204,9 +212,9 @@ refusedChoice why (Chosen c) =
     Chosen { c | mark = Refused why }
 
 
-heldChoice : String -> Chosen -> Chosen
-heldChoice words (Chosen c) =
-    Chosen { c | mark = Held words }
+dimmedChoice : String -> Chosen -> Chosen
+dimmedChoice words (Chosen c) =
+    Chosen { c | mark = Dimmed words }
 
 
 choice : Chosen -> Choice
@@ -293,8 +301,8 @@ markAttrs m =
         Refused why ->
             [ class "refused", title ("THE UNIT REFUSED: " ++ why), attribute "aria-description" ("the unit refused: " ++ why) ]
 
-        Held words ->
-            [ class "held", title ("HELD, NOT STORED: " ++ words), attribute "aria-description" ("held, not stored: " ++ words) ]
+        Dimmed words ->
+            [ class "dimmed", title ("HELD, NOT STORED: " ++ words), attribute "aria-description" ("held, not stored: " ++ words) ]
 
 
 {-| Whether a control's range runs either side of nothing: it follows from
