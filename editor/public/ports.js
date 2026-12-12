@@ -111,7 +111,7 @@ var ChimeraPorts = (function () {
         }
       } catch (e) { /* unplugged: fall through */ }
       // Still current: nobody dropped it, so release it here, or a reconnect to the same port finds it held.
-      if (link === mine) { link = null; state('lost'); await mine.close(); }
+      if (link === mine) { link = null; mine.closed = true; state('lost'); await mine.close(); }
     };
   }
 
@@ -137,7 +137,7 @@ var ChimeraPorts = (function () {
       });
     };
     ws.onclose = function () {
-      if (link === mine) { link = null; state(opened ? 'lost' : 'absent'); }
+      if (link === mine) { link = null; mine.closed = true; state(opened ? 'lost' : 'absent'); }
     };
     return null;
   }
@@ -145,34 +145,40 @@ var ChimeraPorts = (function () {
   function connectSocket(url) { return connect(function () { return openSocket(url); }); }
 
   // Resolves once the socket's unsent bytes are under SOCKET_HIGH; rejects
-  // once it is no longer open.
+  // once it is no longer open: the link closed under the line (`closed`).
   function drained(ws) {
     return new Promise(function (res, rej) {
       (function check() {
-        if (ws.readyState !== 1) rej(new Error('socket not open'));
+        if (ws.readyState !== 1) rej(closed);
         else if (ws.bufferedAmount <= SOCKET_HIGH) res();
         else setTimeout(check, 5);
       })();
     });
   }
 
-  // The line goes out after every line before it. One that can't is said
-  // to Elm, and the link is dropped and released, so a reconnect can open
-  // the same port; the lines queued behind it on that link are said too.
+  // The line goes out after every line before it. One whose write fails is
+  // said to Elm, and the link is dropped and released, so a reconnect can open
+  // the same port; the lines queued behind it on that link are said too. A link
+  // that closed under its lines (unplugged, another browser) says only that.
   function send(line) {
     if (claim) return queue; // the update owns the link: the model is paused
     return push(line, function () { app.ports.writeFailed.send(line); });
   }
 
+  // A link that closed under a line (`mine.closed`, or a socket no longer
+  // open): its close is said, not the line.
+  var closed = new Error('the link closed');
+
   function push(line, said) {
     var l = link;
-    var failed = function () {
-      said();
+    var failed = function (error) {
+      if (error === closed) l.closed = true; // and so for the lines queued behind it
+      else said();
       if (l && link === l) { link = null; state('lost'); Promise.resolve(l.close()).catch(function () {}); }
     };
     if (!l) { failed(); return queue; }
     queue = queue.then(function () {
-      if (link !== l) throw new Error('link gone');
+      if (link !== l) throw l.closed ? closed : new Error('link gone');
       return l.write(line);
     }).catch(failed);
     return queue;
