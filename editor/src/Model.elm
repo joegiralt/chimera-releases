@@ -78,10 +78,11 @@ import Transport exposing (Link(..))
 import Unit exposing (Engine, Gen, Part)
 
 
-{-| One value as the unit reported it: its text is the box's own.
+{-| One value as the unit reported it: its text is the box's own. `dimmed`: a
+choice the box shows dimmed in its place, refused and never stored.
 -}
 type alias Reading =
-    { norm : Float, stored : Float, text : String }
+    { norm : Float, stored : Float, text : String, dimmed : Maybe { norm : Float, text : String } }
 
 
 {-| A route as the unit reported it: its amount and the box's text.
@@ -1037,29 +1038,8 @@ again): a hand now is held, not sent against a page that may change.
 -}
 readingPage : Model -> Bool
 readingPage m =
-    m.link == Just Open && not (halted m) && not (takesEdits m && not (unchecked m))
-
-
-halted : Model -> Bool
-halted m =
-    case m.stage of
-        Halted _ ->
-            True
-
-        Greeting ->
-            False
-
-        Checking _ _ ->
-            False
-
-        Recalling _ _ ->
-            False
-
-        Describing _ _ _ ->
-            False
-
-        Following ->
-            False
+    -- Only a halt has a stage notice.
+    m.link == Just Open && stageNotice m == Nothing && not (takesEdits m && not (unchecked m))
 
 
 {-| A hand's want held for the read, the latest of what it edits.
@@ -2177,10 +2157,14 @@ answer a m =
 
             else
                 { m
-                    | values = Dict.insert (Addr.key v.addr) { norm = v.norm, stored = v.stored, text = v.text } m.values
+                    | values = Dict.insert (Addr.key v.addr) { norm = v.norm, stored = v.stored, text = v.text, dimmed = Nothing } m.values
                     , refusals = Dict.remove (Addr.key v.addr) m.refusals
                     , flow = Flow.heard (Flow.SetTo v.addr (Protocol.Num v.stored)) (tookValue v.stored) m.flow
                 }
+
+        -- After its `val`, which drops it again.
+        Dimmed dim ->
+            { m | values = Dict.update (Addr.key dim.addr) (Maybe.map (\value -> { value | dimmed = Just { norm = dim.norm, text = dim.text } })) m.values }
 
         -- The followed Part's, in a diff: a whole answer (a new Part, or
         -- `since 0`) starts afresh, and an address the schema lacks is
