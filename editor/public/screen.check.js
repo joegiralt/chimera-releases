@@ -13,7 +13,7 @@ function fail(msg) { console.error('FAIL ' + msg); process.exit(1); }
 function spec(o) {
   return JSON.stringify({ engine: o.engine, page: o.page, region: o.region || 'screen',
                           focus: o.focus == null ? null : o.focus, pad: o.pad == null ? null : o.pad,
-                          vals: o.vals || [] });
+                          vals: o.vals || [], frame: o.frame });
 }
 
 function differ(a, b) {
@@ -83,14 +83,83 @@ S.load(fs.readFileSync(path.join(__dirname, 'screen.wasm'))).then(function (x) {
   st = S.state({ error: 'x' });
   if (st['data-error'] !== 'x' || st['data-painted'] !== null || !st.mark) fail('an error\'s state ' + JSON.stringify(st));
 
-  // A crop is that box of the region alone, and one past the region says so.
-  var whole = paint({ engine: 'VA', page: 0, region: 'gauge', focus: 0 });
-  var part = S.paintSpec(x, names, JSON.stringify({ engine: 'VA', page: 0, region: 'gauge', focus: 0, pad: null, vals: [], crop: [28, 20, 80, 60] }));
-  if (!part.rect || part.rect.w !== 80 || part.rect.h !== 60) fail('crop rect ' + JSON.stringify(part.rect));
-  for (var cy = 0; cy < 60; cy++) for (var cx = 0; cx < 80; cx++) for (var ch = 0; ch < 4; ch++) {
-    if (part.rgba[(cy * 80 + cx) * 4 + ch] !== whole.rgba[((cy + 20) * whole.rect.w + cx + 28) * 4 + ch]) fail('crop pixel ' + cx + ',' + cy);
-  }
-  if (!/past the region/.test(S.paintSpec(x, names, JSON.stringify({ engine: 'VA', page: 0, region: 'gauge', focus: 0, pad: null, vals: [], crop: [100, 0, 80, 60] })).error || '')) fail('a crop past the region');
+  // A glyph says which frame it is centred in, one its box fits.
+  [[undefined, 'frame undefined'], [[0, 60], 'frame [0,60]'], [[20, 20], /^glyph box \d+x\d+ past its frame 20x20$/]].forEach(function (bad) {
+    var got = paint({ engine: 'VA', page: 0, region: 'glyph', focus: 0, frame: bad[0] });
+    if (typeof bad[1] === 'string' ? got.error !== bad[1] : !bad[1].test(got.error)) fail('frame ' + JSON.stringify(bad[0]) + ': ' + JSON.stringify(got.error));
+  });
+
+  // A glyph is the focused gauge alone, its box (the firmware's layout of
+  // it, not its ink) centred in its frame. Swept over the values
+  // that once pushed it about: (a) every pixel the firmware drew is in the
+  // picture, none lost to a cut and none added (no value, label or hint),
+  // (b) the box centred within a pixel and the same whatever the values or
+  // the frame, (c) nothing outside the box.
+  var schemaText = function (name) { return fs.readFileSync(path.join(__dirname, '../tests/fixtures/' + name + '-schema.txt'), 'utf8'); };
+  var pageOfLabel = function (name, label) { return Number(new RegExp('^page (\\d+) ' + label + ' of', 'm').exec(schemaText(name))[1]); };
+  var fbInk = function () {
+    var px = new Uint16Array(x.memory.buffer, x.buf_ptr(), 240 * 320), count = 0;
+    for (var at = 0; at < px.length; at++) if (px[at] !== px[0]) count++;
+    return count;
+  };
+  var inkIn = function (got, box) {
+    var px = got.rgba, inside = 0, outside = 0;
+    for (var row = 0; row < got.rect.h; row++) for (var col = 0; col < got.rect.w; col++) {
+      var at = (row * got.rect.w + col) * 4;
+      if (px[at] === px[0] && px[at + 1] === px[1] && px[at + 2] === px[2]) continue;
+      var within = col >= box[0] && col < box[0] + box[2] && row >= box[1] && row < box[1] + box[3];
+      if (within) inside++; else outside++;
+    }
+    return { inside: inside, outside: outside };
+  };
+  // [engine, page label, pad, [[addr, values], ...] crossed, UI frames, the frame Elm asks]
+  var glyphCases = [
+    ['VA', 'NOISE', null, [['VA.NOISE', [0, 0.5, 1]]], [0]],
+    ['ALGO', 'SND', null, [['OUT.SEND1', [0, 1]], ['OUT.SEND3', [0, 1]]], [0]],
+    ['TAPE', 'DECK', null, [['TAPE_ENG.MODEL', [0, 1, 2, 3]]], [0]],
+    ['TAPE', 'MCH', null, [['TAPE_ENG.AGE', [0, 0.3, 0.7, 1]], ['TAPE_ENG.TAPE', [0, 1]]], [0]],
+    ['TAPE', 'SRC', null, [['TAPE_ENG.START', [0, 0.5, 1]]], [0]],
+    ['DRUM', 'PAD1_MCH', 1, [['PAD1.MACHINE', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]], ['PAD1.KNOB_A', [0, 43, 127]]], [0]],
+    ['MIXER', 'CHR', null, [['CHORUS.DEPTH', [0, 1]], ['CHORUS.MODE', [0, 1, 2]]], [0, 9, 23, 37, 61, 97], [80, 60]],
+    ['MIXER', 'DLY', null, [['DELAY.TIME', [10, 100, 500]]], [0, 9, 23, 37, 61, 97, 150], [60, 60]],
+    ['MIXER', 'REV', null, [['REVERB.TYPE', [0, 1, 2, 3, 4, 5]]], [0, 9, 23, 37, 61, 97, 150], [64, 60]]
+  ];
+  var glyphs = 0;
+  glyphCases.forEach(function (glyphCase) {
+    var engine = glyphCase[0], label = glyphCase[1], pad = glyphCase[2], sweeps = glyphCase[3], uiFrames = glyphCase[4];
+    var size = glyphCase[5] || [120, 90], file = engine.toLowerCase(), pageNo = pageOfLabel(file, label);
+    if (!schemaText(file).includes(sweeps[0][0])) fail(sweeps[0][0] + ' not in ' + file);
+    // Every value set the sweeps cross to.
+    var sets = [[]];
+    sweeps.forEach(function (sweep) {
+      sets = sets.flatMap(function (set) { return sweep[1].map(function (value) { return set.concat([[sweep[0], value]]); }); });
+    });
+    for (var cell = 0; cell < 6; cell++) {
+      var held = null;
+      sets.forEach(function (vals) {
+        uiFrames.forEach(function (frame) {
+          reset(engine);
+          var spec = { engine: engine, page: pageNo, region: 'glyph', focus: cell, pad: pad, vals: vals, frame: size };
+          var got = S.paintSpec(x, names, JSON.stringify(spec), frame);
+          if (got.hidden) return;
+          var what = engine + ' ' + label + ' cell ' + cell + ' ' + JSON.stringify(vals) + ' frame ' + frame;
+          if (!got.rgba || !got.box) fail(what + ': ' + JSON.stringify(got.error || got));
+          var drawn = fbInk(), ink = inkIn(got, got.box);
+          if (ink.inside !== drawn) fail(what + ': ' + drawn + ' px drawn, ' + ink.inside + ' in the picture');
+          if (ink.outside !== 0) fail(what + ': ' + ink.outside + ' px outside the box');
+          var box = got.box;
+          var dx = (2 * box[0] + box[2] - got.rect.w) / 2, dy = (2 * box[1] + box[3] - got.rect.h) / 2;
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) fail(what + ': box ' + box + ' off centre by ' + dx + ', ' + dy);
+          var where = box.join(' ');
+          if (held !== null && held !== where) fail(what + ': the box moved from ' + held + ' to ' + where);
+          held = where;
+          glyphs++;
+        });
+      });
+    }
+  });
+  if (glyphs < 300) fail('only ' + glyphs + ' glyphs looked at');
+  console.log('screen.check: ' + glyphs + ' glyphs, each whole, alone and its box centred and still');
 
   // ALGO's algorithm page morphs its chart with MORPH focused (2), as Elm
   // sends it; on ALG A (no focus) it shows ALG A.
@@ -103,8 +172,6 @@ S.load(fs.readFileSync(path.join(__dirname, 'screen.wasm'))).then(function (x) {
   if (differ(at(0, null), at(100, null)) !== 0) fail('MORPH moved ALG A\'s chart');
   // The same spec, the same pixels, whatever the mirror held before.
   if (differ(at(0, 2), a) !== 0) fail('a repaint differs');
-  var g = at(64, 2, 'gauge');
-  if (!g.rgba || g.rgba.length !== g.rect.w * g.rect.h * 4) fail('gauge');
   if (!paint({ engine: 'VA', page: 999 }).hidden) fail('a page past the end paints');
   names.forEach(function (e) {
     if (!paint({ engine: e, page: 0, region: 'full' }).rgba) fail(e + ' page 0');
@@ -177,15 +244,15 @@ S.load(fs.readFileSync(path.join(__dirname, 'screen.wasm'))).then(function (x) {
   };
   var fxAt = function (label, region, focus, frame, vals) {
     x.reset(names.indexOf('MIXER'));
-    return S.paintSpec(x, names, spec({ engine: 'MIXER', page: pageOf(label), region: region, focus: focus, vals: vals || mixer.sound }), frame);
+    return S.paintSpec(x, names, spec({ engine: 'MIXER', page: pageOf(label), region: region, focus: focus, frame: [80, 60], vals: vals || mixer.sound }), frame);
   };
   // (The reverb's cube moves with MIX, its tail with TIME: either will do.)
-  [['CHR', 'gauge', 0, ['CHORUS.MIX']], ['DLY', 'gauge', 2, ['DELAY.FDBK']], ['REV', 'gauge', 5, ['REVERB.MIX', 'REVERB.TIME']], ['MST', 'screen', null, ['COMP.THRESH']]].forEach(function (c) {
-    var a = fxAt(c[0], c[1], c[2], 0), b = fxAt(c[0], c[1], c[2], 37);
-    if (!a.rgba) fail('MIXER ' + c[0] + ': ' + JSON.stringify(a.error || a));
-    var with_ = function (addr) { return mixer.sound.map(function (v) { return v[0] === addr ? [v[0], Math.fround(v[1] > 0.5 ? 0.1 : 0.9)] : v; }); };
-    if (!c[3].some(function (addr) { return differ(a, fxAt(c[0], c[1], c[2], 0, with_(addr))) > 0; })) fail('MIXER ' + c[0] + ' ignores ' + c[3].join(' and '));
-    console.log('screen.check: MIXER ' + c[0] + ' ' + c[1] + ' ' + a.rect.w + 'x' + a.rect.h + ', frame 0 vs 37: ' + differ(a, b) + ' channels moved');
+  [['CHR', 'glyph', 0, ['CHORUS.MIX']], ['DLY', 'glyph', 2, ['DELAY.FDBK']], ['REV', 'glyph', 5, ['REVERB.MIX', 'REVERB.TIME']], ['MST', 'screen', null, ['COMP.THRESH']]].forEach(function (picture) {
+    var first = fxAt(picture[0], picture[1], picture[2], 0), later = fxAt(picture[0], picture[1], picture[2], 37);
+    if (!first.rgba) fail('MIXER ' + picture[0] + ': ' + JSON.stringify(first.error || first));
+    var with_ = function (addr) { return mixer.sound.map(function (pair) { return pair[0] === addr ? [pair[0], Math.fround(pair[1] > 0.5 ? 0.1 : 0.9)] : pair; }); };
+    if (!picture[3].some(function (addr) { return differ(first, fxAt(picture[0], picture[1], picture[2], 0, with_(addr))) > 0; })) fail('MIXER ' + picture[0] + ' ignores ' + picture[3].join(' and '));
+    console.log('screen.check: MIXER ' + picture[0] + ' ' + picture[1] + ' ' + first.rect.w + 'x' + first.rect.h + ', frame 0 vs 37: ' + differ(first, later) + ' channels moved');
   });
 
   cost('ALGO', 'algo', 'ALGO.MORPH', 64);
