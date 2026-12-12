@@ -8,8 +8,9 @@
 // engine  a name from screen.wasm's list (the firmware's PLAYABLE, which
 //         editor/tests/fixtures/engines.txt holds, then MIXER: its FX pages)
 // page    `ed describe`'s page number
-// region  "screen" (the page's art), "gauge" (the focus band's glyph),
-//         "full", or "padicon" (pad `pad`'s machine icon alone)
+// region  "screen" (the page's art), "glyph" (the focused cell's gauge
+//         alone, its box centred in `frame`), "full", or "padicon" (pad
+//         `pad`'s machine icon alone)
 // focus   null (slot a, the unit's until a turn) or knob a-f as 0-5.
 //         ALGO's algorithm page (0) morphs its chart with MORPH only with
 //         focus 2 (MORPH's own knob); on ALG A it shows ALG A
@@ -19,8 +20,10 @@
 // animate true: the picture moves (the MIXER's effects): repainted at the
 //         unit's 20 frames a second, each paint the next frame, while the
 //         element is on the page; one still frame under reduced motion
-// crop    [x, y, w, h]: that box of the region's own pixels alone (an FX
-//         gauge's picture without its value's edge and hint row)
+// frame   [w, h]: the picture a "glyph" is centred in, which needs it
+//
+// A painted glyph says where its box sits in the picture:
+// data-box="<x> <y> <w> <h>".
 //
 // One live mirror per engine keeps every value it was sent: a paint writes
 // only the values the mirror doesn't hold, so a spec with the page's own
@@ -30,7 +33,7 @@
 // data-refused="<n> values refused" and mark the paint's corner.
 var ChimeraScreen = (function () {
   var W = 240, H = 320;
-  var REGIONS = { full: 0, screen: 1, gauge: 2, padicon: 3 }; // `Region`
+  var REGIONS = { full: 0, screen: 1, padicon: 3, glyph: 4 }; // `Region`, those shown here
   // `abi::Status`.
   var STATUS = { ok: 0, refused: 1, badBatch: -1, noSuchEngine: -2, notShown: -3,
                  noSuchCell: -4, noSuchRegion: -5, noRegion: -6, noSuchPad: -7 };
@@ -70,11 +73,11 @@ var ChimeraScreen = (function () {
       }
     }
     if (s.animate != null && typeof s.animate !== 'boolean') return { error: 'animate ' + JSON.stringify(s.animate) };
-    var crop = s.crop == null ? null : s.crop;
-    if (crop !== null && !(Array.isArray(crop) && crop.length === 4 && int(crop[0], 0, W) && int(crop[1], 0, H) && int(crop[2], 1, W) && int(crop[3], 1, H))) {
-      return { error: 'crop ' + JSON.stringify(s.crop) };
+    var frame = s.region === 'glyph' ? s.frame : null;
+    if (frame !== null && !(Array.isArray(frame) && frame.length === 2 && int(frame[0], 1, W) && int(frame[1], 1, H))) {
+      return { error: 'frame ' + JSON.stringify(frame) };
     }
-    return { spec: { engine: engine, page: s.page, region: REGIONS[s.region], focus: focus, pad: pad, vals: s.vals, animate: s.animate === true, crop: crop } };
+    return { spec: { engine: engine, page: s.page, region: REGIONS[s.region], focus: focus, pad: pad, vals: s.vals, animate: s.animate === true, frame: frame } };
   }
 
   // RGB565 pixels `px` (row-major, `stride` wide) cropped to `r` into RGBA,
@@ -112,7 +115,8 @@ var ChimeraScreen = (function () {
   // One decoded spec's pixels at UI frame `frame` (an animated picture's
   // phase; 0 for a still): `{ rect, rgba, refused }` (the values the
   // mirror refused, 0 if none), `{ hidden }` where the Sound doesn't show
-  // the page or region, or `{ error }`.
+  // the page or region, or `{ error }`. A glyph is its box centred in
+  // the spec's frame.
   function draw(x, s, frame) {
     var got = apply(x, s.engine, s.vals);
     var refused = 0;
@@ -121,27 +125,35 @@ var ChimeraScreen = (function () {
     got = x.show(s.engine, s.page, s.region, s.focus, s.pad, (frame >>> 0) || 0);
     if (got === STATUS.notShown || got === STATUS.noRegion) return { hidden: true };
     if (got !== STATUS.ok) return { error: 'show refused (' + got + ')' };
-    var rp = x.rect_ptr(), bp = x.buf_ptr();
-    var q = new Uint16Array(x.memory.buffer, rp, 4);
-    var rect = { x: q[0], y: q[1], w: q[2], h: q[3] };
-    if (s.crop) {
-      var c = s.crop;
-      if (c[0] + c[2] > rect.w || c[1] + c[3] > rect.h) return { error: 'crop ' + JSON.stringify(c) + ' past the region ' + rect.w + 'x' + rect.h };
-      rect = { x: rect.x + c[0], y: rect.y + c[1], w: c[2], h: c[3] };
+    var edges = new Uint16Array(x.memory.buffer, x.rect_ptr(), 4);
+    var rect = { x: edges[0], y: edges[1], w: edges[2], h: edges[3] };
+    var px = new Uint16Array(x.memory.buffer, x.buf_ptr(), W * H);
+    if (s.region !== REGIONS.glyph) return { rect: rect, rgba: toRgba(px, W, rect, new Uint8ClampedArray(rect.w * rect.h * 4)), refused: refused };
+    // A glyph: its box, where the firmware lays it out, centred in the
+    // frame on the page's ground (the cleared screen's corner).
+    var width = s.frame[0], height = s.frame[1];
+    if (rect.w > width || rect.h > height) return { error: 'glyph box ' + rect.w + 'x' + rect.h + ' past its frame ' + width + 'x' + height };
+    var left = (width - rect.w) >> 1, top = (height - rect.h) >> 1;
+    var rgba = new Uint8ClampedArray(width * height * 4);
+    var words = new Uint32Array(rgba.buffer);
+    toRgba(px, W, { x: 0, y: 0, w: 1, h: 1 }, rgba);
+    words.fill(words[0]);
+    for (var row = 0; row < rect.h; row++) {
+      toRgba(px, W, { x: rect.x, y: rect.y + row, w: rect.w, h: 1 }, rgba.subarray(((top + row) * width + left) * 4));
     }
-    var px = new Uint16Array(x.memory.buffer, bp, W * H);
-    return { rect: rect, rgba: toRgba(px, W, rect, new Uint8ClampedArray(rect.w * rect.h * 4)), refused: refused };
+    return { rect: { x: rect.x - left, y: rect.y - top, w: width, h: height }, rgba: rgba, refused: refused, box: [left, top, rect.w, rect.h] };
   }
 
   // What a paint says on the element: each attribute's value (null:
   // removed), and whether it draws the mark.
   function state(got) {
-    if (got.error) return { 'data-error': got.error, 'data-refused': null, 'data-painted': null, mark: true };
+    if (got.error) return { 'data-error': got.error, 'data-refused': null, 'data-painted': null, 'data-box': null, mark: true };
     var n = got.refused || 0;
     return {
       'data-error': null,
       'data-refused': n ? n + (n === 1 ? ' value refused' : ' values refused') : null,
       'data-painted': got.hidden ? null : '',
+      'data-box': got.box ? got.box.join(' ') : null,
       mark: n > 0
     };
   }
