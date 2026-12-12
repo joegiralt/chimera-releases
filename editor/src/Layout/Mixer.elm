@@ -69,8 +69,9 @@ type Picture
 
 
 {-| The kit's pictures, by the page that holds each, a gauge's with the
-size of the box its picture takes, centred: the chorus braid 80 wide, the
-delay rings 60, the reverb cube 64, each 56 tall, with room round them.
+frame its picture is centred in: as wide as the firmware's box for it (the
+chorus braid 80, the delay rings 60, the reverb cube 64), and 60 tall for
+their 56.
 -}
 pictures : List ( String, Picture )
 pictures =

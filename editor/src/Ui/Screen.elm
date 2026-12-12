@@ -2,8 +2,7 @@
 
 
 module Ui.Screen exposing
-    ( Box
-    , Config
+    ( Config
     , Focus(..)
     , Glyph(..)
     , Region
@@ -68,12 +67,12 @@ type Shape
 
 
 {-| What of the page the renderer paints: the page's art, the focused
-cell's gauge (its own picture, alone, its box centred), or one DRUM pad's
-machine icon.
+cell's gauge (its own picture, alone, its box centred in a frame of this
+size), or one DRUM pad's machine icon.
 -}
 type Region
     = ScreenArt
-    | Gauge
+    | Glyph Size
     | PadIconOf Pad
 
 
@@ -140,17 +139,10 @@ type alias Spec =
     , pad : Maybe Pad
     , vals : List ( Addr, Float )
     , animate : Bool
-    , crop : Maybe Box
     }
 
 
-{-| A box of the region's own pixels (from its top left) drawn alone.
--}
-type alias Box =
-    { x : Int, y : Int, w : Int, h : Int }
-
-
-{-| A box's size, in the unit's pixels.
+{-| A frame's size, in the unit's pixels.
 -}
 type alias Size =
     { w : Int, h : Int }
@@ -169,7 +161,6 @@ type Config
         , caption : String
         , values : List ( Addr, Float )
         , animate : Bool
-        , crop : Maybe Box
         , zoom : Int
         }
 
@@ -178,47 +169,39 @@ type Config
 -}
 new : Engine -> Glyph -> Config
 new e g =
-    Config { engine = OnEngine e, art = Crop g, fallback = Nothing, caption = "", values = [], animate = False, crop = Nothing, zoom = 1 }
+    Config { engine = OnEngine e, art = Crop g, fallback = Nothing, caption = "", values = [], animate = False, zoom = 1 }
 
 
 {-| The firmware's art for `ed describe`'s page `n`.
 -}
 drawn : Engine -> PageNo -> Shape -> Config
 drawn e n s =
-    Config { engine = OnEngine e, art = Drawn { page = n, region = ScreenArt, shape = s, focus = Nothing, pad = Nothing }, fallback = Nothing, caption = "", values = [], animate = False, crop = Nothing, zoom = 1 }
+    Config { engine = OnEngine e, art = Drawn { page = n, region = ScreenArt, shape = s, focus = Nothing, pad = Nothing }, fallback = Nothing, caption = "", values = [], animate = False, zoom = 1 }
 
 
 {-| The focus band's gauge on page `n`, cell `f` focused: the picture the
 unit draws for that cell (VA's WAVE morph, a knob's arc, a machine), alone:
-the firmware's box for it centred in the 120 by 90.
+the firmware's box for it centred in 120 by 90, which holds the widest
+(VA's BLEND and its end words).
 -}
 gauge : Engine -> PageNo -> Focus -> Config
 gauge e n f =
-    Config { engine = OnEngine e, art = Drawn { page = n, region = Gauge, shape = Strip, focus = Just f, pad = Nothing }, fallback = Nothing, caption = "", values = [], animate = False, crop = Nothing, zoom = 1 }
+    Config { engine = OnEngine e, art = Drawn { page = n, region = Glyph { w = 120, h = 90 }, shape = Strip, focus = Just f, pad = Nothing }, fallback = Nothing, caption = "", values = [], animate = False, zoom = 1 }
 
 
 {-| The MIXER's FX page `pageNo`'s gauge, `cell` in focus, animated: the
-effect's own picture (a chorus's braid, a reverb's cube), centred as every
-gauge is, a box of `boxSize` round it alone, four times the unit's pixels.
+effect's own picture (a chorus's braid, a reverb's cube) centred in `frame`,
+four times the unit's pixels.
 -}
 mixerGauge : PageNo -> Focus -> Size -> Config
-mixerGauge pageNo cell boxSize =
-    let
-        art : Art
-        art =
-            Drawn { page = pageNo, region = Gauge, shape = Strip, focus = Just cell, pad = Nothing }
-
-        ( regionW, regionH ) =
-            size art
-    in
+mixerGauge pageNo cell frame =
     Config
         { engine = OnMixer
-        , art = art
+        , art = Drawn { page = pageNo, region = Glyph frame, shape = Strip, focus = Just cell, pad = Nothing }
         , fallback = Nothing
         , caption = ""
         , values = []
         , animate = True
-        , crop = Just { x = (regionW - boxSize.w) // 2, y = (regionH - boxSize.h) // 2, w = boxSize.w, h = boxSize.h }
         , zoom = 4
         }
 
@@ -228,7 +211,7 @@ animated.
 -}
 mixerArt : PageNo -> Shape -> Config
 mixerArt n sh =
-    Config { engine = OnMixer, art = Drawn { page = n, region = ScreenArt, shape = sh, focus = Nothing, pad = Nothing }, fallback = Nothing, caption = "", values = [], animate = True, crop = Nothing, zoom = 1 }
+    Config { engine = OnMixer, art = Drawn { page = n, region = ScreenArt, shape = sh, focus = Nothing, pad = Nothing }, fallback = Nothing, caption = "", values = [], animate = True, zoom = 1 }
 
 
 {-| Pad `p`'s machine icon, from its MACHINE value on page `n` (its MACHINE
@@ -236,7 +219,7 @@ page), the crop of it under it until the WASM draws.
 -}
 padIcon : PageNo -> Pad -> Config
 padIcon n p =
-    Config { engine = OnEngine Unit.Drum, art = Drawn { page = n, region = PadIconOf p, shape = Strip, focus = Nothing, pad = Just p }, fallback = Just (PadIcon p), caption = "", values = [], animate = False, crop = Nothing, zoom = 1 }
+    Config { engine = OnEngine Unit.Drum, art = Drawn { page = n, region = PadIconOf p, shape = Strip, focus = Nothing, pad = Just p }, fallback = Just (PadIcon p), caption = "", values = [], animate = False, zoom = 1 }
 
 
 {-| The cell the unit's focus band is on while it draws this page.
@@ -287,7 +270,7 @@ spec : Config -> Maybe Spec
 spec (Config c) =
     case c.art of
         Drawn d ->
-            Just { engine = c.engine, page = d.page, region = d.region, focus = d.focus, pad = d.pad, vals = c.values, animate = c.animate, crop = c.crop }
+            Just { engine = c.engine, page = d.page, region = d.region, focus = d.focus, pad = d.pad, vals = c.values, animate = c.animate }
 
         Crop _ ->
             Nothing
@@ -303,14 +286,23 @@ encodeSpec s =
          , ( "pad", s.pad |> Maybe.map (Pad.number >> Encode.int) |> Maybe.withDefault Encode.null )
          , ( "vals", Encode.list (\( a, v ) -> Encode.list identity [ Encode.string (Addr.key a), Encode.float v ]) s.vals )
          ]
-            -- A still picture says nothing of frames, a whole one of crops.
+            -- A still picture says nothing of animation, art nothing of a frame.
             ++ (if s.animate then
                     [ ( "animate", Encode.bool True ) ]
 
                 else
                     []
                )
-            ++ (s.crop |> Maybe.map (\b -> [ ( "crop", Encode.list Encode.int [ b.x, b.y, b.w, b.h ] ) ]) |> Maybe.withDefault [])
+            ++ (case s.region of
+                    Glyph frame ->
+                        [ ( "frame", Encode.list Encode.int [ frame.w, frame.h ] ) ]
+
+                    ScreenArt ->
+                        []
+
+                    PadIconOf _ ->
+                        []
+               )
         )
 
 
@@ -320,7 +312,7 @@ regionName r =
         ScreenArt ->
             "screen"
 
-        Gauge ->
+        Glyph _ ->
             "glyph"
 
         PadIconOf _ ->
@@ -378,21 +370,13 @@ size art =
                 ( ScreenArt, Tall ) ->
                     ( 240, 158 )
 
-                -- The widest gauge (VA's BLEND) and its end words.
-                ( Gauge, _ ) ->
-                    ( 120, 90 )
+                ( Glyph frame, _ ) ->
+                    ( frame.w, frame.h )
 
 
 width : Config -> Width
 width (Config c) =
-    Control.pxWidth (Tuple.first (shown (Config c)) * c.zoom)
-
-
-{-| The box drawn, the unit's pixels: the art's, or its crop's.
--}
-shown : Config -> ( Int, Int )
-shown (Config c) =
-    c.crop |> Maybe.map (\b -> ( b.w, b.h )) |> Maybe.withDefault (size c.art)
+    Control.pxWidth (Tuple.first (size c.art) * c.zoom)
 
 
 image : String -> Glyph -> Html msg
@@ -407,7 +391,7 @@ view : Config -> Html msg
 view ((Config c) as config) =
     let
         ( w, h ) =
-            shown config
+            size c.art
     in
     div [ class "screen", Control.widthStyle (width config), style "aspect-ratio" (String.fromInt w ++ " / " ++ String.fromInt h) ]
         [ case spec config of
