@@ -155,8 +155,7 @@ async function socketRespectsItsBuffer() {
   ws.bufferedAmount = 0; await tick(); await tick();
   eq(ws.sent.join(), 'ed set A.B 1', 'sent once drained');
   ws.readyState = 3;
-  app.subs.send('ed set A.B 2'); await tick();
-  app.subs.send('ed since 62'); await tick();
+  app.subs.send('ed set A.B 2'); app.subs.send('ed since 62'); await tick(); await tick();
   eq(app.subs.failedLog, undefined, 'a closed socket: no line said');
   eq(app.states.join(), 'open,lost', 'a closed socket: the link lost, once');
   // Closed by the far end with lines queued: the close says it, not the lines.
@@ -239,7 +238,15 @@ async function severalUnitsRefused() {
   eq(opened, 0, 'a port opened among several');
 }
 
+// A line with no link at all is said to Elm, once: no close said it.
+async function noLinkIsSaid() {
+  var app = fakeApp(); P.attach(app);
+  app.subs.send('ed since 1'); await tick();
+  eq(JSON.stringify(app.subs.failedLog), JSON.stringify(['ed since 1']), 'no link: said once');
+}
+
 (async function () {
+  await noLinkIsSaid();
   await severalUnitsRefused();
   await teardownOrder();
   await noStoreIsAMiss();

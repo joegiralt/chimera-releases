@@ -172,7 +172,8 @@ var ChimeraPorts = (function () {
   function push(line, said) {
     var l = link;
     var failed = function (error) {
-      if (l && error !== closed) said();
+      if (error === closed) l.closed = true; // and so for the lines queued behind it
+      else said();
       if (l && link === l) { link = null; state('lost'); Promise.resolve(l.close()).catch(function () {}); }
     };
     if (!l) { failed(); return queue; }
