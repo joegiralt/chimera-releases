@@ -69,6 +69,7 @@ import Dict exposing (Dict)
 import Flow exposing (Flow)
 import Hash exposing (Hash)
 import Links
+import Pace exposing (Pace(..))
 import Protocol exposing (AnswerLine(..), Cell, Command(..), Degree, Edits, Fault(..), Generation, Health, Learn, Line(..), MapCommand(..), MapInput, MapKind, MapRow(..), Note, NotePool, OnOff, OrbitCommand, Outgoing, OverEdits, PageNo, ProjectFile, ProjectId, ProjectName, Protocol(..), RouteTo, RowStatus, ScaleMask, SchemaId(..), Slot, Song, SoundStatus, SpanPlace, Value, VariantName, cellKey, encode, parse, ringNoToInt, rowIndexToInt, sceneNoToInt, schemaToken, segmentToInt, stepNoToInt)
 import Schema exposing (Schema)
 import Set exposing (Set)
@@ -280,6 +281,8 @@ type alias Model =
     , owed : Int
     , leftover : Bool
     , now : Time.Posix
+    , pace : Pace
+    , heard : Time.Posix
 
     -- The commands sent while following that the unit has not answered,
     -- oldest first: it answers in the order sent.
@@ -377,9 +380,9 @@ cacheKey s h =
     String.join "/" [ String.fromInt Protocol.supported, schemaToken s, Hash.toHex h ]
 
 
-{-| A request unanswered this long has timed out. While connecting, that
-halts: a late `OK` could not be told from the next request's, so it would
-skip a step. Following never halts. A `since` is asked once more with the last
+{-| A request unanswered this long has timed out. While connecting, a wait
+with nothing heard for `haltMs` halts: a late `OK` could not be told from
+the next request's, so it would skip a step. Following never halts. A `since` is asked once more with the last
 number we did get, and no further until every answer owed (`owed`) has come;
 the unit answers in order, so a late `OK` is only counted, and its `val` lines
 are true, as the number only moves forward. An `OK` that leaves answers owed
@@ -396,9 +399,11 @@ answerTimeoutMs =
     1000
 
 
-pollMs : Float
-pollMs =
-    33
+{-| A halt is final, and a busy host can hold a live unit's bytes for 2 s.
+-}
+haltMs : Int
+haltMs =
+    3000
 
 
 init : Model
@@ -438,6 +443,8 @@ init =
     , owed = 0
     , leftover = False
     , now = Time.millisToPosix 0
+    , pace = Steady
+    , heard = Time.millisToPosix 0
     , awaiting = []
     , flow = Flow.idle
     , kept = []
@@ -467,7 +474,7 @@ subscriptions =
         , Transport.linkState (Transport.parseLink >> LinkChanged)
         , Cache.got (Cache.decode >> Maybe.map Recalled >> Maybe.withDefault RecallGarbled)
         , Transport.writeFailed WriteFailed
-        , Time.every pollMs Tick
+        , Time.every 33 Tick
         ]
 
 
@@ -1230,7 +1237,7 @@ stepIn msg m =
             tick t m |> Tuple.mapSecond (List.map Say)
 
         Line raw ->
-            line raw (parse raw) m
+            line raw (parse raw) { m | heard = m.now }
 
         Edit a v ->
             edit a v m |> Tuple.mapSecond (List.map Say)
@@ -1407,20 +1414,26 @@ tick t m0 =
     let
         m : Model
         m =
-            { m0 | now = t }
+            { m0 | now = t, pace = Pace.next (Time.posixToMillis t - Time.posixToMillis m0.now) m0.pace }
 
         ask : Command -> ( Model, List Command )
         ask c =
             ( { m | asked = Just t, owed = m.owed + 1, leftover = False }, [ c ] )
     in
-    if m.link /= Just Open then
+    -- A late tick yields: an answer may be queued behind it.
+    if m.link /= Just Open || m.pace == Yielded then
         ( m, [] )
 
     else
         let
             timedOut : Bool
             timedOut =
-                m.asked |> Maybe.map (\at -> ms t - ms at >= answerTimeoutMs) |> Maybe.withDefault False
+                m.asked |> Maybe.map (\at -> Time.posixToMillis t - Time.posixToMillis at >= answerTimeoutMs) |> Maybe.withDefault False
+
+            -- Nothing heard since the ask, nor since the last line of its answer.
+            stalled : Bool
+            stalled =
+                m.asked |> Maybe.map (\at -> Time.posixToMillis t - max (Time.posixToMillis at) (Time.posixToMillis m.heard) >= haltMs) |> Maybe.withDefault False
 
             silent : ( Model, List Command )
             silent =
@@ -1429,7 +1442,7 @@ tick t m0 =
             -- The unit answered a read `ERR busy`: the reads wait a while.
             shut : Bool
             shut =
-                m.readShut |> Maybe.map (\u -> ms t < ms u) |> Maybe.withDefault False
+                m.readShut |> Maybe.map (\opens -> Time.posixToMillis t < Time.posixToMillis opens) |> Maybe.withDefault False
         in
         case m.stage of
             Halted _ ->
@@ -1468,14 +1481,14 @@ tick t m0 =
                     ( m, [] )
 
                 else
-                    connecting timedOut silent (ask Hello) m
+                    connecting stalled silent (ask Hello) m
 
             Checking s _ ->
                 if shut then
                     ( m, [] )
 
                 else
-                    connecting timedOut silent (ask (AskSchema s)) m
+                    connecting stalled silent (ask (AskSchema s)) m
 
             -- A store that never answers is a miss.
             Recalling _ _ ->
@@ -1490,7 +1503,7 @@ tick t m0 =
                     ( m, [] )
 
                 else
-                    connecting timedOut silent (ask (Describe s n)) m
+                    connecting stalled silent (ask (Describe s n)) m
 
 
 {-| The window's clock: a set unanswered past the timeout is no longer
@@ -1596,20 +1609,15 @@ removeFirst x xs =
 
 
 connecting : Bool -> ( Model, List Command ) -> ( Model, List Command ) -> Model -> ( Model, List Command )
-connecting timedOut silent go m =
-    if timedOut then
+connecting stalled silent go model =
+    if stalled then
         silent
 
-    else if m.asked == Nothing then
+    else if model.asked == Nothing then
         go
 
     else
-        ( m, [] )
-
-
-ms : Time.Posix -> Int
-ms =
-    Time.posixToMillis
+        ( model, [] )
 
 
 {-| An edit goes through the window (`Flow`): sent now if no set is on the
@@ -2145,7 +2153,7 @@ answer a m =
         MixerIs ->
             -- MIXER's section whole: what was held for it goes.
             { m
-                | values = Dict.filter (\k _ -> not (isMixerKey k m)) m.values
+                | values = Dict.filter (\wireKey _ -> not (keyIs isMixer wireKey m)) m.values
                 , variants = Dict.filter (\k _ -> not (Schema.hasPanel k m.mixer)) m.variants
             }
 
@@ -2314,7 +2322,7 @@ answer a m =
         -- ORBIT's section whole: its state and values go; it repeats them.
         OrbitIs ->
             { m
-                | values = Dict.filter (\k _ -> not (isOrbitKey k m)) m.values
+                | values = Dict.filter (\wireKey _ -> not (keyIs isOrbit wireKey m)) m.values
                 , song = Nothing
                 , slots = Dict.empty
                 , chords = Dict.empty
@@ -2349,24 +2357,14 @@ kept: the Part's section starts afresh.
 mixerOnly : Model -> Model
 mixerOnly m =
     { m
-        | values = Dict.filter (\k _ -> isMixerKey k m || isSettingsKey k m || isOrbitKey k m) m.values
+        | values = Dict.filter (\wireKey _ -> keyIs isMixer wireKey m || keyIs isSettings wireKey m || keyIs isOrbit wireKey m) m.values
         , variants = Dict.filter (\k _ -> Schema.hasPanel k m.mixer) m.variants
     }
 
 
-isMixerKey : String -> Model -> Bool
-isMixerKey k m =
-    Addr.fromWire k |> Maybe.map (\a -> isMixer a m) |> Maybe.withDefault False
-
-
-isSettingsKey : String -> Model -> Bool
-isSettingsKey k m =
-    Addr.fromWire k |> Maybe.map (\a -> isSettings a m) |> Maybe.withDefault False
-
-
-isOrbitKey : String -> Model -> Bool
-isOrbitKey k m =
-    Addr.fromWire k |> Maybe.map (\a -> isOrbit a m) |> Maybe.withDefault False
+keyIs : (Addr -> Model -> Bool) -> String -> Model -> Bool
+keyIs isIn wireKey model =
+    Addr.fromWire wireKey |> Maybe.map (\at -> isIn at model) |> Maybe.withDefault False
 
 
 {-| A schema read this connection, or none.

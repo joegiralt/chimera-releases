@@ -12,6 +12,7 @@ import Flow
 import Hash
 import Links
 import Model exposing (Effect(..), Msg(..), Notice(..))
+import Pace exposing (Pace(..))
 import Protocol exposing (Clock(..), Command(..), Learn(..), MapCommand(..), MapInput(..), MapKind(..), MapRow(..), OnOff(..), OptIndex, OrbitCommand(..), Playback(..), RowStatus(..), SaveInto(..), SchemaId(..), SlotState(..), Value(..))
 import Schema
 import Test exposing (Test, describe, test)
@@ -63,9 +64,25 @@ stepSends msg =
     Model.step msg >> Tuple.mapSecond sends
 
 
+{-| A step on an awake page: a tick that yields for coming late (`Pace`) is
+followed at once by the tick that judges.
+-}
+awake : Msg -> Model.Model -> ( Model.Model, List Command )
+awake msg model =
+    let
+        ( stepped, sent ) =
+            stepSends msg model
+    in
+    if stepped.pace == Yielded then
+        stepSends msg stepped
+
+    else
+        ( stepped, sent )
+
+
 tick : Int -> Model.Model -> ( Model.Model, List Command )
 tick ms =
-    stepSends (Tick (at ms))
+    awake (Tick (at ms))
 
 
 {-| The hash the unit's `ed schema` gives a schema that describes as `ls`.
@@ -162,6 +179,24 @@ mtxPage =
 missed : SchemaId -> String -> Model.Model -> Model.Model
 missed s h m =
     m |> Model.step (Recalled { key = key s h, lines = Nothing }) |> Tuple.first
+
+
+{-| Connected and describing ALGO, page 0 asked at 66 ms.
+-}
+describingAlgo : Model.Model
+describingAlgo =
+    Model.init
+        |> Model.step (LinkChanged Open)
+        |> Tuple.first
+        |> tick 0
+        |> Tuple.first
+        |> feed [ "ed hello 4 b part 1 ALGO", "OK" ]
+        |> tick 33
+        |> Tuple.first
+        |> feed [ "schema ALGO 2 " ++ algoHash, "OK" ]
+        |> missed (EngineSchema Algo) algoHash
+        |> tick 66
+        |> Tuple.first
 
 
 key : SchemaId -> String -> String
@@ -665,13 +700,13 @@ suite =
                             |> Tuple.first
                             |> tick 0
                             |> Tuple.first
-                            |> tick 1000
+                            |> tick 3000
                             |> Tuple.first
                             |> feed [ "ed hello 4 b part 1 ALGO", "OK" ]
                 in
                 Expect.all
                     [ \x -> Expect.equal (Just "THE UNIT STOPPED ANSWERING") (Model.notice x)
-                    , \x -> Expect.equal [] (tick 1033 x |> Tuple.second)
+                    , \x -> Expect.equal [] (tick 3033 x |> Tuple.second)
                     , \x -> Expect.equal [] (tick 5000 x |> Tuple.second)
                     ]
                     m
@@ -693,15 +728,50 @@ suite =
                             |> tick 66
                             |> Tuple.first
                             |> feed [ "page 0 A of 2", "panel A -" ]
-                            |> tick 1066
+                            |> tick 3066
                             |> Tuple.first
                             |> feed [ "OK" ]
                 in
                 Expect.all
                     [ \x -> Expect.equal (Just "THE UNIT STOPPED ANSWERING") (Model.notice x)
-                    , \x -> Expect.equal [] (tick 1099 x |> Tuple.second)
+                    , \x -> Expect.equal [] (tick 3099 x |> Tuple.second)
                     ]
                     m
+        , test "a_late_tick_waits_for_an_answer_already_queued" <|
+            \_ ->
+                let
+                    -- The page stalled past the timeout, page 0's answer queued behind the timer.
+                    stalled : Model.Model
+                    stalled =
+                        describingAlgo |> stepSends (Tick (at 3100)) |> Tuple.first
+                in
+                Expect.all
+                    [ \x -> Expect.equal Nothing (Model.notice x)
+                    , \x -> Expect.equal [ Describe (EngineSchema Algo) (page 1) ] (x |> feed [ "page 0 A of 2", "panel A -", "OK" ] |> tick 3133 |> Tuple.second)
+                    ]
+                    stalled
+        , test "a_second_late_tick_in_a_row_judges_the_wait" <|
+            \_ ->
+                describingAlgo
+                    |> stepSends (Tick (at 3100))
+                    |> Tuple.first
+                    |> stepSends (Tick (at 6200))
+                    |> Tuple.first
+                    |> Model.notice
+                    |> Expect.equal (Just "THE UNIT STOPPED ANSWERING")
+        , test "a_wait_counts_from_the_last_line_heard" <|
+            \_ ->
+                let
+                    -- Page 0's answer begins at 2 s, then its bytes stall.
+                    begun : Model.Model
+                    begun =
+                        describingAlgo |> tick 2000 |> Tuple.first |> feed [ "page 0 A of 2" ]
+                in
+                Expect.all
+                    [ \x -> Expect.equal Nothing (tick 4100 x |> Tuple.first |> Model.notice)
+                    , \x -> Expect.equal (Just "THE UNIT STOPPED ANSWERING") (tick 4100 x |> Tuple.first |> tick 5100 |> Tuple.first |> Model.notice)
+                    ]
+                    begun
         , test "a_since_timeout_re_asks_once_and_no_third_goes_out_until_the_re_asks_answer" <|
             \_ ->
                 let
@@ -949,7 +1019,7 @@ suite =
                 -- Every step in turn, and every line they send.
                 through : List Msg -> Model.Model -> ( Model.Model, List Command )
                 through msgs m0 =
-                    List.foldl (\msg ( m, out ) -> stepSends msg m |> Tuple.mapSecond (\cs -> out ++ cs)) ( m0, [] ) msgs
+                    List.foldl (\msg ( m, out ) -> awake msg m |> Tuple.mapSecond (\cs -> out ++ cs)) ( m0, [] ) msgs
 
                 lines : List String -> List Msg
                 lines =
@@ -1747,7 +1817,7 @@ suite =
                 -- Steps in order: the model after, and the sets they sent.
                 run : List Msg -> Model.Model -> ( Model.Model, List Command )
                 run msgs m0 =
-                    List.foldl (\msg ( m, out ) -> stepSends msg m |> Tuple.mapSecond (\cs -> out ++ sets cs)) ( m0, [] ) msgs
+                    List.foldl (\msg ( m, out ) -> awake msg m |> Tuple.mapSecond (\cs -> out ++ sets cs)) ( m0, [] ) msgs
 
                 now : Int
                 now =
@@ -1831,7 +1901,7 @@ suite =
 
                                 go : List Msg -> Model.Model -> ( Model.Model, List Command )
                                 go msgs m0 =
-                                    List.foldl (\msg ( m, out ) -> stepSends msg m |> Tuple.mapSecond (\cs -> out ++ wire cs)) ( m0, [] ) msgs
+                                    List.foldl (\msg ( m, out ) -> awake msg m |> Tuple.mapSecond (\cs -> out ++ wire cs)) ( m0, [] ) msgs
 
                                 ( held, first ) =
                                     go [ EditRoute c (Protocol.RouteAmount ten), EditRoute c (Protocol.RouteAmount twenty), Edit cutoff (Num 300) ] following
