@@ -874,16 +874,26 @@ reading m p =
 chosen : Model -> Param -> Chosen
 chosen m p =
     let
+        on : Float -> Chosen
+        on value =
+            case Protocol.optIndex (round value) |> Maybe.andThen (\index -> p.options |> List.filter (\( option, _ ) -> option == index) |> List.head) of
+                Just ( listed, _ ) ->
+                    Control.chosen listed
+
+                Nothing ->
+                    Control.notInList
+
+        -- The box's cell: a choice it refused shows there, dimmed.
         c : Chosen
         c =
             case Model.shown p.addr m of
                 Just v ->
-                    case Protocol.optIndex (round v.stored) |> Maybe.andThen (\i -> p.options |> List.filter (\( k, _ ) -> k == i) |> List.head) of
-                        Just ( i, _ ) ->
-                            Control.chosen i
+                    case v.held of
+                        Just hold ->
+                            Control.heldChoice hold.text (on (Control.atNorm p hold.norm))
 
                         Nothing ->
-                            Control.notInList
+                            on v.stored
 
                 Nothing ->
                     Control.noValue

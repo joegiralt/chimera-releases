@@ -123,6 +123,51 @@ test("contract: every describe and since line the unit writes, the editor reads"
     return r.lines.some((l) => l.startsWith("refused "));
   }, 2000);
   await unit.ok("ed set OP_A.WAVE #0");
+  // A choice the box holds, dimmed and never stored (ADR 0394): on Part 1's WAVE page, FORMANT turned onto
+  // one operator after another until the budget refuses it. The box goes back to the page it was on.
+  const pageTo = async (want) => {
+    for (const key of ["MINUS", "PLUS"]) {
+      for (let tries = 0; tries < 8 && (await unit.at()) !== want; tries++) {
+        const before = await unit.at();
+        await unit.ok(`key ${key}`);
+        const moved = await until(`${key} to turn the page`, async () => (await unit.at()) !== before, 500).catch(() => false);
+        if (!moved) break;
+      }
+    }
+    assert.equal(await unit.at(), want, "the box's page");
+  };
+  const pageWas = await unit.at();
+  const ops = ["A", "B", "C", "D", "E", "F"];
+  const wavesWas = [];
+  for (const op of ops) wavesWas.push((await unit.get(`OP_${op}.WAVE`)).stored);
+  await pageTo("PART 1 > WAVE");
+  try {
+    await unit.ok("ed set OP_A.WAVE #16");
+    await until("OP A on FORMANT", async () => (await unit.get("OP_A.WAVE")).stored === 16);
+    let held = false;
+    for (const [idx, op] of ops.entries()) {
+      if (held || idx === 0) continue;
+      await unit.ok(`ed set OP_${op}.WAVE #15`);
+      await until(`OP ${op} beside FORMANT`, async () => (await unit.get(`OP_${op}.WAVE`)).stored === 15);
+      await unit.ok(`turn ${idx + 1} 1`);
+      const landed = await until(`OP ${op}'s turn to land or be held`, async () => {
+        const got = await unit.ask(`ed get OP_${op}.WAVE`);
+        if (got.some((line) => line.startsWith("held "))) return "held";
+        return tokens(got[0] ?? "")[3] === "16" && "stored";
+      });
+      held = landed === "held";
+    }
+    assert.ok(held, "no operator's FORMANT was held");
+    await until("a held WAVE in a since diff", async () => {
+      const answer = await since(gen);
+      gen = answer.gen;
+      await take("since after a held choice", answer.lines);
+      return answer.lines.some((line) => line.startsWith("held "));
+    });
+  } finally {
+    for (const [idx, op] of ops.entries()) await unit.ok(`ed set OP_${op}.WAVE #${wavesWas[idx]}`);
+    await pageTo(pageWas);
+  }
   // A set to a knob the pad's machine lacks is dropped, not refused: OK, the knob unchanged, nothing in a since diff.
   await unit.ok("ed part 5");
   const pad3Was = await unit.get("PAD3.MACHINE");

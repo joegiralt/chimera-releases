@@ -115,6 +115,8 @@ html, body { margin: 0; background: #121212; }
 /* the unit refused the last edit: its reason is the title; a badge that takes no room */
 .ui .c.refused::after, .ui .hmn.refused::after { content: "!"; position: absolute; top: 0; right: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--modneg); color: var(--pn); font: 700 10px/13px var(--sans); text-align: center; pointer-events: none; }
 .ui .c.refused > .k { color: var(--modneg); }
+/* a choice the box refused shows dimmed in its cell, as on the box: held, never stored */
+.ui .c.held > :not(.k), .ui .hmn.held { opacity: .55; }
 /* not reported yet, or a value the unit's list lacks: said, never guessed */
 .ui .c > .v.missing, .ui .c.missing > .v { color: var(--dim); }
 .ui .c.unlisted .sl, .ui .c.missing .sl { opacity: .55; }

@@ -36,6 +36,7 @@ module Ui.Control exposing
     , empty
     , flush
     , grab
+    , heldChoice
     , idle
     , isBipolar
     , isEmpty
@@ -102,11 +103,13 @@ import Ui.Tokens as Tokens exposing (Chars, Face(..))
 
 
 {-| Whether the unit took the last edit: a refusal carries the unit's own
-reason, until the unit next reports the value.
+reason, until the unit next reports the value. A held choice is one the box
+shows dimmed in its cell, refused and never stored: its words.
 -}
 type Mark
     = Clear
     | Refused String
+    | Held String
 
 
 {-| A continuous control's reading: where it points (0 to 1) and the unit's
@@ -201,6 +204,11 @@ refusedChoice why (Chosen c) =
     Chosen { c | mark = Refused why }
 
 
+heldChoice : String -> Chosen -> Chosen
+heldChoice words (Chosen c) =
+    Chosen { c | mark = Held words }
+
+
 choice : Chosen -> Choice
 choice (Chosen c) =
     c.choice
@@ -284,6 +292,9 @@ markAttrs m =
 
         Refused why ->
             [ class "refused", title ("THE UNIT REFUSED: " ++ why), attribute "aria-description" ("the unit refused: " ++ why) ]
+
+        Held words ->
+            [ class "held", title ("HELD, NOT STORED: " ++ words), attribute "aria-description" ("held, not stored: " ++ words) ]
 
 
 {-| Whether a control's range runs either side of nothing: it follows from

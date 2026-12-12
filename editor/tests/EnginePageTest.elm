@@ -497,6 +497,12 @@ suite =
                         |> Query.fromHtml
                         |> Query.findAll [ Sel.class "hmn", Sel.containing [ Sel.text "??" ] ]
                         |> Query.count (Expect.equal 1)
+            , test "a_held_choice_shows_dimmed_as_the_box_shows_it" <|
+                \_ ->
+                    Page.view (feed [ "val FILTER.KIND 0 0 \"CLEAN\"", "held FILTER.KIND 0.75 \"LADDER\"", "OK 2" ] model) (Page.init Day)
+                        |> Query.fromHtml
+                        |> Query.find [ Sel.class "hmn", Sel.class "held" ]
+                        |> Query.has [ Sel.attribute (attribute "title" "HELD, NOT STORED: LADDER"), Sel.text "LADDER" ]
             ]
         , describe "the screens' spec"
             [ test "the_algo_chart_is_drawn_with_morphs_cell_in_focus" <|

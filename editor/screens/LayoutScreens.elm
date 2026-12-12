@@ -83,7 +83,7 @@ one e =
                 m =
                     { model
                         | schema = read e.schema
-                        , values = Dict.fromList (List.filterMap (\( k, v ) -> Addr.fromWire k |> Maybe.map (\a -> ( Addr.key a, { norm = 0, stored = v, text = "" } ))) e.vals)
+                        , values = Dict.fromList (List.filterMap (\( k, v ) -> Addr.fromWire k |> Maybe.map (\a -> ( Addr.key a, { norm = 0, stored = v, text = "", held = Nothing } ))) e.vals)
                         , variants = Dict.fromList (List.filterMap (\( n, v ) -> Protocol.variantName v |> Maybe.map (Tuple.pair n)) e.variants)
                     }
             in

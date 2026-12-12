@@ -77,10 +77,11 @@ import Transport exposing (Link(..))
 import Unit exposing (Engine, Gen, Part)
 
 
-{-| One value as the unit reported it: its text is the box's own.
+{-| One value as the unit reported it: its text is the box's own. `held`: a
+choice the box shows dimmed in its place, refused and never stored.
 -}
 type alias Reading =
-    { norm : Float, stored : Float, text : String }
+    { norm : Float, stored : Float, text : String, held : Maybe { norm : Float, text : String } }
 
 
 {-| A route as the unit reported it: its amount and the box's text.
@@ -2168,10 +2169,14 @@ answer a m =
 
             else
                 { m
-                    | values = Dict.insert (Addr.key v.addr) { norm = v.norm, stored = v.stored, text = v.text } m.values
+                    | values = Dict.insert (Addr.key v.addr) { norm = v.norm, stored = v.stored, text = v.text, held = Nothing } m.values
                     , refusals = Dict.remove (Addr.key v.addr) m.refusals
                     , flow = Flow.heard (Flow.SetTo v.addr (Protocol.Num v.stored)) (tookValue v.stored) m.flow
                 }
+
+        -- After its `val`, which drops it again.
+        Protocol.Held hold ->
+            { m | values = Dict.update (Addr.key hold.addr) (Maybe.map (\value -> { value | held = Just { norm = hold.norm, text = hold.text } })) m.values }
 
         -- The followed Part's, in a diff: a whole answer (a new Part, or
         -- `since 0`) starts afresh, and an address the schema lacks is

@@ -564,6 +564,31 @@ suite =
                     , \_ -> Expect.equal (Just "NOT ON THIS MACHINE") (Model.refusal cutoff (feed [ "val ENV1.HOLD 0 0 \"OFF\"", "OK 3" ] m))
                     ]
                     ()
+        , test "a_held_line_is_read_not_said_as_unreadable" <|
+            \_ ->
+                following
+                    |> feed [ "val ENV1.HOLD 0 0 \"OFF\"", "held ENV1.HOLD 1 \"GATE EXT\"", "OK 2" ]
+                    |> Model.notices
+                    |> List.map .notice
+                    |> List.filter isUnread
+                    |> Expect.equal []
+        , test "a_held_choice_shows_until_its_next_val_the_stored_value_stays" <|
+            \_ ->
+                let
+                    holding : Model.Model
+                    holding =
+                        following |> feed [ "val ENV1.HOLD 0 0 \"OFF\"", "held ENV1.HOLD 1 \"GATE EXT\"", "OK 2" ]
+
+                    heldText : Model.Model -> Maybe String
+                    heldText =
+                        Model.shown (addr "ENV1.HOLD") >> Maybe.andThen .held >> Maybe.map .text
+                in
+                Expect.all
+                    [ \_ -> Expect.equal (Just "GATE EXT") (heldText holding)
+                    , \_ -> Expect.equal (Just 0) (Model.shown (addr "ENV1.HOLD") holding |> Maybe.map .stored)
+                    , \_ -> Expect.equal Nothing (heldText (feed [ "val ENV1.HOLD 0 0 \"OFF\"", "OK 3" ] holding))
+                    ]
+                    ()
         , test "an_err_to_a_set_shows_the_same_way" <|
             \_ ->
                 following
