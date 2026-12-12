@@ -666,9 +666,13 @@ arrow a key =
 -- SLICE 1'S ARITHMETIC
 
 
+{-| What a hand asks a control for: a number, an option, or `Default`, the
+unit's own default for the cell, a push's (`ed set <addr> default`).
+-}
 type Want
     = Number Float
     | Option OptIndex
+    | Default
 
 
 {-| Each control's last want this frame, in the order the controls were

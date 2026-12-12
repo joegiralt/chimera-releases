@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module View.EnginePage exposing (BayId(..), Layout, Msg(..), Showing(..), State, follow, framed, init, layout, mixerGlyph, other, partBay, screenSpec, subscriptions, update, view)
+module View.EnginePage exposing (BayId(..), DefaultSource, Layout, Msg(..), Showing(..), State, follow, framed, init, layout, mixerGlyph, other, partBay, screenSpec, subscriptions, update, view)
 
 {-| An engine's page: the unit's schema, placed by the engine's layout,
 read from `Model`, drawn with the Ui components. What the unit describes and
@@ -79,6 +79,28 @@ type alias State =
 
     -- The MIXER's effect tab (its block, `DELAY`); none picked: the first.
     , fx : Maybe String
+
+    -- Where a double-click's default comes from.
+    , defaults : DefaultSource
+    }
+
+
+{-| Where a double-click's default comes from: the unit's, a push's, asked
+with `ed set <addr> default` (the cells asked watched until the unit
+answers), or describe's, once the firmware named refused the word
+(`takes …`) as one too old for it does.
+-}
+type DefaultSource
+    = UnitDefault (List Asked)
+    | DescribedDefault (Maybe String)
+
+
+{-| A cell asked its unit default: its param as described then, and the
+refusal it already held (only a new one answers the ask).
+-}
+type alias Asked =
+    { param : Param
+    , stale : Maybe String
     }
 
 
@@ -124,6 +146,7 @@ init t =
     , seat = Nothing
     , showing = EngineScreen
     , fx = Nothing
+    , defaults = UnitDefault []
     }
 
 
@@ -145,7 +168,20 @@ wants (a value's, or a route amount's) wait to be sent.
 -}
 framed : State -> Bool
 framed s =
-    not (Control.isEmpty s.wanted && Dict.isEmpty s.routeWanted)
+    not (Control.isEmpty s.wanted && Dict.isEmpty s.routeWanted) || watching s
+
+
+watching : State -> Bool
+watching state =
+    case state.defaults of
+        UnitDefault (_ :: _) ->
+            True
+
+        UnitDefault [] ->
+            False
+
+        DescribedDefault _ ->
+            False
 
 
 {-| The page follows the box: when the box takes another Part (a new
@@ -153,12 +189,41 @@ seat), a hand on a control lets go and its unsent wants are dropped, so
 nothing meant for the old Part reaches the new one.
 -}
 follow : Model -> State -> State
-follow m s =
-    if s.seat == Just (Model.seat m) then
-        s
+follow model previous =
+    let
+        -- Describe's defaults are for the firmware that refused the word:
+        -- another (an update, another unit) is asked again.
+        state : State
+        state =
+            case previous.defaults of
+                DescribedDefault firmware ->
+                    if firmware == model.firmware then
+                        previous
+
+                    else
+                        { previous | defaults = UnitDefault [] }
+
+                UnitDefault _ ->
+                    previous
+    in
+    if state.seat == Just (Model.seat model) then
+        state
 
     else
-        { s | drag = Control.idle, wanted = Control.empty, routeWanted = Dict.empty, menu = Menu.shut, seat = Just (Model.seat m) }
+        -- The cells asked were the old Part's: their answers are its.
+        { state | drag = Control.idle, wanted = Control.empty, routeWanted = Dict.empty, menu = Menu.shut, seat = Just (Model.seat model), defaults = unwatched state.defaults }
+
+
+{-| `source` watching no cell.
+-}
+unwatched : DefaultSource -> DefaultSource
+unwatched source =
+    case source of
+        UnitDefault _ ->
+            UnitDefault []
+
+        DescribedDefault firmware ->
+            DescribedDefault firmware
 
 
 
@@ -279,10 +344,14 @@ update msg m s0 =
 
         Frame ->
             let
+                heard : State
+                heard =
+                    defaultsHeard m s
+
                 ( wants, rest ) =
-                    Control.flush s.wanted
+                    Control.flush heard.wanted
             in
-            ( { s | wanted = rest, routeWanted = Dict.empty }
+            ( { heard | wanted = rest, routeWanted = Dict.empty }
             , List.map
                 (\( a, w ) ->
                     case w of
@@ -291,6 +360,9 @@ update msg m s0 =
 
                         Option i ->
                             Model.Pick a i
+
+                        Default ->
+                            Model.Edit a defaultWord
                 )
                 wants
                 ++ List.filterMap (\( c, n ) -> Protocol.amount n |> Maybe.map (Model.EditRoute c << Protocol.RouteAmount)) (Dict.values s.routeWanted)
@@ -726,6 +798,9 @@ paramTarget m s a =
                         Just (Number _) ->
                             Control.current (chosen m p)
 
+                        Just Default ->
+                            Control.current (chosen m p)
+
                         Nothing ->
                             Control.current (chosen m p)
                     )
@@ -742,6 +817,9 @@ paramTarget m s a =
                                                 Control.normOf p x
 
                                             Just (Option _) ->
+                                                v.norm
+
+                                            Just Default ->
                                                 v.norm
 
                                             Nothing ->
@@ -830,14 +908,71 @@ intendParam m intent s =
         Restore a ->
             on a
                 (\p ->
-                    if isChoice p then
-                        Protocol.optIndex (round p.default)
-                            |> Maybe.map (\i -> want p.addr (Option i) s)
-                            |> Maybe.withDefault s
+                    case s.defaults of
+                        UnitDefault asked ->
+                            want p.addr Default { s | defaults = UnitDefault ({ param = p, stale = Model.refusal p.addr m } :: List.filter (\ask -> ask.param.addr /= p.addr) asked) }
 
-                    else
-                        want p.addr (Number p.default) s
+                        DescribedDefault _ ->
+                            described p s
                 )
+
+
+{-| `p` set to describe's default: INIT's value (ADR 0337).
+-}
+described : Param -> State -> State
+described param state =
+    if isChoice param then
+        Protocol.optIndex (round param.default)
+            |> Maybe.map (\idx -> want param.addr (Option idx) state)
+            |> Maybe.withDefault state
+
+    else
+        want param.addr (Number param.default) state
+
+
+{-| `ed set <addr> default`'s value word.
+-}
+defaultWord : Value
+defaultWord =
+    Name "default"
+
+
+{-| The cells asked their unit default, as the unit answers: a unit too old
+for the word refuses one (`ERR ed set <addr> takes …`, a refusal it didn't
+already hold), and from then on, for that firmware, a double-click sets
+describe's default, every cell still asked now (each is refused alike); a
+cell the unit has answered and reported leaves the watch.
+-}
+defaultsHeard : Model -> State -> State
+defaultsHeard model state =
+    case state.defaults of
+        UnitDefault asked ->
+            let
+                unsent : Asked -> Bool
+                unsent ask =
+                    Control.wanted ask.param.addr state.wanted /= Nothing
+
+                refusedWord : Asked -> Bool
+                refusedWord ask =
+                    case Model.refusal ask.param.addr model of
+                        Just why ->
+                            not (unsent ask) && String.startsWith "takes " why && Just why /= ask.stale
+
+                        Nothing ->
+                            False
+
+                open : Asked -> Bool
+                open ask =
+                    unsent ask || Model.pending ask.param.addr model /= Nothing
+            in
+            if List.any refusedWord asked then
+                List.foldl (\ask -> described ask.param) { state | defaults = DescribedDefault model.firmware } asked
+
+            else
+                { state | defaults = UnitDefault (List.filter open asked) }
+
+        DescribedDefault _ ->
+            state
 
 
 {-| The last want of a control this frame.

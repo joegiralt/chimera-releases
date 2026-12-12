@@ -144,7 +144,7 @@ describe("knobs", () => {
     await sliderFollows(p.addr);
   });
 
-  test("E7: a double click resets cont, stepped, octave and choice controls to describe's default", async () => {
+  test("E7: a double click asks the unit for its default (`ed set <addr> default`): cont, stepped, octave and choice controls land on INIT's", async () => {
     await onEngine(1, "ALGO");
     const picks = [
       await drawn((q) => q.kind === "cont" && q.scale === "lin" && q.def !== q.max),
@@ -155,6 +155,8 @@ describe("knobs", () => {
       await unit.ok(`ed set ${p.addr} ${p.max}`);
       await sliderFollows(p.addr);
       await slider(p.addr).dblclick();
+      await until(`${p.addr} asked its default`, () => bridge.flow.sent.includes(`ed set ${p.addr} default`), 3000);
+      // On a fresh INIT, the unit's default (a push's) is INIT's value, describe's.
       await until(`${p.addr} at its default ${p.def}`, async () => Math.abs((await unit.get(p.addr)).stored - p.def) <= Math.max(p.step / 2, 1e-4 * Math.abs(p.def)), 3000);
       await sliderFollows(p.addr);
     }
@@ -169,7 +171,7 @@ describe("knobs", () => {
     }
   });
 
-  test("E8: describe's defaults are a fresh INIT's values (what a double click resets to is the INIT Sound)", async () => {
+  test("E8: describe's defaults are a fresh INIT's values (what a double click sets where a unit too old for `default` refused it)", async () => {
     // A fresh INIT ALGO on Part 6 (clean: this file never edits it).
     await loadInit(6, "ALGO");
     await unit.ok("ed part 6");
@@ -189,7 +191,7 @@ describe("knobs", () => {
       if (Math.abs(v - p.def) > Math.max(p.step / 2, 1e-4 * Math.abs(p.def))) drift.add(`${p.addr} default ${p.def}, INIT ${v}`);
     }
     await followPart(1, "ALGO");
-    // describe's defaults are INIT's (ADR 0337): a double click resets a param to the INIT Sound's value.
+    // describe's defaults are INIT's (ADR 0337): an old unit's double click lands on the INIT Sound's value.
     assert.deepEqual([...drift], [], "params whose describe default is not INIT ALGO's");
   });
 
@@ -239,6 +241,32 @@ describe("knobs", () => {
     await sliderFollows(p.addr);
     const curve = p.min * 2 ** (now.norm * Math.log2(p.max / p.min));
     assert.ok(Math.abs(curve - now.stored) / now.stored < 0.02, `${now.stored} at ${now.norm}: the curve says ${curve}`);
+  });
+
+  // Last in this group: the fallback holds for the rest of the session.
+  test("E11: a unit too old for `ed set <addr> default` refuses it: the double click sets describe's default, and so do the next ones", async () => {
+    await onEngine(1, "ALGO");
+    const [first, second] = [
+      await drawn((q) => q.kind === "cont" && q.scale === "lin" && q.def !== q.max),
+      await drawn((q) => q.kind === "stepped" && q.def !== q.max),
+    ];
+    // The 0.4.0 firmware's answer to a word for a number.
+    // The old unit's refusal is said once, as any refused set is.
+    expectNotice(new RegExp(`^THE UNIT REFUSED ed set ${first.addr} default: takes a number$`));
+    const at = bridge.flow.sent.length;
+    const old = bridge.flow.rule({ match: (l) => l === `ed set ${first.addr} default`, act: "answer", lines: [`ERR ed set ${first.addr} takes a number`] });
+    try {
+      for (const p of [first, second]) {
+        await unit.ok(`ed set ${p.addr} ${p.max}`);
+        await sliderFollows(p.addr);
+        await slider(p.addr).dblclick();
+        await until(`${p.addr} at describe's default ${p.def}`, async () => Math.abs((await unit.get(p.addr)).stored - p.def) <= Math.max(p.step / 2, 1e-4 * Math.abs(p.def)), 3000);
+      }
+      assert.equal(old.hits, 1, "the old unit was asked once");
+      assert.ok(!bridge.flow.sent.slice(at).includes(`ed set ${second.addr} default`), "asked again after the refusal");
+    } finally {
+      old.off();
+    }
   });
 });
 
