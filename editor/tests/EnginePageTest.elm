@@ -399,6 +399,54 @@ suite =
                              ]
                                 ++ pick "FILTER.KIND" 0
                             )
+            , test "a_stale_takes_refusal_is_not_the_answer_to_the_ask" <|
+                -- The cell held a refusal before the ask; the unit takes the word.
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Frame
+                        , Unit (Model.Line "OK queued")
+                        , Frame
+                        , Frame
+                        ]
+                        (model |> feed [ "ERR ed set FILTER.CUTOFF takes a number" ])
+                        |> Tuple.second
+                        |> Expect.equal [ Model.Edit cutoff (Name "default"), Model.Line "OK queued" ]
+            , test "two_quick_double_clicks_on_an_old_unit_both_restore" <|
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Hand (Control.Reset kind)
+                        , Frame
+                        , Unit (Model.Line "ERR ed set FILTER.CUTOFF takes a number")
+                        , Frame
+                        ]
+                        model
+                        |> Tuple.second
+                        |> Expect.equal
+                            ([ Model.Edit cutoff (Name "default")
+                             , Model.Edit kind (Name "default")
+                             , Model.Line "ERR ed set FILTER.CUTOFF takes a number"
+                             ]
+                                ++ pick "FILTER.KIND" 0
+                                ++ [ Model.Edit cutoff (Num cutoffParam.default) ]
+                            )
+            , test "other_firmware_is_asked_again_after_a_fallback" <|
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Frame
+                        , Unit (Model.Line "ERR ed set FILTER.CUTOFF takes a number")
+                        , Frame
+                        , Unit (Model.Line "ed hello 4 c part 1 ALGO")
+                        , Hand (Control.Reset cutoff)
+                        , Frame
+                        ]
+                        model
+                        |> Tuple.second
+                        |> List.reverse
+                        |> List.head
+                        |> Expect.equal (Just (Model.Edit cutoff (Name "default")))
             , test "a_unit_that_takes_the_default_keeps_being_asked" <|
                 \_ ->
                     live
