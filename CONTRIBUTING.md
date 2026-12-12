@@ -49,6 +49,7 @@ Both are Elm 0.19.1, in `editor/` and `site/`, with small JavaScript files for w
 
 - Make wrong states impossible in the types before checking for them at run time, and parse at the edge.
 - `elm-review` allows no `_` over a custom type, no unused code and no missing type annotation. The rules are in `editor/review/` and `site/review/`.
+- New code names things in full: `node tools/short-names.js --diff origin/main <files>` flags single-letter names in the lines you changed (`x`, `y` and `_` pass). Older code has many; fix only what your change touches.
 - Every Elm and JavaScript source file opens with its SPDX line.
 - `editor/kit/<version>/` is the firmware's, never edited here. It is made by `just editor-kit <version>` in joegiralt/chimera, and its `KIT` file names the firmware commit. A change to the editor's protocol lands in both repositories: the firmware there, then a new kit here with the editor change that reads it ([ADR 0322](https://github.com/joegiralt/chimera/blob/main/docs/adr/0322-the-editor-and-site-are-gplv3-in-chimera-releases.md)).
 
