@@ -517,7 +517,7 @@ SETTINGS › PERSONALIZE › TEXT SIZE › **SIZE**: NORMAL (default) or LARGE. 
 
 ![An ALGO page with TEXT SIZE LARGE](img/large_engine_algo.png)
 
-The rest of PERSONALIZE (THEME's colours and HINTS, PAD FOLLOW, ALGO PAGES) is in [SETTINGS](#settings).
+The rest of PERSONALIZE (THEME's colours and HINTS, PAD FOLLOW, ALGO PAGES, CAMERA) is in [SETTINGS](#settings).
 
 # ALGO, the six-operator engine
 
@@ -5736,6 +5736,7 @@ Unit settings, kept in the SYSTEM file on the card across projects. Every page h
 | **TEXT SIZE** | TXT | SIZE |
 | **PAD FOLLOW** | FOL | FOLLOW |
 | **ALGO PAGES** | ALG | FIRST |
+| **CAMERA** | CAM | CAMERA |
 
 ![PERSONALIZE](img/settings_personal.png)
 
@@ -5837,6 +5838,29 @@ In light mode accents darken only as far as they must. The boot splash keeps its
 6. Footer: keys.
 
 **FIRST** orders ALGO's OSC sub-pages: PARAMS (default; one parameter across six operators first) or OPS (OPERATOR 1 to 6 first). No page is ever skipped, even a silent operator's, since LEVEL 0 is exactly the page you open to turn it up ([ALGO](#algo-the-six-operator-engine)).
+
+### PERSONALIZE: CAMERA
+
+**CAMERA** sets how often the screen refreshes, to cut the flicker in a video of it.
+
+![CAMERA page, turned to 60 HZ, annotated](img/settings_personal_camera.png)
+
+1. Breadcrumb.
+2. Focused cell.
+3. Waveform (flat here: nothing is playing).
+4. **CAMERA**.
+5. Footer: project and state.
+6. Footer: keys.
+
+| Option | Refresh (nominal) | For |
+|---|---|---|
+| **OFF** (default) | 79 Hz | Everyday use |
+| **60 HZ** | 119 Hz | 30 or 60 fps, shutter at 1/60 or 1/120 s |
+| **50 HZ** | 100 Hz | 25 or 50 fps, shutter at 1/50 or 1/100 s |
+
+Pick the one your camera's anti-flicker setting names, then set its shutter to match. It takes effect at once, with no restart.
+
+**Why:** the screen's light ripples once a refresh. When each frame of video spans a whole number of refreshes, every frame catches the same light; at 79 Hz a 1/60 s shutter catches one and a third, and the leftover rolls through the picture as a band.
 
 ## SETTINGS: SYSTEM
 
