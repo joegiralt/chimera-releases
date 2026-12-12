@@ -35,18 +35,18 @@ suite =
     describe "Ui.Screen"
         [ test "the_mixers_pictures_are_the_kits_mixer_engine_and_animate" <|
             \_ ->
-                ( specOf (Screen.mixerGauge (page 1) CellC { x = 28, y = 20, w = 80, h = 60 }), specOf (Screen.mixerArt (page 8) Strip) )
+                ( specOf (Screen.mixerGauge (page 1) CellC { w = 80, h = 60 }), specOf (Screen.mixerArt (page 8) Strip) )
                     |> Expect.equal
-                        ( "{\"engine\":\"MIXER\",\"page\":1,\"region\":\"gauge\",\"focus\":2,\"pad\":null,\"vals\":[],\"animate\":true,\"crop\":[28,20,80,60]}"
+                        ( "{\"engine\":\"MIXER\",\"page\":1,\"region\":\"glyph\",\"focus\":2,\"pad\":null,\"vals\":[],\"animate\":true,\"crop\":[20,15,80,60]}"
                         , "{\"engine\":\"MIXER\",\"page\":8,\"region\":\"screen\",\"focus\":null,\"pad\":null,\"vals\":[],\"animate\":true}"
                         )
         , test "an_effects_picture_is_its_art_alone_four_times_the_units_pixels" <|
-            \_ -> Expect.equal (Control.pxWidth 320) (Screen.width (Screen.mixerGauge (page 0) CellA { x = 28, y = 18, w = 80, h = 60 }))
+            \_ -> Expect.equal (Control.pxWidth 320) (Screen.width (Screen.mixerGauge (page 0) CellA { w = 80, h = 60 }))
         , test "a_gauge_names_its_region_and_each_of_the_six_cells_by_its_knob" <|
             \_ ->
                 [ CellA, CellB, CellC, CellD, CellE, CellF ]
-                    |> List.map (\f -> specOf (Screen.gauge Va (page 0) f))
-                    |> Expect.equal (List.map (\i -> "{\"engine\":\"VA\",\"page\":0,\"region\":\"gauge\",\"focus\":" ++ String.fromInt i ++ ",\"pad\":null,\"vals\":[]}") (List.range 0 5))
+                    |> List.map (\focus -> specOf (Screen.gauge Va (page 0) focus))
+                    |> Expect.equal (List.map (\cell -> "{\"engine\":\"VA\",\"page\":0,\"region\":\"glyph\",\"focus\":" ++ String.fromInt cell ++ ",\"pad\":null,\"vals\":[]}") (List.range 0 5))
         , test "a_gauge_is_the_units_120_by_90" <|
             \_ -> Expect.equal (Control.pxWidth 120) (Screen.width (Screen.gauge Va (page 0) CellA))
         , test "it_is_the_chimera_screen_element_with_one_spec_attribute" <|

@@ -8,6 +8,7 @@ module Ui.Screen exposing
     , Glyph(..)
     , Region
     , Shape(..)
+    , Size
     , Spec
     , Target
     , caption
@@ -66,9 +67,9 @@ type Shape
     | Tall
 
 
-{-| What of the page the renderer paints: the page's art, the focus band's
-gauge (the focused cell's own picture, right of its big value), or one DRUM
-pad's machine icon.
+{-| What of the page the renderer paints: the page's art, the focused
+cell's gauge (its own picture, alone, its box centred), or one DRUM pad's
+machine icon.
 -}
 type Region
     = ScreenArt
@@ -149,6 +150,12 @@ type alias Box =
     { x : Int, y : Int, w : Int, h : Int }
 
 
+{-| A box's size, in the unit's pixels.
+-}
+type alias Size =
+    { w : Int, h : Int }
+
+
 type Art
     = Crop Glyph
     | Drawn { page : PageNo, region : Region, shape : Shape, focus : Maybe Focus, pad : Maybe Pad }
@@ -182,20 +189,38 @@ drawn e n s =
 
 
 {-| The focus band's gauge on page `n`, cell `f` focused: the picture the
-unit draws for that cell (VA's WAVE morph, a knob's arc, a machine).
+unit draws for that cell (VA's WAVE morph, a knob's arc, a machine), alone:
+the firmware's box for it centred in the 120 by 90.
 -}
 gauge : Engine -> PageNo -> Focus -> Config
 gauge e n f =
     Config { engine = OnEngine e, art = Drawn { page = n, region = Gauge, shape = Strip, focus = Just f, pad = Nothing }, fallback = Nothing, caption = "", values = [], animate = False, crop = Nothing, zoom = 1 }
 
 
-{-| The MIXER's FX page `n`'s gauge, cell `f` in focus, animated: the
-effect's own picture (a chorus's braid, a reverb's cube), `box` of the
-region alone, four times the unit's pixels.
+{-| The MIXER's FX page `pageNo`'s gauge, `cell` in focus, animated: the
+effect's own picture (a chorus's braid, a reverb's cube), centred as every
+gauge is, a box of `boxSize` round it alone, four times the unit's pixels.
 -}
-mixerGauge : PageNo -> Focus -> Box -> Config
-mixerGauge n f box =
-    Config { engine = OnMixer, art = Drawn { page = n, region = Gauge, shape = Strip, focus = Just f, pad = Nothing }, fallback = Nothing, caption = "", values = [], animate = True, crop = Just box, zoom = 4 }
+mixerGauge : PageNo -> Focus -> Size -> Config
+mixerGauge pageNo cell boxSize =
+    let
+        art : Art
+        art =
+            Drawn { page = pageNo, region = Gauge, shape = Strip, focus = Just cell, pad = Nothing }
+
+        ( regionW, regionH ) =
+            size art
+    in
+    Config
+        { engine = OnMixer
+        , art = art
+        , fallback = Nothing
+        , caption = ""
+        , values = []
+        , animate = True
+        , crop = Just { x = (regionW - boxSize.w) // 2, y = (regionH - boxSize.h) // 2, w = boxSize.w, h = boxSize.h }
+        , zoom = 4
+        }
 
 
 {-| The MIXER's FX page `n`'s art band (the master's compressor curve),
@@ -296,7 +321,7 @@ regionName r =
             "screen"
 
         Gauge ->
-            "gauge"
+            "glyph"
 
         PadIconOf _ ->
             "padicon"
