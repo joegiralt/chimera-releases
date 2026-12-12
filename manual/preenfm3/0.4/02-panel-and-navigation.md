@@ -335,4 +335,4 @@ SETTINGS › PERSONALIZE › TEXT SIZE › **SIZE**: NORMAL (default) or LARGE. 
 
 ![An ALGO page with TEXT SIZE LARGE](img/large_engine_algo.png)
 
-The rest of PERSONALIZE (THEME's colours and HINTS, PAD FOLLOW, ALGO PAGES) is in [SETTINGS](13-settings.md).
+The rest of PERSONALIZE (THEME's colours and HINTS, PAD FOLLOW, ALGO PAGES, CAMERA) is in [SETTINGS](13-settings.md).
