@@ -1075,6 +1075,8 @@ type AnswerLine
     | RouteIs { cell : Cell, amount : Int, text : String }
     | Unroute Cell
     | Val { addr : Addr, norm : Float, stored : Float, text : String }
+      -- After a cell's `val`: the choice the box shows dimmed there, refused, never stored.
+    | Dimmed { addr : Addr, norm : Float, text : String }
     | PartIs Part Engine
       -- The MIXER section of `since`, whole: what was held for it is dropped.
     | MixerIs
@@ -1614,12 +1616,7 @@ parse raw =
                 mapHeader n Nothing k |> Maybe.map Answer |> Maybe.withDefault Unknown
 
             _ ->
-                case tokens line of
-                    Just ts ->
-                        answer ts |> Maybe.map Answer |> Maybe.withDefault Unknown
-
-                    Nothing ->
-                        Unknown
+                tokens line |> Maybe.andThen answer |> Maybe.map Answer |> Maybe.withDefault Unknown
 
 
 {-| `<addr> <why>`, or `has no <addr> here`; anything else is a plain `ERR`.
@@ -1741,6 +1738,9 @@ answer ts =
 
         [ "val", a, norm, stored, text ] ->
             Maybe.map3 (\x n s -> Val { addr = x, norm = n, stored = s, text = text }) (Addr.fromWire a) (num norm) (num stored)
+
+        [ "held", token, norm, text ] ->
+            Maybe.map2 (\dimAt dimNorm -> Dimmed { addr = dimAt, norm = dimNorm, text = text }) (Addr.fromWire token) (num norm)
 
         [ "refused", "more", n ] ->
             nat n |> Maybe.map RefusedMore

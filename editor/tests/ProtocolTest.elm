@@ -126,6 +126,8 @@ suite =
             , p "since part" "part 1 ALGO" (Unit.partFromInt 1 |> Maybe.map (\pt -> Answer (PartIs pt Unit.Algo)) |> Maybe.withDefault Unknown)
             , p "since panel" "panel LFO3 CLASSIC" (Answer (Panel { name = "LFO3", variant = Protocol.variantName "CLASSIC" }))
             , p "since val" "val OUT.PAN 0.5 0 \"C\"" (Answer (Val { addr = addr "OUT.PAN", norm = 0.5, stored = 0, text = "C" }))
+            , p "held" "held ENV1.HOLD 1 \"GATE EXT\"" (Answer (Dimmed { addr = addr "ENV1.HOLD", norm = 1, text = "GATE EXT" }))
+            , p "held without its text" "held ENV1.HOLD 1" Unknown
             , p "queued" "OK queued" Queued
             , p "refused" "refused PAD3.KNOB_G \"NOT ON THIS MACHINE\"" (Answer (Refused (addr "PAD3.KNOB_G") "NOT ON THIS MACHINE"))
             , p "refused with the formant budget's words" "refused OP_B.WAVE \"FORMANT BUDGET FULL\"" (Answer (Refused (addr "OP_B.WAVE") "FORMANT BUDGET FULL"))

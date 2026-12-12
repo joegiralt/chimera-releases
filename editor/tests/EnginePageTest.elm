@@ -180,6 +180,26 @@ cutoff =
     addr "FILTER.CUTOFF"
 
 
+kind : Addr
+kind =
+    addr "FILTER.KIND"
+
+
+{-| The line a step sent to the unit, if it sent one.
+-}
+sentLine : Model.Effect -> Maybe String
+sentLine effect =
+    case effect of
+        Model.Send out ->
+            Just (Protocol.outgoingLine out)
+
+        Model.Recall _ ->
+            Nothing
+
+        Model.Keep _ _ ->
+            Nothing
+
+
 cutoffParam : Schema.Param
 cutoffParam =
     Fixture.param "FILTER.CUTOFF"
@@ -349,10 +369,101 @@ suite =
                         , \_ -> Expect.equal (Just (Num (notches 3))) (Model.pending cutoff unit)
                         ]
                         ()
-            , test "a_double_click_restores_the_units_default" <|
+            , test "a_double_click_asks_the_unit_for_its_default" <|
                 \_ ->
                     run [ Hand (Control.Reset cutoff), Frame ]
-                        |> Expect.equal [ Model.Edit cutoff (Num cutoffParam.default) ]
+                        |> Expect.equal [ Model.Edit cutoff (Name "default") ]
+            , test "the_double_click_goes_out_as_ed_set_default" <|
+                \_ ->
+                    run [ Hand (Control.Reset cutoff), Frame ]
+                        |> List.foldl (\ask ( unit, lines ) -> Model.step ask unit |> Tuple.mapSecond (\effects -> lines ++ List.filterMap sentLine effects)) ( model, [] )
+                        |> Tuple.second
+                        |> Expect.equal [ "ed set FILTER.CUTOFF default" ]
+            , test "an_old_units_refusal_sets_describes_default_and_the_session_keeps_it" <|
+                -- Firmware older than `ed set <addr> default` takes no such word.
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Frame
+                        , Unit (Model.Line "ERR ed set FILTER.CUTOFF takes a number")
+                        , Frame
+                        , Hand (Control.Reset kind)
+                        , Frame
+                        ]
+                        model
+                        |> Tuple.second
+                        |> Expect.equal
+                            ([ Model.Edit cutoff (Name "default")
+                             , Model.Line "ERR ed set FILTER.CUTOFF takes a number"
+                             , Model.Edit cutoff (Num cutoffParam.default)
+                             ]
+                                ++ pick "FILTER.KIND" 0
+                            )
+            , test "a_stale_takes_refusal_is_not_the_answer_to_the_ask" <|
+                -- The cell held a refusal before the ask; the unit takes the word.
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Frame
+                        , Unit (Model.Line "OK queued")
+                        , Frame
+                        , Frame
+                        ]
+                        (model |> feed [ "ERR ed set FILTER.CUTOFF takes a number" ])
+                        |> Tuple.second
+                        |> Expect.equal [ Model.Edit cutoff (Name "default"), Model.Line "OK queued" ]
+            , test "two_quick_double_clicks_on_an_old_unit_both_restore" <|
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Hand (Control.Reset kind)
+                        , Frame
+                        , Unit (Model.Line "ERR ed set FILTER.CUTOFF takes a number")
+                        , Frame
+                        ]
+                        model
+                        |> Tuple.second
+                        |> Expect.equal
+                            ([ Model.Edit cutoff (Name "default")
+                             , Model.Edit kind (Name "default")
+                             , Model.Line "ERR ed set FILTER.CUTOFF takes a number"
+                             ]
+                                ++ pick "FILTER.KIND" 0
+                                ++ [ Model.Edit cutoff (Num cutoffParam.default) ]
+                            )
+            , test "other_firmware_is_asked_again_after_a_fallback" <|
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Frame
+                        , Unit (Model.Line "ERR ed set FILTER.CUTOFF takes a number")
+                        , Frame
+                        , Unit (Model.Line "ed hello 4 c part 1 ALGO")
+                        , Hand (Control.Reset cutoff)
+                        , Frame
+                        ]
+                        model
+                        |> Tuple.second
+                        |> List.reverse
+                        |> List.head
+                        |> Expect.equal (Just (Model.Edit cutoff (Name "default")))
+            , test "a_unit_that_takes_the_default_keeps_being_asked" <|
+                \_ ->
+                    live
+                        [ Hand (Control.Reset cutoff)
+                        , Frame
+                        , Unit (Model.Line "OK queued")
+                        , Frame
+                        , Hand (Control.Reset kind)
+                        , Frame
+                        ]
+                        model
+                        |> Tuple.second
+                        |> Expect.equal
+                            [ Model.Edit cutoff (Name "default")
+                            , Model.Line "OK queued"
+                            , Model.Edit kind (Name "default")
+                            ]
             , describe "every shown control answers a hand with the unit's edit"
                 (List.map
                     (\( name, unit ) ->
@@ -497,6 +608,12 @@ suite =
                         |> Query.fromHtml
                         |> Query.findAll [ Sel.class "hmn", Sel.containing [ Sel.text "??" ] ]
                         |> Query.count (Expect.equal 1)
+            , test "a_held_choice_shows_dimmed_as_the_box_shows_it" <|
+                \_ ->
+                    Page.view (feed [ "val FILTER.KIND 0 0 \"CLEAN\"", "held FILTER.KIND 0.75 \"LADDER\"", "OK 2" ] model) (Page.init Day)
+                        |> Query.fromHtml
+                        |> Query.find [ Sel.class "hmn", Sel.class "dimmed" ]
+                        |> Query.has [ Sel.attribute (attribute "title" "HELD, NOT STORED: LADDER"), Sel.text "LADDER" ]
             ]
         , describe "the screens' spec"
             [ test "the_algo_chart_is_drawn_with_morphs_cell_in_focus" <|
@@ -516,6 +633,14 @@ suite =
                         |> Maybe.andThen Screen.spec
                         |> Maybe.map (.vals >> List.map (Tuple.first >> Addr.key))
                         |> Expect.equal (Just [ "ALGO.ALG_A", "ALGO.ALG_B", "ALGO.MORPH", "ALGO.TRNSP", "OUT.LEVEL", "ALGO.VOWEL" ])
+            , test "the_screen_draws_the_choice_the_unit_holds_dimmed" <|
+                \_ ->
+                    Shared.screen algorithmModule
+                        |> Maybe.andThen (Page.screenSpec (feed [ "val ALGO.ALG_B 0.2580645 8 \"A1\"", "held ALGO.ALG_B 0.3225806 \"A3\"", "OK 2" ] (reported model)) Unit.Algo)
+                        |> Maybe.andThen Screen.spec
+                        |> Maybe.andThen (.vals >> List.filter (Tuple.first >> Addr.key >> (==) "ALGO.ALG_B") >> List.head)
+                        |> Maybe.map (Tuple.second >> round)
+                        |> Expect.equal (Just 10)
             , test "a_variant_pages_screen_carries_its_selector" <|
                 \_ ->
                     Page.screenSpec (reported model) Unit.Algo (Shared.tall Flt)

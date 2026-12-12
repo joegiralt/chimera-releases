@@ -23,7 +23,7 @@ kit:
 # (screen.wasm painted from node, every layout screen included, its spec from
 # editor/screens/LayoutScreens.elm). Elm itself is pinned in editor/package.json.
 editor-test: kit
-    cd editor && npm install --no-audit --no-fund --silent && node tests/gen-fixture.js && npx elm-test --compiler node_modules/.bin/elm && npx elm-review --compiler node_modules/.bin/elm && npx elm-format --validate src tests review/src screens >/dev/null && node public/ports.check.js && node public/theme.check.js && node public/screen.check.js && node public/dfu.check.js && node public/update.check.js && node public/tape.check.js
+    cd editor && npm install --no-audit --no-fund --silent && node tests/gen-fixture.js && npx elm-test --compiler node_modules/.bin/elm && npx elm-review --compiler node_modules/.bin/elm && npx elm-format --validate src tests review/src screens >/dev/null && node public/ports.check.js && node public/theme.check.js && node public/screen.check.js && node public/dfu.check.js && node public/update.check.js && node public/tape.check.js && node ../tools/short-names.check.js
     cd editor/screens && ../node_modules/.bin/elm make LayoutScreens.elm --optimize --output=layout-screens.js >/dev/null && node layout-screens.check.js
 
 # The editor, optimised, into editor/dist/
