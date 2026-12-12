@@ -1847,9 +1847,10 @@ lineIn raw l m =
         Answer a ->
             ( answer a m, [] )
 
-        -- An answer: the unit is no longer busy for the reads.
+        -- An answer: the unit is no longer busy for the reads. A whole `since`
+        -- is its word on every edit landed before it.
         Ok_ (Just g) ->
-            ok (Just g) False (answered (\k -> k == AskedSince) { m | readBusy = 0 })
+            ok (Just g) False (answered (\asked -> asked == AskedSince) { m | readBusy = 0, flow = Flow.reported m.flow })
 
         -- `OK` alone is never a `since`'s: a set's, or another command's.
         Ok_ Nothing ->

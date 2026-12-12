@@ -54,7 +54,7 @@ suite =
                 in
                 ( Flow.target (SetTo a (Num 0)) landed
                 , Flow.target (SetTo a (Num 0)) (Flow.heard (SetTo a (Num 1)) ((==) (SetTo a (Num 1))) landed)
-                , Flow.target (SetTo a (Num 0)) (Flow.expire (at 1005) 1000 landed |> Tuple.first)
+                , Flow.target (SetTo a (Num 0)) (Flow.expire (at 1005) 1000 (Flow.reported landed) |> Tuple.first)
                 )
                     |> Expect.equal ( Just (SetTo a (Num 1)), Nothing, Nothing )
         , test "the_target_is_the_waiting_want_then_the_wire" <|
@@ -189,9 +189,20 @@ suite =
                     landed =
                         Flow.idle |> Flow.want (at 0) (SetTo a (Num 1)) |> Tuple.first |> Flow.acked (at 5) |> Tuple.first
                 in
-                ( Flow.untaken (at 1005) 1000 landed
-                , Flow.untaken (at 1005) 1000 (Flow.heard (SetTo a (Num 1)) (\_ -> False) landed)
-                , Flow.untaken (at 1005) 1000 (Flow.forget (SetTo a (Num 0)) landed)
+                ( Flow.untaken (at 1005) 1000 (Flow.reported landed)
+                , Flow.untaken (at 1005) 1000 (Flow.heard (SetTo a (Num 1)) (\_ -> False) landed |> Flow.reported)
+                , Flow.untaken (at 1005) 1000 (Flow.forget (SetTo a (Num 0)) landed |> Flow.reported)
                 )
                     |> Expect.equal ( [ SetTo a (Num 1) ], [], [] )
+        , test "a_landed_edit_no_report_has_followed_waits_past_the_timeout" <|
+            \_ ->
+                let
+                    landed : Flow.Flow
+                    landed =
+                        Flow.idle |> Flow.want (at 0) (SetTo a (Num 1)) |> Tuple.first |> Flow.acked (at 5) |> Tuple.first
+                in
+                ( Flow.untaken (at 3005) 1000 landed
+                , Flow.target (SetTo a (Num 0)) (Flow.expire (at 3005) 1000 landed |> Tuple.first)
+                )
+                    |> Expect.equal ( [], Just (SetTo a (Num 1)) )
         ]

@@ -1927,8 +1927,10 @@ suite =
                     \_ -> Expect.equal (Just (Num 300)) (Model.pending cutoff (feed [ cutoffLine "1000", "OK 3" ] queued))
                  , test "the_report_of_it_ends_it" <|
                     \_ -> Expect.equal Nothing (Model.pending cutoff (feed [ cutoffLine "300", "OK 3" ] queued))
-                 , test "a_timeout_ends_it" <|
-                    \_ -> Expect.equal Nothing (Model.pending cutoff (run [ Tick (at (now + 1000)) ] queued |> Tuple.first))
+                 , test "a_report_past_the_timeout_ends_it" <|
+                    \_ -> Expect.equal Nothing (Model.pending cutoff (run [ Line "OK 3", Tick (at (now + 1000)) ] queued |> Tuple.first))
+                 , test "with_no_report_heard_the_timeout_keeps_it" <|
+                    \_ -> Expect.equal (Just (Num 300)) (Model.pending cutoff (run [ Tick (at (now + 1000)) ] queued |> Tuple.first))
                  ]
                 )
              , describe "a route the unit queued and never made is said"
@@ -1945,6 +1947,8 @@ suite =
                         in
                         [ test "not_taken_when_the_routes_never_show_it" <|
                             \_ -> Expect.equal [ Untaken (SetRoute c (Protocol.RouteAmount ten)) ] (later (feed [ "OK 3" ] queued))
+                        , test "nothing_said_while_no_report_has_come_the_bytes_held_up" <|
+                            \_ -> Expect.equal [] (later queued)
                         , test "nothing_said_when_the_routes_show_it" <|
                             \_ -> Expect.equal [] (later (feed [ "route LFO1:FILTER.CUTOFF 10 \"+10\"", "OK 3" ] queued))
                         , test "refusals_no_line_names_are_said_as_a_count" <|
