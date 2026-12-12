@@ -115,6 +115,9 @@ html, body { margin: 0; background: #121212; }
 /* the unit refused the last edit: its reason is the title; a badge that takes no room */
 .ui .c.refused::after, .ui .hmn.refused::after { content: "!"; position: absolute; top: 0; right: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--modneg); color: var(--pn); font: 700 10px/13px var(--sans); text-align: center; pointer-events: none; }
 .ui .c.refused > .k { color: var(--modneg); }
+/* a choice the box holds dimmed in its cell, never stored: an "H" badge and a dashed underline, not colour alone; mid ink (6:1 on the panel, day and night), unlike unlisted's fade or missing's dim */
+.ui .c.dimmed::after, .ui .hmn.dimmed::after { content: "H"; position: absolute; top: 0; right: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--mid); color: var(--pn); font: 700 10px/13px var(--sans); text-align: center; pointer-events: none; }
+.ui .c.dimmed > :not(.k), .ui .hmn.dimmed { color: var(--mid); text-decoration: underline dashed; text-underline-offset: 3px; }
 /* not reported yet, or a value the unit's list lacks: said, never guessed */
 .ui .c > .v.missing, .ui .c.missing > .v { color: var(--dim); }
 .ui .c.unlisted .sl, .ui .c.missing .sl { opacity: .55; }

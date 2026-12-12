@@ -1006,19 +1006,31 @@ reading m p =
             r
 
 
+{-| A choice as the box shows it: a refusal's mark beats a dimmed one.
+-}
 chosen : Model -> Param -> Chosen
 chosen m p =
     let
+        on : Float -> Chosen
+        on value =
+            case Protocol.optIndex (round value) |> Maybe.andThen (\index -> p.options |> List.filter (\( option, _ ) -> option == index) |> List.head) of
+                Just ( listed, _ ) ->
+                    Control.chosen listed
+
+                Nothing ->
+                    Control.notInList
+
+        -- The box's cell: a choice it refused shows there, dimmed.
         c : Chosen
         c =
             case Model.shown p.addr m of
                 Just v ->
-                    case Protocol.optIndex (round v.stored) |> Maybe.andThen (\i -> p.options |> List.filter (\( k, _ ) -> k == i) |> List.head) of
-                        Just ( i, _ ) ->
-                            Control.chosen i
+                    case v.dimmed of
+                        Just dim ->
+                            Control.dimmedChoice dim.text (on (Control.atNorm p dim.norm))
 
                         Nothing ->
-                            Control.notInList
+                            on v.stored
 
                 Nothing ->
                     Control.noValue
@@ -1055,12 +1067,8 @@ choiceReading m p =
                 Nothing ->
                     Control.missing
     in
-    case Model.refusal p.addr m of
-        Just why ->
-            Control.refused why r
-
-        Nothing ->
-            r
+    -- The choice's mark: a refusal, or the choice the box holds dimmed.
+    Control.marked (Control.chosenMark ch) r
 
 
 
@@ -1101,7 +1109,23 @@ pageVals sch m n reads =
     in
     Schema.addresses sch
         |> List.filter (\a -> Set.member (Addr.key a) wanted)
-        |> List.filterMap (\a -> Model.shown a m |> Maybe.map (\v -> ( a, v.stored )))
+        |> List.filterMap (\a -> Model.shown a m |> Maybe.map (\v -> ( a, drawn sch a v )))
+
+
+{-| What the box's screen draws for `a`: the choice it holds dimmed, as
+its cell does, else the stored value.
+-}
+drawn : Schema -> Addr -> Model.Reading -> Float
+drawn inSchema at told =
+    case ( told.dimmed, Schema.param at inSchema ) of
+        ( Just dim, Just param ) ->
+            Control.atNorm param dim.norm
+
+        ( Just _, Nothing ) ->
+            told.stored
+
+        ( Nothing, _ ) ->
+            told.stored
 
 
 {-| A module's screen, as `<chimera-screen>` is told it.
