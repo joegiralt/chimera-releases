@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module Flow exposing (Edit(..), Expiry(..), Flow, acked, answerLost, busy, busyTries, busyWaitMs, expire, forget, forgetRoutesTo, heard, idle, inFlight, target, untaken, want)
+module Flow exposing (Edit(..), Expiry(..), Flow, acked, answerLost, busy, busyTries, busyWaitMs, expire, forget, forgetRoutesTo, heard, idle, inFlight, reported, target, untaken, want)
 
 {-| The edits' window: one edit on the wire at a time (an `ed set`, or an
 `ed route` of a matrix cell). A hand moves faster than the unit answers, so
@@ -13,7 +13,9 @@ and the last place a hand let go is always the last thing sent.
 An edit unanswered for too long is sent once more; unanswered again, it is
 given up (the model says so) and the next goes, so a lost answer never stops
 the window. An answered edit stays the base a hand counts from until the
-unit reports taking it (an `OK queued` is not yet applied), or the timeout.
+unit reports taking it (an `OK queued` is not yet applied), or a whole
+`since` after it says nothing of it and the timeout has passed: a unit whose
+bytes are held up is not judged on a report it has not given yet.
 
 A unit too busy to take an edit (`ERR busy`: card work, a full queue) has
 the window shut a while, longer each time, and the latest want of what that
@@ -82,7 +84,17 @@ type Flow
 
 
 type alias Landed =
-    { edit : Edit, at : Time.Posix, heard : Bool }
+    { edit : Edit, at : Time.Posix, word : Word }
+
+
+{-| What the unit has said of a landed edit: nothing yet (no whole `since`
+answered after it); a whole `since` came and named nothing of it; or it
+reported another value there.
+-}
+type Word
+    = Awaiting
+    | Unmentioned
+    | Mentioned
 
 
 {-| The edit on the wire, when it went, and whether it was sent again.
@@ -103,7 +115,7 @@ want : Time.Posix -> Edit -> Flow -> ( Flow, Maybe Command )
 want now e (Flow f) =
     case f.wire of
         Nothing ->
-            if (Dict.get (keyOf e) f.landed |> Maybe.map (\l -> l.edit == e && not l.heard)) == Just True && not (Dict.member (keyOf e) f.pending) then
+            if (Dict.get (keyOf e) f.landed |> Maybe.map (\was -> was.edit == e && was.word /= Mentioned)) == Just True && not (Dict.member (keyOf e) f.pending) then
                 -- Answered already, and the unit has said nothing of it since:
                 -- asking again says nothing new. Once it reports another
                 -- value (another hand's), it is asked again.
@@ -151,7 +163,7 @@ acked now (Flow f) =
             ( Flow f, Nothing )
 
         Just s ->
-            next now (Flow { f | wire = Nothing, busyRun = 0, landed = Dict.insert (keyOf s.edit) { edit = s.edit, at = now, heard = False } f.landed })
+            next now (Flow { f | wire = Nothing, busyRun = 0, landed = Dict.insert (keyOf s.edit) { edit = s.edit, at = now, word = Awaiting } f.landed })
 
 
 {-| How many `ERR busy` answers in a row before an edit is given up.
@@ -247,10 +259,31 @@ heard like took (Flow f) =
                 Flow { f | landed = Dict.remove (keyOf like) f.landed }
 
             else
-                Flow { f | landed = Dict.insert (keyOf like) { l | heard = True } f.landed }
+                Flow { f | landed = Dict.insert (keyOf like) { l | word = Mentioned } f.landed }
 
         Nothing ->
             Flow f
+
+
+{-| A whole `since` answered: what it named of each landed edit is heard, so
+the rest are unmentioned by a report given after they landed.
+-}
+reported : Flow -> Flow
+reported (Flow f) =
+    Flow { f | landed = Dict.map (\_ was -> { was | word = afterReport was.word }) f.landed }
+
+
+afterReport : Word -> Word
+afterReport word =
+    case word of
+        Awaiting ->
+            Unmentioned
+
+        Unmentioned ->
+            Unmentioned
+
+        Mentioned ->
+            Mentioned
 
 
 {-| The unit refused what `like` edits: the landed edit is said, and goes.
@@ -277,15 +310,15 @@ forgetRoutesTo dest (Flow f) =
     Flow { f | landed = Dict.filter (\_ l -> not (to l)) f.landed }
 
 
-{-| The landed edits past `ms` that the unit never said a word of, not a
-value nor a refusal: `expire` drops them; the model checks each against
-the unit's value (the unit names only its newest refusals).
+{-| The landed edits past `ms` that a whole `since` after them never named,
+not a value nor a refusal: `expire` drops them; the model checks each
+against the unit's value (the unit names only its newest refusals).
 -}
 untaken : Time.Posix -> Int -> Flow -> List Edit
 untaken now ms (Flow f) =
     f.landed
         |> Dict.values
-        |> List.filter (\l -> not l.heard && Time.posixToMillis now - Time.posixToMillis l.at >= ms)
+        |> List.filter (\was -> was.word == Unmentioned && Time.posixToMillis now - Time.posixToMillis was.at >= ms)
         |> List.map .edit
 
 
@@ -314,11 +347,13 @@ expire now ms (Flow f0) =
         late at =
             Time.posixToMillis now - Time.posixToMillis at >= ms
 
-        -- A landed edit the unit never reports is given up quietly: the
-        -- unit's value is the base again.
+        -- A landed edit past the timeout that a report has answered for is
+        -- given up quietly: the unit's value is the base again. One still
+        -- awaiting a report stays, as the unit may yet name it, until the
+        -- unit has been silent `busyUnit` timeouts: then it goes the same way.
         f : { wire : Maybe Sent, pending : Dict String ( Int, Edit ), seq : Int, landed : Dict String Landed, shut : Maybe Time.Posix, busyRun : Int }
         f =
-            { f0 | landed = Dict.filter (\_ l -> not (late l.at)) f0.landed }
+            { f0 | landed = Dict.filter (\_ was -> not (late was.at) || (was.word == Awaiting && Time.posixToMillis now - Time.posixToMillis was.at < busyUnit * ms)) f0.landed }
     in
     case f.wire of
         Nothing ->

@@ -9,9 +9,9 @@ import Expect
 import Fixture
 import FixtureData
 import Flow
-import Hash
 import Links
 import Model exposing (Effect(..), Msg(..), Notice(..))
+import ModelSteps exposing (at, awake, feed, hashOf, key, missed, stepSends, tick)
 import Protocol exposing (Clock(..), Command(..), Learn(..), MapCommand(..), MapInput(..), MapKind(..), MapRow(..), OnOff(..), OptIndex, OrbitCommand(..), Playback(..), RowStatus(..), SaveInto(..), SchemaId(..), SlotState(..), Value(..))
 import Schema
 import Test exposing (Test, describe, test)
@@ -21,58 +21,11 @@ import Unit exposing (Engine(..))
 import Wire exposing (addr, page)
 
 
-at : Int -> Time.Posix
-at =
-    Time.millisToPosix
-
-
-feed : List String -> Model.Model -> Model.Model
-feed ls m =
-    List.foldl (\l -> Model.step (Line l) >> Tuple.first) m ls
-
-
 {-| The variant the model holds for a panel, as the unit names it.
 -}
 variantOf : String -> Model.Model -> Maybe String
 variantOf name m =
     Dict.get name m.variants |> Maybe.map Protocol.variantText
-
-
-{-| The lines to the unit among a step's effects.
--}
-sends : List Effect -> List Command
-sends =
-    List.filterMap
-        (\e ->
-            case e of
-                Send o ->
-                    Just (Protocol.outgoingCommand o)
-
-                Recall _ ->
-                    Nothing
-
-                Keep _ _ ->
-                    Nothing
-        )
-
-
-{-| A step, and the lines it sends.
--}
-stepSends : Msg -> Model.Model -> ( Model.Model, List Command )
-stepSends msg =
-    Model.step msg >> Tuple.mapSecond sends
-
-
-tick : Int -> Model.Model -> ( Model.Model, List Command )
-tick ms =
-    stepSends (Tick (at ms))
-
-
-{-| The hash the unit's `ed schema` gives a schema that describes as `ls`.
--}
-hashOf : List String -> String
-hashOf ls =
-    Hash.toHex (Hash.ofLines ls)
 
 
 algoHash : String
@@ -155,18 +108,6 @@ mtxPage =
     , "amount -127 127"
     , "dests 16"
     ]
-
-
-{-| The cache had nothing for the schema being recalled.
--}
-missed : SchemaId -> String -> Model.Model -> Model.Model
-missed s h m =
-    m |> Model.step (Recalled { key = key s h, lines = Nothing }) |> Tuple.first
-
-
-key : SchemaId -> String -> String
-key s h =
-    "4/" ++ Protocol.schemaToken s ++ "/" ++ h
 
 
 algoPage : List String
@@ -690,13 +631,13 @@ suite =
                             |> Tuple.first
                             |> tick 0
                             |> Tuple.first
-                            |> tick 1000
+                            |> tick 3000
                             |> Tuple.first
                             |> feed [ "ed hello 4 b part 1 ALGO", "OK" ]
                 in
                 Expect.all
                     [ \x -> Expect.equal (Just "THE UNIT STOPPED ANSWERING") (Model.notice x)
-                    , \x -> Expect.equal [] (tick 1033 x |> Tuple.second)
+                    , \x -> Expect.equal [] (tick 3033 x |> Tuple.second)
                     , \x -> Expect.equal [] (tick 5000 x |> Tuple.second)
                     ]
                     m
@@ -718,13 +659,13 @@ suite =
                             |> tick 66
                             |> Tuple.first
                             |> feed [ "page 0 A of 2", "panel A -" ]
-                            |> tick 1066
+                            |> tick 3066
                             |> Tuple.first
                             |> feed [ "OK" ]
                 in
                 Expect.all
                     [ \x -> Expect.equal (Just "THE UNIT STOPPED ANSWERING") (Model.notice x)
-                    , \x -> Expect.equal [] (tick 1099 x |> Tuple.second)
+                    , \x -> Expect.equal [] (tick 3099 x |> Tuple.second)
                     ]
                     m
         , test "a_since_timeout_re_asks_once_and_no_third_goes_out_until_the_re_asks_answer" <|
@@ -974,7 +915,7 @@ suite =
                 -- Every step in turn, and every line they send.
                 through : List Msg -> Model.Model -> ( Model.Model, List Command )
                 through msgs m0 =
-                    List.foldl (\msg ( m, out ) -> stepSends msg m |> Tuple.mapSecond (\cs -> out ++ cs)) ( m0, [] ) msgs
+                    List.foldl (\msg ( m, out ) -> awake msg m |> Tuple.mapSecond (\cs -> out ++ cs)) ( m0, [] ) msgs
 
                 lines : List String -> List Msg
                 lines =
@@ -1772,7 +1713,7 @@ suite =
                 -- Steps in order: the model after, and the sets they sent.
                 run : List Msg -> Model.Model -> ( Model.Model, List Command )
                 run msgs m0 =
-                    List.foldl (\msg ( m, out ) -> stepSends msg m |> Tuple.mapSecond (\cs -> out ++ sets cs)) ( m0, [] ) msgs
+                    List.foldl (\msg ( m, out ) -> awake msg m |> Tuple.mapSecond (\cs -> out ++ sets cs)) ( m0, [] ) msgs
 
                 now : Int
                 now =
@@ -1856,7 +1797,7 @@ suite =
 
                                 go : List Msg -> Model.Model -> ( Model.Model, List Command )
                                 go msgs m0 =
-                                    List.foldl (\msg ( m, out ) -> stepSends msg m |> Tuple.mapSecond (\cs -> out ++ wire cs)) ( m0, [] ) msgs
+                                    List.foldl (\msg ( m, out ) -> awake msg m |> Tuple.mapSecond (\cs -> out ++ wire cs)) ( m0, [] ) msgs
 
                                 ( held, first ) =
                                     go [ EditRoute c (Protocol.RouteAmount ten), EditRoute c (Protocol.RouteAmount twenty), Edit cutoff (Num 300) ] following
@@ -1882,8 +1823,22 @@ suite =
                     \_ -> Expect.equal (Just (Num 300)) (Model.pending cutoff (feed [ cutoffLine "1000", "OK 3" ] queued))
                  , test "the_report_of_it_ends_it" <|
                     \_ -> Expect.equal Nothing (Model.pending cutoff (feed [ cutoffLine "300", "OK 3" ] queued))
-                 , test "a_timeout_ends_it" <|
-                    \_ -> Expect.equal Nothing (Model.pending cutoff (run [ Tick (at (now + 1000)) ] queued |> Tuple.first))
+                 , test "a_report_past_the_timeout_ends_it" <|
+                    \_ -> Expect.equal Nothing (Model.pending cutoff (run [ Line "OK 3", Tick (at (now + 1000)) ] queued |> Tuple.first))
+                 , test "a_since_timeout_leaves_the_set_on_the_wire_awaited_and_a_held_report_never_lands_it" <|
+                    \_ ->
+                        run [ Tick (at (now + 33)), Tick (at (now + 1033)), Tick (at (now + 1066)), Edit cutoff (Num 300), Tick (at (now + 2040)), Line "OK 3", Tick (at (now + 3100)) ] following
+                            |> Tuple.first
+                            |> Model.pending cutoff
+                            |> Expect.equal (Just (Num 300))
+                 , test "ok_more_is_no_whole_report" <|
+                    \_ ->
+                        run [ Line "OK 7 more", Tick (at (now + 1100)) ] queued
+                            |> Tuple.first
+                            |> (\model -> ( Model.pending cutoff model, Model.notices model |> List.map .notice |> List.filter (not << isRefusalOrUnread) ))
+                            |> Expect.equal ( Just (Num 300), [] )
+                 , test "with_no_report_heard_the_timeout_keeps_it" <|
+                    \_ -> Expect.equal (Just (Num 300)) (Model.pending cutoff (run [ Tick (at (now + 1000)) ] queued |> Tuple.first))
                  ]
                 )
              , describe "a route the unit queued and never made is said"
@@ -1900,6 +1855,8 @@ suite =
                         in
                         [ test "not_taken_when_the_routes_never_show_it" <|
                             \_ -> Expect.equal [ Untaken (SetRoute c (Protocol.RouteAmount ten)) ] (later (feed [ "OK 3" ] queued))
+                        , test "nothing_said_while_no_report_has_come_the_bytes_held_up" <|
+                            \_ -> Expect.equal [] (later queued)
                         , test "nothing_said_when_the_routes_show_it" <|
                             \_ -> Expect.equal [] (later (feed [ "route LFO1:FILTER.CUTOFF 10 \"+10\"", "OK 3" ] queued))
                         , test "refusals_no_line_names_are_said_as_a_count" <|

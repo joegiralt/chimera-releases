@@ -69,6 +69,7 @@ import Dict exposing (Dict)
 import Flow exposing (Flow)
 import Hash exposing (Hash)
 import Links
+import Pace exposing (Pace(..))
 import Protocol exposing (AnswerLine(..), Cell, Command(..), Degree, Edits, Fault(..), Generation, Health, Learn, Line(..), MapCommand(..), MapInput, MapKind, MapRow(..), Note, NotePool, OnOff, OrbitCommand, Outgoing, OverEdits, PageNo, ProjectFile, ProjectId, ProjectName, Protocol(..), RouteTo, RowStatus, ScaleMask, SchemaId(..), Slot, Song, SoundStatus, SpanPlace, Value, VariantName, cellKey, encode, parse, ringNoToInt, rowIndexToInt, sceneNoToInt, schemaToken, segmentToInt, stepNoToInt)
 import Schema exposing (Schema)
 import Set exposing (Set)
@@ -281,6 +282,8 @@ type alias Model =
     , owed : Int
     , leftover : Bool
     , now : Time.Posix
+    , pace : Pace
+    , heard : Time.Posix
 
     -- The commands sent while following that the unit has not answered,
     -- oldest first: it answers in the order sent.
@@ -378,25 +381,6 @@ cacheKey s h =
     String.join "/" [ String.fromInt Protocol.supported, schemaToken s, Hash.toHex h ]
 
 
-{-| A request unanswered this long has timed out. While connecting, that
-halts: a late `OK` could not be told from the next request's, so it would
-skip a step. Following never halts. A `since` is asked once more with the last
-number we did get, and no further until every answer owed (`owed`) has come;
-the unit answers in order, so a late `OK` is only counted, and its `val` lines
-are true, as the number only moves forward. An `OK` that leaves answers owed
-restarts the clock (`leftover`): if the rest never come, the next timeout
-counts them lost and asks afresh, as does a re-ask that is lost too. The unit
-heals a lost answer on the next ask.
-
-A recall from the cache gets the same clock: a store that never answers is
-a miss, and the schema is described. So does the edits' window (`Flow`).
-
--}
-answerTimeoutMs : Int
-answerTimeoutMs =
-    1000
-
-
 pollMs : Float
 pollMs =
     33
@@ -439,6 +423,8 @@ init =
     , owed = 0
     , leftover = False
     , now = Time.millisToPosix 0
+    , pace = Steady
+    , heard = Time.millisToPosix 0
     , awaiting = []
     , flow = Flow.idle
     , kept = []
@@ -1231,7 +1217,7 @@ stepIn msg m =
             tick t m |> Tuple.mapSecond (List.map Say)
 
         Line raw ->
-            line raw (parse raw) m
+            line raw (parse raw) { m | heard = m.now }
 
         Edit a v ->
             edit a v m |> Tuple.mapSecond (List.map Say)
@@ -1408,20 +1394,25 @@ tick t m0 =
     let
         m : Model
         m =
-            { m0 | now = t }
+            { m0 | now = t, pace = Pace.next (Time.posixToMillis t - Time.posixToMillis m0.now) m0.pace }
 
         ask : Command -> ( Model, List Command )
         ask c =
             ( { m | asked = Just t, owed = m.owed + 1, leftover = False }, [ c ] )
     in
-    if m.link /= Just Open then
+    -- A late tick yields: an answer may be queued behind it.
+    if m.link /= Just Open || m.pace == Yielded then
         ( m, [] )
 
     else
         let
             timedOut : Bool
             timedOut =
-                m.asked |> Maybe.map (\at -> Time.posixToMillis t - Time.posixToMillis at >= answerTimeoutMs) |> Maybe.withDefault False
+                Pace.timedOut t m.asked
+
+            stalled : Bool
+            stalled =
+                Pace.stalled t m.asked m.heard
 
             silent : ( Model, List Command )
             silent =
@@ -1459,7 +1450,9 @@ tick t m0 =
 
                     else if timedOut then
                         -- Answers still owed after a re-ask: count them lost and ask afresh.
-                        Tuple.mapFirst (\fresh -> { fresh | owed = 1, awaiting = [] }) again
+                        -- Only the sinces: a set on the wire keeps its own clock (`Flow`),
+                        -- and acked unanswered it would land on a report given before it.
+                        Tuple.mapFirst (\fresh -> { fresh | owed = 1, awaiting = List.filter (\command -> askedBy command /= AskedSince) fresh.awaiting }) again
 
                     else
                         ( mf, window )
@@ -1469,14 +1462,14 @@ tick t m0 =
                     ( m, [] )
 
                 else
-                    connecting timedOut silent (ask Hello) m
+                    connecting stalled silent (ask Hello) m
 
             Checking s _ ->
                 if shut then
                     ( m, [] )
 
                 else
-                    connecting timedOut silent (ask (AskSchema s)) m
+                    connecting stalled silent (ask (AskSchema s)) m
 
             -- A store that never answers is a miss.
             Recalling _ _ ->
@@ -1491,7 +1484,7 @@ tick t m0 =
                     ( m, [] )
 
                 else
-                    connecting timedOut silent (ask (Describe s n)) m
+                    connecting stalled silent (ask (Describe s n)) m
 
 
 {-| The window's clock: a set unanswered past the timeout is no longer
@@ -1502,10 +1495,10 @@ expire m0 =
     let
         m : Model
         m =
-            List.foldl untakenSet m0 (Flow.untaken m0.now answerTimeoutMs m0.flow)
+            List.foldl untakenSet m0 (Flow.untaken m0.now Pace.answerTimeoutMs m0.flow)
 
         ( flow, ex ) =
-            Flow.expire m.now answerTimeoutMs m.flow
+            Flow.expire m.now Pace.answerTimeoutMs m.flow
 
         dropped : Command -> Model
         dropped c =
@@ -1835,9 +1828,10 @@ lineIn raw l m =
         Answer a ->
             ( answer a m, [] )
 
-        -- An answer: the unit is no longer busy for the reads.
+        -- An answer: the unit is no longer busy for the reads. A whole `since`
+        -- is its word on every edit landed before it.
         Ok_ (Just g) ->
-            ok (Just g) False (answered (\k -> k == AskedSince) { m | readBusy = 0 })
+            ok (Just g) False (answered (\asked -> asked == AskedSince) { m | readBusy = 0, flow = Flow.reported m.flow })
 
         -- `OK` alone is never a `since`'s: a set's, or another command's.
         Ok_ Nothing ->
