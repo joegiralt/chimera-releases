@@ -462,7 +462,7 @@ MENU opens it. EDIT opens a row (or runs it), SEQ or MENU goes back. MINUS / PLU
 1. **Breadcrumb:** where you are in SETTINGS (`SETTINGS › PROJECT`, and so on).
 2. The bar: the selected row.
 3. A chevron: this row opens a list.
-4. LATER: not built yet. Dimmed rows are skipped.
+4. LATER: not built yet. The bar stops on the dimmed row, but EDIT does nothing there.
 5. The loaded project's name, then its state (`SAVED`, `* MODIFIED`).
 6. What the keys do here.
 

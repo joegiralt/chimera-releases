@@ -165,5 +165,30 @@ manual:
 manual-check:
     node manual/manual.mjs check {{manual_dir}} {{kit_dir}}
 
-# Everything the editor, the site and the manual must pass
-check: editor-test site-test manual-check
+# NRPN.md from the firmware: its docs/guide/NRPN.md at the commit the kit is
+# built from (the firmware's own tests hold that page to its NRPN chart), its
+# link to a guide that isn't here turned to the manual's section. The firmware
+# is CHIMERA_DIR, else ./firmware, else ../chimera.
+nrpn:
+    just _nrpn-page > NRPN.md.new || { rm -f NRPN.md.new; exit 1; }
+    mv NRPN.md.new NRPN.md
+
+# NRPN.md is that page. Skipped, and said, where no clone has the kit's commit
+nrpn-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! page="$(just _nrpn-page)"; then echo "nrpn-check: SKIPPED"; exit 0; fi
+    diff NRPN.md <(printf '%s\n' "$page") || { echo "NRPN.md is stale: run \`just nrpn\`" >&2; exit 1; }
+    echo "NRPN.md: the kit's firmware's"
+
+_nrpn-page:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    fw="${CHIMERA_DIR:-}"
+    if [ -z "$fw" ]; then if [ -d firmware ]; then fw=firmware; else fw=../chimera; fi; fi
+    rev="$(sed -n 's/^firmware //p' {{kit_dir}}/KIT)"
+    git -C "$fw" cat-file -e "$rev:docs/guide/NRPN.md" 2>/dev/null || { echo "no firmware $rev in $fw: set CHIMERA_DIR to a clone that has it" >&2; exit 1; }
+    git -C "$fw" show "$rev:docs/guide/NRPN.md" | sed 's|(ALGO-ENVELOPES\.md)|({{manual_dir}}/03-algo.md#algo-envelope-rates-in-seconds)|'
+
+# Everything the editor, the site, the manual and the NRPN chart must pass
+check: editor-test site-test manual-check nrpn-check

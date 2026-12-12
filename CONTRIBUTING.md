@@ -36,6 +36,7 @@ You need [just](https://just.systems) and a current Node with npm. Elm, its test
 | The site, with the editor and the manual, into `site/dist/` | `just site-build` |
 | `site/dist/` on `http://127.0.0.1:8000/` | `just site-serve` |
 | The manual's `manual.md` and `llms.txt`, from its chapters | `just manual` |
+| `NRPN.md`, from the firmware the kit is built from (`CHIMERA_DIR`) | `just nrpn` |
 | The manual is up to date and its links resolve | `just manual-check` |
 | The editor in a browser against the firmware's simulator | `just e2e` (quick), `just e2e-full` |
 

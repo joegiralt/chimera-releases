@@ -173,7 +173,7 @@ In the [Sound browser](16-card-sounds-library.md), encoder 1 moves the bar, enco
 
 ### Panel: SETTINGS moves
 
-In a SETTINGS list, MINUS / PLUS or any encoder move the bar, **EDIT** opens or runs the row, **SEQ** or **MENU** go back a level. On the top list SEQ does nothing and MENU closes SETTINGS. A LATER row isn't built and is skipped. On a page with cells (CHANNELS, THEME, CHAIN MAP, AUDIO LOAD) the encoders turn the cells (`A-F EDIT`). See [SETTINGS](13-settings.md).
+In a SETTINGS list, MINUS / PLUS or any encoder move the bar, **EDIT** opens or runs the row, **SEQ** or **MENU** go back a level. On the top list SEQ does nothing and MENU closes SETTINGS. A LATER row isn't built: the bar stops on it, but EDIT does nothing. On a page with cells (CHANNELS, THEME, CHAIN MAP, AUDIO LOAD) the encoders turn the cells (`A-F EDIT`). See [SETTINGS](13-settings.md).
 
 ![CHANNELS page, annotated](img/settings_midi_channels.png)
 
@@ -268,7 +268,7 @@ SETTINGS, the Sound browser, project lists, MIDI MAP and dialogs are lists with 
 1. Breadcrumb: where you are in SETTINGS.
 2. The bar: the selected row.
 3. A chevron: this row opens a list.
-4. LATER: not built yet; dimmed rows are skipped.
+4. LATER: not built yet; the bar stops on the dimmed row, but EDIT does nothing.
 5. The project's name and state (`SAVED`, `* MODIFIED`).
 6. What the keys do here.
 
