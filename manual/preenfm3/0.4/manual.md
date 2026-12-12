@@ -355,7 +355,7 @@ In the [Sound browser](#the-sd-card-projects-sounds-and-the-library), encoder 1 
 
 ### Panel: SETTINGS moves
 
-In a SETTINGS list, MINUS / PLUS or any encoder move the bar, **EDIT** opens or runs the row, **SEQ** or **MENU** go back a level. On the top list SEQ does nothing and MENU closes SETTINGS. A LATER row isn't built and is skipped. On a page with cells (CHANNELS, THEME, CHAIN MAP, AUDIO LOAD) the encoders turn the cells (`A-F EDIT`). See [SETTINGS](#settings).
+In a SETTINGS list, MINUS / PLUS or any encoder move the bar, **EDIT** opens or runs the row, **SEQ** or **MENU** go back a level. On the top list SEQ does nothing and MENU closes SETTINGS. A LATER row isn't built: the bar stops on it, but EDIT does nothing. On a page with cells (CHANNELS, THEME, CHAIN MAP, AUDIO LOAD) the encoders turn the cells (`A-F EDIT`). See [SETTINGS](#settings).
 
 ![CHANNELS page, annotated](img/settings_midi_channels.png)
 
@@ -450,7 +450,7 @@ SETTINGS, the Sound browser, project lists, MIDI MAP and dialogs are lists with 
 1. Breadcrumb: where you are in SETTINGS.
 2. The bar: the selected row.
 3. A chevron: this row opens a list.
-4. LATER: not built yet; dimmed rows are skipped.
+4. LATER: not built yet; the bar stops on the dimmed row, but EDIT does nothing.
 5. The project's name and state (`SAVED`, `* MODIFIED`).
 6. What the keys do here.
 
@@ -5465,7 +5465,7 @@ SETTINGS has its own look: whole-width lists with a highlight bar, a growing bre
 1. Breadcrumb: `SETTINGS`, growing as you go in (`SETTINGS › PROJECT`).
 2. The bar.
 3. A chevron: the row opens a list or page.
-4. `LATER`: not built yet; dimmed and skipped.
+4. `LATER`: not built yet; dimmed. The bar stops on it, but EDIT does nothing.
 5. The project's name and state: `SAVED`, `* MODIFIED` (warning colour; any turn or RANDOMIZE roll counts), or the name alone for an unsaved `NEW PROJECT`.
 6. The keys: `EDIT OPEN · MENU CLOSE`, `EDIT RUN · MENU BACK`, `A-F EDIT · MENU BACK`, `EDIT OK · MENU BACK`.
 

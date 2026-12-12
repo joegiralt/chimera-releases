@@ -20,7 +20,7 @@ SETTINGS has its own look: whole-width lists with a highlight bar, a growing bre
 1. Breadcrumb: `SETTINGS`, growing as you go in (`SETTINGS › PROJECT`).
 2. The bar.
 3. A chevron: the row opens a list or page.
-4. `LATER`: not built yet; dimmed and skipped.
+4. `LATER`: not built yet; dimmed. The bar stops on it, but EDIT does nothing.
 5. The project's name and state: `SAVED`, `* MODIFIED` (warning colour; any turn or RANDOMIZE roll counts), or the name alone for an unsaved `NEW PROJECT`.
 6. The keys: `EDIT OPEN · MENU CLOSE`, `EDIT RUN · MENU BACK`, `A-F EDIT · MENU BACK`, `EDIT OK · MENU BACK`.
 

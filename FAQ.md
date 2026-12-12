@@ -288,7 +288,7 @@ SETTINGS › PERSONALIZE › TEXT SIZE › SIZE: LARGE. The cell labels and valu
 Hold MIX and press B1 to B6 to jump to that Part's mixer. You stay on the same page.
 
 **Some SETTINGS rows are grey.**
-They say LATER and aren't built yet; EDIT skips them.
+They say LATER and aren't built yet. The bar stops on them, but EDIT does nothing.
 
 ## Firmware and bugs
 
