@@ -5,7 +5,9 @@
 // `chimera-import tape` makes of the same WAV (the kit's reference),
 // byte for byte, and the unit's `ls tapes` lists it. A re-send is `OK
 // PRESENT`; a source past one chunk goes in chunks; a wavetable is the
-// CLI's too; a file that isn't a WAV is refused on the page. Simulator only:
+// CLI's too; a file that isn't a WAV is refused on the page. The card's
+// sources are listed under it: an imported one deleted through the row's own
+// confirm, one the open project plays kept, with the unit's words. Simulator only:
 // a real unit's card is never written by the suite.
 
 import assert from "node:assert/strict";
@@ -14,7 +16,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { before, describe, test } from "node:test";
-import { bridge, editorDir, openEditor, page, setup, simOnly, unit, until } from "./harness.mjs";
+import { bridge, editorDir, loadInit, openEditor, page, setup, showCell, simOnly, unit, until } from "./harness.mjs";
 
 setup({ engines: [] });
 
@@ -31,6 +33,15 @@ const field = (name) => page.locator(`.upd.tape [data-tape="${name}"]`);
 async function openTape() {
   await page.locator(".ptop .tab", { hasText: "IMPORT" }).click();
   await until("the panel", async () => /Drop a WAV/.test(await said()));
+}
+
+/** CLOSE, and the editor following the unit again (polling it): the
+ * panel opens again only once it does. */
+async function closeTape() {
+  const polls = () => bridge.flow.sent.filter((line) => line.startsWith("ed since")).length;
+  const before = polls();
+  await button("CLOSE").click();
+  await until("the editor polling the unit again", async () => polls() > before + 2, 10000);
 }
 
 /** `file` chosen through CHOOSE A WAV (or CHOOSE ANOTHER WAV). */
@@ -66,6 +77,23 @@ async function listed() {
   return (await unit.ask("ls tapes")).join("\n");
 }
 
+/** The stems `ls tapes` lists. */
+async function stems() {
+  return (await unit.ask("ls tapes")).map((line) => /^([0-9A-F]{8})\.SRC \d+$/.exec(line)?.[1]).filter(Boolean);
+}
+
+/** A source's row in ON THE CARD. */
+const row = (stem) => page.locator(`#tape-card [data-stem="${stem}"]`);
+const rowButton = (stem, name) => row(stem).locator("button", { hasText: name });
+
+/** DELETE on `stem`'s row, then DELETE on its own confirm. */
+async function deleteOnPage(stem) {
+  await rowButton(stem, "DELETE").click();
+  await until("the row's confirm", async () => (await row(stem).innerText()).includes(`Delete ${stem} from the card?`));
+  await rowButton(stem, "KEEP").waitFor();
+  await rowButton(stem, "DELETE").click();
+}
+
 describe("TAPE IMPORT", { skip }, () => {
   before(async () => {
     await openEditor();
@@ -84,7 +112,8 @@ describe("TAPE IMPORT", { skip }, () => {
     const want = fs.readFileSync(path.join(refs, "sine16m48.SRC"));
     assert.ok(onCard(stem).equals(want), "the card's file is the CLI's reference, byte for byte");
     assert.match(await listed(), new RegExp(stem));
-    const lines = sentSince(from);
+    // The card listed again after it lands.
+    const lines = sentSince(from).filter((line) => line !== "ls tapes");
     assert.equal(lines[0], `put /CHIMERA/TAPES/${stem}.SRC ${want.length} ${crc32(new Uint8Array(want)).toString(16).toUpperCase().padStart(8, "0")}`);
     assert.match(lines.at(-1), /^end [0-9a-f]{8}$/, "the chunk ends with its CRC");
   });
@@ -98,7 +127,7 @@ describe("TAPE IMPORT", { skip }, () => {
     await button("MAKE THE SOURCE").click();
     await made();
     await send(/already on the card/);
-    assert.deepEqual(sentSince(from).filter((line) => !/^put /.test(line)), [], "no data after OK PRESENT");
+    assert.deepEqual(sentSince(from).filter((line) => !/^(put |ls tapes$)/.test(line)), [], "no data after OK PRESENT");
   });
 
   test("T3: a source past one chunk goes in chunks, each on its ACK, and lands whole", async () => {
@@ -169,8 +198,56 @@ describe("TAPE IMPORT", { skip }, () => {
         assert.ok(pick.contrast >= 3, `${theme} ${pick.caption}: contrast ${pick.contrast.toFixed(2)}`);
         assert.equal(pick.caret, "none", `${theme} ${pick.caption}: a menu caret on a choice`);
       }
-      await button("CLOSE").click();
+      await closeTape();
     }
+  });
+
+  test("T7: the card's sources listed, an imported one with DELETE; deleted through the row's own confirm, gone from the card", async () => {
+    await openTape();
+    const before = await stems();
+    assert.ok(before.length >= 3, `T1-T4's sources on the card: ${before}`);
+    const stem = before[0];
+    await until("the card's list", async () => (await page.locator("#tape-card [data-stem]").count()) === before.length);
+    await rowButton(stem, "DELETE").waitFor();
+    // KEEP takes the question back; nothing is sent.
+    await rowButton(stem, "DELETE").click();
+    const from = bridge.flow.sent.length;
+    await rowButton(stem, "KEEP").click();
+    await until("the question gone", async () => (await rowButton(stem, "KEEP").count()) === 0);
+    assert.deepEqual(sentSince(from).filter((line) => line.startsWith("rm ")), [], "KEEP sends nothing");
+    await deleteOnPage(stem);
+    await until("the deletion said", async () => (await page.locator("#tape-card").innerText()).includes(`Deleted ${stem} from the card.`), 10000);
+    await until("the row gone", async () => (await row(stem).count()) === 0);
+    assert.ok(sentSince(from).includes(`rm /CHIMERA/TAPES/${stem}.SRC`), "the rm line");
+    assert.ok(!(await stems()).includes(stem), "ls tapes no longer lists it");
+    assert.ok(!fs.existsSync(path.join(unit.card, "CHIMERA", "TAPES", `${stem}.SRC`)), "the card's file gone");
+    await closeTape();
+  });
+
+  test("T8: a source the open project plays: DELETE refused, said in the unit's words, the file kept", async () => {
+    // One imported source left, so the SOURCE cell's first card row is it.
+    const [kept, ...rest] = await stems();
+    for (const other of rest) await unit.ok(`rm /CHIMERA/TAPES/${other}.SRC`);
+    // INIT TAPE on Part 1, and that source loaded on its SOURCE cell: turned to the card's row, MIX + PLUS.
+    await loadInit(1, "TAPE");
+    await showCell("TAPE_ENG.START");
+    await unit.ok("key MINUS");
+    const lineOf = async (word) => (await unit.since()).lines.find((line) => line.startsWith(word)) ?? "";
+    await unit.ok("turn 1 1");
+    // The cell shows the card row it is turned to; MIX + PLUS loads it, and the Sound is edited.
+    await until("the SOURCE cell on the card's row", async () => /^source "[^N]/.test(await lineOf("source ")));
+    await unit.ok("key MIX+PLUS");
+    await until("the source loaded on Part 1", async () => (await lineOf("sound 1 ")).endsWith(" edited"), 15000);
+    await openTape();
+    await rowButton(kept, "DELETE").waitFor();
+    await deleteOnPage(kept);
+    const card = () => page.locator("#tape-card").innerText();
+    await until("the refusal said", async () => (await card()).includes(`The unit kept ${kept}: the open project uses it.`), 10000).catch(async (error) => {
+      throw new Error(`${error.message}; the list says: ${await card()}; the editor sent: ${bridge.flow.sent.slice(-6).join(" | ")}`);
+    });
+    assert.ok((await stems()).includes(kept), "ls tapes still lists it");
+    assert.ok(fs.existsSync(path.join(unit.card, "CHIMERA", "TAPES", `${kept}.SRC`)), "the card's file kept");
+    await closeTape();
   });
 });
 

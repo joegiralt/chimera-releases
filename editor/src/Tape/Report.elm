@@ -14,6 +14,8 @@ module Tape.Report exposing
     , parseTake
     , problemOf
     , remotePath
+    , stemFrom
+    , stemText
     )
 
 {-| What `tape.wasm` (the firmware's own `chimera-import tape`) says of a
@@ -175,6 +177,22 @@ problemOf status =
 remotePath : Stem -> String
 remotePath (Stem stem) =
     "/CHIMERA/TAPES/" ++ stem ++ ".SRC"
+
+
+{-| A stem from its eight hex digits, either case; anything else is none.
+-}
+stemFrom : String -> Maybe Stem
+stemFrom digits =
+    if String.length digits == 8 && String.all Char.isHexDigit digits then
+        Just (Stem (String.toUpper digits))
+
+    else
+        Nothing
+
+
+stemText : Stem -> String
+stemText (Stem stem) =
+    stem
 
 
 {-| Each `<key> <value>` line; a key twice, or a line without a space, is no report.

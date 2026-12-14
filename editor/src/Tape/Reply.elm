@@ -1,12 +1,16 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module Tape.Reply exposing (PutError(..), Reply(..), parse, sayError)
+module Tape.Reply exposing (PutError(..), Reply(..), parse, sayError, word)
 
 {-| The unit's lines while a TAPE source goes onto its card (ADR 0106's
-`put`), each parsed once into what it means. Anything else is
+`put`), or while the panel lists the card's sources (`ls tapes`) or
+deletes one (`rm`), each parsed once into what it means. Anything else is
 `Unexpected`, never a guess.
 -}
+
+import Tape.Card as Card exposing (Listed(..), LsError(..), RmError(..))
+import Tape.Report as Report
 
 
 type Reply
@@ -20,6 +24,10 @@ type Reply
       -- The console has card work pending: try again.
     | Busy
     | Refused PutError
+      -- An `ls tapes` line.
+    | LsLine Listed
+    | LsRefused LsError
+    | RmRefused RmError
     | Unexpected String
 
 
@@ -63,6 +71,9 @@ parse raw =
         "ERR put is not in this build" ->
             Refused NotInBuild
 
+        "ERR rm is not in this build" ->
+            RmRefused RmNotInBuild
+
         _ ->
             if String.startsWith "ACK " line then
                 ack (String.dropLeft 4 line) |> Maybe.map Ack |> Maybe.withDefault (Unexpected line)
@@ -73,8 +84,17 @@ parse raw =
             else if String.startsWith "ERR put takes " line then
                 Refused Usage
 
+            else if String.startsWith "ERR rm: " line then
+                RmRefused (Card.rmError (String.dropLeft 8 line))
+
+            else if String.startsWith "ERR rm takes " line then
+                RmRefused RmUsage
+
+            else if String.startsWith "ERR ls: " line then
+                LsRefused (Card.lsError (String.dropLeft 8 line))
+
             else
-                Unexpected line
+                Card.entryLine line |> Maybe.map LsLine |> Maybe.withDefault (Unexpected line)
 
 
 {-| Digits only, at most 10, and inside a `u32`: the unit's `ACK <bytes>`.
@@ -171,3 +191,45 @@ sayError error =
 
         Other message ->
             message
+
+
+{-| A reply in the unit's words, near enough to say what came out of turn.
+-}
+word : Reply -> String
+word reply =
+    case reply of
+        Ready ->
+            "READY"
+
+        Present ->
+            "OK PRESENT"
+
+        Ack bytes ->
+            "ACK " ++ String.fromInt bytes
+
+        Done ->
+            "OK"
+
+        Busy ->
+            "ERR busy"
+
+        Refused _ ->
+            "ERR put"
+
+        LsLine (SourceFile entry) ->
+            Report.stemText entry.stem ++ ".SRC " ++ String.fromInt entry.bytes
+
+        LsLine OtherFile ->
+            "another file"
+
+        LsRefused NoFolder ->
+            "ERR ls: FILE NOT FOUND"
+
+        LsRefused (LsOther why) ->
+            "ERR ls: " ++ why
+
+        RmRefused _ ->
+            "ERR rm"
+
+        Unexpected line ->
+            line

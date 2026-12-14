@@ -15,14 +15,17 @@ sends nothing else, so no poll lands inside a copy.
 
 The types are in `Tape.Types`, the choices in `Tape.Settings`, what the
 converter says in `Tape.Report`, the unit's lines in `Tape.Reply`, the JSON
-in `Tape.Wire`, the page in `Tape.View`.
+in `Tape.Wire`, the page in `Tape.View`; the card's sources, listed and
+deleted, in `Tape.Card` (and its `Step` and `View`).
 
 -}
 
+import Dict
 import Json.Decode as D
 import Json.Encode as E
 import Process
-import Tape.Step exposing (drainMs, drainOver, hand, replyWaitMs, step, timedOut)
+import Tape.Card exposing (Card(..), Factory(..))
+import Tape.Step exposing (drainMs, drainOver, hand, replyWaitMs, settleMs, step, timedOut)
 import Tape.Types exposing (Console(..), Event(..), Js(..), Link(..), Model(..), Msg(..), Request(..), Stage(..))
 import Tape.Wire exposing (decode, encode)
 import Task
@@ -38,7 +41,7 @@ port tapeIn : (D.Value -> msg) -> Sub msg
 -}
 begin : ( Model, Cmd Msg )
 begin =
-    ( Model { stage = Opening, link = Unlinked, console = Idle, tick = 0, drains = 0 }, send [ ToJs Begin ] )
+    ( Model { stage = Opening, link = Unlinked, console = Idle, tick = 0, drains = 0, card = NotRead, factory = FactoryPending, sent = Dict.empty }, send [ ToJs Begin ] )
 
 
 subscriptions : Sub Msg
@@ -78,7 +81,11 @@ update msg model =
             ( next, send reqs, Nothing )
 
         QuietOver drain ->
-            ( drainOver drain model, Cmd.none, Nothing )
+            let
+                ( next, reqs ) =
+                    drainOver drain model
+            in
+            ( next, send reqs, Nothing )
 
 
 ended : Event -> Maybe String
@@ -111,6 +118,9 @@ ended event =
         LinkLost ->
             Nothing
 
+        FactoryRead _ ->
+            Nothing
+
         Garbled _ ->
             Nothing
 
@@ -131,3 +141,6 @@ one request =
 
         AwaitQuiet drain ->
             Process.sleep (toFloat drainMs) |> Task.perform (\_ -> QuietOver drain)
+
+        AwaitSettle drain ->
+            Process.sleep (toFloat settleMs) |> Task.perform (\_ -> QuietOver drain)

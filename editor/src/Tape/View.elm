@@ -5,12 +5,14 @@ module Tape.View exposing (kib, rootName, view)
 
 {-| TAPE import's page: a WAV dropped or chosen, the choices for the
 source, the source as the unit will hold it (size, where it plays from,
-the room left), its preview, and its copy onto the card.
+the room left), its preview, and its copy onto the card; under it, the
+card's sources (`Tape.Card.View`).
 -}
 
 import Html exposing (Html, button, div, input, label, option, p, select, span, text)
 import Html.Attributes exposing (attribute, class, classList, disabled, id, maxlength, selected, style, type_, value)
 import Html.Events exposing (onClick, onInput)
+import Tape.Card.View as CardView
 import Tape.Reply as Reply
 import Tape.Report as Report exposing (Fit(..), LoadRefusal(..), Problem(..), Refusal, Shape(..), Source, Take)
 import Tape.Settings as Settings exposing (Form(..), Settings, Top(..))
@@ -23,7 +25,7 @@ import Ui.Page as Page
 
 
 view : (Page.Msg -> msg) -> (Msg -> msg) -> Page.State -> Model -> Html msg
-view pageMsg toMsg page (Model fields) =
+view pageMsg toMsg page ((Model fields) as model) =
     Page.view pageMsg
         page
         (Page.new "TAPE IMPORT"
@@ -33,6 +35,9 @@ view pageMsg toMsg page (Model fields) =
                 [ Module.new Chip.Unit "IMPORT"
                     |> Module.full
                     |> Module.body [ Html.map (Hand >> toMsg) (div [ class "upd tape", id "tape-drop" ] (body fields.link fields.console fields.stage)) ]
+                , Module.new Chip.Unit "ON THE CARD"
+                    |> Module.full
+                    |> Module.body [ Html.map (Hand >> toMsg) (div [ class "upd tape-card", id "tape-card" ] (CardView.view kib model)) ]
                 ]
         )
 
@@ -307,6 +312,15 @@ work link console held =
                     [ say "Waiting for the unit to finish the stopped copy…" ]
 
                 ( Linked, Idle ) ->
+                    []
+
+                ( Linked, Listing _ ) ->
+                    []
+
+                ( Linked, Settling _ ) ->
+                    []
+
+                ( Linked, Removing _ ) ->
                     []
 
         sendButton : String -> Html Hand

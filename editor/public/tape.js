@@ -7,6 +7,8 @@
 // unit's lines back, and a chunk's base64 lines with its `end <crc32>`
 // (ADR 0106). Each request Elm sends (`tapeOut`, an `op`) is answered on
 // `tapeIn`; the unit's lines come as `line`, the link going as `lost`.
+// At `begin` the kit's factory set (`factory-tapes.txt`) is read for Elm,
+// which lists the card's sources and deletes them over the same `line`s.
 var ChimeraTape = (function () {
   var CHUNK_BYTES = 256 * 1024; // PUT_CHUNK_BYTES
   var LINE_BYTES = 48; // a data line: 64 base64 characters
@@ -229,6 +231,20 @@ var ChimeraTape = (function () {
 
   function onState(state) { if (state !== 'open') say({ op: 'lost' }); }
 
+  // ---- the factory set ----
+
+  /** The kit's `factory-tapes.txt` (`<CRC> <NAME>` a line), said as text for
+   * Elm to parse, or why it couldn't be read: then Elm offers no DELETE. */
+  function factory() {
+    return fetch('factory-tapes.txt')
+      .then(function (response) {
+        if (!response.ok) throw new Error('factory-tapes.txt: ' + response.status);
+        return response.text();
+      })
+      .then(function (text) { say({ op: 'factory', text: text }); })
+      .catch(function (error) { say({ op: 'factory', missing: String((error && error.message) || error) }); });
+  }
+
   // ---- Elm's requests ----
 
   async function serve(request) {
@@ -236,7 +252,8 @@ var ChimeraTape = (function () {
       case 'begin':
         ports.take({ line: onLine, state: onState });
         dropOn(true);
-        return say({ op: 'begun', open: ports.isOpen() });
+        say({ op: 'begun', open: ports.isOpen() });
+        return factory();
       case 'choose': return choose();
       case 'read': return read();
       case 'convert': {

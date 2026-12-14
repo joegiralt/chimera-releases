@@ -3,9 +3,11 @@
 
 module TapeTest exposing (suite)
 
+import Dict
 import Expect
 import Fuzz exposing (Fuzzer)
 import Json.Encode as E
+import Tape.Card exposing (Card(..), Factory(..))
 import Tape.Name as Name
 import Tape.Reply as Reply exposing (PutError(..), Reply(..))
 import Tape.Report as Report exposing (Fit(..), LoadRefusal(..), Problem(..), Shape(..))
@@ -69,7 +71,7 @@ take =
 
 modelWith : Link -> Work -> Model
 modelWith link work =
-    Model { stage = Holding { take = take, settings = Settings.defaults take, work = work }, link = link, console = Idle, tick = 0, drains = 0 }
+    Model { stage = Holding { take = take, settings = Settings.defaults take, work = work }, link = link, console = Idle, tick = 0, drains = 0, card = NotRead, factory = FactoryPending, sent = Dict.empty }
 
 
 workOf : Model -> Maybe Work
@@ -154,6 +156,15 @@ suite =
                             Expect.pass
 
                         Refused _ ->
+                            Expect.pass
+
+                        LsLine _ ->
+                            Expect.pass
+
+                        LsRefused _ ->
+                            Expect.pass
+
+                        RmRefused _ ->
                             Expect.pass
 
                         Unexpected _ ->
@@ -283,7 +294,7 @@ suite =
                     List.map (\rate -> Settings.rateLabel rate) Settings.allRates |> Expect.equal [ "48 kHz", "32 kHz", "24 kHz", "16 kHz", "12 kHz", "8 kHz" ]
             ]
         , describe "the put"
-            [ test "asked, three chunks each on its ACK, then the seal: on the card" <|
+            [ test "asked, three chunks each on its ACK, then the seal: on the card, and the card listed again" <|
                 \_ ->
                     withSource <|
                         \source ->
@@ -297,7 +308,7 @@ suite =
                             ( first, asked, workOf done )
                                 |> Expect.equal
                                     ( [ ToJs (SendLine "put /CHIMERA/TAPES/8266E80B.SRC 600000 0BADF00D"), Await 1 ]
-                                    , [ [ ToJs (SendChunk 0), Await 2 ], [ ToJs (SendChunk 1), Await 3 ], [ ToJs (SendChunk 2), Await 4 ], [ Await 5 ], [] ]
+                                    , [ [ ToJs (SendChunk 0), Await 2 ], [ ToJs (SendChunk 1), Await 3 ], [ ToJs (SendChunk 2), Await 4 ], [ Await 5 ], [ ToJs (SendLine "ls tapes"), Await 6 ] ]
                                     , Just (Sent source Landed)
                                     )
             , test "the same audio already on the card: nothing sent" <|
@@ -377,7 +388,7 @@ suite =
                                     Step.step (Converted 6 (Ok source)) remade
 
                                 ( drained, _ ) =
-                                    List.foldl (\wait ( model, _ ) -> ( Step.drainOver wait model, [] )) ( converted, [] ) (quietWaits abortAsked)
+                                    List.foldl (\wait ( model, _ ) -> ( Step.drainOver wait model |> Tuple.first, [] )) ( converted, [] ) (quietWaits abortAsked)
                             in
                             ( Tuple.second (sent unknown) |> List.length
                             , Tuple.second (sent drained) |> List.length
@@ -391,6 +402,7 @@ suite =
                                 |> withTick 3
                                 |> draining
                                 |> Step.drainOver 1
+                                |> Tuple.first
                                 |> Expect.equal (modelWith Linked (Sent source (Failed NoAnswer)) |> withTick 3 |> draining |> idle)
             , test "the link gone mid-copy" <|
                 \_ ->
@@ -426,7 +438,7 @@ suite =
         , describe "making it"
             [ test "a WAV read is made at once with the defaults" <|
                 \_ ->
-                    Step.step (Loaded "sine.wav" (Ok take)) (Model { stage = Reading "sine.wav", link = Linked, console = Idle, tick = 0, drains = 0 })
+                    Step.step (Loaded "sine.wav" (Ok take)) (Model { stage = Reading "sine.wav", link = Linked, console = Idle, tick = 0, drains = 0, card = NotRead, factory = FactoryPending, sent = Dict.empty })
                         |> Tuple.mapFirst workOf
                         |> Tuple.mapSecond List.length
                         |> Expect.equal ( Just (Making 1), 1 )
@@ -434,7 +446,7 @@ suite =
                 \_ ->
                     withSource <|
                         \source ->
-                            Step.step (Loaded "sine.wav" (Ok take)) (Model { stage = Reading "sine.wav", link = Linked, console = Idle, tick = 0, drains = 0 })
+                            Step.step (Loaded "sine.wav" (Ok take)) (Model { stage = Reading "sine.wav", link = Linked, console = Idle, tick = 0, drains = 0, card = NotRead, factory = FactoryPending, sent = Dict.empty })
                                 |> Tuple.first
                                 |> Step.hand (SetRate K48)
                                 |> Tuple.first
@@ -446,9 +458,9 @@ suite =
                                 |> Expect.equal (Just (Making 2))
             , test "a WAV refused: said, and another can be chosen" <|
                 \_ ->
-                    Step.step (Loaded "x.wav" (Err { problem = NotWav, detail = "" })) (Model { stage = Reading "x.wav", link = Linked, console = Idle, tick = 0, drains = 0 })
+                    Step.step (Loaded "x.wav" (Err { problem = NotWav, detail = "" })) (Model { stage = Reading "x.wav", link = Linked, console = Idle, tick = 0, drains = 0, card = NotRead, factory = FactoryPending, sent = Dict.empty })
                         |> Tuple.first
-                        |> Expect.equal (Model { stage = Empty (Unread "x.wav" { problem = NotWav, detail = "" }), link = Linked, console = Idle, tick = 0, drains = 0 })
+                        |> Expect.equal (Model { stage = Empty (Unread "x.wav" { problem = NotWav, detail = "" }), link = Linked, console = Idle, tick = 0, drains = 0, card = NotRead, factory = FactoryPending, sent = Dict.empty })
             , test "a choice changed: the source is to make again, its preview stopped" <|
                 \_ ->
                     withSource <|
@@ -461,7 +473,7 @@ suite =
                     withSource <|
                         \source ->
                             Step.step (Picked "b.wav") (modelWith Linked (Made source Playing))
-                                |> Expect.equal ( Model { stage = Reading "b.wav", link = Linked, console = Idle, tick = 0, drains = 0 }, [ ToJs StopPlay, ToJs ReadFile ] )
+                                |> Expect.equal ( Model { stage = Reading "b.wav", link = Linked, console = Idle, tick = 0, drains = 0, card = NotRead, factory = FactoryPending, sent = Dict.empty }, [ ToJs StopPlay, ToJs ReadFile ] )
             ]
         , describe "the page"
             [ test "a source made: its file, where it plays from, and SEND" <|
@@ -499,6 +511,9 @@ quietWaits =
                     Nothing
 
                 Await _ ->
+                    Nothing
+
+                AwaitSettle _ ->
                     Nothing
         )
 

@@ -7044,6 +7044,20 @@ A copy holds up to 1 MiB.
 
 **Why:** the source is made by the same code the unit plays it with, so what you audition and what the card holds are the same 12-bit source.
 
+### The card's sources, and deleting one
+
+Under the import, **ON THE CARD** lists every TAPE source in the card's `/CHIMERA/TAPES` with its size. A factory source shows its name and **FACTORY**; one you imported shows the name you sent it under in this panel, else its file name (its CRC). The list is read when the panel opens with a unit connected, after each copy and after each delete; with no unit it asks you to connect one.
+
+1. **DELETE** on an imported source's row: the row asks **Delete … from the card?**
+2. **DELETE** again removes the file from the card; **KEEP** leaves it. The page then says **Deleted … from the card.** and the list is read again.
+
+What can't be deleted:
+
+- **Factory sources:** they have no DELETE. The editor knows them from the factory set's list; if it can't read that list it offers no DELETE at all, and says so.
+- **A source the open project uses:** in its memory, or played by a Part or a Sound in its pool. The unit refuses, and the page says **The unit kept …: the open project uses it.** Pick another source on that SOURCE, or load another project, then delete it.
+
+A source another project or a library Sound uses can be deleted; that project or Sound then loads with **SOURCE MISSING**.
+
 ## Editor: messages
 
 Messages appear in a **THE UNIT SAID** module at the top; **SEEN** clears them, and a repeat shows a count (`×3`). A busy unit is asked again quietly; a message shows only if the editor gives up.
