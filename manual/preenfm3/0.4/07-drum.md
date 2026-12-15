@@ -48,13 +48,13 @@ The hint line shows `MIX + -/+ PAD` on every pad cell. Pad cells have no MIDI-le
 
 ![KIT page, annotated](img/drum_kit.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page KIT.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page KIT.
 2. **Focused cell:** PAD, 01.
-3. **Machine icon,** large, with its family letter (T).
+3. **Machine icon,** large, with its family letter (N).
 4. **Hint:** `MIX + -/+ PAD`.
 5. **The twelve pads:** number, choke group, icon; 01 framed.
 6. **PAD.**
-7. **MACHINE:** KICK.
+7. **MACHINE:** BD.
 8. **LEVEL.**
 9. **PAN.**
 10. **TONAL.**
@@ -92,7 +92,7 @@ A new MACHINE takes its own knob defaults; the pad's other settings stay.
 - Machines with no PITCH (TONE CLAP, BODY SHAKER, PLAIN NOISE, NIMBLE CLAP) play the same hit everywhere: `NO PITCH ON CLAP`.
 - TONAL on a NONE pad plays nothing from C1 up: `NONE PLAYS NOTHING`.
 
-![TONAL on 04, a TONE CLAP pad: NO PITCH ON CLAP](img/drum_kit_tonal_clap.png)
+![TONAL on 04, a NIMBLE CLAP pad: NO PITCH ON CLAP](img/drum_kit_tonal_clap.png)
 
 **Why:** a note's pad depends on the saved kit, never on the screen. OFF suits pad controllers, sequencers and General MIDI parts (notes from 36 up); TONAL puts the pad's pitch at middle C, where a keyboard plays.
 
@@ -100,7 +100,7 @@ A new MACHINE takes its own knob defaults; the pad's other settings stay.
 
 ![KEYS page, annotated](img/drum_keys.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page KEYS.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page KEYS.
 2. **Focused cell:** PAD, 01.
 3. **Machine icon.**
 4. **Hint:** `MIX + -/+ PAD`; on CHOKE, `GROUPS n/8`.
@@ -132,7 +132,7 @@ VARIETY makes each hit of a pad a little different, as a drummer's strokes are. 
 
 A hit's amount is its pad's VARIETY times KIT VARIETY. At VARIETY 0 a pad plays exactly as set, at any KIT VARIETY.
 
-![KEYS page, VARIETY turned to 64 on pad 01: EACH HIT DIFFERS](img/drum_keys_variety.png)
+![KEYS page, VARIETY turned to 64 on pad 03: EACH HIT DIFFERS](img/drum_keys_variety.png)
 
 ![KIT page, KIT VARIETY at 150%: SCALES ALL PADS](img/drum_kit_variety.png)
 
@@ -892,7 +892,7 @@ VARIETY moves PITCH up to ±8 cents and never SPREAD; RANDOMIZE never moves PITC
 
 ![FILTER page, annotated](img/drum_flt.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page FILTER; hint `MIX + -/+ PAD` under it.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page FILTER; hint `MIX + -/+ PAD` under it.
 2. **Filter curve,** cutoff dot at the right.
 3. **TYPE,** large: CLEAN.
 4. **TYPE:** CLEAN (pad).
@@ -962,7 +962,7 @@ These are the Part's pages, shared by every pad and working as in [the voice cha
 
 ![AMP page, annotated](img/drum_amp.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page AMP; hint under it.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page AMP; hint under it.
 2. **The shape:** flat at full while DECAY is INF; stage letters A H D below.
 3. **ATTACK.**
 4. **HOLD.**
@@ -990,7 +990,7 @@ The pad's own attack-hold-decay envelope, shaping on top of the machine's DECAY.
 
 ![GATE page, annotated](img/drum_gate.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page GATE.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page GATE.
 2. **Picture band:** a test wave.
 3. **LPG.**
 4. **DECAY.**
@@ -1016,7 +1016,7 @@ MOD's first three sub-pages are the pad's own modulation. After them come the Pa
 
 ![PENV page, annotated](img/drum_penv.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page PENV.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page PENV.
 2. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
 3. **Attack peak** of the shape.
 4. **HOLD and DECAY:** the fall.
@@ -1034,7 +1034,7 @@ An AHD envelope like AMP's (DECAY 0–126 or INF, default 64; SPEED default MED)
 
 ![PLFO page, annotated](img/drum_plfo.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page PLFO.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page PLFO.
 2. **Focused cell:** WAVE, SINE.
 3. **Hint:** `MIX + -/+ PAD`.
 4. **Picture band:** a test wave.
@@ -1060,7 +1060,7 @@ Feeds the routes as LFO.
 
 ![ROUTE page, annotated](img/drum_route.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page ROUTE.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page ROUTE.
 2. **Focused cell:** ROUTE, 1.
 3. **Hint:** `MIX + -/+ PAD`.
 4. **Picture band:** a test wave.

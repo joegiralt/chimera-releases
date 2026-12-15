@@ -63,6 +63,7 @@ The **TAPE · IMPORT** tab in the top bar opens **TAPE IMPORT**. It turns a WAV 
 12. **SEND TO THE UNIT:** copy it onto the card.
 13. **CHOOSE ANOTHER WAV.**
 14. **CLOSE:** back to the editor; it follows the unit again.
+15. **ON THE CARD:** the TAPE sources on the card; none here.
 
 1. Drop a WAV on the page, or **CHOOSE A WAV**: 8 to 32-bit PCM or 32-bit float, mono or stereo (folded to mono), 1 to 768 kHz, up to 64 MiB.
 2. Set it up:

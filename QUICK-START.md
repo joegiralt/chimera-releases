@@ -172,10 +172,10 @@ AMP is the voice's VCA. LPG, DECAY and STRIKE turn it into a low-pass gate, in t
 2. **LPG:** the darkening follows the level: the quieter the note, the darker it is.
 3. **DECAY:** how slowly the gate closes: fast while bright, slower as it dims, like a vactrol.
 4. **STRIKE:** each note-on strikes the gate, as hard as the note is played, and it rings out through DECAY. It adds to the envelope routed into VCA as an accent, and a held note falls back to the envelope. With nothing routed into VCA, the strike alone plays the note.
-5. AMP's sub-page, SENDS.
+5. AMP's sub-pages, STEREO and SENDS.
 6. The touched knob's arc.
 
-LPG, DECAY and STRIKE can be modulated in the MOD matrix and learned to a MIDI CC.
+**BASE**, beside STRIKE, is where the routes into the VCA start; it is dimmed until there is one. LPG, DECAY, STRIKE and BASE can be modulated in the MOD matrix and learned to a MIDI CC.
 
 ![AMP's SENDS sub-page, annotated](docs/img/amp-sends.png)
 
@@ -396,7 +396,9 @@ Press B*n* twice, or MIX + B*n*. It opens on SND, or on the effect page you last
 4. CH (MIDI channel), MODE (MONO or POLY), OUT (output pair P1, P2 or P3).
 5. LEVEL, PAN, and BEND (pitch-bend range in semitones).
 6. The mixer's chain. EDIT from PRT or SND goes down to the Sound browser.
-7. **The hint:** `MIX + B1-6 PART` jumps to that Part's mixer and keeps the page you are on. `MIX + SEQ LEARN` starts MIDI learn for the touched cell.
+7. **The hint:** hold SEQ and turn for fine steps (`SEQ+TURN FINE`). `MIX + SEQ LEARN` starts MIDI learn for the touched cell.
+
+MIX + B*n* jumps to that Part's mixer and keeps the page you are on. PRT's sub-pages are VOICES and EQ.
 
 SND holds the Part's CHORUS, DELAY and REVERB sends, the same page as AMP › SENDS. PLUS walks on to the shared effects:
 
@@ -404,8 +406,8 @@ SND holds the Part's CHORUS, DELAY and REVERB sends, the same page as AMP › SE
 |---|---|---|
 | CHR (chorus) | TYPE (OFF, I, II, I+II, FLANGER, PHASER), RATE, DEPTH, MIX | |
 | DLY (delay) | TYPE (TAPE, GRAIN), TIME, FDBK, TONE, REV (delay into the reverb), MIX | CHARACTER, GRAIN |
-| REV (reverb) | TYPE (QUAD, ROOM, HALL, BLOOM, GATE, REVERSE), SIZE, TIME, DAMP, SMEAR, MIX | MORE, MORE 2: extra controls for the TYPE |
-| MST (master) | Compressor: THRESH, RATIO, ATK, REL, MAKEUP, MIX | LVL: VOL and PAN of the whole synth |
+| REV (reverb) | TYPE (QUAD, ROOM, HALL, BLOOM, GATE, REVERSE), SIZE, TIME, DAMP, SMEAR, MIX | MORE, MORE 2: extra controls for the TYPE. DUCK: the tail ducks under its input |
+| MST (master) | Compressor: THRESH, RATIO, ATK, REL, KEY, MIX | LEVEL: VOL, PAN and MAKEUP of the whole synth, and SMART EQ |
 
 ### The delay
 
@@ -432,6 +434,8 @@ SND holds the Part's CHORUS, DELAY and REVERB sends, the same page as AMP › SE
 3. **PITCH:** each grain's shift in semitones. +12 with a high FDBK is a shimmer.
 4. **TEXTURE:** scatters where and when the grains start.
 5. The sub-page row, on GRAIN.
+
+**SYNC**, on both pages, sets TIME free or in notes of the tempo.
 
 CHARACTER is heard under TAPE and GRAIN under GRAIN; under the other TYPE their cells are dimmed, and the focus band says TAPE TYPE ONLY or GRAIN TYPE ONLY.
 
