@@ -55,7 +55,8 @@ unit reads and drops what the host still sends, up to 5 s, then answers
 time, so it can't be swallowed or take the old `put`'s answer as its own.
 `Listing` and `Removing` are the card's own requests (`Tape.Card.Step`):
 one starts only on an `Idle` console with no `put` out, and SEND only on an
-`Idle` one, so one thing at a time is on the wire.
+`Idle` one, so one thing at a time is on the wire. Each has its own wait's
+number, which nothing else on the page moves.
 -}
 type Console
     = Idle
@@ -65,9 +66,13 @@ type Console
       -- is dropped, until none has come for `settleMs` (this wait's number).
     | Settling Int
       -- `ls tapes` out: the sources listed so far, newest first.
-    | Listing (List Entry)
+    | Listing Int (List Entry)
       -- `rm` out for this source.
-    | Removing Entry
+    | Removing Int Entry
+      -- A card request had no answer, or one out of turn: `abort` sent, which
+      -- the unit refuses by name outside a `put`. It answers in order, so every
+      -- line before that refusal is an old request's, and is dropped.
+    | Resyncing
 
 
 {-| Whether the editor's link to the unit was open when the panel took it:
@@ -184,13 +189,15 @@ type Event
 
 {-| What is asked: of `tape.js`, or Elm's own waits, each ending in
 `TimedOut` with its tick: `Await`, a reply due within `replyWaitMs`;
-`AwaitQuiet`, an aborted `put`'s drain by its number, `drainMs`, ending
+`AwaitCard`, a listing's or a delete's by its own number, as long, ending in
+`QuietOver`; `AwaitQuiet`, an aborted `put`'s drain by its number, `drainMs`, ending
 in `QuietOver`; `AwaitSettle`, the console's settling by its number,
 `settleMs`, ending in `QuietOver` too.
 -}
 type Request
     = ToJs Js
     | Await Int
+    | AwaitCard Int
     | AwaitQuiet Int
     | AwaitSettle Int
 

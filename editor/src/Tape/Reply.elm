@@ -9,7 +9,7 @@ deletes one (`rm`), each parsed once into what it means. Anything else is
 `Unexpected`, never a guess.
 -}
 
-import Tape.Card as Card exposing (Listed(..), LsError(..), RmError(..))
+import Tape.Card as Card exposing (KeepReason(..), Listed(..), LsError(..), RmError(..))
 import Tape.Report as Report
 
 
@@ -72,7 +72,7 @@ parse raw =
             Refused NotInBuild
 
         "ERR rm is not in this build" ->
-            RmRefused RmNotInBuild
+            RmRefused (Refusal RmNotInBuild)
 
         _ ->
             if String.startsWith "ACK " line then
@@ -88,7 +88,7 @@ parse raw =
                 RmRefused (Card.rmError (String.dropLeft 8 line))
 
             else if String.startsWith "ERR rm takes " line then
-                RmRefused RmUsage
+                RmRefused (Refusal RmUsage)
 
             else if String.startsWith "ERR ls: " line then
                 LsRefused (Card.lsError (String.dropLeft 8 line))

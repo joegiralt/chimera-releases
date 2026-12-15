@@ -206,7 +206,10 @@ async function factoryList() {
   eq(JSON.stringify(missing[1]), JSON.stringify({ op: 'factory', missing: 'factory-tapes.txt: 404' }), 'begin without it');
   var offline = await begun(function () { return Promise.reject(new Error('offline')); });
   eq(JSON.stringify(offline[1]), JSON.stringify({ op: 'factory', missing: 'offline' }), 'begin with no network');
-  ok(text.split('\n').filter(Boolean).every(function (line) { return /^[0-9A-F]{8} \S/.test(line); }), 'the kit\'s factory-tapes.txt is `<CRC> <NAME>` lines');
+  var lines = text.split('\n').filter(Boolean);
+  var end = lines.pop();
+  ok(lines.length > 0 && lines.every(function (line) { return /^[0-9A-F]{8} \S/.test(line); }), 'the kit\'s factory-tapes.txt is `<CRC> <NAME>` lines');
+  eq(end, 'END ' + lines.length, 'then its end line, with their count');
 }
 
 async function main() {

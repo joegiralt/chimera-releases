@@ -314,14 +314,17 @@ work link console held =
                 ( Linked, Idle ) ->
                     []
 
-                ( Linked, Listing _ ) ->
+                ( Linked, Listing _ _ ) ->
                     []
 
                 ( Linked, Settling _ ) ->
                     []
 
-                ( Linked, Removing _ ) ->
+                ( Linked, Removing _ _ ) ->
                     []
+
+                ( Linked, Resyncing ) ->
+                    [ say "Waiting for the unit to answer…" ]
 
         sendButton : String -> Html Hand
         sendButton caption =

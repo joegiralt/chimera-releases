@@ -139,6 +139,9 @@ one request =
         Await tick ->
             Process.sleep (toFloat replyWaitMs) |> Task.perform (\_ -> TimedOut tick)
 
+        AwaitCard number ->
+            Process.sleep (toFloat replyWaitMs) |> Task.perform (\_ -> QuietOver number)
+
         AwaitQuiet drain ->
             Process.sleep (toFloat drainMs) |> Task.perform (\_ -> QuietOver drain)
 

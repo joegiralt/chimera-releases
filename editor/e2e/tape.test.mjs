@@ -245,6 +245,8 @@ describe("TAPE IMPORT", { skip }, () => {
     await until("the refusal said", async () => (await card()).includes(`The unit kept ${kept}: the open project uses it.`), 10000).catch(async (error) => {
       throw new Error(`${error.message}; the list says: ${await card()}; the editor sent: ${bridge.flow.sent.slice(-6).join(" | ")}`);
     });
+    // The line a resync waits for, as the firmware says it outside a `put`.
+    assert.match((await unit.con.ask("abort")).lines.join("\n"), /^ERR unknown command abort/);
     assert.ok((await stems()).includes(kept), "ls tapes still lists it");
     assert.ok(fs.existsSync(path.join(unit.card, "CHIMERA", "TAPES", `${kept}.SRC`)), "the card's file kept");
     await closeTape();

@@ -14,7 +14,7 @@ import Dict exposing (Dict)
 import Html exposing (Html, button, div, p, span, text)
 import Html.Attributes exposing (attribute, class, disabled)
 import Html.Events exposing (onClick)
-import Tape.Card exposing (Card(..), CardHand(..), Entry, Factory(..), Kind(..), ListFailure(..), Note(..), RmFailure(..), Wire(..), kindOf, sayRmError)
+import Tape.Card exposing (Card(..), CardHand(..), Entry, Factory(..), Kind(..), ListFailure(..), Note(..), Wire(..), kindOf, sayKeepReason)
 import Tape.Card.Step as CardStep
 import Tape.Report as Report exposing (Stem)
 import Tape.Types exposing (Console(..), Hand(..), Link(..), Model(..))
@@ -90,10 +90,10 @@ factoryLine factory =
 reading : Console -> List (Html msg)
 reading console =
     case console of
-        Listing _ ->
+        Listing _ _ ->
             [ say "Reading the card…" ]
 
-        Removing _ ->
+        Removing _ _ ->
             []
 
         Idle ->
@@ -105,6 +105,9 @@ reading console =
         Settling _ ->
             [ say "Reading the card…" ]
 
+        Resyncing ->
+            [ say "Waiting for the unit to answer. If it doesn't, CLOSE and connect it again." ]
+
 
 row : (Int -> String) -> Console -> Wire -> Note -> ( Entry, Kind, String ) -> Html Hand
 row kib console wire note ( entry, kind, name ) =
@@ -112,7 +115,7 @@ row kib console wire note ( entry, kind, name ) =
         removing : Bool
         removing =
             case console of
-                Removing out ->
+                Removing _ out ->
                     out.stem == entry.stem
 
                 Idle ->
@@ -124,7 +127,10 @@ row kib console wire note ( entry, kind, name ) =
                 Settling _ ->
                     False
 
-                Listing _ ->
+                Resyncing ->
+                    False
+
+                Listing _ _ ->
                     False
 
         confirming : Bool
@@ -142,7 +148,7 @@ row kib console wire note ( entry, kind, name ) =
                     [ span [ class "k" ] [ text "DELETING…" ] ]
 
                 ( Imported, False, True ) ->
-                    [ span [] [ text ("Delete " ++ name ++ " from the card?") ]
+                    [ span [] [ text ("Delete " ++ name ++ " from the card? Other projects and Sounds that use it will load with SOURCE MISSING.") ]
                     , div [ class "words" ]
                         [ button [ onClick (OnCard ConfirmDelete), disabled (wire == Taken) ] [ text "DELETE" ]
                         , button [ onClick (OnCard KeepIt) ] [ text "KEEP" ]
@@ -182,8 +188,14 @@ noteLine named note =
         Deleted stem ->
             [ say ("Deleted " ++ called stem ++ " from the card.") ]
 
-        Kept stem failure ->
-            [ p [ class "tissue" ] [ text ("The unit kept " ++ called stem ++ ": " ++ rmFailureText failure ++ ".") ] ]
+        AlreadyGone stem ->
+            [ say (called stem ++ " was already gone from the card.") ]
+
+        Unknown stem ->
+            [ p [ class "tissue" ] [ text ("The unit didn't answer as expected, so " ++ called stem ++ " may already be gone from the card.") ] ]
+
+        Kept stem reason ->
+            [ p [ class "tissue" ] [ text ("The unit kept " ++ called stem ++ ": " ++ sayKeepReason reason ++ ".") ] ]
 
 
 say : String -> Html msg
@@ -205,19 +217,3 @@ listFailureText failure =
 
         ListRefused why ->
             why
-
-
-rmFailureText : RmFailure -> String
-rmFailureText failure =
-    case failure of
-        RmBusy ->
-            "it was busy with its card; try again in a moment"
-
-        RmNoAnswer ->
-            "it didn't answer in time"
-
-        RmOutOfTurn line ->
-            "it said something out of turn (" ++ line ++ ")"
-
-        RmSaid error ->
-            sayRmError error

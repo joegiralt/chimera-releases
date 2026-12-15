@@ -1,32 +1,36 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module Tape.Card.Step exposing (asking, garbled, hand, list, putOut, reply, ticked, timedOut, wire)
+module Tape.Card.Step exposing (asking, garbled, hand, list, putOut, reply, resynced, unanswered, wire)
 
 {-| The card's sources, listed and deleted over the console the `put` uses,
 pure: `ls tapes` gathers its lines into the list until its `OK`; `rm`'s
 `OK` lists the card again, its `ERR rm: <why>` is kept on the list for the
-page to say. Each awaits its answer within `replyWaitMs` (`Await` →
-`TimedOut`). Only one thing is on the wire at a time (`wire`): a listing
-or a delete starts only on an `Idle` console with no `put` out, and SEND
-needs an `Idle` console (`Tape.Step`).
+page to say. Each awaits its answer within `replyWaitMs` by its own number
+(`AwaitCard` → `unanswered`). Only one thing is on the wire at a time
+(`wire`): a listing or a delete starts only on an `Idle` console with no
+`put` out, and SEND needs an `Idle` console (`Tape.Step`).
 
-`reply`, `garbled` and `timedOut` are `Nothing` when no card request is
-out: the line or the wait is the `put`'s, and `Tape.Step` takes it.
+A request with no answer, or one out of turn, may still be answered: the
+console is `Resyncing` until the unit has said everything it owed.
+
+`reply` and `garbled` are `Nothing` when no card request is out: the line
+is the `put`'s, and `Tape.Step` takes it.
 
 -}
 
-import Tape.Card exposing (Card(..), CardHand(..), Entry, Kind(..), ListFailure(..), Listed(..), LsError(..), Note(..), RmFailure(..), Wire(..), kindOf, rmPath)
+import Tape.Card exposing (Card(..), CardHand(..), Entry, KeepReason(..), Kind(..), ListFailure(..), Listed(..), LsError(..), Note(..), RmError(..), Wire(..), kindOf, rmPath)
 import Tape.Reply as Reply exposing (Reply(..))
 import Tape.Report exposing (Stem)
 import Tape.Types exposing (Console(..), Js(..), Link(..), Model(..), Request(..), Stage(..), Work(..))
 
 
-{-| The tick moved on: only the newest wait can time out.
+{-| A new wait's number, shared with the drains: no other use of the page
+moves it.
 -}
-ticked : Model -> ( Model, Int )
-ticked (Model fields) =
-    ( Model { fields | tick = fields.tick + 1 }, fields.tick + 1 )
+waiting : Model -> ( Model, Int )
+waiting (Model fields) =
+    ( Model { fields | drains = fields.drains + 1 }, fields.drains + 1 )
 
 
 {-| Whether a `put` is out (its work `Sending`).
@@ -82,10 +86,10 @@ wire (Model fields) =
 asking : Model -> Bool
 asking (Model fields) =
     case fields.console of
-        Listing _ ->
+        Listing _ _ ->
             True
 
-        Removing _ ->
+        Removing _ _ ->
             True
 
         Idle ->
@@ -97,6 +101,9 @@ asking (Model fields) =
         Settling _ ->
             False
 
+        Resyncing ->
+            False
+
 
 {-| `ls tapes` asked, on a free wire; else nothing.
 -}
@@ -105,10 +112,10 @@ list model =
     case wire model of
         Free ->
             let
-                ( Model fields, tick ) =
-                    ticked model
+                ( Model fields, number ) =
+                    waiting model
             in
-            ( Model { fields | console = Listing [] }, [ ToJs (SendLine "ls tapes"), Await tick ] )
+            ( Model { fields | console = Listing number [] }, [ ToJs (SendLine "ls tapes"), AwaitCard number ] )
 
         Taken ->
             ( model, [] )
@@ -145,10 +152,10 @@ hand cardHand ((Model fields) as model) =
             case ( find stem entries, wire model ) of
                 ( Just entry, Free ) ->
                     let
-                        ( Model asked, tick ) =
-                            ticked (withCard (Read entries Calm) model)
+                        ( Model asked, number ) =
+                            waiting (withCard (Read entries Calm) model)
                     in
-                    ( Model { asked | console = Removing entry }, [ ToJs (SendLine (rmPath stem)), Await tick ] )
+                    ( Model { asked | console = Removing number entry }, [ ToJs (SendLine (rmPath stem)), AwaitCard number ] )
 
                 _ ->
                     ( model, [] )
@@ -182,10 +189,10 @@ shownOf card =
 reply : Reply -> Model -> Maybe ( Model, List Request )
 reply line ((Model fields) as model) =
     case fields.console of
-        Listing sofar ->
-            Just (listed line sofar model)
+        Listing number sofar ->
+            Just (listed line number sofar model)
 
-        Removing entry ->
+        Removing _ entry ->
             Just (removed line entry model)
 
         Idle ->
@@ -197,21 +204,28 @@ reply line ((Model fields) as model) =
         Settling _ ->
             Nothing
 
+        Resyncing ->
+            Nothing
 
-listed : Reply -> List Entry -> Model -> ( Model, List Request )
-listed line sofar ((Model fields) as model) =
+
+listed : Reply -> Int -> List Entry -> Model -> ( Model, List Request )
+listed line number sofar ((Model fields) as model) =
     let
         gathering : List Entry -> ( Model, List Request )
         gathering entries =
-            ( Model { fields | console = Listing entries }, [] )
+            ( Model { fields | console = Listing number entries }, [] )
 
         failed : ListFailure -> ( Model, List Request )
         failed failure =
             ( idle (withCard (ReadFailed failure) model), [] )
 
+        outOfTurn : ( Model, List Request )
+        outOfTurn =
+            resync (withCard (ReadFailed (ListOutOfTurn (Reply.word line))) model)
+
         read : List Entry -> ( Model, List Request )
         read entries =
-            ( idle (withCard (Read entries (keptNote fields.card)) model), [] )
+            ( idle (withCard (Read entries (settled entries fields.card)) model), [] )
     in
     case line of
         LsLine (SourceFile entry) ->
@@ -233,39 +247,51 @@ listed line sofar ((Model fields) as model) =
             failed ListBusy
 
         Ready ->
-            failed (ListOutOfTurn (Reply.word line))
+            outOfTurn
 
         Present ->
-            failed (ListOutOfTurn (Reply.word line))
+            outOfTurn
 
         Ack _ ->
-            failed (ListOutOfTurn (Reply.word line))
+            outOfTurn
 
         Refused _ ->
-            failed (ListOutOfTurn (Reply.word line))
+            outOfTurn
 
         RmRefused _ ->
-            failed (ListOutOfTurn (Reply.word line))
+            outOfTurn
 
         Unexpected _ ->
-            failed (ListOutOfTurn (Reply.word line))
+            outOfTurn
 
 
-{-| What the last delete came to stays said over the list that follows it.
+{-| What the last delete came to stays said over the list that follows it;
+one with no answer is settled by that list.
 -}
-keptNote : Card -> Note
-keptNote card =
+settled : List Entry -> Card -> Note
+settled entries card =
     case card of
-        Read _ (Deleted stem) ->
-            Deleted stem
+        Read _ (Unknown stem) ->
+            case find stem entries of
+                Just _ ->
+                    Kept stem RmNoAnswer
 
-        Read _ (Kept stem failure) ->
-            Kept stem failure
-
-        Read _ Calm ->
-            Calm
+                Nothing ->
+                    Deleted stem
 
         Read _ (Confirm _) ->
+            Calm
+
+        Read _ ((Deleted _) as note) ->
+            note
+
+        Read _ ((AlreadyGone _) as note) ->
+            note
+
+        Read _ ((Kept _ _) as note) ->
+            note
+
+        Read _ Calm ->
             Calm
 
         NotRead ->
@@ -275,6 +301,30 @@ keptNote card =
             Calm
 
 
+{-| An old answer may still be on its way: `abort`, and every line dropped
+until the unit refuses it (`resynced`).
+-}
+resync : Model -> ( Model, List Request )
+resync (Model fields) =
+    ( Model { fields | console = Resyncing }, [ ToJs (SendLine "abort") ] )
+
+
+{-| The unit has said everything it owed. A list that was read is read
+again; one that failed stays said.
+-}
+resynced : Model -> ( Model, List Request )
+resynced ((Model fields) as model) =
+    case fields.card of
+        Read _ _ ->
+            list (idle model)
+
+        NotRead ->
+            ( idle model, [] )
+
+        ReadFailed _ ->
+            ( idle model, [] )
+
+
 removed : Reply -> Entry -> Model -> ( Model, List Request )
 removed line entry ((Model fields) as model) =
     let
@@ -282,40 +332,51 @@ removed line entry ((Model fields) as model) =
         entries =
             shownOf fields.card
 
-        kept : RmFailure -> ( Model, List Request )
-        kept failure =
-            ( idle (withCard (Read entries (Kept entry.stem failure)) model), [] )
+        relist : Note -> ( Model, List Request )
+        relist note =
+            list (idle (withCard (Read entries note) model))
+
+        kept : KeepReason -> ( Model, List Request )
+        kept reason =
+            ( idle (withCard (Read entries (Kept entry.stem reason)) model), [] )
+
+        outOfTurn : ( Model, List Request )
+        outOfTurn =
+            resync (withCard (Read entries (Unknown entry.stem)) model)
     in
     case line of
         Done ->
-            list (idle (withCard (Read entries (Deleted entry.stem)) model))
+            relist (Deleted entry.stem)
 
-        RmRefused error ->
-            kept (RmSaid error)
+        RmRefused NotFound ->
+            relist (AlreadyGone entry.stem)
+
+        RmRefused (Refusal reason) ->
+            kept reason
 
         Busy ->
             kept RmBusy
 
         Ready ->
-            kept (RmOutOfTurn (Reply.word line))
+            outOfTurn
 
         Present ->
-            kept (RmOutOfTurn (Reply.word line))
+            outOfTurn
 
         Ack _ ->
-            kept (RmOutOfTurn (Reply.word line))
+            outOfTurn
 
         Refused _ ->
-            kept (RmOutOfTurn (Reply.word line))
+            outOfTurn
 
         LsLine _ ->
-            kept (RmOutOfTurn (Reply.word line))
+            outOfTurn
 
         LsRefused _ ->
-            kept (RmOutOfTurn (Reply.word line))
+            outOfTurn
 
         Unexpected _ ->
-            kept (RmOutOfTurn (Reply.word line))
+            outOfTurn
 
 
 {-| What `tape.js` couldn't read, while a card request is out: it ends
@@ -326,27 +387,34 @@ garbled what model =
     reply (Unexpected what) model
 
 
-{-| A reply wait run out: if it is the newest and a card request is out,
-that request ends unanswered.
+{-| Wait `number` run out: if the request it was for is still out, it ends
+with no answer, and the console resyncs.
 -}
-timedOut : Int -> Model -> Maybe ( Model, List Request )
-timedOut tick ((Model fields) as model) =
-    if tick /= fields.tick then
-        Nothing
+unanswered : Int -> Model -> ( Model, List Request )
+unanswered number ((Model fields) as model) =
+    case fields.console of
+        Listing current _ ->
+            if current == number then
+                resync (withCard (ReadFailed ListNoAnswer) model)
 
-    else
-        case fields.console of
-            Listing _ ->
-                Just ( idle (withCard (ReadFailed ListNoAnswer) model), [] )
+            else
+                ( model, [] )
 
-            Removing entry ->
-                Just ( idle (withCard (Read (shownOf fields.card) (Kept entry.stem RmNoAnswer)) model), [] )
+        Removing current entry ->
+            if current == number then
+                resync (withCard (Read (shownOf fields.card) (Unknown entry.stem)) model)
 
-            Idle ->
-                Nothing
+            else
+                ( model, [] )
 
-            Draining _ ->
-                Nothing
+        Idle ->
+            ( model, [] )
 
-            Settling _ ->
-                Nothing
+        Draining _ ->
+            ( model, [] )
+
+        Settling _ ->
+            ( model, [] )
+
+        Resyncing ->
+            ( model, [] )

@@ -24,7 +24,7 @@ the card; a copy landed lists it again.
 
 import Dict
 import Tape.Card exposing (Card(..), Factory(..))
-import Tape.Card.Step as CardStep exposing (putOut, ticked)
+import Tape.Card.Step as CardStep exposing (putOut)
 import Tape.Reply as Reply exposing (Reply(..))
 import Tape.Report as Report exposing (Shape(..), Source, remotePath)
 import Tape.Settings as Settings exposing (Form(..), Settings)
@@ -78,6 +78,13 @@ with stage (Model fields) =
 holding : Held -> Model -> Model
 holding held =
     with (Holding held)
+
+
+{-| The tick moved on: only the newest of the import's waits can time out.
+-}
+ticked : Model -> ( Model, Int )
+ticked (Model fields) =
+    ( Model { fields | tick = fields.tick + 1 }, fields.tick + 1 )
 
 
 {-| The source being sent, and where its `put` is.
@@ -341,10 +348,17 @@ quieted reply ((Model fields) as model) =
                 RmRefused _ ->
                     False
 
-                Unexpected line ->
-                    String.startsWith "ERR unknown command abort" line
+                Unexpected _ ->
+                    abortRefused reply
     in
     case ( fields.console, ends ) of
+        ( Resyncing, _ ) ->
+            if abortRefused reply then
+                CardStep.resynced model
+
+            else
+                ( model, [] )
+
         ( Draining _, True ) ->
             ( Model { fields | console = Idle }, [] )
 
@@ -357,11 +371,47 @@ quieted reply ((Model fields) as model) =
         ( Idle, _ ) ->
             ( model, [] )
 
-        ( Listing _, _ ) ->
+        ( Listing _ _, _ ) ->
             ( model, [] )
 
-        ( Removing _, _ ) ->
+        ( Removing _ _, _ ) ->
             ( model, [] )
+
+
+{-| The console refusing `abort` as a command: no `put` is out.
+-}
+abortRefused : Reply -> Bool
+abortRefused reply =
+    case reply of
+        Unexpected line ->
+            String.startsWith "ERR unknown command abort" line
+
+        Ready ->
+            False
+
+        Present ->
+            False
+
+        Ack _ ->
+            False
+
+        Done ->
+            False
+
+        Busy ->
+            False
+
+        Refused _ ->
+            False
+
+        LsLine _ ->
+            False
+
+        LsRefused _ ->
+            False
+
+        RmRefused _ ->
+            False
 
 
 {-| The copy stopped for `failure`: the chunk being written stopped and
@@ -381,7 +431,8 @@ abort failure source held model =
 
 
 {-| Drain `drain`'s wait run out with no answer: if it is still the one
-draining, the console is taken as quiet. A settling's, the card listed.
+draining, the console is taken as quiet. A settling's, the card listed. A
+card request's, ended unanswered.
 -}
 drainOver : Int -> Model -> ( Model, List Request )
 drainOver drain ((Model fields) as model) =
@@ -403,10 +454,13 @@ drainOver drain ((Model fields) as model) =
         Idle ->
             ( model, [] )
 
-        Listing _ ->
-            ( model, [] )
+        Listing _ _ ->
+            CardStep.unanswered drain model
 
-        Removing _ ->
+        Removing _ _ ->
+            CardStep.unanswered drain model
+
+        Resyncing ->
             ( model, [] )
 
 
@@ -680,12 +734,7 @@ sendable work =
 {-| A reply wait run out: if it is the newest and a `put` is out, it aborts.
 -}
 timedOut : Int -> Model -> ( Model, List Request )
-timedOut tick model =
-    CardStep.timedOut tick model |> Maybe.withDefault (timedOutPut tick model)
-
-
-timedOutPut : Int -> Model -> ( Model, List Request )
-timedOutPut tick ((Model fields) as model) =
+timedOut tick ((Model fields) as model) =
     case ( tick == fields.tick, fields.stage ) of
         ( True, Holding held ) ->
             case sendingOf held.work of

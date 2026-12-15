@@ -6,13 +6,13 @@ module Tape.Card exposing
     , CardHand(..)
     , Entry
     , Factory(..)
+    , KeepReason(..)
     , Kind(..)
     , ListFailure(..)
     , Listed(..)
     , LsError(..)
     , Note(..)
     , RmError(..)
-    , RmFailure(..)
     , Wire(..)
     , entryLine
     , kindOf
@@ -20,7 +20,7 @@ module Tape.Card exposing
     , parseFactory
     , rmError
     , rmPath
-    , sayRmError
+    , sayKeepReason
     )
 
 {-| The TAPE sources on the unit's card, as `ls tapes` lists them, and their
@@ -52,13 +52,17 @@ type Card
 
 
 {-| A hand on the list: DELETE asked on a source and awaiting DELETE or
-KEEP, or what the last delete came to.
+KEEP, or what the last delete came to. `Unknown` is a delete with no answer
+the panel could take as its own: the next listing settles it, as `Deleted`
+or `Kept`.
 -}
 type Note
     = Calm
     | Confirm Stem
     | Deleted Stem
-    | Kept Stem RmFailure
+    | AlreadyGone Stem
+    | Unknown Stem
+    | Kept Stem KeepReason
 
 
 type ListFailure
@@ -68,21 +72,24 @@ type ListFailure
     | ListRefused String
 
 
-type RmFailure
+{-| Why a source is still on the card: the unit's refusal, or no answer and
+the card still lists it.
+-}
+type KeepReason
     = RmBusy
     | RmNoAnswer
-    | RmOutOfTurn String
-    | RmSaid RmError
-
-
-{-| `ERR rm: <why>`, and the console's own refusals of the line.
--}
-type RmError
-    = InUse
-    | NotFound
+    | InUse
     | RmNotInBuild
     | RmUsage
     | RmOther String
+
+
+{-| `ERR rm: <why>`, and the console's own refusals of the line: the source
+isn't there to delete, or it stays.
+-}
+type RmError
+    = NotFound
+    | Refusal KeepReason
 
 
 {-| The kit's factory set, by stem: its names; not loaded yet; or why it
@@ -135,40 +142,37 @@ kindOf factory stem =
             Unsure
 
 
-{-| `factory-tapes.txt`: a line `<8 hex CRC> <NAME>` per source, blank lines
-let by; any other line and the whole list is refused.
+{-| `factory-tapes.txt`: a line `<8 hex CRC> <NAME>` per source, then
+`END <count>`; blank lines let by. An empty list, one cut short or any other
+line and the whole list is refused: a factory source missing from it would
+be offered for deletion.
 -}
 parseFactory : String -> Result String (Dict String String)
 parseFactory text =
-    String.lines text
-        |> List.indexedMap Tuple.pair
-        |> List.foldl
-            (\( idx, raw ) sofar ->
-                Result.andThen
+    case String.lines text |> List.map String.trim |> List.filter ((/=) "") |> List.reverse of
+        [] ->
+            Err "it is empty"
+
+        end :: named ->
+            List.foldr (\line -> Result.andThen (factoryLine line)) (Ok Dict.empty) named
+                |> Result.andThen
                     (\names ->
-                        let
-                            line : String
-                            line =
-                                String.trim raw
-                        in
-                        if line == "" then
+                        if not (Dict.isEmpty names) && end == "END " ++ String.fromInt (Dict.size names) then
                             Ok names
 
                         else
-                            case ( Report.stemFrom (String.left 8 line), String.trim (String.dropLeft 8 line) ) of
-                                ( Just stem, name ) ->
-                                    if name /= "" && String.slice 8 9 line == " " then
-                                        Ok (Dict.insert (Report.stemText stem) name names)
-
-                                    else
-                                        Err ("line " ++ String.fromInt (idx + 1) ++ " has no name")
-
-                                ( Nothing, _ ) ->
-                                    Err ("line " ++ String.fromInt (idx + 1) ++ " isn't `<CRC> <NAME>`")
+                            Err ("it has " ++ String.fromInt (Dict.size names) ++ " sources and ends `" ++ end ++ "`")
                     )
-                    sofar
-            )
-            (Ok Dict.empty)
+
+
+factoryLine : String -> Dict String String -> Result String (Dict String String)
+factoryLine line names =
+    case ( Report.stemFrom (String.left 8 line), String.slice 8 9 line, String.trim (String.dropLeft 8 line) ) of
+        ( Just stem, " ", name ) ->
+            Ok (Dict.insert (Report.stemText stem) name names)
+
+        _ ->
+            Err ("`" ++ line ++ "` isn't `<CRC> <NAME>`")
 
 
 {-| An `ls tapes` line: a source's file, or another file in the folder
@@ -237,13 +241,13 @@ rmError : String -> RmError
 rmError why =
     case why of
         "the open project uses it" ->
-            InUse
+            Refusal InUse
 
         "not found" ->
             NotFound
 
         _ ->
-            RmOther why
+            Refusal (RmOther why)
 
 
 {-| `rm`'s argument for a source.
@@ -253,16 +257,19 @@ rmPath stem =
     "rm " ++ Report.remotePath stem
 
 
-{-| What the user is told of a refusal.
+{-| What the user is told of a source the unit kept.
 -}
-sayRmError : RmError -> String
-sayRmError error =
-    case error of
+sayKeepReason : KeepReason -> String
+sayKeepReason reason =
+    case reason of
+        RmBusy ->
+            "it was busy with its card; try again in a moment"
+
+        RmNoAnswer ->
+            "it didn't answer in time"
+
         InUse ->
             "the open project uses it"
-
-        NotFound ->
-            "it isn't on the card any more"
 
         RmNotInBuild ->
             "this firmware can't delete files over USB"

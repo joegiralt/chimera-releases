@@ -308,7 +308,7 @@ suite =
                             ( first, asked, workOf done )
                                 |> Expect.equal
                                     ( [ ToJs (SendLine "put /CHIMERA/TAPES/8266E80B.SRC 600000 0BADF00D"), Await 1 ]
-                                    , [ [ ToJs (SendChunk 0), Await 2 ], [ ToJs (SendChunk 1), Await 3 ], [ ToJs (SendChunk 2), Await 4 ], [ Await 5 ], [ ToJs (SendLine "ls tapes"), Await 6 ] ]
+                                    , [ [ ToJs (SendChunk 0), Await 2 ], [ ToJs (SendChunk 1), Await 3 ], [ ToJs (SendChunk 2), Await 4 ], [ Await 5 ], [ ToJs (SendLine "ls tapes"), AwaitCard 1 ] ]
                                     , Just (Sent source Landed)
                                     )
             , test "the same audio already on the card: nothing sent" <|
@@ -511,6 +511,9 @@ quietWaits =
                     Nothing
 
                 Await _ ->
+                    Nothing
+
+                AwaitCard _ ->
                     Nothing
 
                 AwaitSettle _ ->
