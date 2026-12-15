@@ -9,20 +9,16 @@ Check here before filing. Known and being worked on. Chimera 0.4.1.
 - **USB MIDI is one port, not six.** Chimera shows up as one MIDI port, **Chimera**, carrying all 16 channels; each Part still plays from its own channel.
 - On Linux, PipeWire may start the Chimera audio output at 40 % volume. Set it to 100 % in your sound settings.
 
-## DRUM
-
-- TONE TOM's NOISE is very subtle ([issue 25](https://github.com/joegiralt/chimera-releases/issues/25)).
-
 ## Sound
 
 - The ROOM reverb can leave a faint high-pitched ring in its tail after a sharp hit such as a snare
 - One key played on several MODAL Parts at once, under a heavy load, can cause a single tiny click
 - VA: RING with saw waves can click at the start of a note
-- Some knobs only take effect at the next note: a held note doesn't follow them. Among them: MODAL's exciter and body controls, and TAPE's START, END, XFADE and DRAG
+- Some knobs only take effect at the next note: a held note doesn't follow them. Among them: MODAL's EXCITE, COLOR, BURST, MODES and ensemble (ENS.D, ENS.R, ENS.M), and TAPE's START, END and XFADE
 
 ## TAPE
 
-- A long source on a card that has been filled and emptied many times can read `FRAGMENTED · COPY IT AGAIN` and won't stream. Copying it again doesn't always help yet
+- A long source on a card that has been filled and emptied many times can read `FRAGMENTED · SILENT` and won't stream. Sending it over USB looks for unbroken room first, but a source already on the card isn't moved
 - Rarely, a streamed source drops out for a moment under fast, dense chords
 - Turning START while a streamed source plays can cut the note sharply
 

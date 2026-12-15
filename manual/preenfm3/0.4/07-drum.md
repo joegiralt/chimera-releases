@@ -48,13 +48,13 @@ The hint line shows `MIX + -/+ PAD` on every pad cell. Pad cells have no MIDI-le
 
 ![KIT page, annotated](img/drum_kit.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page KIT.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page KIT.
 2. **Focused cell:** PAD, 01.
-3. **Machine icon,** large, with its family letter (T).
+3. **Machine icon,** large, with its family letter (N).
 4. **Hint:** `MIX + -/+ PAD`.
 5. **The twelve pads:** number, choke group, icon; 01 framed.
 6. **PAD.**
-7. **MACHINE:** KICK.
+7. **MACHINE:** BD.
 8. **LEVEL.**
 9. **PAN.**
 10. **TONAL.**
@@ -92,7 +92,7 @@ A new MACHINE takes its own knob defaults; the pad's other settings stay.
 - Machines with no PITCH (TONE CLAP, BODY SHAKER, PLAIN NOISE, NIMBLE CLAP) play the same hit everywhere: `NO PITCH ON CLAP`.
 - TONAL on a NONE pad plays nothing from C1 up: `NONE PLAYS NOTHING`.
 
-![TONAL on 04, a TONE CLAP pad: NO PITCH ON CLAP](img/drum_kit_tonal_clap.png)
+![TONAL on 04, a NIMBLE CLAP pad: NO PITCH ON CLAP](img/drum_kit_tonal_clap.png)
 
 **Why:** a note's pad depends on the saved kit, never on the screen. OFF suits pad controllers, sequencers and General MIDI parts (notes from 36 up); TONAL puts the pad's pitch at middle C, where a keyboard plays.
 
@@ -100,7 +100,7 @@ A new MACHINE takes its own knob defaults; the pad's other settings stay.
 
 ![KEYS page, annotated](img/drum_keys.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page KEYS.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page KEYS.
 2. **Focused cell:** PAD, 01.
 3. **Machine icon.**
 4. **Hint:** `MIX + -/+ PAD`; on CHOKE, `GROUPS n/8`.
@@ -132,7 +132,7 @@ VARIETY makes each hit of a pad a little different, as a drummer's strokes are. 
 
 A hit's amount is its pad's VARIETY times KIT VARIETY. At VARIETY 0 a pad plays exactly as set, at any KIT VARIETY.
 
-![KEYS page, VARIETY turned to 64 on pad 01: EACH HIT DIFFERS](img/drum_keys_variety.png)
+![KEYS page, VARIETY turned to 64 on pad 03: EACH HIT DIFFERS](img/drum_keys_variety.png)
 
 ![KIT page, KIT VARIETY at 150%: SCALES ALL PADS](img/drum_kit_variety.png)
 
@@ -370,7 +370,7 @@ Sub kick: DECAY past 1.5 s, SWEEP low, CLICK 0. Punchy: DECAY about 300 ms, SWEE
 7. **DECAY.**
 8. **SWEEP.**
 9. **SWPT.**
-10. **NOISE:** a short noise burst (about 50 ms) on top of the body, like the stick on the head, low-passed at four times PITCH. In 0.4 it is subtle: on low toms barely audible even at 127.
+10. **NOISE:** a short noise burst (about 50 ms) on top of the body, like the stick on the head, low-passed at four times PITCH, but never below 3 kHz or above 12 kHz, so it is heard on low toms too.
 11. **DAMP.**
 12. **Chain map:** MCH lit.
 13. **Sub-page row:** MACHINE MORE, MACHINE underlined.
@@ -381,7 +381,7 @@ Sub kick: DECAY past 1.5 s, SWEEP low, CLICK 0. Punchy: DECAY about 300 ms, SWEE
 | **DECAY** | 80 ms–2.00 s | 472 ms | Ring |
 | **SWEEP** | 0.0 to +24.0 | +5.7 | Start, semitones above PITCH |
 | **SWEEP TIME** (SWPT) | 4–300 ms | 16 ms | Sweep fall |
-| **NOISE** | 0–60 | 9 | Noise, low-passed at 4× PITCH (max 12 kHz) |
+| **NOISE** | 0–120 | 9 | Noise, low-passed at 4× PITCH (3 to 12 kHz) |
 | **DAMP** | 0–100 | 16 | Blends in a faster decay: a damped head |
 | **DRIVE** (MORE) | 0–100 | 0 | Saturation |
 | **DRIVE TYPE** (MORE, DTYP) | 0–100 | 0 | Soft clip (0) to wavefolder (100) |
@@ -892,7 +892,7 @@ VARIETY moves PITCH up to ±8 cents and never SPREAD; RANDOMIZE never moves PITC
 
 ![FILTER page, annotated](img/drum_flt.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page FILTER; hint `MIX + -/+ PAD` under it.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page FILTER; hint `MIX + -/+ PAD` under it.
 2. **Filter curve,** cutoff dot at the right.
 3. **TYPE,** large: CLEAN.
 4. **TYPE:** CLEAN (pad).
@@ -962,7 +962,7 @@ These are the Part's pages, shared by every pad and working as in [the voice cha
 
 ![AMP page, annotated](img/drum_amp.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page AMP; hint under it.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page AMP; hint under it.
 2. **The shape:** flat at full while DECAY is INF; stage letters A H D below.
 3. **ATTACK.**
 4. **HOLD.**
@@ -990,7 +990,7 @@ The pad's own attack-hold-decay envelope, shaping on top of the machine's DECAY.
 
 ![GATE page, annotated](img/drum_gate.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page GATE.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page GATE.
 2. **Picture band:** a test wave.
 3. **LPG.**
 4. **DECAY.**
@@ -1016,7 +1016,7 @@ MOD's first three sub-pages are the pad's own modulation. After them come the Pa
 
 ![PENV page, annotated](img/drum_penv.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page PENV.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page PENV.
 2. **Hint:** `MIX + -/+ PAD`, `SEQ+TURN FINE`.
 3. **Attack peak** of the shape.
 4. **HOLD and DECAY:** the fall.
@@ -1034,7 +1034,7 @@ An AHD envelope like AMP's (DECAY 0–126 or INF, default 64; SPEED default MED)
 
 ![PLFO page, annotated](img/drum_plfo.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page PLFO.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page PLFO.
 2. **Focused cell:** WAVE, SINE.
 3. **Hint:** `MIX + -/+ PAD`.
 4. **Picture band:** a test wave.
@@ -1060,7 +1060,7 @@ Feeds the routes as LFO.
 
 ![ROUTE page, annotated](img/drum_route.png)
 
-1. **Header:** `PART 1 · 01 TONE KICK`, page ROUTE.
+1. **Header:** `PART 1 · 01 NIMBLE BD`, page ROUTE.
 2. **Focused cell:** ROUTE, 1.
 3. **Hint:** `MIX + -/+ PAD`.
 4. **Picture band:** a test wave.
@@ -1132,13 +1132,18 @@ Every Part has a kit; switching engine and back keeps it.
 
 - **A project** saves each Part's kit; NEW starts on the INIT kit.
 - **SAVE TO LIBRARY** on a DRUM Part saves the kit with the Sound; loading it brings the kit. A DRUM Sound with no kit loads the INIT kit.
-- **Everything else** that replaces a Sound (a project slot, INIT, RELOAD FROM PROJ, an engine switch, program change) leaves the kit.
+- **SAVE TO PROJ** on a DRUM Part saves the kit in the project slot with the Sound. Loading the slot or **RELOAD FROM PROJ** brings it back, and so does a program change when the Part's own kit is saved. A slot that holds no kit leaves the Part's kit.
+- **INIT and an engine switch** leave the kit.
+- **An edited kit** marks the Part Edited. A slot load with a kit, or RELOAD FROM PROJ, then offers **SAVE PART FIRST**, which saves the kit in the slot with the Sound.
+- **A slot load over an unsaved kit on a Part playing another engine** asks `LOAD INTO P1?` / `KIT NOT IN LIBRARY`, REPLACE or CANCEL (highlighted).
+- **A program change** never asks: it keeps a kit you haven't saved.
+- After a save over a slot other Parts use, **UPDATE** isn't offered to a Part whose own unsaved kit it would replace.
 - **Loading a DRUM library Sound** replaces the kit. If the kit is neither INIT nor already in the library, the browser asks `LOAD INTO P1?` / `KIT NOT IN LIBRARY`, REPLACE or CANCEL (highlighted).
 - If the firmware's second half is missing, as after an incomplete update, a DRUM library save is refused: `KIT NOT SAVED · NEEDS UPDATE`.
 
 See [the SD card, Sounds and the library](16-card-sounds-library.md).
 
-**Why:** the kit lives beside the Sound, so non-DRUM Parts pay nothing for it; that makes a library load the only way to lose a kit, and the only place the instrument asks.
+**Why:** the kit lives beside the Sound, so non-DRUM Parts pay nothing for it; a slot and a library file keep a copy, so a kit you made is replaced only after a question. A program change comes in the middle of playing, so it keeps your kit instead of asking.
 
 ## DRUM: voice cost per machine
 

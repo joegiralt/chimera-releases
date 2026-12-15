@@ -203,6 +203,7 @@ Never power off, pull the cable or stop the tool while `dfu-util` or the update 
 | Symptom | What to do |
 |---|---|
 | Black screen after flashing | Hold **MENU** at power-on and flash again, picking `CHIMERA.BIN`, not `CHIMER~1.BIN` |
+| The screen and controls freeze while notes still sound | Wait: after 15 seconds the unit restarts itself. Unsaved changes are lost. AUDIO LOAD then reads `RST WDOG` ([limits](20-limits.md#limits-a-frozen-screen-restarts-the-unit)); please [report it](#recovery-reporting-a-bug) |
 | The computer doesn't see the card | Use a data cable, and press **button 3 (SD card access)** in the bootloader |
 | Dark screen at every power-on, computer sees a DFU device | The BOOT0 jumper inside must sit fully on its **NORMAL** pins. Bridged, or hanging on one pin, it starts the chip's own DFU |
 | The unit starts in DFU again once after a flash (flashed with BOOT0 bridged) | Leave DFU without flashing: `dfu-util -a 0 -d 0483:df11 -s 0x08020000:leave` (an error on exit is expected), then set the jumper to NORMAL |

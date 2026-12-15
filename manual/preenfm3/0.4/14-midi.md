@@ -202,7 +202,7 @@ Every Part answers the General MIDI controllers on its own channel, so a DAW's m
 
 - Each glides over the cell's whole range, except ATTACK and RELEASE.
 - **ATTACK and RELEASE** shift from the Sound's own values: 64 is the Sound, above is longer, below shorter. Each cell moves from where it is, so ALGO keeps its operators' envelope shapes (64 to 127 is 15 AR steps slower and 7 RR steps longer; AR never reaches 0). VA and TAPE move 1/127 of the range a step. The page shows the shifted values; saving keeps them, and 64 is then the saved Sound. A Sound load or Reset All Controllers (CC 121) returns to 64.
-- **Expression** turns the Part down from its LEVEL, sends included: 127 as set, 64 about −12 dB, 0 silent. It is never saved, leaves no `*`, and resets to 127 on a project load, NEW, or Reset All Controllers.
+- **Expression** turns the Part down from its LEVEL, sends included: 127 as set, 64 about −12 dB, 0 silent. While it is below 127, LEVEL on MIXER › PRT reads `EXP 64`, and its focus band `EXPRESSION 64 (CC 11)`. It is never saved, leaves no `*`, and resets to 127 on a project load, NEW, or Reset All Controllers.
 - **Your bindings win:** a CC bound by the Sound or the controller map does only that.
 - **Under MPE**, CC 74 on a master channel is SLIDE only; on note channels every CC is the note's.
 - **AUTO** reaches the Part you are on; MIXER's and SEQUENCER's channels never reach these.
@@ -255,7 +255,7 @@ A relative encoder or 14-bit control learns with ECHO on, so LED rings follow; o
 
 Old programmers made to edit another synth by SysEx can drive Chimera's cells. Learn as usual (**MIX + SEQ**), then move the box's knob slowly: Chimera compares two messages to find the value byte. Keep turning past a coarse step and it also finds a second (14-bit) byte. Press **MIX + SEQ** to finish.
 
-The message then sweeps the cell's full range, gliding. Other addresses from the box move nothing. A SysEx binding listens on every Part whose Sound holds it, whatever the channel. On MIDI MAP it reads `SYSEX` and the value's byte, counting F0 as 1 (`SYSEX 9`); it is always JUMP with no ECHO. Messages up to 32 bytes are heard; a value split into two nibbles reads as 14-bit and won't reach the full range.
+The message then sweeps the cell's full range, gliding. Other addresses from the box move nothing. A SysEx binding listens on every Part whose Sound holds it, whatever the channel. On MIDI MAP it reads `SYSEX` and the value's byte, counting F0 as 1 (`SYSEX 9`). On the right, where other rows show their mode, it shows the last four hex digits that stand for the message's address (`·3F2A`), so two knobs of one box read apart. It is always JUMP with no ECHO. Messages up to 32 bytes are heard; a value split into two nibbles reads as 14-bit and won't reach the full range.
 
 > **Design note:** learn finds the value by diffing two messages from the same knob and skipping a Roland-style checksum at the end, so a programmer built for a synth from decades ago can drive a filter it has never heard of. The box is none the wiser, and frankly, it's had a long career and deserves a gentle retirement gig.
 
@@ -516,7 +516,7 @@ An editor or LED-ring controller can ask what a Part's Sound is set to. **Reques
 | `10` to `1F` | The (lowest) Part on channel 1 to 16 |
 | `7F` | The Part you are editing |
 
-**Answer**, from the port that asked, on the Part's channel: one NRPN per cell the engine reads, in NRPN chart order, then `F0 7D 43 48 02 pp F7`. DIN takes about 0.5 s for ALGO, 0.3 s for others; USB under 0.1 s. No answer with ECHO off or no such Part; a Sound load restarts it. Only cell values: no routes, map, name, LEVEL, PAN or project effects.
+**Answer**, from the port that asked, on the Part's channel: one NRPN per cell the engine reads, in NRPN chart order, then `F0 7D 43 48 02 pp F7`. DIN takes about 0.5 s for ALGO, 0.3 s for others; USB under 0.1 s. No answer with ECHO off or no such Part; a Sound load restarts it. Requests sent while a dump is going out to the same port wait: each other Part is sent once, in Part order, after it. Asking again for the Part being sent doesn't restart it. Only cell values: no routes, map, name, LEVEL, PAN or project effects.
 
 ## MIDI: what else Chimera answers
 

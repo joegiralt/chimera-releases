@@ -28,10 +28,10 @@ The page is laid out like a hardware panel, built from what the unit describes, 
 
 | Part of the page | What it does |
 |---|---|
-| Top bar | **CHIMERA**, tabs **P1**–**P6** named by engine (clicking one moves the unit to that Part), **MIXER**, **TAPE · IMPORT** ([below](#editor-tape-import-a-wav-onto-the-card)), the **DAY \| NIGHT** theme switch and the link |
+| Top bar | **CHIMERA**, tabs **P1**–**P6** named by engine (clicking one moves the unit to that Part), **MIXER**, **UPDATE** while a unit is connected over USB ([updating](19-updating-and-recovery.md#updating-from-the-browser-editor)), **TAPE · IMPORT** ([below](#editor-tape-import-a-wav-onto-the-card)), the **DAY \| NIGHT** theme switch and the link |
 | **SHOW** | Chips that show or hide module groups (**ALGORITHM**, **PITCH**, **OPERATORS**, **OSCILLATORS**, **RESONATOR**, **TAPE**, **FILTER**, **FX**, **AMP**, **ENVELOPES**, **LFOS**, **MOD**, **KIT**, **OUT**, **PAD**…); **FOLD ALL**, **OPEN ALL** |
 | Screens | Each page's picture (algorithm, filter response, envelope, LFO), drawn as the unit draws it |
-| Knobs, faders, choices | Drag, mouse wheel or arrow keys to turn; **double-click** for the default; more than eight options open a list |
+| Knobs, faders, choices | Drag, mouse wheel or arrow keys to turn; **double-click** for the default, the same one a push gives on the unit; more than eight options open a list. A choice the unit holds dimmed, without storing it, shows dimmed with an **H**; point at it for the reason |
 | MOD patch bay | Sources as jacks on the left, destinations on the right, a cable per route. Drag output to input to patch; the knob mid-cable sets the amount, double-click unpatches. Amber adds, blue subtracts. **PATCH \| MATRIX** shows the same routes as a grid |
 | DRUM | A strip of pads, named by machine, picks the pad you edit |
 | MIXER | A strip per Part, the **OUT** strip, and the effects as tabs with their pictures |
@@ -63,8 +63,11 @@ The **TAPE · IMPORT** tab in the top bar opens **TAPE IMPORT**. It turns a WAV 
 12. **SEND TO THE UNIT:** copy it onto the card.
 13. **CHOOSE ANOTHER WAV.**
 14. **CLOSE:** back to the editor; it follows the unit again.
+15. **ON THE CARD:** the TAPE sources on the card, each with its size.
+16. A factory source: its name and **FACTORY**; it has no DELETE.
+17. **DELETE**, on a source you imported (HAT here): removes it from the card, after asking.
 
-1. Drop a WAV on the page, or **CHOOSE A WAV**: 16- or 24-bit, mono or stereo (folded to mono), at any common rate.
+1. Drop a WAV on the page, or **CHOOSE A WAV**: 8 to 32-bit PCM or 32-bit float, mono or stereo (folded to mono), 1 to 768 kHz, up to 64 MiB.
 2. Set it up:
 
 | Field | Options | What it does |

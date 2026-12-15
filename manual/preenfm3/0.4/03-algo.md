@@ -315,7 +315,7 @@ An operator plays at the note's frequency times its ratio. **COARSE** picks one 
 10. **OP5**
 11. **OP6**
 12. **Chain map:** OSC lit.
-13. **Sub-page row:** FEEDBACK underlined, OPERATOR 1 next.
+13. **Sub-page row:** FEEDBACK underlined, OP1 next.
 
 **Why tenths:** the TX81Z's low steps were too coarse for subtle colour. A whole number plays exactly as that step did.
 
@@ -478,7 +478,7 @@ The six table-operator pages share one layout:
 10. **FDBK**
 11. **VELOCITY**
 12. **Chain map:** OSC lit.
-13. **Sub-page row:** OPERATOR 1 underlined, OPERATOR 2 next.
+13. **Sub-page row:** OP1 underlined, OP2 next.
 
 ![OPERATOR 2 (OP2) page, annotated](img/algo_op2.png)
 
@@ -494,7 +494,7 @@ The six table-operator pages share one layout:
 10. **FDBK**
 11. **VELOCITY**
 12. **Chain map:** OSC lit.
-13. **Sub-page row:** OPERATOR 2 underlined, OPERATOR 3 next.
+13. **Sub-page row:** OP2 underlined, OP3 next.
 
 ![OPERATOR 3 (OP3) page, annotated](img/algo_op3.png)
 
@@ -510,7 +510,7 @@ The six table-operator pages share one layout:
 10. **FDBK**
 11. **VELOCITY**
 12. **Chain map:** OSC lit.
-13. **Sub-page row:** OPERATOR 3 underlined, OPERATOR 4 next.
+13. **Sub-page row:** OP3 underlined, OP4 next.
 
 ![OPERATOR 4 (OP4) page, annotated](img/algo_op4.png)
 
@@ -526,7 +526,7 @@ The six table-operator pages share one layout:
 10. **FDBK**
 11. **VELOCITY**
 12. **Chain map:** OSC lit.
-13. **Sub-page row:** OPERATOR 4 underlined, OPERATOR 5 next.
+13. **Sub-page row:** OP4 underlined, OP5 next.
 
 ![OPERATOR 5 (OP5) page, annotated](img/algo_op5.png)
 
@@ -542,7 +542,7 @@ The six table-operator pages share one layout:
 10. **FDBK**
 11. **VELOCITY**
 12. **Chain map:** OSC lit.
-13. **Sub-page row:** OPERATOR 5 underlined, OPERATOR 6 next.
+13. **Sub-page row:** OP5 underlined, OP6 next.
 
 ![OPERATOR 6 (OP6) page, annotated](img/algo_op6.png)
 
@@ -558,7 +558,7 @@ The six table-operator pages share one layout:
 10. **FDBK**
 11. **VELOCITY**
 12. **Chain map:** OSC lit.
-13. **Sub-page row:** OPERATOR 6 underlined, OPERATOR 5 before it.
+13. **Sub-page row:** OP6 underlined, OP5 before it.
 
 An operator set to FRMT shows the formant cells (OPERATOR 2 here):
 
@@ -645,16 +645,17 @@ The voice pages work as on every engine (see [the voice chain](08-voice-chain.md
 
 ## ALGO: voices and what a patch costs
 
-The six Parts share 12 voices. An ALGO note is billed for what its Sound uses: operators with LEVEL above 0 or a route into LEVEL, each link (both algorithms' with MORPH), feedback, and formants (much more, more again when modulated). One Part alone, beside the TAPE delay and QUAD reverb:
+The six Parts share 12 voices. An ALGO note is billed for what its Sound uses: operators with LEVEL above 0 or a route into LEVEL, each link (both algorithms' with MORPH), feedback, and formants (much more, more again when modulated). One Part alone on a revision V unit, with 12 keys held and every send at 0:
 
-| Sound type | Example | Voices |
-|---|---|---|
-| One or two operators | DRIFT ORGAN | 8 |
-| Typical | AIR RAID | 6 |
-| Heaviest | SOFT HORNS | 3 |
-| With formants | NULL CHOIR | 4 |
+| Sound | Voices |
+|---|---|
+| One operator sounding | 12 |
+| INIT ALGO, four operators | 10 |
+| TX EPIANO, six operators | 10 |
 
-**Why:** a flat worst-case bill would give a one-operator organ the voices of a six-operator morphing pad. INIT uses four operators so it plays eight. See [limits](20-limits.md).
+Morphing, formants, a costlier filter, the FX slot and effects in use all leave room for fewer.
+
+**Why:** a flat worst-case bill would give a one-operator organ the voices of a six-operator morphing pad. See [limits](20-limits.md).
 
 ## ALGO: starting points
 
