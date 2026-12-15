@@ -9,6 +9,7 @@
 /tests/tape-refs/
 /public/screen.wasm
 /public/tape.wasm
+/public/factory-tapes.txt
 /screens/elm-stuff
 /screens/layout-screens.js
 /e2e/contract/contract.js

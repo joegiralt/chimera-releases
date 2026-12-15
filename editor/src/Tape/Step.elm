@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module Tape.Step exposing (chunkBytes, chunks, drainMs, drainOver, hand, replyWaitMs, step, timedOut)
+module Tape.Step exposing (chunkBytes, chunks, drainMs, drainOver, hand, replyWaitMs, settleMs, step, timedOut)
 
 {-| Every transition of TAPE import, pure: an event from `tape.js` (`step`),
 a hand on the page (`hand`) or a wait run out (`timedOut`) gives the next
@@ -16,10 +16,17 @@ aborts: the chunk being written stops, `abort` goes, and the console is
 `Draining` until the old `put`'s own answer comes (or `drainMs` pass), so a
 new SEND never meets it.
 
+The card's list and its deletes share the console (`Tape.Card.Step`): the
+panel opening with a link lets the console settle (`settleMs`), then lists
+the card; a copy landed lists it again.
+
 -}
 
-import Tape.Reply exposing (Reply(..))
-import Tape.Report exposing (Shape(..), Source, remotePath)
+import Dict
+import Tape.Card exposing (Card(..), Factory(..))
+import Tape.Card.Step as CardStep exposing (putOut)
+import Tape.Reply as Reply exposing (Reply(..))
+import Tape.Report as Report exposing (Shape(..), Source, remotePath)
 import Tape.Settings as Settings exposing (Form(..), Settings)
 import Tape.Types exposing (Console(..), Dropped(..), Event(..), Failure(..), Hand(..), Held, Js(..), Link(..), Model(..), Outcome(..), Playback(..), Request(..), Send(..), Stage(..), Work(..))
 
@@ -47,6 +54,15 @@ drainMs =
     6000
 
 
+{-| The panel took the link while an answer to the editor's last request
+may still be on its way: the card is listed once no line has come for this
+long, so that answer isn't read as the listing's.
+-}
+settleMs : Int
+settleMs =
+    300
+
+
 {-| How many chunks a file of `bytes` goes in.
 -}
 chunks : Int -> Int
@@ -64,7 +80,7 @@ holding held =
     with (Holding held)
 
 
-{-| The tick moved on: only the newest wait can time out.
+{-| The tick moved on: only the newest of the import's waits can time out.
 -}
 ticked : Model -> ( Model, Int )
 ticked (Model fields) =
@@ -95,25 +111,6 @@ sendingOf work =
             Nothing
 
 
-sending : Stage -> Bool
-sending stage =
-    case stage of
-        Holding held ->
-            sendingOf held.work /= Nothing
-
-        Opening ->
-            False
-
-        Empty _ ->
-            False
-
-        Reading _ ->
-            False
-
-        Closing ->
-            False
-
-
 {-| A source made and not being sent, and whether its preview plays.
 -}
 madeOf : Work -> Maybe ( Source, Playback )
@@ -138,28 +135,77 @@ madeOf work =
             Nothing
 
 
+{-| An event: a line or a garble while a card request is out is the card's
+(`Tape.Card.Step`); anything else is the import's.
+-}
 step : Event -> Model -> ( Model, List Request )
-step event ((Model fields) as model) =
+step event model =
+    let
+        card : Maybe ( Model, List Request )
+        card =
+            case event of
+                Line reply ->
+                    CardStep.reply reply model
+
+                Garbled what ->
+                    CardStep.garbled what model
+
+                Begun _ ->
+                    Nothing
+
+                Picked _ ->
+                    Nothing
+
+                PickCancelled ->
+                    Nothing
+
+                Loaded _ _ ->
+                    Nothing
+
+                Converted _ _ ->
+                    Nothing
+
+                PlayEnded ->
+                    Nothing
+
+                LinkLost ->
+                    Nothing
+
+                Ended _ ->
+                    Nothing
+
+                FactoryRead _ ->
+                    Nothing
+    in
+    case card of
+        Just taken ->
+            taken
+
+        Nothing ->
+            stepImport event model
+
+
+stepImport : Event -> Model -> ( Model, List Request )
+stepImport event ((Model fields) as model) =
     case ( event, fields.stage ) of
         ( Begun open, _ ) ->
-            ( Model
-                { fields
-                    | stage = Empty Fresh
-                    , link =
-                        if open then
-                            Linked
+            if open then
+                settle (Model { fields | stage = Empty Fresh, link = Linked })
 
-                        else
-                            Unlinked
-                }
-            , []
-            )
+            else
+                ( Model { fields | stage = Empty Fresh, link = Unlinked }, [] )
+
+        ( FactoryRead (Ok names), _ ) ->
+            ( Model { fields | factory = FactoryKnown names }, [] )
+
+        ( FactoryRead (Err why), _ ) ->
+            ( Model { fields | factory = FactoryMissing why }, [] )
 
         ( Picked file, Empty _ ) ->
             ( with (Reading file) model, [ ToJs ReadFile ] )
 
         ( Picked file, Holding held ) ->
-            if sending fields.stage then
+            if putOut fields.stage then
                 ( model, [] )
 
             else
@@ -232,21 +278,21 @@ step event ((Model fields) as model) =
                     sendStep reply source send held model
 
                 Nothing ->
-                    ( quieted reply model, [] )
+                    quieted reply model
 
         ( Line reply, _ ) ->
-            ( quieted reply model, [] )
+            quieted reply model
 
         ( LinkLost, Holding held ) ->
             case sendingOf held.work of
                 Just ( source, _ ) ->
-                    ( Model { fields | link = Unlinked, console = Idle, stage = Holding { held | work = Sent source (Failed LinkGone) } }, [] )
+                    ( Model { fields | link = Unlinked, console = Idle, card = NotRead, stage = Holding { held | work = Sent source (Failed LinkGone) } }, [] )
 
                 Nothing ->
-                    ( Model { fields | link = Unlinked, console = Idle }, [] )
+                    ( Model { fields | link = Unlinked, console = Idle, card = NotRead }, [] )
 
         ( LinkLost, _ ) ->
-            ( Model { fields | link = Unlinked, console = Idle }, [] )
+            ( Model { fields | link = Unlinked, console = Idle, card = NotRead }, [] )
 
         ( Garbled what, Holding held ) ->
             case sendingOf held.work of
@@ -263,12 +309,13 @@ step event ((Model fields) as model) =
             ( model, [] )
 
 
-{-| A line with no `put` out: the end of an aborted one, if it is its
+{-| A line with no `put` or card request out: while settling, dropped and
+the settling's wait begun again; else the end of an aborted one, if it is its
 answer (an `OK` or an `ERR`), quiets a draining console; so does the
 console refusing `abort` as a command, which says the unit had already
 left the `put` (its last answer lost). Any other is dropped.
 -}
-quieted : Reply -> Model -> Model
+quieted : Reply -> Model -> ( Model, List Request )
 quieted reply ((Model fields) as model) =
     let
         ends : Bool
@@ -292,18 +339,79 @@ quieted reply ((Model fields) as model) =
                 Ack _ ->
                     False
 
-                Unexpected line ->
-                    String.startsWith "ERR unknown command abort" line
+                LsLine _ ->
+                    False
+
+                LsRefused _ ->
+                    False
+
+                RmRefused _ ->
+                    False
+
+                Unexpected _ ->
+                    abortRefused reply
     in
     case ( fields.console, ends ) of
+        ( Resyncing, _ ) ->
+            if abortRefused reply then
+                CardStep.resynced model
+
+            else
+                ( model, [] )
+
         ( Draining _, True ) ->
-            Model { fields | console = Idle }
+            ( Model { fields | console = Idle }, [] )
 
         ( Draining _, False ) ->
-            model
+            ( model, [] )
+
+        ( Settling _, _ ) ->
+            settle model
 
         ( Idle, _ ) ->
-            model
+            ( model, [] )
+
+        ( Listing _ _, _ ) ->
+            ( model, [] )
+
+        ( Removing _ _, _ ) ->
+            ( model, [] )
+
+
+{-| The console refusing `abort` as a command: no `put` is out.
+-}
+abortRefused : Reply -> Bool
+abortRefused reply =
+    case reply of
+        Unexpected line ->
+            String.startsWith "ERR unknown command abort" line
+
+        Ready ->
+            False
+
+        Present ->
+            False
+
+        Ack _ ->
+            False
+
+        Done ->
+            False
+
+        Busy ->
+            False
+
+        Refused _ ->
+            False
+
+        LsLine _ ->
+            False
+
+        LsRefused _ ->
+            False
+
+        RmRefused _ ->
+            False
 
 
 {-| The copy stopped for `failure`: the chunk being written stopped and
@@ -323,20 +431,49 @@ abort failure source held model =
 
 
 {-| Drain `drain`'s wait run out with no answer: if it is still the one
-draining, the console is taken as quiet.
+draining, the console is taken as quiet. A settling's, the card listed. A
+card request's, ended unanswered.
 -}
-drainOver : Int -> Model -> Model
+drainOver : Int -> Model -> ( Model, List Request )
 drainOver drain ((Model fields) as model) =
     case fields.console of
         Draining current ->
             if current == drain then
-                Model { fields | console = Idle }
+                ( Model { fields | console = Idle }, [] )
 
             else
-                model
+                ( model, [] )
+
+        Settling current ->
+            if current == drain then
+                CardStep.list (Model { fields | console = Idle })
+
+            else
+                ( model, [] )
 
         Idle ->
-            model
+            ( model, [] )
+
+        Listing _ _ ->
+            CardStep.unanswered drain model
+
+        Removing _ _ ->
+            CardStep.unanswered drain model
+
+        Resyncing ->
+            ( model, [] )
+
+
+{-| The console settling (again): lines dropped until `settleMs` pass with none.
+-}
+settle : Model -> ( Model, List Request )
+settle (Model fields) =
+    let
+        drain : Int
+        drain =
+            fields.drains + 1
+    in
+    ( Model { fields | console = Settling drain, drains = drain }, [ AwaitSettle drain ] )
 
 
 {-| The choices made into a source, if they are whole; else the work
@@ -365,9 +502,18 @@ sendStep reply source send held model =
         stop outcome =
             ( holding { held | work = Sent source outcome } model, [] )
 
+        {- On the card: named for the list, and the list read again. -}
+        onCard : Outcome -> ( Model, List Request )
+        onCard outcome =
+            let
+                (Model fields) =
+                    holding { held | work = Sent source outcome } model
+            in
+            CardStep.list (Model { fields | sent = Dict.insert (Report.stemText source.stem) source.name fields.sent })
+
         outOfTurn : ( Model, List Request )
         outOfTurn =
-            abort (OutOfTurn (replyWord reply)) source held model
+            abort (OutOfTurn (Reply.word reply)) source held model
 
         next : Send -> List Request -> ( Model, List Request )
         next to reqs =
@@ -384,7 +530,7 @@ sendStep reply source send held model =
                     next (Chunk 0) [ ToJs (SendChunk 0) ]
 
                 Present ->
-                    stop AlreadyThere
+                    onCard AlreadyThere
 
                 Busy ->
                     stop (Failed UnitBusy)
@@ -396,6 +542,15 @@ sendStep reply source send held model =
                     outOfTurn
 
                 Done ->
+                    outOfTurn
+
+                LsLine _ ->
+                    outOfTurn
+
+                LsRefused _ ->
+                    outOfTurn
+
+                RmRefused _ ->
                     outOfTurn
 
                 Unexpected _ ->
@@ -433,13 +588,22 @@ sendStep reply source send held model =
                 Busy ->
                     outOfTurn
 
+                LsLine _ ->
+                    outOfTurn
+
+                LsRefused _ ->
+                    outOfTurn
+
+                RmRefused _ ->
+                    outOfTurn
+
                 Unexpected _ ->
                     outOfTurn
 
         Sealing ->
             case reply of
                 Done ->
-                    stop Landed
+                    onCard Landed
 
                 Refused error ->
                     stop (Failed (UnitRefused error))
@@ -456,54 +620,41 @@ sendStep reply source send held model =
                 Busy ->
                     outOfTurn
 
-                Unexpected _ ->
+                LsLine _ ->
                     outOfTurn
 
+                LsRefused _ ->
+                    outOfTurn
 
-replyWord : Reply -> String
-replyWord reply =
-    case reply of
-        Ready ->
-            "READY"
+                RmRefused _ ->
+                    outOfTurn
 
-        Present ->
-            "OK PRESENT"
-
-        Ack bytes ->
-            "ACK " ++ String.fromInt bytes
-
-        Done ->
-            "OK"
-
-        Busy ->
-            "ERR busy"
-
-        Refused _ ->
-            "ERR put"
-
-        Unexpected line ->
-            line
+                Unexpected _ ->
+                    outOfTurn
 
 
 hand : Hand -> Model -> ( Model, List Request )
 hand msg ((Model fields) as model) =
     case ( msg, fields.stage ) of
         ( Choose, stage ) ->
-            if sending stage then
+            if putOut stage then
                 ( model, [] )
 
             else
                 ( model, [ ToJs ChooseFile ] )
 
+        ( OnCard cardHand, _ ) ->
+            CardStep.hand cardHand model
+
         ( Close, stage ) ->
-            if sending stage then
+            if putOut stage || CardStep.asking model then
                 ( model, [] )
 
             else
                 ( with Closing model, [ ToJs StopPlay, ToJs End ] )
 
         ( Make, Holding held ) ->
-            if sending fields.stage then
+            if putOut fields.stage then
                 ( model, [] )
 
             else
@@ -690,6 +841,9 @@ setting msg settings =
             Nothing
 
         Close ->
+            Nothing
+
+        OnCard _ ->
             Nothing
 
 

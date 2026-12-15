@@ -26,7 +26,9 @@ A source that is sending can't be changed or remade: `Sending` holds the
 source it sends.
 -}
 
+import Dict exposing (Dict)
 import Json.Decode as D
+import Tape.Card exposing (Card, CardHand, Entry, Factory)
 import Tape.Reply exposing (PutError, Reply)
 import Tape.Report exposing (Refusal, Shape, Source, Take)
 import Tape.Settings exposing (Args, Rate, Settings, Top)
@@ -39,6 +41,11 @@ type Model
         , console : Console
         , tick : Int
         , drains : Int
+        , card : Card
+        , factory : Factory
+
+        -- The sources this panel sent, by stem: their names, for the list.
+        , sent : Dict String String
         }
 
 
@@ -46,11 +53,26 @@ type Model
 unit reads and drops what the host still sends, up to 5 s, then answers
 `ERR put: aborted`). A new SEND waits for that answer, or for the drain's
 time, so it can't be swallowed or take the old `put`'s answer as its own.
+`Listing` and `Removing` are the card's own requests (`Tape.Card.Step`):
+one starts only on an `Idle` console with no `put` out, and SEND only on an
+`Idle` one, so one thing at a time is on the wire. Each has its own wait's
+number, which nothing else on the page moves.
 -}
 type Console
     = Idle
       -- By its number: only its own wait ends it, whatever else moves the tick.
     | Draining Int
+      -- The panel just took the link: a line still on its way to the editor
+      -- is dropped, until none has come for `settleMs` (this wait's number).
+    | Settling Int
+      -- `ls tapes` out: the sources listed so far, newest first.
+    | Listing Int (List Entry)
+      -- `rm` out for this source.
+    | Removing Int Entry
+      -- A card request had no answer, or one out of turn: `abort` sent, which
+      -- the unit refuses by name outside a `put`. It answers in order, so every
+      -- line before that refusal is an old request's, and is dropped.
+    | Resyncing
 
 
 {-| Whether the editor's link to the unit was open when the panel took it:
@@ -145,6 +167,7 @@ type Hand
     | Stop
     | SendIt
     | Close
+    | OnCard CardHand
 
 
 {-| What `tape.js` says.
@@ -159,18 +182,24 @@ type Event
     | Line Reply
     | LinkLost
     | Ended String
+      -- The kit's `factory-tapes.txt`, parsed, or why it couldn't be.
+    | FactoryRead (Result String (Dict String String))
     | Garbled String
 
 
 {-| What is asked: of `tape.js`, or Elm's own waits, each ending in
 `TimedOut` with its tick: `Await`, a reply due within `replyWaitMs`;
-`AwaitQuiet`, an aborted `put`'s drain by its number, `drainMs`, ending
-in `QuietOver`.
+`AwaitCard`, a listing's or a delete's by its own number, as long, ending in
+`QuietOver`; `AwaitQuiet`, an aborted `put`'s drain by its number, `drainMs`, ending
+in `QuietOver`; `AwaitSettle`, the console's settling by its number,
+`settleMs`, ending in `QuietOver` too.
 -}
 type Request
     = ToJs Js
     | Await Int
+    | AwaitCard Int
     | AwaitQuiet Int
+    | AwaitSettle Int
 
 
 {-| What `tape.js` is asked to do.

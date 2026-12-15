@@ -6,7 +6,8 @@
 // resample with rubato's scalar dot product, ADR 0345). Then the WAV
 // reader as a trust boundary, fuzzed: random bytes and damaged WAVs are
 // refused with a status, never a trap, and the module still converts the
-// references as before. Then the put's chunk lines.
+// references as before. Then the put's chunk lines, and the factory list
+// read at `begin`.
 var fs = require('fs');
 var path = require('path');
 var Tape = require('./tape.js');
@@ -177,12 +178,47 @@ function chunkLines() {
   eq(Buffer.compare(Buffer.concat(back), Buffer.from(file)), 0, 'the chunks give the file back');
 }
 
+/** `begin` with `fetch` answering `answer`: what tape.js says to Elm. */
+async function begun(answer) {
+  var said = [];
+  var serve = null;
+  var app = { ports: { tapeIn: { send: function (message) { said.push(message); } }, tapeOut: { subscribe: function (handler) { serve = handler; } } } };
+  var link = { take: function () {}, isOpen: function () { return true; }, giveBack: function () { return 'open'; } };
+  var realFetch = global.fetch;
+  global.fetch = function (url) {
+    eq(url, 'factory-tapes.txt', 'the factory list fetched');
+    return answer();
+  };
+  Tape.attach(app, link);
+  serve({ op: 'begin' });
+  await new Promise(function (done) { setTimeout(done, 10); });
+  global.fetch = realFetch;
+  return said;
+}
+
+/** `begin`: the link's state, then the factory list as text, or why it
+ * couldn't be read (never a throw). */
+async function factoryList() {
+  var text = fs.readFileSync(path.join(__dirname, 'factory-tapes.txt'), 'utf8');
+  var found = await begun(function () { return Promise.resolve({ ok: true, text: function () { return Promise.resolve(text); } }); });
+  eq(JSON.stringify(found), JSON.stringify([{ op: 'begun', open: true }, { op: 'factory', text: text }]), 'begin with the list');
+  var missing = await begun(function () { return Promise.resolve({ ok: false, status: 404 }); });
+  eq(JSON.stringify(missing[1]), JSON.stringify({ op: 'factory', missing: 'factory-tapes.txt: 404' }), 'begin without it');
+  var offline = await begun(function () { return Promise.reject(new Error('offline')); });
+  eq(JSON.stringify(offline[1]), JSON.stringify({ op: 'factory', missing: 'offline' }), 'begin with no network');
+  var lines = text.split('\n').filter(Boolean);
+  var end = lines.pop();
+  ok(lines.length > 0 && lines.every(function (line) { return /^[0-9A-F]{8} \S/.test(line); }), 'the kit\'s factory-tapes.txt is `<CRC> <NAME>` lines');
+  eq(end, 'END ' + lines.length, 'then its end line, with their count');
+}
+
 async function main() {
   var wasm = await Tape.instantiate(fs.readFileSync(path.join(__dirname, 'tape.wasm')));
   var before = references(wasm, false);
   fuzz(wasm);
   eq(references(wasm, true), before, 'the references after the fuzz');
   chunkLines();
+  await factoryList();
   console.log('tape.check.js: ok');
 }
 

@@ -10,6 +10,7 @@ unit's lines too (`Tape.Reply`), and anything else is `Garbled`.
 
 import Json.Decode as D exposing (Decoder)
 import Json.Encode as E
+import Tape.Card as Card
 import Tape.Reply as Reply
 import Tape.Report as Report exposing (Problem(..), Refusal)
 import Tape.Settings as Settings
@@ -105,6 +106,12 @@ event op =
 
         "ended" ->
             D.map Ended (D.field "link" D.string)
+
+        "factory" ->
+            D.oneOf
+                [ D.field "text" D.string |> D.map (Card.parseFactory >> Result.mapError (\why -> "factory-tapes.txt: " ++ why) >> FactoryRead)
+                , D.field "missing" D.string |> D.map (Err >> FactoryRead)
+                ]
 
         other ->
             D.fail ("no such op: " ++ other)

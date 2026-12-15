@@ -84,6 +84,25 @@ A copy holds up to 1 MiB.
 
 **Why:** the source is made by the same code the unit plays it with, so what you audition and what the card holds are the same 12-bit source.
 
+### The card's sources, and deleting one
+
+Under the import, **ON THE CARD** lists every TAPE source in the card's `/CHIMERA/TAPES` with its size. A factory source shows its name and **FACTORY**; one you imported shows the name you sent it under in this panel, else its file name (its CRC). The list is read when the panel opens with a unit connected, after each copy and after each delete; with no unit it asks you to connect one.
+
+1. **DELETE** on an imported source's row: the row asks **Delete … from the card?** and reminds you what else loses it: other projects and Sounds that use the source will load with **SOURCE MISSING**.
+2. **DELETE** again removes the file from the card; **KEEP** leaves it. The page then says **Deleted … from the card.** and the list is read again.
+
+What can't be deleted:
+
+- **Factory sources:** they have no DELETE. The editor knows them from the factory set's list; if it can't read that list it offers no DELETE at all, and says so.
+- **A source the open project uses:** the unit refuses, and the page says **The unit kept …: the open project uses it.** Load another project, then delete it; or free it in this one:
+  1. Pick another source on every Part's SOURCE that plays it, and clear or save over the pool Sounds that use it.
+  2. On the unit, SETTINGS › PROJECT › **PURGE UNUSED SRC**: the project's memory holds a source until you purge it, even when nothing plays it.
+  3. Still refused: a Part may hold it for a program change. A program change keeps the edited Sound it leaves, to bring back. Load any Sound into that Part from the browser, and the kept one goes. Then purge again.
+
+If the unit doesn't answer, the page says the source **may already be gone from the card**, waits until the unit answers again, and reads the list to find out.
+
+A source another project or a library Sound uses can be deleted; that project or Sound then loads with **SOURCE MISSING**.
+
 ## Editor: messages
 
 Messages appear in a **THE UNIT SAID** module at the top; **SEEN** clears them, and a repeat shows a count (`×3`). A busy unit is asked again quietly; a message shows only if the editor gives up.

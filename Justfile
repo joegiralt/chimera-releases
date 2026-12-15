@@ -11,13 +11,16 @@ kit_dir := "editor/kit/0.4"
 manual_dir := "manual/preenfm3/0.4"
 
 # The kit into the places the editor reads it from (all gitignored):
-# public/screen.wasm, public/tape.wasm, tests/fixtures/ and tests/tape-refs/
+# public/screen.wasm, public/tape.wasm, public/factory-tapes.txt (the factory
+# set's TAPE sources, never offered for deletion), tests/fixtures/ and
+# tests/tape-refs/
 kit:
     rm -rf editor/tests/fixtures editor/tests/tape-refs
     cp -r {{kit_dir}}/fixtures editor/tests/fixtures
     cp -r {{kit_dir}}/tape editor/tests/tape-refs
     cp {{kit_dir}}/screen.wasm editor/public/screen.wasm
     cp {{kit_dir}}/tape.wasm editor/public/tape.wasm
+    cp {{kit_dir}}/factory-tapes.txt editor/public/factory-tapes.txt
 
 # The editor's Elm tests, elm-review, elm-format, and the JS glue's checks
 # (screen.wasm painted from node, every layout screen included, its spec from
@@ -28,7 +31,7 @@ editor-test: kit
 
 # The editor, optimised, into editor/dist/
 editor-build: kit
-    cd editor && npm install --no-audit --no-fund --silent && rm -rf dist && mkdir -p dist/glyphs && npx elm make src/Main.elm --optimize --output=dist/elm.js && cp public/index.html public/ports.js public/dfu.js public/update.js public/theme.js public/style.css public/screen.js public/screen.wasm public/tape.js public/tape.wasm dist/ && cp public/glyphs/*.png dist/glyphs/ && cp ../site/public/favicon.svg ../site/public/favicon-32.png ../site/public/apple-touch-icon.png dist/
+    cd editor && npm install --no-audit --no-fund --silent && rm -rf dist && mkdir -p dist/glyphs && npx elm make src/Main.elm --optimize --output=dist/elm.js && cp public/index.html public/ports.js public/dfu.js public/update.js public/theme.js public/style.css public/screen.js public/screen.wasm public/tape.js public/tape.wasm public/factory-tapes.txt dist/ && cp public/glyphs/*.png dist/glyphs/ && cp ../site/public/favicon.svg ../site/public/favicon-32.png ../site/public/apple-touch-icon.png dist/
 
 # The UI component gallery (every component, every state, DAY and NIGHT, and
 # the JITTER probe), into editor/gallery/
