@@ -205,7 +205,7 @@ SYMP's STRUCT steps through Rings' eleven chords for the seven sympathetic strin
 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
-| **BODY** | 0–127 | 38 | A wooden body: three fixed resonances near 100, 240 and 520 Hz, mixed in. Colours without changing pitch. |
+| **BODY** | 0–127 | 38 | A wooden body: three fixed resonances near 100, 240 and 520 Hz, mixed in. Colours without changing pitch. Moves a held note. |
 | **ENS.D** | 0–127 | 0 | Ensemble depth, up to about 15 cents of detune. |
 | **ENS.R** | 0–127 | 38 | Ensemble rate, 0.1 Hz to 6 Hz. |
 | **ENS.M** | 0–127 | 0 | Ensemble mix; 0 is off. |
@@ -263,8 +263,8 @@ BOWED has no model controls: everything is on EXC and RES.
 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
-| **COUPLE** | 0–127 | 32 | How strongly the main string drives the halo: faster, louder sympathy. |
-| **HALO** | 0–127 | 32 | The halo's level. |
+| **COUPLE** | 0–127 | 32 | How strongly the main string drives the halo: faster, louder sympathy. Moves a held note. |
+| **HALO** | 0–127 | 32 | The halo's level. Moves a held note. |
 | **BODY** | 0–127 | 38 | As STRING, on string and halo. |
 | **ENS.D** | 0–127 | 0 | As STRING. |
 | **ENS.M** | 0–127 | 0 | As STRING; the rate is fixed. |

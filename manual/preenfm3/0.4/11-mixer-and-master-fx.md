@@ -58,7 +58,7 @@ Every mixer page has the same frame: the header, the focused cell large (with it
 | **CH** | 1 to 16 | Part *n* on *n* | MIDI channel; same value as SETTINGS › MIDI CONFIG › CHANNELS |
 | **MODE** | MONO, POLY | POLY | MONO retriggers one voice; POLY plays chords |
 | **OUT** | P1, P2, P3 | P1 | Output pair; same value as SETTINGS › AUDIO ROUTING › OUTPUTS |
-| **LEVEL** | 0 to 127 | 102 | The fader |
+| **LEVEL** | 0 to 127 | 102 | The fader. While CC 11 turns the Part down, the cell reads `EXP 64` and the focus band `EXPRESSION 64 (CC 11)` |
 | **PAN** | L63, C, R63 | C | Left to right |
 | **BEND** | 0 to 24 | 2 | Pitch-bend range in semitones |
 

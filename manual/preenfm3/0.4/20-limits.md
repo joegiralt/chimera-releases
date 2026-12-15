@@ -16,19 +16,25 @@ Each 64-sample block (1.33 ms) must be computed before the next is due. About 80
 
 Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Each sounding Part also costs a little on its own. CHORUS, the delay's TAPE type and the QUAD reverb cost only while a send feeds them; the GRAIN delay, every other reverb TYPE and a reverb with DUCK above 0 cost whenever they are selected. Before a note starts, Chimera checks that it fits beside the voices sounding, the Parts, the effects in use and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
 
+One Part alone on a revision V unit, with 12 keys held and every send at 0:
+
 | Sound | Voices |
 |---|---|
-| Lightest (INIT MODAL) | Twelve |
-| Simple (INIT ALGO, INIT VA, a light ALGO patch, a TAPE source in memory played plainly) | About eight |
-| A TAPE source streamed from the card | Seven on a loop, eight on a one-shot |
-| Rich (two morphing six-operator algorithms, a modelled filter, a fuzz) | About six |
-| The costliest ALGO Sound | Three or four |
+| INIT MODAL | 12 |
+| ALGO with one operator sounding | 12 |
+| INIT ALGO, four operators | 10 |
+| TX EPIANO, six operators | 10 |
+| INIT VA | 10 |
+| INIT VA with an LFO and an envelope into CUTOFF | 8 |
+| A TAPE one-shot | 8 |
+
+Effects in use and other Parts leave room for fewer. Two morphing six-operator algorithms, formants, a modelled filter or FUZZ cost the most.
 
 ALGO's formant (FRMT) and noise (NOIS) operators are the one place a choice is refused for cost: a WAVE or ALG that would go under that floor shows dimmed with `OVER BUDGET` (or `BUDGET FULL · OTHER FORMANTS`), and nothing changes ([ALGO](03-algo.md)).
 
-The chip revision matters too: revision V runs at 480 MHz, revision Y at 400 MHz, so a Y unit gets a voice or so fewer. AUDIO LOAD shows yours (`REV V  480 MHZ`).
+The chip revision matters too: revision V runs at 480 MHz, revision Y at 400 MHz, so a Y unit gets fewer voices. AUDIO LOAD shows yours (`REV V  480 MHZ`).
 
-**Why:** each Chimera note runs its own engine, filter model, FX slot, amp, gate, stereo and modulation. Chimera spends the chip on rich voices and accepts six to eight of a typical patch; billing each Sound by what it uses gives light Sounds every voice there is.
+**Why:** each Chimera note runs its own engine, filter model, FX slot, amp, gate, stereo and modulation. Chimera spends the chip on rich voices and accepts fewer of them; billing each Sound by what it uses gives light Sounds every voice there is.
 
 > **Design note:** every cost in Chimera was measured on a real PreenFM3 with a cycle counter, worst block first, then rounded up. When a reading came back higher than its bill, the bill went up. When it came back lower, it stayed put until a second reading agreed. Accountants would approve; synth players mostly just notice that nothing glitches.
 
@@ -106,7 +112,13 @@ SETTINGS › SYSTEM › DIAGNOSTICS › AUDIO LOAD (AUD LOAD).
 
 The numbers are read-only. If OVER or DROPS climb in normal playing, note what was playing and [report it](19-updating-and-recovery.md#recovery-reporting-a-bug).
 
-**Timing.** Notes land on block edges, every 1.33 ms. Many notes arriving at once, a big chord or a burst of drum hits, start over a few blocks as the CPU allows rather than overload one. A chord or a whole kit struck at once is spread over a few milliseconds and plays as one beat. A note waits at most four blocks (about 5 ms); then a synth note starts anyway, while a drum hit that still has no room is dropped and never plays, the newest first. A hit that chokes or takes a voice from a ringing hit starts when that hit has faded, a block or two later. So only a pile-up, two or more kits struck whole in the same instant, is heard as late or thinned: its last hits land up to about 8 ms late, and some don't sound. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
+**Timing.** Notes land on block edges, every 1.33 ms. Many notes arriving at once, a big chord or a burst of drum hits, start over a few blocks as the CPU allows rather than overload one. A chord or a whole kit struck at once is spread over a few milliseconds and plays as one beat. A synth note waits until there is room, and at least one starts every block, so every key of a chord plays; when ten or more keys land at once on a full pool, the last can start up to about 17 ms late (calculated). A drum hit waits at most four blocks (about 5 ms); one that still has no room is dropped and never plays, the newest first. A hit that chokes or takes a voice from a ringing hit starts when that hit has faded, a block or two later. So with drums only a pile-up, two or more kits struck whole in the same instant, is heard as late or thinned: its last hits land up to about 8 ms late, and some don't sound. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
+
+### Limits: a frozen screen restarts the unit
+
+If the screen and controls stop for 15 seconds, Chimera restarts itself, even if notes are still sounding. Changes you hadn't saved are lost. AUDIO LOAD then shows `RST WDOG`, and SETTINGS › SYSTEM › ABOUT reads **WDOG** under RESET. Long card work, such as an install or a large copy, doesn't set it off. If it happens, [report it](19-updating-and-recovery.md#recovery-reporting-a-bug).
+
+**Why:** the audio runs apart from the screen, so a frozen panel could otherwise play a held note until you pulled the power.
 
 ## Limits: the sound pool, the project's memory
 

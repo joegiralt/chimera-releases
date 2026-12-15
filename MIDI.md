@@ -125,7 +125,7 @@ Old programmers and hardware editors (made to edit another synth by SysEx) can d
 
 From then on, that message moves the cell from its lowest to its highest value, gliding as a CC does. A message for another parameter of the box (another address) moves nothing. SysEx bindings listen on every Part whose Sound holds them, whatever the channel, since a box addresses a synth, not a channel.
 
-On MIDI MAP a SysEx binding reads `SYSEX` and the byte its value is in, counting F0 as the first (`SYSEX 9`). It is always absolute and `JUMP`, and has no ECHO: Chimera can't send the box its message back.
+On MIDI MAP a SysEx binding reads `SYSEX` and the byte its value is in, counting F0 as the first (`SYSEX 9`), then its cell. On the right, where other rows show their mode, it shows four hex digits that stand for the message's address (`·3F2A`), so two knobs of one box read apart. It is always absolute and `JUMP`, and has no ECHO: Chimera can't send the box its message back.
 
 Messages up to 32 bytes are heard. A box that splits one value over two bytes as two 4-bit halves (nibbles) is read as a 14-bit value and won't reach the whole range.
 

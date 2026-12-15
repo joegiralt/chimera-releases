@@ -10,7 +10,7 @@ Short answers for alpha testers. New to the controls? Read the [quick start](QUI
 Hold **EDIT** and press **B*n*** to open the Sound browser for Part *n*. It opens on the PROJECT tab, on the Part's own Sound. Turn **encoder 1** to the Sound and press **EDIT**. Turn **encoder 2** to switch between the PROJECT tab (the project's own Sounds), the LIBRARY tab (Sounds saved on the card) and the FACTORY tab (the factory Sounds). If the Part has edits you haven't saved, it asks first.
 
 **How do I start a new Sound from INIT?**
-In the Sound browser, turn encoder 1 up past Sound 01 to the INIT rows (INIT ALGO, INIT MODAL, INIT VA, INIT TAPE) and press **EDIT**. Or, to reset the Part to INIT of its engine: SETTINGS › PART › CLEAR.
+In the Sound browser, turn encoder 1 up past Sound 01 to the INIT rows (INIT ALGO, INIT MODAL, INIT VA, INIT TAPE, INIT DRUM) and press **EDIT**. Or, to reset the Part to INIT of its engine: SETTINGS › PART › CLEAR.
 
 **How do I save a Sound?**
 In the browser's PROJECT tab, press **MIX + EDIT**: it saves the Part's Sound over its own slot, or to a new slot if it has none. The hint shows how much memory it takes. SETTINGS › PART › SAVE TO PROJ gives you the choice (OVER SLOT, TO NEW SLOT). Sounds saved this way live in the project, so then **hold MENU** to save the project to the card.
@@ -45,7 +45,7 @@ SETTINGS › PROJECT › LOAD PROJECT, select it, **EDIT**. The **+ CREATE NEW**
 SETTINGS › PROJECT › MANAGE PROJECTS. Select a project, then EDIT for its commands: LOAD FROM, SAVE TO, RENAME, CLEAR, DELETE, PROTECT.
 
 **Where do projects live?**
-On the SD card, in `/CHIMERA/PROJECTS/`. Library Sounds are in `/CHIMERA/SOUNDS/`. Chimera reads and writes only inside `/CHIMERA/`; your stock PreenFM3 files are left alone.
+On the SD card, in `/CHIMERA/PROJECTS/`. Library Sounds are in `/CHIMERA/SOUNDS/`. Chimera keeps everything it makes inside `/CHIMERA/`. Outside it, it touches only its own firmware files in the card's main folder: it reads `CHIMERA.BK2` to install, and an update over USB writes `CHIMERA.BIN` there. Your stock PreenFM3 files are left alone.
 
 **How do I name things?**
 On the naming screen: encoder 1 moves the cursor, 2 picks a letter, 3 a digit, space or dash, 4 switches case, 5 deletes. **EDIT** saves, **MENU** or **SEQ** cancels.
@@ -158,7 +158,7 @@ Load one from the FACTORY tab (the Sounds tagged TAPE), or load INIT TAPE and pi
 In the project, and on the card in `/CHIMERA/TAPES`. The factory set copies its sources there. On SRC, turn SOURCE: first come the sources the project holds, then the card's. On a card source, the focus band shows its name and size; press **MIX + PLUS** to load it.
 
 **Can I use my own recordings?**
-TAPE plays Chimera's own source files (`.SRC`). A way to make them from your own recordings isn't part of this release.
+Yes. TAPE plays Chimera's own source files (`.SRC`), and the [browser editor](https://joegiralt.github.io/chimera-releases/editor/) makes them from a WAV: press **TAPE · IMPORT**, choose the file, then **SEND TO THE UNIT**. See [TAPE IMPORT](manual/preenfm3/0.4/18-browser-editor.md#editor-tape-import-a-wav-onto-the-card).
 
 **What does STREAMS mean?**
 A source too long for the project's memory plays from the card as it goes. SOURCE's readout then says how many notes of it can stream at once, for example `24K · 30.0 S · 7 STREAMS`. REVERSE, PING, STRETCH, SCRUB and WAVE need the whole source in memory: on a streamed source they are dimmed and say `… NEEDS RAM · STREAMED`.
@@ -205,7 +205,7 @@ Touch the cell (turn its encoder a notch), hold **MIX** and press **SEQ**, move 
 Yes. Every Part answers the General MIDI CCs on its own channel: 7 volume, 10 pan, 11 expression, 71 resonance, 72 release, 73 attack, 74 cutoff, 91 reverb, 93 chorus, 94 delay. A binding on the same CC wins. To turn them off: SETTINGS › MIDI CONFIG › CONTROL CHANNELS, BUILT-IN. See [The built-in CCs](MIDI.md#the-built-in-ccs).
 
 **Is there a ready-made map for a box of knobs?**
-Yes: SUGGEST, in the factory set. Set your controller's knobs to send CC 14, 15 and 20 to 29 and 85 to 88, and pick `SUGGEST` on SETTINGS › PART › MIDI MAP. The same knob plays the same kind of control on every engine. See [SUGGEST](MIDI.md#suggest-the-factory-map).
+Yes, one for each engine, in the factory set: **ALGO**, **MODAL**, **VA**, **TAPE** and **DRUM**. Set your controller's knobs to the CCs in [the factory maps](manual/preenfm3/0.4/14-midi.md#midi-the-factory-maps), on the Part's channel, and pick the map on SETTINGS › PART › MIDI MAP.
 
 **Can I keep one setup for my controller in every project?**
 Yes: save it as a controller map. On SETTINGS › PART › MIDI MAP, press **EDIT** on the `CONTROLLER` row and give it a name. Any Part in any project can then pick it on that row with encoder 2. See [Controller maps](MIDI.md#controller-maps).
