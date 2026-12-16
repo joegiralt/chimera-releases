@@ -9,6 +9,7 @@
 // `tapeIn`; the unit's lines come as `line`, the link going as `lost`.
 // At `begin` the kit's factory set (`factory-tapes.txt`) is read for Elm,
 // which lists the card's sources and deletes them over the same `line`s.
+/* global ChimeraUpdate */
 var ChimeraTape = (function () {
   var CHUNK_BYTES = 256 * 1024; // PUT_CHUNK_BYTES
   var LINE_BYTES = 48; // a data line: 64 base64 characters
@@ -124,7 +125,7 @@ var ChimeraTape = (function () {
     var bytes;
     try {
       bytes = new Uint8Array(await file.arrayBuffer());
-    } catch (error) {
+    } catch {
       return say({ op: 'loaded', file: file.name, trapped: 'the browser could not read the file' });
     }
     await run('loaded', { file: file.name }, function (wasm) { return loadWav(wasm, file.name, bytes); });
