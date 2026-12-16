@@ -5,6 +5,7 @@
 // (a serial writer's `ready`, a socket's `bufferedAmount`), so nothing piles
 // up and reaches the unit in a burst. A line that can't be written is said to
 // Elm (`writeFailed`), and the link is dropped.
+/* global Elm, ChimeraTheme, ChimeraUpdate, ChimeraTape */
 var ChimeraPorts = (function () {
   var link = null; // { write(line) -> Promise, close() }
   var app = null;
@@ -34,23 +35,29 @@ var ChimeraPorts = (function () {
     };
   }
 
+  // One step of letting a link go. It may be unplugged already, and the
+  // steps after it must still run.
+  async function letGo(step) {
+    try { await step(); } catch { /* already gone */ }
+  }
+
   // Release a serial port in the only order that lets it close: cancel the
   // reader (ends its read loop), release its lock, close the writer (drains
   // pending writes), release it, and only then close the port. A port closed
   // while a stream is still locked rejects, stays open, and the next
   // requestPort/open fails.
   async function release(port, reader, writer) {
-    try { await reader.cancel(); } catch (e) {}
-    try { reader.releaseLock(); } catch (e) {}
-    try { await writer.close(); } catch (e) {}
-    try { writer.releaseLock(); } catch (e) {}
-    try { await port.close(); } catch (e) {}
+    await letGo(function () { return reader.cancel(); });
+    await letGo(function () { return reader.releaseLock(); });
+    await letGo(function () { return writer.close(); });
+    await letGo(function () { return writer.releaseLock(); });
+    await letGo(function () { return port.close(); });
   }
 
   async function drop() {
     var old = link;
     link = null;
-    if (old) { try { await old.close(); } catch (e) {} }
+    if (old) await letGo(function () { return old.close(); });
   }
 
   // True while a connect is between its click and its link: a second click
@@ -109,7 +116,7 @@ var ChimeraPorts = (function () {
           if (r.done) break;
           feed(dec.decode(r.value, { stream: true }));
         }
-      } catch (e) { /* unplugged: fall through */ }
+      } catch { /* unplugged: fall through */ }
       // Still current: nobody dropped it, so release it here, or a reconnect to the same port finds it held.
       if (link === mine) { link = null; mine.closed = true; state('lost'); await mine.close(); }
     };
@@ -121,7 +128,7 @@ var ChimeraPorts = (function () {
     await drop();
     lastSocket = url;
     var ws;
-    try { ws = new WebSocket(url); } catch (e) { state('absent'); return null; }
+    try { ws = new WebSocket(url); } catch { state('absent'); return null; }
     var mine = {
       ws: ws,
       write: function (line) { return drained(ws).then(function () { ws.send(line); }); },
@@ -202,7 +209,7 @@ var ChimeraPorts = (function () {
   async function candidates() {
     if (lastSocket || !('serial' in navigator)) return [];
     var ports = [];
-    try { ports = await navigator.serial.getPorts(); } catch (error) { return []; }
+    try { ports = await navigator.serial.getPorts(); } catch { return []; }
     return ports.filter(function (port) {
       var info = port.getInfo ? port.getInfo() : CONSOLE;
       return info.usbVendorId === CONSOLE.usbVendorId && info.usbProductId === CONSOLE.usbProductId;
@@ -211,7 +218,7 @@ var ChimeraPorts = (function () {
 
   async function openPort(port) {
     await drop();
-    try { await port.open(SERIAL); } catch (error) { return false; }
+    try { await port.open(SERIAL); } catch { return false; }
     adopt(port)();
     return true;
   }
@@ -229,7 +236,7 @@ var ChimeraPorts = (function () {
     }
     if (!('serial' in navigator)) return false;
     var ports = [];
-    try { ports = await navigator.serial.getPorts(); } catch (error) { return false; }
+    try { ports = await navigator.serial.getPorts(); } catch { return false; }
     // Only the console's USB id; with more than one such port there is no
     // telling which is this unit (the console names no serial number), so
     // none is taken: 'several'.
@@ -239,7 +246,7 @@ var ChimeraPorts = (function () {
     });
     if (mine.length > 1) return 'several';
     if (!mine.length) return false;
-    try { await mine[0].open(SERIAL); } catch (error) { return false; }
+    try { await mine[0].open(SERIAL); } catch { return false; }
     adopt(mine[0])();
     return true;
   }
@@ -275,7 +282,7 @@ var ChimeraPorts = (function () {
         });
         db.close();
       }
-    } catch (e) { lines = null; }
+    } catch { lines = null; }
     app.ports.got.send({ key: key, lines: lines });
   }
 
@@ -291,7 +298,7 @@ var ChimeraPorts = (function () {
         t.onerror = function () { rej(t.error); };
       });
       db.close();
-    } catch (e) { /* a store that fails keeps nothing: the next connect describes again */ }
+    } catch { /* a store that fails keeps nothing: the next connect describes again */ }
   }
 
   return {

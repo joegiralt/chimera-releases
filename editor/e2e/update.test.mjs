@@ -24,7 +24,8 @@ const { makeRelease, crc32 } = createRequire(import.meta.url)("./fakerelease.cjs
 
 setup({ engines: ["ALGO"] });
 
-const NEXT = makeRelease("0.4.1 abcd1234");
+// Newer than any simulator build: the offer (U17) compares with the version it says.
+const NEXT = makeRelease("9.9.9 abcd1234");
 const UPDATE_WAIT = 60000;
 
 /** The page's UPDATE module's text. */
@@ -133,11 +134,11 @@ describe("UPDATE from the browser", () => {
     await openUpdate();
     const before = await said();
     assert.match(before, /THIS UNIT\s+0\.4\.0 \(de07edf9\)/);
-    assert.match(before, /LATEST\s+0\.4\.1 \(abcd1234\)/);
+    assert.match(before, /LATEST\s+9\.9\.9 \(abcd1234\)/);
     await button("UPDATE…").click();
     await button("START UPDATE").waitFor();
     const confirm = await said();
-    assert.match(confirm, /0\.4\.0 \(de07edf9\) → 0\.4\.1 \(abcd1234\)/);
+    assert.match(confirm, /0\.4\.0 \(de07edf9\) → 9\.9\.9 \(abcd1234\)/);
     assert.match(confirm, /Don't unplug the unit or power it off/);
     assert.match(confirm, /unsaved changes, you'll be asked to save or drop them/);
     await watchStages();
@@ -147,14 +148,14 @@ describe("UPDATE from the browser", () => {
     assert.match(await said(), /STM32 BOOTLOADER/);
     await button("CHOOSE UPDATE DEVICE").click();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
-    assert.match(await said(), /UPDATED\s+0\.4\.0 \(de07edf9\) → 0\.4\.1 \(abcd1234\)/);
+    assert.match(await said(), /UPDATED\s+0\.4\.0 \(de07edf9\) → 9\.9\.9 \(abcd1234\)/);
     const stages = (await stagesSeen()).filter((stage) => stage !== "READY");
     const order = ["CHECKING", "COPYING BANK 2", "RESTARTING INTO UPDATE MODE", "WRITING FIRMWARE", "INSTALLING", "DONE"];
     assert.deepEqual(order.filter((stage) => stages.includes(stage)), order, `stages seen: ${stages}`);
     const log = await usbLog();
     assertGuards(log, SECTORS);
     assert.equal(log.left, true);
-    assert.equal(fake.build, "0.4.1 abcd1234", "the unit isn't running the release's CHIMERA.BIN");
+    assert.equal(fake.build, "9.9.9 abcd1234", "the unit isn't running the release's CHIMERA.BIN");
     // The .bk2 went first, then dfu; the first boot installed it: no bank2 install.
     const put = fake.log.findIndex((line) => line.startsWith("put /CHIMERA/SYSTEM/BANK2.BK2 "));
     assert.ok(put >= 0 && put < fake.log.indexOf("dfu"), `the put before dfu: ${fake.log}`);
@@ -164,7 +165,7 @@ describe("UPDATE from the browser", () => {
     // The version after: the same release now offers a reinstall.
     fake.install();
     await openUpdate();
-    assert.match(await said(), /THIS UNIT\s+0\.4\.1 \(abcd1234\)/);
+    assert.match(await said(), /THIS UNIT\s+9\.9\.9 \(abcd1234\)/);
     assert.match(await said(), /already runs this version/);
     await button("REINSTALL…").waitFor();
     await backToEditor();
@@ -305,7 +306,7 @@ describe("UPDATE from the browser", () => {
     });
     await button("WRITE AGAIN").click();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
-    assert.equal(fake.build, "0.4.1 abcd1234");
+    assert.equal(fake.build, "9.9.9 abcd1234");
     await backToEditor("BACK TO THE EDITOR");
   });
 
@@ -315,10 +316,10 @@ describe("UPDATE from the browser", () => {
     assert.match(await said(), /THIS UNIT\s+0\.2\.0 \(02e440e2\)/);
     await start();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
-    assert.match(await said(), /UPDATED\s+0\.2\.0 \(02e440e2\) → 0\.4\.1 \(abcd1234\)/);
+    assert.match(await said(), /UPDATED\s+0\.2\.0 \(02e440e2\) → 9\.9\.9 \(abcd1234\)/);
     const verbs = fake.log.filter((line) => /^(put|dfu|bank2|flashed)/.test(line)).map((line) => line.split(" ").slice(0, 2).join(" "));
     assert.deepEqual(verbs, ["put /CHIMERA/SYSTEM/BANK2.BK2", "dfu", `flashed ${NEXT.bin.length}`, "put /CHIMERA/SYSTEM/BANK2.BK2", "bank2 install"]);
-    assert.equal(fake.bank2, `open 0.4.1 abcd1234 seal=${NEXT.seal}`);
+    assert.equal(fake.bank2, `open 9.9.9 abcd1234 seal=${NEXT.seal}`);
     await backToEditor("BACK TO THE EDITOR");
   });
 
@@ -333,7 +334,7 @@ describe("UPDATE from the browser", () => {
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
     assert.equal(await held(), false, "still held once DONE");
     assert.equal(await page.evaluate(() => window.__other.sent), 0, "the board that was there before was written to");
-    assert.equal(fake.build, "0.4.1 abcd1234");
+    assert.equal(fake.build, "9.9.9 abcd1234");
     await backToEditor("BACK TO THE EDITOR");
   });
 
@@ -355,7 +356,7 @@ describe("UPDATE from the browser", () => {
     await page.evaluate(() => delete window.__usb.mode.pickOther);
     await button("WRITE AGAIN").click();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
-    assert.equal(fake.build, "0.4.1 abcd1234");
+    assert.equal(fake.build, "9.9.9 abcd1234");
     await backToEditor("BACK TO THE EDITOR");
   });
 
@@ -369,7 +370,7 @@ describe("UPDATE from the browser", () => {
     await until("the DFU device up", () => page.evaluate(() => window.__usb.present()), 10000);
     await button("CHOOSE UPDATE DEVICE").click();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
-    assert.equal(fake.build, "0.4.1 abcd1234");
+    assert.equal(fake.build, "9.9.9 abcd1234");
     await backToEditor("BACK TO THE EDITOR");
   });
 
@@ -400,7 +401,7 @@ describe("UPDATE from the browser", () => {
     };
     await until("the stop", async () => /UPDATE ISN'T FINISHED/.test(await said()), UPDATE_WAIT);
     assert.doesNotMatch(await said(), /Nothing was flashed/);
-    fake.bank2 = `open 0.4.1 abcd1234 seal=${NEXT.seal}`;
+    fake.bank2 = `open 9.9.9 abcd1234 seal=${NEXT.seal}`;
     const asked = fake.log.length;
     await button("TRY AGAIN").click();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
@@ -429,13 +430,13 @@ describe("UPDATE from the browser", () => {
     assert.doesNotMatch(stopped, /Nothing has been written|starts its old firmware/);
     await button("WRITE AGAIN").click();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
-    assert.equal(fake.build, "0.4.1 abcd1234");
-    assert.equal(fake.bank2, `open 0.4.1 abcd1234 seal=${NEXT.seal}`);
+    assert.equal(fake.build, "9.9.9 abcd1234");
+    assert.equal(fake.bank2, `open 9.9.9 abcd1234 seal=${NEXT.seal}`);
     await backToEditor("BACK TO THE EDITOR");
   });
 
   test("U15: an older release is a DOWNGRADE, with its warning", async () => {
-    await ready({ build: "0.5.0 99999999", bank2: "open 0.5.0 99999999 seal=ffffffffffffffff" });
+    await ready({ build: "99.0.0 99999999", bank2: "open 99.0.0 99999999 seal=ffffffffffffffff" });
     await openUpdate();
     const text = await said();
     assert.match(text, /OLDER than what the unit runs/);
@@ -465,7 +466,7 @@ describe("UPDATE from the browser", () => {
     });
     await button("WRITE AGAIN").click();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
-    assert.equal(fake.build, "0.4.1 abcd1234");
+    assert.equal(fake.build, "9.9.9 abcd1234");
     await backToEditor("BACK TO THE EDITOR");
   });
 
@@ -476,20 +477,20 @@ describe("UPDATE from the browser", () => {
     await start();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT).catch(async (error) => { throw new Error(`${error.message}: ${await meta()} :: ${await said()} :: ${fake.log.join(" | ")}`); });
     const stages = await stagesSeen();
-    assert.ok(stages.includes("INSTALLING 0.4.1 (abcd1234)"), `stages: ${stages}`);
+    assert.ok(stages.includes("INSTALLING 9.9.9 (abcd1234)"), `stages: ${stages}`);
     assert.ok(!stages.some((stage) => /UPDATE MODE|WRITING FIRMWARE|CHOOSE/.test(stage)), `a DFU stage on the self-update path: ${stages}`);
     const verbs = fake.log.filter((line) => /^(put|dfu|bank1|bank2)/.test(line)).map((line) => line.split(" ").slice(0, 2).join(" "));
     assert.deepEqual(verbs, ["put /CHIMERA/SYSTEM/BANK2.BK2", "put /CHIMERA.BIN", "bank1 install"]);
     assert.ok(fake.log.includes(`bank1 install ${NEXT.bin.length} ${crc32(NEXT.bin).toString(16).padStart(8, "0")}`), "bank1 install's size and CRC");
     assert.equal(fake.cardBin.equals(NEXT.bin), true, "CHIMERA.BIN on the card's root");
-    assert.equal(fake.build, "0.4.1 abcd1234");
+    assert.equal(fake.build, "9.9.9 abcd1234");
     const usb = await page.evaluate(() => ({ opens: window.__usb.log.opens, requests: window.__usb.log.requests }));
     assert.deepEqual(usb, { opens: 0, requests: 0 }, "WebUSB used on the self-update path");
     await backToEditor("BACK TO THE EDITOR");
   });
 
   test("U19: the self-update skips CHIMERA.BK2 when its seal is already the installed one", async () => {
-    const fake = await ready({ selfUpdate: true, bank2: `open 0.4.1 abcd1234 seal=${NEXT.seal}` });
+    const fake = await ready({ selfUpdate: true, bank2: `open 9.9.9 abcd1234 seal=${NEXT.seal}` });
     await openUpdate();
     await start();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
@@ -511,7 +512,7 @@ describe("UPDATE from the browser", () => {
       return (await meta()) === "DONE";
     }, UPDATE_WAIT);
     assert.ok(fake.log.includes("dfu"), "the DFU path not taken");
-    assert.equal(fake.build, "0.4.1 abcd1234");
+    assert.equal(fake.build, "9.9.9 abcd1234");
     await backToEditor("BACK TO THE EDITOR");
   });
 
@@ -573,7 +574,7 @@ describe("UPDATE from the browser", () => {
       assert.ok(!texts.some((shownText) => bad.test(shownText)), `the page said ${bad} after bank1 install was sent`);
     }
     assert.ok(fake.log.some((line) => line.startsWith("bank1 install")));
-    assert.equal(fake.build, "0.4.1 abcd1234");
+    assert.equal(fake.build, "9.9.9 abcd1234");
     await backToEditor("BACK TO THE EDITOR");
   });
 
@@ -588,7 +589,7 @@ describe("UPDATE from the browser", () => {
     };
     await connectAndFollow();
     await offerbar.waitFor({ timeout: 10000 });
-    assert.match(await offerbar.innerText(), /Chimera 0\.4\.1 is available\. You're running 0\.4\.0\. Update now\?/);
+    assert.match(await offerbar.innerText(), /Chimera 9\.9\.9 is available\. You're running \d+\.\d+\.\d+\. Update now\?/);
     await offerbar.getByRole("button", { name: "NOT NOW" }).click();
     await until("the offer gone", async () => (await offerbar.count()) === 0, 3000);
     // Reconnected in the same session: not offered again.

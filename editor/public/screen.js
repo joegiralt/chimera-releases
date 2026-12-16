@@ -53,7 +53,7 @@ var ChimeraScreen = (function () {
   // The `spec` text: `{ spec }`, or `{ error }` saying what is wrong.
   function decode(text, names) {
     var s;
-    try { s = JSON.parse(text); } catch (e) { return { error: 'spec is no JSON' }; }
+    try { s = JSON.parse(text); } catch { return { error: 'spec is no JSON' }; }
     if (!s || typeof s !== 'object' || Array.isArray(s)) return { error: 'spec is no object' };
     var engine = names.indexOf(s.engine);
     if (engine < 0) return { error: 'no engine ' + JSON.stringify(s.engine) };

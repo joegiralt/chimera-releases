@@ -10,6 +10,7 @@
 //
 // The same steps as `chimera-usb.py update` (`stage`, `put`, `dfu_flash`,
 // `back_after_flash`, `install_bk2`): its constants are named the same.
+/* global ChimeraDfu */
 var ChimeraUpdate = (function () {
   var BANK2_REMOTE = '/CHIMERA/SYSTEM/BANK2.BK2';
   var BK2_HEADER = 256;
@@ -461,7 +462,7 @@ var ChimeraUpdate = (function () {
   async function pickDevice() {
     if (!navigator.usb) return say({ op: 'device', unsupported: true });
     var picked = null;
-    try { picked = await ChimeraDfu.choose(); } catch (error) { picked = null; }
+    try { picked = await ChimeraDfu.choose(); } catch { picked = null; }
     if (!picked) return say({ op: 'device', found: false, cancelled: true });
     var got = pickedDevice(picked, before, await dfuDevices());
     if (got.problem) return say({ op: 'device', problem: got.problem });
@@ -484,7 +485,7 @@ var ChimeraUpdate = (function () {
   /** The console's port granted by a click (the chooser), for a unit this
    * page never connected: the wait for it then opens it. */
   async function pickPort() {
-    try { await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x0483, usbProductId: 0x5740 }] }); } catch (error) { /* the wait says what came of it */ }
+    try { await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x0483, usbProductId: 0x5740 }] }); } catch { /* the wait says what came of it */ }
   }
 
   // While an update writes (the card, the flash) or waits on a restart, a
@@ -517,7 +518,7 @@ var ChimeraUpdate = (function () {
           var mf = await response.json();
           if (typeof mf.version !== 'string' || typeof mf.build !== 'string') throw new Error('no version');
           return say({ op: 'latest', version: mf.version + ' ' + mf.build });
-        } catch (error) {
+        } catch {
           return say({ op: 'latest', none: true });
         }
       }
