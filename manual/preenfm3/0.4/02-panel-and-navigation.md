@@ -60,7 +60,7 @@ When nothing else needs the right of the header, it shows the audio load, `CPU 2
 
 ### Panel: the boot screen
 
-At power-on the screen shows the Yellow Sign on yellow with the firmware's version; while the second half of the firmware installs, it says DON'T POWER OFF ([Updating and recovery](19-updating-and-recovery.md)). Then Chimera opens on Part 1's home page.
+At power-on the screen shows the Yellow Sign on yellow with the firmware's version; while the second half of the firmware installs, it says DON'T POWER OFF ([Updating and recovery](19-updating-and-recovery.md)). While Chimera checks the card, the splash adds [CHECKING CARD](16-card-sounds-library.md#card-checking-card-at-power-on). Then Chimera opens on Part 1's home page.
 
 ![The boot splash](img/boot_splash.png)
 

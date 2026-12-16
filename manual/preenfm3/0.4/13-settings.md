@@ -474,7 +474,7 @@ Read-only; reads nothing new from the card.
 
 1. Breadcrumb.
 2. The name, large.
-3. `FIRMWARE 0.4.0 RELEASE`: version and build type.
+3. `FIRMWARE 0.4.1 RELEASE`: version and build type.
 4. The build's identity: version and commit (`0.4.1 016e2e9d`).
 5. **VERSION**.
 6. **BUILD**.

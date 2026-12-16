@@ -250,9 +250,9 @@ Check [Known issues](https://joegiralt.github.io/chimera-releases/guides/known-i
 
 1. Header: SETTINGS › SYSTEM › ABOUT.
 2. The firmware's name, CHIMERA.
-3. FIRMWARE: version and build type (`0.4.0  RELEASE`).
+3. FIRMWARE: version and build type (`0.4.1  RELEASE`).
 4. The build's identity: version and commit (`0.4.1 016e2e9d`), the line a bug report asks for.
-5. **VERSION**, 0.4.0.
+5. **VERSION**, 0.4.1.
 6. **BUILD**, RELEASE.
 7. **CHIP**, the board (`V 176`).
 8. **CLOCK**, 480 MHZ.

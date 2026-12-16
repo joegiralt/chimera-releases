@@ -9,12 +9,22 @@ The card sits inside the case; files reach it over USB through the bootloader ([
 - It must be **FAT32** (FAT16 also reads). An exFAT card shows **CARD IS EXFAT: FORMAT FAT32**.
 - Chimera keeps everything it makes inside `/CHIMERA/`. Outside it, it touches only its own firmware files in the card's main folder: it reads `CHIMERA.BK2` to install, and an update over USB writes `CHIMERA.BIN` there. Stock PreenFM3 files are left alone.
 - At power-on Chimera gives the card up to a second to wake (**BUSY**), then loads the last project, or starts one and shows **NEW PROJECT**.
-- The stock PreenFM3 sound libraries can stay on the card. At the power-on after a first save, or after the power was cut during a save, Chimera checks the card for lost space and shows **CHECKING CARD**: about 10 seconds on a 32 GB card. On a card with very many folders, such as the full stock DX7 library, it stops after about 11 seconds, loads your project, and doesn't check again by itself. To run the full check, save, then run `python3 chimera-usb.py sweep`: the unit restarts and checks, about half a minute on a full card. Leave it on until your project appears.
+- The stock PreenFM3 sound libraries can stay on the card.
 - SETTINGS › SYSTEM › ABOUT › **CARD** shows the card's volume label, its serial number if unlabelled, **NO CARD** or **ERROR**.
 
 **Why:** opening the case to swap a card is no way to work, so everything comes over the USB cable, and staying out of the stock files lets you switch back at any time.
 
 > **Design note:** Chimera talks to the card through its own small FAT layer, written for this synth: it knows only short 8.3 names, never renames a file, and never trusts a write to finish. That sounds like a list of limitations, and it is. Each one is a corner that couldn't go wrong because it wasn't there.
+
+### Card: CHECKING CARD at power-on
+
+![CHECKING CARD on the boot splash](img/boot_splash_checking.png)
+
+A save cut short can leave space on the card that belongs to no file. Chimera looks for it and frees it at the next power-on after its first save on a card, or after the power went off during a save. The boot splash says **CHECKING CARD** meanwhile. Leave the unit on until your project appears.
+
+- It takes about 10 seconds on a 32 GB card, less on a smaller one.
+- With very many folders on the card, such as the full stock DX7 library, the check stops after about 11 seconds and your project loads as usual. Chimera then doesn't check that card again by itself.
+- To run the whole check yourself, save your project, connect USB and run `python3 chimera-usb.py sweep` ([USB](17-usb.md)). The unit restarts and checks, which takes up to about half a minute. `python3 chimera-usb.py status` then shows the result on its `sweep` line.
 
 ## Card: the folders under /CHIMERA
 
@@ -201,7 +211,7 @@ Card messages appear as toasts; where a file is involved, the toast ends with it
 | **PROJECT NOT FOUND** | The project's file is gone | Copy it back, or load another |
 | **AUDIO BUSY, NOT LOADED** | A voice still held a TAPE source | Try again |
 | **CARD FULL** | No room on the card | Make room, or delete a project |
-| **CARD NEEDS A CHECK: SWEEP OFF** | The check found something wrong three times in a row, and stopped checking | Check the card for errors on a computer, then run `python3 chimera-usb.py sweep` |
+| **CARD NEEDS A CHECK: SWEEP OFF** | [The card check](#card-checking-card-at-power-on) found something wrong at three power-ons in a row, so Chimera stopped checking | Check the card for errors on a computer, then run `python3 chimera-usb.py sweep` |
 | **FILE IS READ-ONLY** | Marked read-only (TAPE sources are, on purpose) | Clear the mark on a computer |
 | **CARD TIMEOUT**, **CARD ERROR**, **CARD BUSY**, **CARD READ FAILED** | The card didn't answer, or a read or write failed | Try again; if it persists, power-cycle |
 | **CHANGED SINCE ASKED: TRY AGAIN** | Something changed before you answered; nothing written | Do it again |
