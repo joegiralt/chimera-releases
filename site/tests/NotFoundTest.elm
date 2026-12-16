@@ -23,10 +23,10 @@ suite =
     describe "NotFound"
         [ test "it says so, owner's line first" <|
             \_ -> page |> Query.has [ Sel.text "Uh-oh.", Sel.text "The thing you're looking for can't be found." ]
-        , test "the King in Yellow shrugs, described for a screen reader" <|
+        , test "the King in Yellow, described for a screen reader" <|
             \_ ->
                 page
-                    |> Query.find [ Sel.tag "svg" ]
+                    |> Query.find [ Sel.class "king" ]
                     |> Query.has [ Sel.attribute (Attr.attribute "role" "img"), Sel.attribute (Attr.attribute "aria-label" NotFound.alt) ]
         , test "the way home, and to the guides" <|
             \_ ->

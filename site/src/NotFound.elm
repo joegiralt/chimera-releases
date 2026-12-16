@@ -9,7 +9,6 @@ module NotFound exposing (alt, view)
 import Href
 import Html exposing (Html)
 import Html.Attributes as Attr
-import King
 import Route exposing (Base, Route(..))
 
 
@@ -17,13 +16,13 @@ import Route exposing (Base, Route(..))
 -}
 alt : String
 alt =
-    "Hastur, the King in Yellow: a round cartoon figure in a tattered yellow robe, no face under his hood, shrugging with both hands up."
+    "Hastur, the King in Yellow, crowned and faceless but for two eyes, in a tattered yellow robe with tentacles under its hem. He is studying a map. Behind him, Carcosa across the lake, under a crescent moon."
 
 
 view : Base -> List (Html msg)
 view base =
     [ Html.div [ Attr.class "lost" ]
-        [ King.view alt
+        [ Html.div [ Attr.class "king", Attr.attribute "role" "img", Attr.attribute "aria-label" alt ] []
         , Html.div []
             [ Html.h1 [] [ Html.text "Uh-oh." ]
             , Html.p [ Attr.class "lede" ] [ Html.text "The thing you're looking for can't be found." ]

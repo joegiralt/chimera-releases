@@ -103,7 +103,7 @@ site-build base=site_base: editor-build
     # The app's shell as every route's own index.html (a deep link is a 200), and 404.html.
     node scripts/pages.js dist {{base}}
     rm dist/pages.json
-    cp public/style.css public/favicon.svg public/favicon-32.png public/apple-touch-icon.png dist/
+    cp public/style.css public/favicon.svg public/favicon-32.png public/apple-touch-icon.png public/king.webp dist/
     cp ../*.md dist/guides/
     cp ../docs/img/* dist/guides/img/
     # The manual's Markdown, images, manual.md and llms.txt beside its pages.

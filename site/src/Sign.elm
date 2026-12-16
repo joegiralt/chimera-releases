@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module Sign exposing (d, view)
+module Sign exposing (view)
 
 {-| The Yellow Sign, Chimera's mark (Christian Knutsson for Pelgrane Press,
 public domain): the boot splash's bitmap, traced.
