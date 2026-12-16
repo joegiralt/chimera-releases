@@ -9,9 +9,11 @@ The **Value** column says what the value carries:
 - **MSB**: a step count from the cell's lowest value, in CC 6 alone (CC 38 is ignored); the range in brackets is the value shown on screen.
 - **MSB code**: a choice, its code in CC 6. The codes never change; they are not the choices' order on screen.
 
-An ENGINE's cells move only on a Part playing that engine. The master FX are shared by every Part: their NRPNs work on any Part's channel. ORBIT's ring cells move the playing scene. Addresses not listed here are reserved and do nothing.
+An ENGINE's cells move only on a Part playing that engine. The master FX are shared by every Part: their NRPNs work on any Part's channel. ORBIT's ring cells move the playing scene. Addresses not listed here are reserved and do nothing. How an ALGO operator's rates (AR, D1R, D2R, RR) become seconds, and what RS does, is in [ALGO operator envelopes](manual/preenfm3/0.4/03-algo.md#algo-envelope-rates-in-seconds).
 
 With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends these same NRPNs, on the Part's channel, for every cell you turn on the panel, so a sequencer can record your edits. A master FX or ORBIT ring cell goes out on the active Part's channel.
+
+Each release also ships this chart as `NRPN.json`, for a script that builds a controller template. It holds `schema` (its shape's version, now 1), `firmware` (the version it lists) and `cells`, one object per row below, in order: `section` and `block` (the headings), `name` (the cell's screen name), `msb`, `lsb` and `nrpn` (MSB × 128 + LSB), `kind` (`14bit`, `msb` or `msb_code`, the **Value** column), `min` and `max` (what CC 6, with CC 38 for `14bit`, carries: the lowest and highest code for `msb_code`), `screen` (`from` and `to`, the bracketed range shown on screen, else null) and `codes` (a choice's `code` and `name` list, else null).
 
 ## ALGO
 
@@ -38,7 +40,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | D2R | 3:8 (392) | MSB | 0 to 31 |
 | RR | 3:9 (393) | MSB | 0 to 14 (1 to 15) |
 | RS | 3:10 (394) | MSB | 0 to 3 |
-| FDBK | 3:11 (395) | MSB | 0 to 7 |
+| FDBK | 3:11 (395) | MSB | 0 to 70 (0.0 to 7.0) |
 | VEL | 3:12 (396) | MSB | 0 to 7 |
 | FORMANT | 3:13 (397) | 14-bit | 0 to 168 |
 | BW | 3:14 (398) | 14-bit | 0 to 216 |
@@ -62,7 +64,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | D2R | 4:8 (520) | MSB | 0 to 31 |
 | RR | 4:9 (521) | MSB | 0 to 14 (1 to 15) |
 | RS | 4:10 (522) | MSB | 0 to 3 |
-| FDBK | 4:11 (523) | MSB | 0 to 7 |
+| FDBK | 4:11 (523) | MSB | 0 to 70 (0.0 to 7.0) |
 | VEL | 4:12 (524) | MSB | 0 to 7 |
 | FORMANT | 4:13 (525) | 14-bit | 0 to 168 |
 | BW | 4:14 (526) | 14-bit | 0 to 216 |
@@ -86,7 +88,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | D2R | 5:8 (648) | MSB | 0 to 31 |
 | RR | 5:9 (649) | MSB | 0 to 14 (1 to 15) |
 | RS | 5:10 (650) | MSB | 0 to 3 |
-| FDBK | 5:11 (651) | MSB | 0 to 7 |
+| FDBK | 5:11 (651) | MSB | 0 to 70 (0.0 to 7.0) |
 | VEL | 5:12 (652) | MSB | 0 to 7 |
 | FORMANT | 5:13 (653) | 14-bit | 0 to 168 |
 | BW | 5:14 (654) | 14-bit | 0 to 216 |
@@ -110,7 +112,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | D2R | 6:8 (776) | MSB | 0 to 31 |
 | RR | 6:9 (777) | MSB | 0 to 14 (1 to 15) |
 | RS | 6:10 (778) | MSB | 0 to 3 |
-| FDBK | 6:11 (779) | MSB | 0 to 7 |
+| FDBK | 6:11 (779) | MSB | 0 to 70 (0.0 to 7.0) |
 | VEL | 6:12 (780) | MSB | 0 to 7 |
 | FORMANT | 6:13 (781) | 14-bit | 0 to 168 |
 | BW | 6:14 (782) | 14-bit | 0 to 216 |
@@ -134,7 +136,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | D2R | 7:8 (904) | MSB | 0 to 31 |
 | RR | 7:9 (905) | MSB | 0 to 14 (1 to 15) |
 | RS | 7:10 (906) | MSB | 0 to 3 |
-| FDBK | 7:11 (907) | MSB | 0 to 7 |
+| FDBK | 7:11 (907) | MSB | 0 to 70 (0.0 to 7.0) |
 | VEL | 7:12 (908) | MSB | 0 to 7 |
 | FORMANT | 7:13 (909) | 14-bit | 0 to 168 |
 | BW | 7:14 (910) | 14-bit | 0 to 216 |
@@ -158,7 +160,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | D2R | 8:8 (1032) | MSB | 0 to 31 |
 | RR | 8:9 (1033) | MSB | 0 to 14 (1 to 15) |
 | RS | 8:10 (1034) | MSB | 0 to 3 |
-| FDBK | 8:11 (1035) | MSB | 0 to 7 |
+| FDBK | 8:11 (1035) | MSB | 0 to 70 (0.0 to 7.0) |
 | VEL | 8:12 (1036) | MSB | 0 to 7 |
 | FORMANT | 8:13 (1037) | 14-bit | 0 to 168 |
 | BW | 8:14 (1038) | 14-bit | 0 to 216 |
@@ -384,6 +386,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | LPG | 18:7 (2311) | 14-bit | 0 to 16383, lowest to highest |
 | DECAY | 18:8 (2312) | 14-bit | 0 to 16383, lowest to highest |
 | STRIKE | 18:9 (2313) | 14-bit | 0 to 16383, lowest to highest |
+| WIDTH | 18:10 (2314) | 14-bit | 0 to 16383, lowest to highest |
 
 ### VOICE
 
@@ -412,6 +415,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 |---|---|---|---|
 | LEVEL | 25:3 (3203) | 14-bit | 0 to 16383, lowest to highest |
 | PAN | 25:4 (3204) | 14-bit | 0 to 16383, lowest to highest |
+| TILT | 25:15 (3215) | MSB | 0 to 127 (-64 to 63) |
 
 ## Master FX
 
@@ -438,6 +442,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | DENSITY | 21:9 (2697) | 14-bit | 0 to 16383, lowest to highest |
 | PITCH | 21:10 (2698) | MSB | 0 to 48 (-24 to 24) |
 | TEXTURE | 21:11 (2699) | 14-bit | 0 to 16383, lowest to highest |
+| NOTE | 21:13 (2701) | MSB | 0 to 10 |
 
 ### REVERB
 
@@ -454,6 +459,8 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | SMEAR | 22:11 (2827) | 14-bit | 0 to 16383, lowest to highest |
 | RATE | 22:12 (2828) | 14-bit | 0 to 16383, lowest to highest |
 | DENSITY | 22:14 (2830) | 14-bit | 0 to 16383, lowest to highest |
+| DUCK | 22:15 (2831) | 14-bit | 0 to 16383, lowest to highest |
+| RELEASE | 22:16 (2832) | 14-bit | 0 to 16383, lowest to highest |
 
 ### REEL
 
@@ -475,6 +482,7 @@ With SETTINGS › MIDI CONFIG › ECHO › PARAM OUT at `NRPN`, Chimera sends th
 | MIX | 24:5 (3077) | 14-bit | 0 to 16383, lowest to highest |
 | VOL | 24:6 (3078) | 14-bit | 0 to 16383, lowest to highest |
 | PAN | 24:7 (3079) | 14-bit | 0 to 16383, lowest to highest |
+| AMOUNT | 24:9 (3081) | MSB | 0 to 127 |
 
 ## ORBIT
 

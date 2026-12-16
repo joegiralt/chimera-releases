@@ -1,0 +1,13 @@
+{
+  "version": "0.4.1",
+  "build": "008231c6",
+  "tag": "v0.4.1",
+  "files": {
+    "CHIMERA.BIN": {
+      "size": 911288
+    },
+    "CHIMERA.BK2": {
+      "size": 1048576
+    }
+  }
+}

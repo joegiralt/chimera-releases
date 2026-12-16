@@ -80,6 +80,271 @@ function A9(fun, a, b, c, d, e, f, g, h, i) {
 
 
 
+// EQUALITY
+
+function _Utils_eq(x, y)
+{
+	for (
+		var pair, stack = [], isEqual = _Utils_eqHelp(x, y, 0, stack);
+		isEqual && (pair = stack.pop());
+		isEqual = _Utils_eqHelp(pair.a, pair.b, 0, stack)
+		)
+	{}
+
+	return isEqual;
+}
+
+function _Utils_eqHelp(x, y, depth, stack)
+{
+	if (x === y)
+	{
+		return true;
+	}
+
+	if (typeof x !== 'object' || x === null || y === null)
+	{
+		typeof x === 'function' && _Debug_crash(5);
+		return false;
+	}
+
+	if (depth > 100)
+	{
+		stack.push(_Utils_Tuple2(x,y));
+		return true;
+	}
+
+	/**_UNUSED/
+	if (x.$ === 'Set_elm_builtin')
+	{
+		x = $elm$core$Set$toList(x);
+		y = $elm$core$Set$toList(y);
+	}
+	if (x.$ === 'RBNode_elm_builtin' || x.$ === 'RBEmpty_elm_builtin')
+	{
+		x = $elm$core$Dict$toList(x);
+		y = $elm$core$Dict$toList(y);
+	}
+	//*/
+
+	/**/
+	if (x.$ < 0)
+	{
+		x = $elm$core$Dict$toList(x);
+		y = $elm$core$Dict$toList(y);
+	}
+	//*/
+
+	for (var key in x)
+	{
+		if (!_Utils_eqHelp(x[key], y[key], depth + 1, stack))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+var _Utils_equal = F2(_Utils_eq);
+var _Utils_notEqual = F2(function(a, b) { return !_Utils_eq(a,b); });
+
+
+
+// COMPARISONS
+
+// Code in Generate/JavaScript.hs, Basics.js, and List.js depends on
+// the particular integer values assigned to LT, EQ, and GT.
+
+function _Utils_cmp(x, y, ord)
+{
+	if (typeof x !== 'object')
+	{
+		return x === y ? /*EQ*/ 0 : x < y ? /*LT*/ -1 : /*GT*/ 1;
+	}
+
+	/**_UNUSED/
+	if (x instanceof String)
+	{
+		var a = x.valueOf();
+		var b = y.valueOf();
+		return a === b ? 0 : a < b ? -1 : 1;
+	}
+	//*/
+
+	/**/
+	if (typeof x.$ === 'undefined')
+	//*/
+	/**_UNUSED/
+	if (x.$[0] === '#')
+	//*/
+	{
+		return (ord = _Utils_cmp(x.a, y.a))
+			? ord
+			: (ord = _Utils_cmp(x.b, y.b))
+				? ord
+				: _Utils_cmp(x.c, y.c);
+	}
+
+	// traverse conses until end of a list or a mismatch
+	for (; x.b && y.b && !(ord = _Utils_cmp(x.a, y.a)); x = x.b, y = y.b) {} // WHILE_CONSES
+	return ord || (x.b ? /*GT*/ 1 : y.b ? /*LT*/ -1 : /*EQ*/ 0);
+}
+
+var _Utils_lt = F2(function(a, b) { return _Utils_cmp(a, b) < 0; });
+var _Utils_le = F2(function(a, b) { return _Utils_cmp(a, b) < 1; });
+var _Utils_gt = F2(function(a, b) { return _Utils_cmp(a, b) > 0; });
+var _Utils_ge = F2(function(a, b) { return _Utils_cmp(a, b) >= 0; });
+
+var _Utils_compare = F2(function(x, y)
+{
+	var n = _Utils_cmp(x, y);
+	return n < 0 ? $elm$core$Basics$LT : n ? $elm$core$Basics$GT : $elm$core$Basics$EQ;
+});
+
+
+// COMMON VALUES
+
+var _Utils_Tuple0 = 0;
+var _Utils_Tuple0_UNUSED = { $: '#0' };
+
+function _Utils_Tuple2(a, b) { return { a: a, b: b }; }
+function _Utils_Tuple2_UNUSED(a, b) { return { $: '#2', a: a, b: b }; }
+
+function _Utils_Tuple3(a, b, c) { return { a: a, b: b, c: c }; }
+function _Utils_Tuple3_UNUSED(a, b, c) { return { $: '#3', a: a, b: b, c: c }; }
+
+function _Utils_chr(c) { return c; }
+function _Utils_chr_UNUSED(c) { return new String(c); }
+
+
+// RECORDS
+
+function _Utils_update(oldRecord, updatedFields)
+{
+	var newRecord = {};
+
+	for (var key in oldRecord)
+	{
+		newRecord[key] = oldRecord[key];
+	}
+
+	for (var key in updatedFields)
+	{
+		newRecord[key] = updatedFields[key];
+	}
+
+	return newRecord;
+}
+
+
+// APPEND
+
+var _Utils_append = F2(_Utils_ap);
+
+function _Utils_ap(xs, ys)
+{
+	// append Strings
+	if (typeof xs === 'string')
+	{
+		return xs + ys;
+	}
+
+	// append Lists
+	if (!xs.b)
+	{
+		return ys;
+	}
+	var root = _List_Cons(xs.a, ys);
+	xs = xs.b
+	for (var curr = root; xs.b; xs = xs.b) // WHILE_CONS
+	{
+		curr = curr.b = _List_Cons(xs.a, ys);
+	}
+	return root;
+}
+
+
+
+var _List_Nil = { $: 0 };
+var _List_Nil_UNUSED = { $: '[]' };
+
+function _List_Cons(hd, tl) { return { $: 1, a: hd, b: tl }; }
+function _List_Cons_UNUSED(hd, tl) { return { $: '::', a: hd, b: tl }; }
+
+
+var _List_cons = F2(_List_Cons);
+
+function _List_fromArray(arr)
+{
+	var out = _List_Nil;
+	for (var i = arr.length; i--; )
+	{
+		out = _List_Cons(arr[i], out);
+	}
+	return out;
+}
+
+function _List_toArray(xs)
+{
+	for (var out = []; xs.b; xs = xs.b) // WHILE_CONS
+	{
+		out.push(xs.a);
+	}
+	return out;
+}
+
+var _List_map2 = F3(function(f, xs, ys)
+{
+	for (var arr = []; xs.b && ys.b; xs = xs.b, ys = ys.b) // WHILE_CONSES
+	{
+		arr.push(A2(f, xs.a, ys.a));
+	}
+	return _List_fromArray(arr);
+});
+
+var _List_map3 = F4(function(f, xs, ys, zs)
+{
+	for (var arr = []; xs.b && ys.b && zs.b; xs = xs.b, ys = ys.b, zs = zs.b) // WHILE_CONSES
+	{
+		arr.push(A3(f, xs.a, ys.a, zs.a));
+	}
+	return _List_fromArray(arr);
+});
+
+var _List_map4 = F5(function(f, ws, xs, ys, zs)
+{
+	for (var arr = []; ws.b && xs.b && ys.b && zs.b; ws = ws.b, xs = xs.b, ys = ys.b, zs = zs.b) // WHILE_CONSES
+	{
+		arr.push(A4(f, ws.a, xs.a, ys.a, zs.a));
+	}
+	return _List_fromArray(arr);
+});
+
+var _List_map5 = F6(function(f, vs, ws, xs, ys, zs)
+{
+	for (var arr = []; vs.b && ws.b && xs.b && ys.b && zs.b; vs = vs.b, ws = ws.b, xs = xs.b, ys = ys.b, zs = zs.b) // WHILE_CONSES
+	{
+		arr.push(A5(f, vs.a, ws.a, xs.a, ys.a, zs.a));
+	}
+	return _List_fromArray(arr);
+});
+
+var _List_sortBy = F2(function(f, xs)
+{
+	return _List_fromArray(_List_toArray(xs).sort(function(a, b) {
+		return _Utils_cmp(f(a), f(b));
+	}));
+});
+
+var _List_sortWith = F2(function(f, xs)
+{
+	return _List_fromArray(_List_toArray(xs).sort(function(a, b) {
+		var ord = A2(f, a, b);
+		return ord === $elm$core$Basics$EQ ? 0 : ord === $elm$core$Basics$LT ? -1 : 1;
+	}));
+});
+
+
+
 var _JsArray_empty = [];
 
 function _JsArray_singleton(value)
@@ -519,277 +784,12 @@ function _Debug_crash_UNUSED(identifier, fact1, fact2, fact3, fact4)
 
 function _Debug_regionToString(region)
 {
-	if (region.dd.bw === region.dB.bw)
+	if (region.dF.bC === region.c2.bC)
 	{
-		return 'on line ' + region.dd.bw;
+		return 'on line ' + region.dF.bC;
 	}
-	return 'on lines ' + region.dd.bw + ' through ' + region.dB.bw;
+	return 'on lines ' + region.dF.bC + ' through ' + region.c2.bC;
 }
-
-
-
-// EQUALITY
-
-function _Utils_eq(x, y)
-{
-	for (
-		var pair, stack = [], isEqual = _Utils_eqHelp(x, y, 0, stack);
-		isEqual && (pair = stack.pop());
-		isEqual = _Utils_eqHelp(pair.a, pair.b, 0, stack)
-		)
-	{}
-
-	return isEqual;
-}
-
-function _Utils_eqHelp(x, y, depth, stack)
-{
-	if (x === y)
-	{
-		return true;
-	}
-
-	if (typeof x !== 'object' || x === null || y === null)
-	{
-		typeof x === 'function' && _Debug_crash(5);
-		return false;
-	}
-
-	if (depth > 100)
-	{
-		stack.push(_Utils_Tuple2(x,y));
-		return true;
-	}
-
-	/**_UNUSED/
-	if (x.$ === 'Set_elm_builtin')
-	{
-		x = $elm$core$Set$toList(x);
-		y = $elm$core$Set$toList(y);
-	}
-	if (x.$ === 'RBNode_elm_builtin' || x.$ === 'RBEmpty_elm_builtin')
-	{
-		x = $elm$core$Dict$toList(x);
-		y = $elm$core$Dict$toList(y);
-	}
-	//*/
-
-	/**/
-	if (x.$ < 0)
-	{
-		x = $elm$core$Dict$toList(x);
-		y = $elm$core$Dict$toList(y);
-	}
-	//*/
-
-	for (var key in x)
-	{
-		if (!_Utils_eqHelp(x[key], y[key], depth + 1, stack))
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-var _Utils_equal = F2(_Utils_eq);
-var _Utils_notEqual = F2(function(a, b) { return !_Utils_eq(a,b); });
-
-
-
-// COMPARISONS
-
-// Code in Generate/JavaScript.hs, Basics.js, and List.js depends on
-// the particular integer values assigned to LT, EQ, and GT.
-
-function _Utils_cmp(x, y, ord)
-{
-	if (typeof x !== 'object')
-	{
-		return x === y ? /*EQ*/ 0 : x < y ? /*LT*/ -1 : /*GT*/ 1;
-	}
-
-	/**_UNUSED/
-	if (x instanceof String)
-	{
-		var a = x.valueOf();
-		var b = y.valueOf();
-		return a === b ? 0 : a < b ? -1 : 1;
-	}
-	//*/
-
-	/**/
-	if (typeof x.$ === 'undefined')
-	//*/
-	/**_UNUSED/
-	if (x.$[0] === '#')
-	//*/
-	{
-		return (ord = _Utils_cmp(x.a, y.a))
-			? ord
-			: (ord = _Utils_cmp(x.b, y.b))
-				? ord
-				: _Utils_cmp(x.c, y.c);
-	}
-
-	// traverse conses until end of a list or a mismatch
-	for (; x.b && y.b && !(ord = _Utils_cmp(x.a, y.a)); x = x.b, y = y.b) {} // WHILE_CONSES
-	return ord || (x.b ? /*GT*/ 1 : y.b ? /*LT*/ -1 : /*EQ*/ 0);
-}
-
-var _Utils_lt = F2(function(a, b) { return _Utils_cmp(a, b) < 0; });
-var _Utils_le = F2(function(a, b) { return _Utils_cmp(a, b) < 1; });
-var _Utils_gt = F2(function(a, b) { return _Utils_cmp(a, b) > 0; });
-var _Utils_ge = F2(function(a, b) { return _Utils_cmp(a, b) >= 0; });
-
-var _Utils_compare = F2(function(x, y)
-{
-	var n = _Utils_cmp(x, y);
-	return n < 0 ? $elm$core$Basics$LT : n ? $elm$core$Basics$GT : $elm$core$Basics$EQ;
-});
-
-
-// COMMON VALUES
-
-var _Utils_Tuple0 = 0;
-var _Utils_Tuple0_UNUSED = { $: '#0' };
-
-function _Utils_Tuple2(a, b) { return { a: a, b: b }; }
-function _Utils_Tuple2_UNUSED(a, b) { return { $: '#2', a: a, b: b }; }
-
-function _Utils_Tuple3(a, b, c) { return { a: a, b: b, c: c }; }
-function _Utils_Tuple3_UNUSED(a, b, c) { return { $: '#3', a: a, b: b, c: c }; }
-
-function _Utils_chr(c) { return c; }
-function _Utils_chr_UNUSED(c) { return new String(c); }
-
-
-// RECORDS
-
-function _Utils_update(oldRecord, updatedFields)
-{
-	var newRecord = {};
-
-	for (var key in oldRecord)
-	{
-		newRecord[key] = oldRecord[key];
-	}
-
-	for (var key in updatedFields)
-	{
-		newRecord[key] = updatedFields[key];
-	}
-
-	return newRecord;
-}
-
-
-// APPEND
-
-var _Utils_append = F2(_Utils_ap);
-
-function _Utils_ap(xs, ys)
-{
-	// append Strings
-	if (typeof xs === 'string')
-	{
-		return xs + ys;
-	}
-
-	// append Lists
-	if (!xs.b)
-	{
-		return ys;
-	}
-	var root = _List_Cons(xs.a, ys);
-	xs = xs.b
-	for (var curr = root; xs.b; xs = xs.b) // WHILE_CONS
-	{
-		curr = curr.b = _List_Cons(xs.a, ys);
-	}
-	return root;
-}
-
-
-
-var _List_Nil = { $: 0 };
-var _List_Nil_UNUSED = { $: '[]' };
-
-function _List_Cons(hd, tl) { return { $: 1, a: hd, b: tl }; }
-function _List_Cons_UNUSED(hd, tl) { return { $: '::', a: hd, b: tl }; }
-
-
-var _List_cons = F2(_List_Cons);
-
-function _List_fromArray(arr)
-{
-	var out = _List_Nil;
-	for (var i = arr.length; i--; )
-	{
-		out = _List_Cons(arr[i], out);
-	}
-	return out;
-}
-
-function _List_toArray(xs)
-{
-	for (var out = []; xs.b; xs = xs.b) // WHILE_CONS
-	{
-		out.push(xs.a);
-	}
-	return out;
-}
-
-var _List_map2 = F3(function(f, xs, ys)
-{
-	for (var arr = []; xs.b && ys.b; xs = xs.b, ys = ys.b) // WHILE_CONSES
-	{
-		arr.push(A2(f, xs.a, ys.a));
-	}
-	return _List_fromArray(arr);
-});
-
-var _List_map3 = F4(function(f, xs, ys, zs)
-{
-	for (var arr = []; xs.b && ys.b && zs.b; xs = xs.b, ys = ys.b, zs = zs.b) // WHILE_CONSES
-	{
-		arr.push(A3(f, xs.a, ys.a, zs.a));
-	}
-	return _List_fromArray(arr);
-});
-
-var _List_map4 = F5(function(f, ws, xs, ys, zs)
-{
-	for (var arr = []; ws.b && xs.b && ys.b && zs.b; ws = ws.b, xs = xs.b, ys = ys.b, zs = zs.b) // WHILE_CONSES
-	{
-		arr.push(A4(f, ws.a, xs.a, ys.a, zs.a));
-	}
-	return _List_fromArray(arr);
-});
-
-var _List_map5 = F6(function(f, vs, ws, xs, ys, zs)
-{
-	for (var arr = []; vs.b && ws.b && xs.b && ys.b && zs.b; vs = vs.b, ws = ws.b, xs = xs.b, ys = ys.b, zs = zs.b) // WHILE_CONSES
-	{
-		arr.push(A5(f, vs.a, ws.a, xs.a, ys.a, zs.a));
-	}
-	return _List_fromArray(arr);
-});
-
-var _List_sortBy = F2(function(f, xs)
-{
-	return _List_fromArray(_List_toArray(xs).sort(function(a, b) {
-		return _Utils_cmp(f(a), f(b));
-	}));
-});
-
-var _List_sortWith = F2(function(f, xs)
-{
-	return _List_fromArray(_List_toArray(xs).sort(function(a, b) {
-		var ord = A2(f, a, b);
-		return ord === $elm$core$Basics$EQ ? 0 : ord === $elm$core$Basics$LT ? -1 : 1;
-	}));
-});
 
 
 
@@ -1857,9 +1857,9 @@ var _Platform_worker = F4(function(impl, flagDecoder, debugMetadata, args)
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.e$,
-		impl.fD,
-		impl.fv,
+		impl.fT,
+		impl.gB,
+		impl.gs,
 		function() { return function() {} }
 	);
 });
@@ -2719,9 +2719,9 @@ var _VirtualDom_mapEventTuple = F2(function(func, tuple)
 var _VirtualDom_mapEventRecord = F2(function(func, record)
 {
 	return {
-		at: func(record.at),
-		df: record.df,
-		c5: record.c5
+		ax: func(record.ax),
+		dH: record.dH,
+		du: record.du
 	}
 });
 
@@ -2989,11 +2989,11 @@ function _VirtualDom_makeCallback(eventNode, initialHandler)
 		// 3 = Custom
 
 		var value = result.a;
-		var message = !tag ? value : tag < 3 ? value.a : value.at;
-		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.df;
+		var message = !tag ? value : tag < 3 ? value.a : value.ax;
+		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.dH;
 		var currentEventNode = (
 			stopPropagation && event.stopPropagation(),
-			(tag == 2 ? value.b : tag == 3 && value.c5) && event.preventDefault(),
+			(tag == 2 ? value.b : tag == 3 && value.du) && event.preventDefault(),
 			eventNode
 		);
 		var tagger;
@@ -3943,11 +3943,11 @@ var _Browser_element = _Debugger_element || F4(function(impl, flagDecoder, debug
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.e$,
-		impl.fD,
-		impl.fv,
+		impl.fT,
+		impl.gB,
+		impl.gs,
 		function(sendToApp, initialModel) {
-			var view = impl.fE;
+			var view = impl.gD;
 			/**/
 			var domNode = args['node'];
 			//*/
@@ -3979,12 +3979,12 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.e$,
-		impl.fD,
-		impl.fv,
+		impl.fT,
+		impl.gB,
+		impl.gs,
 		function(sendToApp, initialModel) {
-			var divertHrefToApp = impl.c9 && impl.c9(sendToApp)
-			var view = impl.fE;
+			var divertHrefToApp = impl.dA && impl.dA(sendToApp)
+			var view = impl.gD;
 			var title = _VirtualDom_doc.title;
 			var bodyNode = _VirtualDom_doc.body;
 			var currNode = _VirtualDom_virtualize(bodyNode);
@@ -3992,12 +3992,12 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 			{
 				_VirtualDom_divertHrefToApp = divertHrefToApp;
 				var doc = view(model);
-				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.cz);
+				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.cS);
 				var patches = _VirtualDom_diff(currNode, nextNode);
 				bodyNode = _VirtualDom_applyPatches(bodyNode, currNode, patches, sendToApp);
 				currNode = nextNode;
 				_VirtualDom_divertHrefToApp = 0;
-				(title !== doc.bV) && (_VirtualDom_doc.title = title = doc.bV);
+				(title !== doc.b2) && (_VirtualDom_doc.title = title = doc.b2);
 			});
 		}
 	);
@@ -4053,12 +4053,12 @@ function _Browser_makeAnimator(model, draw)
 
 function _Browser_application(impl)
 {
-	var onUrlChange = impl.fh;
-	var onUrlRequest = impl.fi;
+	var onUrlChange = impl.ga;
+	var onUrlRequest = impl.gb;
 	var key = function() { key.a(onUrlChange(_Browser_getUrl())); };
 
 	return _Browser_document({
-		c9: function(sendToApp)
+		dA: function(sendToApp)
 		{
 			key.a = sendToApp;
 			_Browser_window.addEventListener('popstate', key);
@@ -4074,9 +4074,9 @@ function _Browser_application(impl)
 					var next = $elm$url$Url$fromString(href).a;
 					sendToApp(onUrlRequest(
 						(next
-							&& curr.d8 === next.d8
-							&& curr.dK === next.dK
-							&& curr.d5.a === next.d5.a
+							&& curr.eH === next.eH
+							&& curr.ee === next.ee
+							&& curr.eE.a === next.eE.a
 						)
 							? $elm$browser$Browser$Internal(next)
 							: $elm$browser$Browser$External(href)
@@ -4084,13 +4084,13 @@ function _Browser_application(impl)
 				}
 			});
 		},
-		e$: function(flags)
+		fT: function(flags)
 		{
-			return A3(impl.e$, flags, _Browser_getUrl(), key);
+			return A3(impl.fT, flags, _Browser_getUrl(), key);
 		},
-		fE: impl.fE,
-		fD: impl.fD,
-		fv: impl.fv
+		gD: impl.gD,
+		gB: impl.gB,
+		gs: impl.gs
 	});
 }
 
@@ -4156,17 +4156,17 @@ var _Browser_decodeEvent = F2(function(decoder, event)
 function _Browser_visibilityInfo()
 {
 	return (typeof _VirtualDom_doc.hidden !== 'undefined')
-		? { a_: 'hidden', eD: 'visibilitychange' }
+		? { a5: 'hidden', fm: 'visibilitychange' }
 		:
 	(typeof _VirtualDom_doc.mozHidden !== 'undefined')
-		? { a_: 'mozHidden', eD: 'mozvisibilitychange' }
+		? { a5: 'mozHidden', fm: 'mozvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.msHidden !== 'undefined')
-		? { a_: 'msHidden', eD: 'msvisibilitychange' }
+		? { a5: 'msHidden', fm: 'msvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.webkitHidden !== 'undefined')
-		? { a_: 'webkitHidden', eD: 'webkitvisibilitychange' }
-		: { a_: 'hidden', eD: 'visibilitychange' };
+		? { a5: 'webkitHidden', fm: 'webkitvisibilitychange' }
+		: { a5: 'hidden', fm: 'visibilitychange' };
 }
 
 
@@ -4247,12 +4247,12 @@ var _Browser_call = F2(function(functionName, id)
 function _Browser_getViewport()
 {
 	return {
-		eg: _Browser_getScene(),
-		et: {
-			dm: _Browser_window.pageXOffset,
-			dn: _Browser_window.pageYOffset,
-			ev: _Browser_doc.documentElement.clientWidth,
-			dJ: _Browser_doc.documentElement.clientHeight
+		eQ: _Browser_getScene(),
+		e3: {
+			e8: _Browser_window.pageXOffset,
+			e9: _Browser_window.pageYOffset,
+			e6: _Browser_doc.documentElement.clientWidth,
+			ed: _Browser_doc.documentElement.clientHeight
 		}
 	};
 }
@@ -4262,8 +4262,8 @@ function _Browser_getScene()
 	var body = _Browser_doc.body;
 	var elem = _Browser_doc.documentElement;
 	return {
-		ev: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
-		dJ: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
+		e6: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
+		ed: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
 	};
 }
 
@@ -4286,15 +4286,15 @@ function _Browser_getViewportOf(id)
 	return _Browser_withNode(id, function(node)
 	{
 		return {
-			eg: {
-				ev: node.scrollWidth,
-				dJ: node.scrollHeight
+			eQ: {
+				e6: node.scrollWidth,
+				ed: node.scrollHeight
 			},
-			et: {
-				dm: node.scrollLeft,
-				dn: node.scrollTop,
-				ev: node.clientWidth,
-				dJ: node.clientHeight
+			e3: {
+				e8: node.scrollLeft,
+				e9: node.scrollTop,
+				e6: node.clientWidth,
+				ed: node.clientHeight
 			}
 		};
 	});
@@ -4324,18 +4324,18 @@ function _Browser_getElement(id)
 		var x = _Browser_window.pageXOffset;
 		var y = _Browser_window.pageYOffset;
 		return {
-			eg: _Browser_getScene(),
-			et: {
-				dm: x,
-				dn: y,
-				ev: _Browser_doc.documentElement.clientWidth,
-				dJ: _Browser_doc.documentElement.clientHeight
+			eQ: _Browser_getScene(),
+			e3: {
+				e8: x,
+				e9: y,
+				e6: _Browser_doc.documentElement.clientWidth,
+				ed: _Browser_doc.documentElement.clientHeight
 			},
-			eK: {
-				dm: x + rect.left,
-				dn: y + rect.top,
-				ev: rect.width,
-				dJ: rect.height
+			fy: {
+				e8: x + rect.left,
+				e9: y + rect.top,
+				e6: rect.width,
+				ed: rect.height
 			}
 		};
 	});
@@ -4453,31 +4453,10 @@ var _Bitwise_shiftRightZfBy = F2(function(offset, a)
 {
 	return a >>> offset;
 });
+var $elm$core$Basics$EQ = 1;
+var $elm$core$Basics$GT = 2;
+var $elm$core$Basics$LT = 0;
 var $elm$core$List$cons = _List_cons;
-var $elm$core$Elm$JsArray$foldr = _JsArray_foldr;
-var $elm$core$Array$foldr = F3(
-	function (func, baseCase, _v0) {
-		var tree = _v0.c;
-		var tail = _v0.d;
-		var helper = F2(
-			function (node, acc) {
-				if (!node.$) {
-					var subTree = node.a;
-					return A3($elm$core$Elm$JsArray$foldr, helper, acc, subTree);
-				} else {
-					var values = node.a;
-					return A3($elm$core$Elm$JsArray$foldr, func, acc, values);
-				}
-			});
-		return A3(
-			$elm$core$Elm$JsArray$foldr,
-			helper,
-			A3($elm$core$Elm$JsArray$foldr, func, baseCase, tail),
-			tree);
-	});
-var $elm$core$Array$toList = function (array) {
-	return A3($elm$core$Array$foldr, $elm$core$List$cons, _List_Nil, array);
-};
 var $elm$core$Dict$foldr = F3(
 	function (func, acc, t) {
 		foldr:
@@ -4530,14 +4509,29 @@ var $elm$core$Set$toList = function (_v0) {
 	var dict = _v0;
 	return $elm$core$Dict$keys(dict);
 };
-var $elm$core$Basics$EQ = 1;
-var $elm$core$Basics$GT = 2;
-var $elm$core$Basics$LT = 0;
-var $author$project$Main$Page = function (a) {
-	return {$: 1, a: a};
-};
-var $author$project$Main$Unit = function (a) {
-	return {$: 0, a: a};
+var $elm$core$Elm$JsArray$foldr = _JsArray_foldr;
+var $elm$core$Array$foldr = F3(
+	function (func, baseCase, _v0) {
+		var tree = _v0.c;
+		var tail = _v0.d;
+		var helper = F2(
+			function (node, acc) {
+				if (!node.$) {
+					var subTree = node.a;
+					return A3($elm$core$Elm$JsArray$foldr, helper, acc, subTree);
+				} else {
+					var values = node.a;
+					return A3($elm$core$Elm$JsArray$foldr, func, acc, values);
+				}
+			});
+		return A3(
+			$elm$core$Elm$JsArray$foldr,
+			helper,
+			A3($elm$core$Elm$JsArray$foldr, func, baseCase, tail),
+			tree);
+	});
+var $elm$core$Array$toList = function (array) {
+	return A3($elm$core$Array$foldr, $elm$core$List$cons, _List_Nil, array);
 };
 var $elm$core$Result$Err = function (a) {
 	return {$: 1, a: a};
@@ -4868,22 +4862,22 @@ var $elm$core$Array$builderToArray = F2(
 		if (!builder.p) {
 			return A4(
 				$elm$core$Array$Array_elm_builtin,
-				$elm$core$Elm$JsArray$length(builder.fz),
+				$elm$core$Elm$JsArray$length(builder.gw),
 				$elm$core$Array$shiftStep,
 				$elm$core$Elm$JsArray$empty,
-				builder.fz);
+				builder.gw);
 		} else {
 			var treeLen = builder.p * $elm$core$Array$branchFactor;
 			var depth = $elm$core$Basics$floor(
 				A2($elm$core$Basics$logBase, $elm$core$Array$branchFactor, treeLen - 1));
-			var correctNodeList = reverseNodeList ? $elm$core$List$reverse(builder.u) : builder.u;
+			var correctNodeList = reverseNodeList ? $elm$core$List$reverse(builder.v) : builder.v;
 			var tree = A2($elm$core$Array$treeFromBuilder, correctNodeList, builder.p);
 			return A4(
 				$elm$core$Array$Array_elm_builtin,
-				$elm$core$Elm$JsArray$length(builder.fz) + treeLen,
+				$elm$core$Elm$JsArray$length(builder.gw) + treeLen,
 				A2($elm$core$Basics$max, 5, depth * $elm$core$Array$shiftStep),
 				tree,
-				builder.fz);
+				builder.gw);
 		}
 	});
 var $elm$core$Basics$idiv = _Basics_idiv;
@@ -4896,7 +4890,7 @@ var $elm$core$Array$initializeHelp = F5(
 				return A2(
 					$elm$core$Array$builderToArray,
 					false,
-					{u: nodeList, p: (len / $elm$core$Array$branchFactor) | 0, fz: tail});
+					{v: nodeList, p: (len / $elm$core$Array$branchFactor) | 0, gw: tail});
 			} else {
 				var leaf = $elm$core$Array$Leaf(
 					A3($elm$core$Elm$JsArray$initialize, $elm$core$Array$branchFactor, fromIndex, fn));
@@ -4934,7 +4928,6 @@ var $elm$core$Result$isOk = function (result) {
 		return false;
 	}
 };
-var $elm$core$Platform$Sub$batch = _Platform_batch;
 var $elm$json$Json$Decode$map = _Json_map1;
 var $elm$json$Json$Decode$map2 = _Json_map2;
 var $elm$json$Json$Decode$succeed = _Json_succeed;
@@ -4964,7 +4957,7 @@ var $elm$url$Url$Http = 0;
 var $elm$url$Url$Https = 1;
 var $elm$url$Url$Url = F6(
 	function (protocol, host, port_, path, query, fragment) {
-		return {dE: fragment, dK: host, d1: path, d5: port_, d8: protocol, d9: query};
+		return {d6: fragment, ee: host, eA: path, eE: port_, eH: protocol, eI: query};
 	});
 var $elm$core$String$contains = _String_contains;
 var $elm$core$String$length = _String_length;
@@ -5243,6 +5236,8 @@ var $elm$core$Task$perform = F2(
 			A2($elm$core$Task$map, toMessage, task));
 	});
 var $elm$browser$Browser$element = _Browser_element;
+var $author$project$Main$NoPanel = {$: 0};
+var $author$project$Main$NotAsked = {$: 0};
 var $author$project$Ui$Tokens$Day = 0;
 var $author$project$Ui$Tokens$Night = 1;
 var $elm$core$Maybe$andThen = F2(
@@ -5265,12 +5260,12 @@ var $author$project$Ui$Tokens$fromName = function (s) {
 	}
 };
 var $author$project$Ui$Tokens$fromPreference = function (p) {
-	var _v0 = A2($elm$core$Maybe$andThen, $author$project$Ui$Tokens$fromName, p.aP);
+	var _v0 = A2($elm$core$Maybe$andThen, $author$project$Ui$Tokens$fromName, p.aV);
 	if (!_v0.$) {
 		var t = _v0.a;
 		return t;
 	} else {
-		var _v1 = p.cd;
+		var _v1 = p.cs;
 		if (!_v1) {
 			return 1;
 		} else {
@@ -5280,82 +5275,89 @@ var $author$project$Ui$Tokens$fromPreference = function (p) {
 };
 var $author$project$Model$Greeting = {$: 0};
 var $author$project$Model$Seat = $elm$core$Basics$identity;
+var $author$project$Pace$Steady = 0;
 var $elm$core$Dict$RBEmpty_elm_builtin = {$: -2};
 var $elm$core$Dict$empty = $elm$core$Dict$RBEmpty_elm_builtin;
 var $author$project$Schema$Schema = $elm$core$Basics$identity;
 var $author$project$Schema$empty = {
-	cD: $elm$core$Maybe$Nothing,
-	e_: $elm$core$Dict$empty,
-	ca: {b3: _List_Nil, cH: $elm$core$Maybe$Nothing, c6: $elm$core$Maybe$Nothing, cq: _List_Nil},
-	cX: {cB: _List_Nil, b8: _List_Nil, e2: _List_Nil, by: $elm$core$Maybe$Nothing, c_: _List_Nil, c8: $elm$core$Maybe$Nothing, dc: $elm$core$Maybe$Nothing},
-	a3: _List_Nil,
-	ag: _List_Nil
+	cW: $elm$core$Maybe$Nothing,
+	fS: $elm$core$Dict$empty,
+	cp: {ch: _List_Nil, c_: $elm$core$Maybe$Nothing, dv: $elm$core$Maybe$Nothing, cG: _List_Nil},
+	dj: {cU: _List_Nil, cn: _List_Nil, fW: _List_Nil, bE: $elm$core$Maybe$Nothing, dn: _List_Nil, dx: $elm$core$Maybe$Nothing, dD: $elm$core$Maybe$Nothing},
+	ba: _List_Nil,
+	aj: _List_Nil
 };
 var $elm$core$Set$Set_elm_builtin = $elm$core$Basics$identity;
 var $elm$core$Set$empty = $elm$core$Dict$empty;
 var $author$project$Flow$Flow = $elm$core$Basics$identity;
-var $author$project$Flow$idle = {bn: 0, j: $elm$core$Dict$empty, k: $elm$core$Dict$empty, cm: 0, bc: $elm$core$Maybe$Nothing, v: $elm$core$Maybe$Nothing};
+var $author$project$Flow$idle = {bt: 0, i: $elm$core$Dict$empty, k: $elm$core$Dict$empty, cC: 0, bi: $elm$core$Maybe$Nothing, w: $elm$core$Maybe$Nothing};
 var $elm$time$Time$Posix = $elm$core$Basics$identity;
 var $elm$time$Time$millisToPosix = $elm$core$Basics$identity;
 var $author$project$Model$init = {
 	f: $elm$core$Maybe$Nothing,
 	e: _List_Nil,
-	J: $elm$core$Set$empty,
-	bq: $elm$core$Dict$empty,
-	aD: $elm$core$Maybe$Nothing,
+	M: $elm$core$Set$empty,
+	bw: $elm$core$Dict$empty,
+	aJ: $elm$core$Maybe$Nothing,
 	o: $elm$core$Maybe$Nothing,
+	fG: $elm$core$Maybe$Nothing,
 	c: $author$project$Flow$idle,
-	aF: $elm$core$Maybe$Nothing,
-	ac: $elm$core$Dict$empty,
-	aZ: $elm$core$Dict$empty,
-	aI: $author$project$Schema$empty,
-	aJ: _List_Nil,
-	N: _List_Nil,
-	ad: $elm$core$Maybe$Nothing,
-	aq: false,
 	aL: $elm$core$Maybe$Nothing,
-	a$: $elm$core$Maybe$Nothing,
-	ar: 0,
-	bx: _List_Nil,
-	cS: $elm$core$Maybe$Nothing,
-	by: $elm$core$Dict$empty,
-	ca: $author$project$Schema$empty,
-	cX: $author$project$Schema$empty,
-	au: $author$project$Schema$empty,
-	x: $elm$time$Time$millisToPosix(0),
-	bE: $author$project$Schema$empty,
+	ag: $elm$core$Dict$empty,
+	cm: $elm$time$Time$millisToPosix(0),
+	a4: $elm$core$Dict$empty,
+	aO: $author$project$Schema$empty,
+	aP: _List_Nil,
+	P: _List_Nil,
+	ah: $elm$core$Maybe$Nothing,
+	au: false,
+	aR: $elm$core$Maybe$Nothing,
+	a6: $elm$core$Maybe$Nothing,
+	av: 0,
+	bD: _List_Nil,
+	de: $elm$core$Maybe$Nothing,
+	bE: $elm$core$Dict$empty,
+	cp: $author$project$Schema$empty,
+	dj: $author$project$Schema$empty,
+	ay: $author$project$Schema$empty,
+	t: $elm$time$Time$millisToPosix(0),
+	bL: $author$project$Schema$empty,
 	q: 0,
-	d0: $elm$core$Maybe$Nothing,
-	av: $elm$core$Dict$empty,
-	bI: $elm$core$Dict$empty,
-	cf: $elm$core$Maybe$Nothing,
-	B: 0,
-	a5: $elm$core$Maybe$Nothing,
-	l: $elm$core$Dict$empty,
-	a7: _List_Nil,
-	a8: false,
-	Z: $elm$core$Dict$empty,
-	ck: $elm$core$Maybe$Nothing,
-	m: $author$project$Schema$empty,
-	_: 0,
-	bM: $author$project$Schema$empty,
-	co: $elm$core$Dict$empty,
-	cp: $elm$core$Maybe$Nothing,
-	bN: $elm$core$Dict$empty,
-	bO: $elm$core$Dict$empty,
-	db: $elm$core$Maybe$Nothing,
-	b: $author$project$Model$Greeting,
+	bM: 0,
+	ez: $elm$core$Maybe$Nothing,
+	az: $elm$core$Dict$empty,
 	bQ: $elm$core$Dict$empty,
-	cs: $elm$core$Maybe$Nothing,
-	P: $elm$core$Dict$empty,
-	Q: $elm$core$Dict$empty,
-	bh: $elm$core$Maybe$Nothing,
-	bj: false
+	cv: $elm$core$Maybe$Nothing,
+	B: 0,
+	bc: $elm$core$Maybe$Nothing,
+	l: $elm$core$Dict$empty,
+	be: _List_Nil,
+	bf: false,
+	ac: $elm$core$Dict$empty,
+	cA: $elm$core$Maybe$Nothing,
+	m: $author$project$Schema$empty,
+	ad: 0,
+	bV: $author$project$Schema$empty,
+	cE: $elm$core$Dict$empty,
+	cF: $elm$core$Maybe$Nothing,
+	bW: $elm$core$Dict$empty,
+	bX: $elm$core$Dict$empty,
+	dC: $elm$core$Maybe$Nothing,
+	b: $author$project$Model$Greeting,
+	bZ: $elm$core$Dict$empty,
+	cI: $elm$core$Maybe$Nothing,
+	G: $elm$core$Dict$empty,
+	V: $elm$core$Dict$empty,
+	gC: $elm$core$Maybe$Nothing,
+	bn: false
 };
 var $author$project$View$EnginePage$EngineScreen = 0;
 var $author$project$Ui$PadStrip$Kit = {$: 0};
+var $author$project$View$EnginePage$UnitDefault = function (a) {
+	return {$: 0, a: a};
+};
 var $author$project$Ui$Control$Wanted = $elm$core$Basics$identity;
-var $author$project$Ui$Control$empty = {cc: 0, aS: $elm$core$Dict$empty};
+var $author$project$Ui$Control$empty = {cr: 0, aY: $elm$core$Dict$empty};
 var $author$project$Ui$Control$Idle = {$: 0};
 var $author$project$Ui$Control$idle = $author$project$Ui$Control$Idle;
 var $author$project$Ui$Page$State = $elm$core$Basics$identity;
@@ -5364,22 +5366,23 @@ var $author$project$Ui$Module$noFolds = $elm$core$Set$empty;
 var $author$project$Ui$Chip$Chips = $elm$core$Basics$identity;
 var $author$project$Ui$Chip$none = $elm$core$Set$empty;
 var $author$project$Ui$Page$init = function (t) {
-	return {b6: $author$project$Ui$Module$noFolds, a_: $author$project$Ui$Chip$none, bf: t};
+	return {ck: $author$project$Ui$Module$noFolds, a5: $author$project$Ui$Chip$none, bk: t};
 };
 var $author$project$Ui$Menu$Shut = {$: 0};
 var $author$project$Ui$Menu$shut = $author$project$Ui$Menu$Shut;
 var $author$project$View$EnginePage$init = function (t) {
 	return {
-		aV: $elm$core$Dict$empty,
-		aW: $author$project$Ui$Control$idle,
-		bu: $elm$core$Maybe$Nothing,
-		bA: $author$project$Ui$Menu$shut,
-		bF: $author$project$Ui$Page$init(t),
-		ah: $elm$core$Dict$empty,
-		_: $elm$core$Maybe$Nothing,
-		aO: 0,
-		bS: $author$project$Ui$PadStrip$Kit,
-		ak: $author$project$Ui$Control$empty
+		a$: $elm$core$Dict$empty,
+		H: $author$project$View$EnginePage$UnitDefault(_List_Nil),
+		a1: $author$project$Ui$Control$idle,
+		bB: $elm$core$Maybe$Nothing,
+		bG: $author$project$Ui$Menu$shut,
+		bN: $author$project$Ui$Page$init(t),
+		ak: $elm$core$Dict$empty,
+		ad: $elm$core$Maybe$Nothing,
+		aU: 0,
+		b$: $author$project$Ui$PadStrip$Kit,
+		af: $author$project$Ui$Control$empty
 	};
 };
 var $elm$core$Platform$Cmd$batch = _Platform_batch;
@@ -5408,8 +5411,8 @@ var $author$project$Ui$Tokens$preferenceDecoder = A3(
 	F2(
 		function (s, dark) {
 			return {
-				cd: $author$project$Ui$Tokens$osOf(dark),
-				aP: s
+				cs: $author$project$Ui$Tokens$osOf(dark),
+				aV: s
 			};
 		}),
 	A2(
@@ -5429,19 +5432,68 @@ var $elm$core$Result$withDefault = F2(
 var $author$project$Ui$Tokens$preference = function (flags) {
 	return A2(
 		$elm$core$Result$withDefault,
-		{cd: 1, aP: $elm$core$Maybe$Nothing},
+		{cs: 1, aV: $elm$core$Maybe$Nothing},
 		A2($elm$json$Json$Decode$decodeValue, $author$project$Ui$Tokens$preferenceDecoder, flags));
 };
 var $author$project$Main$init = function (flags) {
 	return _Utils_Tuple2(
 		{
-			bF: $author$project$View$EnginePage$init(
+			R: $author$project$Main$NotAsked,
+			bN: $author$project$View$EnginePage$init(
 				$author$project$Ui$Tokens$fromPreference(
 					$author$project$Ui$Tokens$preference(flags))),
-			ay: $author$project$Model$init
+			ab: $author$project$Main$NoPanel,
+			U: $author$project$Model$init
 		},
 		$elm$core$Platform$Cmd$none);
 };
+var $author$project$Main$Ignore = {$: 7};
+var $author$project$Main$LatestIs = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Main$Page = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Main$Taping = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Main$Unit = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Main$Updating = function (a) {
+	return {$: 2, a: a};
+};
+var $elm$core$Platform$Sub$batch = _Platform_batch;
+var $elm$core$Result$toMaybe = function (result) {
+	if (!result.$) {
+		var v = result.a;
+		return $elm$core$Maybe$Just(v);
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $elm$json$Json$Decode$value = _Json_decodeValue;
+var $author$project$Update$updateIn = _Platform_incomingPort('updateIn', $elm$json$Json$Decode$value);
+var $author$project$Update$latestSub = F2(
+	function (toMsg, ignored) {
+		return $author$project$Update$updateIn(
+			function (value) {
+				var _v0 = A2(
+					$elm$json$Json$Decode$decodeValue,
+					A2($elm$json$Json$Decode$field, 'op', $elm$json$Json$Decode$string),
+					value);
+				if ((!_v0.$) && (_v0.a === 'latest')) {
+					return toMsg(
+						$elm$core$Result$toMaybe(
+							A2(
+								$elm$json$Json$Decode$decodeValue,
+								A2($elm$json$Json$Decode$field, 'version', $elm$json$Json$Decode$string),
+								value)));
+				} else {
+					return ignored;
+				}
+			});
+	});
 var $elm$core$Platform$Sub$map = _Platform_map;
 var $author$project$Model$Line = function (a) {
 	return {$: 1, a: a};
@@ -5466,7 +5518,7 @@ var $elm$core$Basics$composeR = F3(
 	});
 var $author$project$Cache$Recalled = F2(
 	function (key, lines) {
-		return {dM: key, dT: lines};
+		return {eg: key, eo: lines};
 	});
 var $elm$json$Json$Decode$list = _Json_decodeList;
 var $author$project$Cache$answer = A3(
@@ -5483,14 +5535,6 @@ var $author$project$Cache$answer = A3(
 					$elm$json$Json$Decode$list($elm$json$Json$Decode$string))),
 				$elm$json$Json$Decode$succeed($elm$core$Maybe$Nothing)
 			])));
-var $elm$core$Result$toMaybe = function (result) {
-	if (!result.$) {
-		var v = result.a;
-		return $elm$core$Maybe$Just(v);
-	} else {
-		return $elm$core$Maybe$Nothing;
-	}
-};
 var $author$project$Cache$decode = function (v) {
 	return $elm$core$Result$toMaybe(
 		A2($elm$json$Json$Decode$decodeValue, $author$project$Cache$answer, v));
@@ -5501,7 +5545,7 @@ var $elm$time$Time$Every = F2(
 	});
 var $elm$time$Time$State = F2(
 	function (taggers, processes) {
-		return {d7: processes, ep: taggers};
+		return {eG: processes, e_: taggers};
 	});
 var $elm$time$Time$init = $elm$core$Task$succeed(
 	A2($elm$time$Time$State, $elm$core$Dict$empty, $elm$core$Dict$empty));
@@ -5791,7 +5835,7 @@ var $elm$time$Time$spawnHelp = F3(
 	});
 var $elm$time$Time$onEffects = F3(
 	function (router, subs, _v0) {
-		var processes = _v0.d7;
+		var processes = _v0.eG;
 		var rightStep = F3(
 			function (_v6, id, _v7) {
 				var spawns = _v7.a;
@@ -5858,7 +5902,7 @@ var $elm$time$Time$onEffects = F3(
 var $elm$time$Time$now = _Time_now($elm$time$Time$millisToPosix);
 var $elm$time$Time$onSelfMsg = F3(
 	function (router, interval, state) {
-		var _v0 = A2($elm$core$Dict$get, interval, state.ep);
+		var _v0 = A2($elm$core$Dict$get, interval, state.e_);
 		if (_v0.$ === 1) {
 			return $elm$core$Task$succeed(state);
 		} else {
@@ -5904,7 +5948,6 @@ var $elm$time$Time$every = F2(
 		return $elm$time$Time$subscription(
 			A2($elm$time$Time$Every, interval, tagger));
 	});
-var $elm$json$Json$Decode$value = _Json_decodeValue;
 var $author$project$Cache$got = _Platform_incomingPort('got', $elm$json$Json$Decode$value);
 var $author$project$Transport$lineIn = _Platform_incomingPort('lineIn', $elm$json$Json$Decode$string);
 var $author$project$Transport$linkState = _Platform_incomingPort('linkState', $elm$json$Json$Decode$string);
@@ -5965,6 +6008,15 @@ var $author$project$Model$subscriptions = $elm$core$Platform$Sub$batch(
 			$author$project$Transport$writeFailed($author$project$Model$WriteFailed),
 			A2($elm$time$Time$every, $author$project$Model$pollMs, $author$project$Model$Tick)
 		]));
+var $author$project$Tape$Types$FromJs = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Tape$tapeIn = _Platform_incomingPort('tapeIn', $elm$json$Json$Decode$value);
+var $author$project$Tape$subscriptions = $author$project$Tape$tapeIn($author$project$Tape$Types$FromJs);
+var $author$project$Update$Types$FromJs = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Update$subscriptions = $author$project$Update$updateIn($author$project$Update$Types$FromJs);
 var $author$project$View$EnginePage$BayMsg = F2(
 	function (a, b) {
 		return {$: 3, a: a, b: b};
@@ -5982,11 +6034,24 @@ var $elm$core$Dict$isEmpty = function (dict) {
 };
 var $author$project$Ui$Control$isEmpty = function (_v0) {
 	var d = _v0;
-	return $elm$core$Dict$isEmpty(d.aS);
+	return $elm$core$Dict$isEmpty(d.aY);
 };
 var $elm$core$Basics$not = _Basics_not;
+var $author$project$View$EnginePage$watching = function (state) {
+	var _v0 = state.H;
+	if (!_v0.$) {
+		if (_v0.a.b) {
+			var _v1 = _v0.a;
+			return true;
+		} else {
+			return false;
+		}
+	} else {
+		return false;
+	}
+};
 var $author$project$View$EnginePage$framed = function (s) {
-	return !($author$project$Ui$Control$isEmpty(s.ak) && $elm$core$Dict$isEmpty(s.ah));
+	return (!($author$project$Ui$Control$isEmpty(s.af) && $elm$core$Dict$isEmpty(s.ak))) || $author$project$View$EnginePage$watching(s);
 };
 var $elm$core$Platform$Sub$none = $elm$core$Platform$Sub$batch(_List_Nil);
 var $elm$browser$Browser$AnimationManager$Time = function (a) {
@@ -5994,7 +6059,7 @@ var $elm$browser$Browser$AnimationManager$Time = function (a) {
 };
 var $elm$browser$Browser$AnimationManager$State = F3(
 	function (subs, request, oldTime) {
-		return {c2: oldTime, ec: request, eo: subs};
+		return {dq: oldTime, eM: request, eZ: subs};
 	});
 var $elm$browser$Browser$AnimationManager$init = $elm$core$Task$succeed(
 	A3($elm$browser$Browser$AnimationManager$State, _List_Nil, $elm$core$Maybe$Nothing, 0));
@@ -6002,8 +6067,8 @@ var $elm$browser$Browser$AnimationManager$now = _Browser_now(0);
 var $elm$browser$Browser$AnimationManager$rAF = _Browser_rAF(0);
 var $elm$browser$Browser$AnimationManager$onEffects = F3(
 	function (router, subs, _v0) {
-		var request = _v0.ec;
-		var oldTime = _v0.c2;
+		var request = _v0.eM;
+		var oldTime = _v0.dq;
 		var _v1 = _Utils_Tuple2(request, subs);
 		if (_v1.a.$ === 1) {
 			if (!_v1.b.b) {
@@ -6049,8 +6114,8 @@ var $elm$browser$Browser$AnimationManager$onEffects = F3(
 	});
 var $elm$browser$Browser$AnimationManager$onSelfMsg = F3(
 	function (router, newTime, _v0) {
-		var subs = _v0.eo;
-		var oldTime = _v0.c2;
+		var subs = _v0.eZ;
+		var oldTime = _v0.dq;
 		var send = function (sub) {
 			if (!sub.$) {
 				var tagger = sub.a;
@@ -6123,7 +6188,7 @@ var $elm$browser$Browser$Events$MySub = F3(
 	});
 var $elm$browser$Browser$Events$State = F2(
 	function (subs, pids) {
-		return {d3: pids, eo: subs};
+		return {eC: pids, eZ: subs};
 	});
 var $elm$browser$Browser$Events$init = $elm$core$Task$succeed(
 	A2($elm$browser$Browser$Events$State, _List_Nil, $elm$core$Dict$empty));
@@ -6157,7 +6222,7 @@ var $elm$core$Dict$fromList = function (assocs) {
 };
 var $elm$browser$Browser$Events$Event = F2(
 	function (key, event) {
-		return {dD: event, dM: key};
+		return {d4: event, eg: key};
 	});
 var $elm$browser$Browser$Events$spawn = F3(
 	function (router, key, _v0) {
@@ -6231,7 +6296,7 @@ var $elm$browser$Browser$Events$onEffects = F3(
 			stepLeft,
 			stepBoth,
 			stepRight,
-			state.d3,
+			state.eC,
 			$elm$core$Dict$fromList(newSubs),
 			_Utils_Tuple3(_List_Nil, $elm$core$Dict$empty, _List_Nil));
 		var deadPids = _v0.a;
@@ -6277,8 +6342,8 @@ var $elm$core$List$filterMap = F2(
 	});
 var $elm$browser$Browser$Events$onSelfMsg = F3(
 	function (router, _v0, state) {
-		var key = _v0.dM;
-		var event = _v0.dD;
+		var key = _v0.eg;
+		var event = _v0.d4;
 		var toMessage = function (_v2) {
 			var subKey = _v2.a;
 			var _v3 = _v2.b;
@@ -6287,7 +6352,7 @@ var $elm$browser$Browser$Events$onSelfMsg = F3(
 			var decoder = _v3.c;
 			return _Utils_eq(subKey, key) ? A2(_Browser_decodeEvent, decoder, event) : $elm$core$Maybe$Nothing;
 		};
-		var messages = A2($elm$core$List$filterMap, toMessage, state.eo);
+		var messages = A2($elm$core$List$filterMap, toMessage, state.eZ);
 		return A2(
 			$elm$core$Task$andThen,
 			function (_v1) {
@@ -6339,7 +6404,7 @@ var $author$project$Ui$Control$subscriptions = function (held) {
 var $author$project$Ui$PatchBay$Cancel = {$: 3};
 var $author$project$Ui$PatchBay$subscriptions = function (_v0) {
 	var b = _v0;
-	var _v1 = b.aM;
+	var _v1 = b.aS;
 	if (!_v1.$) {
 		return $elm$browser$Browser$Events$onMouseUp(
 			$elm$json$Json$Decode$succeed($author$project$Ui$PatchBay$Cancel));
@@ -6364,7 +6429,7 @@ var $author$project$View$EnginePage$subscriptions = function (s) {
 				A2(
 				$elm$core$Platform$Sub$map,
 				$author$project$View$EnginePage$Hand,
-				$author$project$Ui$Control$subscriptions(s.aW)),
+				$author$project$Ui$Control$subscriptions(s.a1)),
 				$author$project$View$EnginePage$framed(s) ? $elm$browser$Browser$Events$onAnimationFrame(
 				function (_v0) {
 					return $author$project$View$EnginePage$Frame;
@@ -6380,38 +6445,708 @@ var $author$project$View$EnginePage$subscriptions = function (s) {
 							$author$project$View$EnginePage$BayMsg(id),
 							$author$project$Ui$PatchBay$subscriptions(bay));
 					},
-					$elm$core$Dict$values(s.aV)))
+					$elm$core$Dict$values(s.a$)))
 			]));
 };
+var $author$project$Main$subscriptions = function (app) {
+	var _v0 = app.ab;
+	switch (_v0.$) {
+		case 1:
+			return $elm$core$Platform$Sub$batch(
+				_List_fromArray(
+					[
+						A2($elm$core$Platform$Sub$map, $author$project$Main$Updating, $author$project$Update$subscriptions),
+						A2(
+						$elm$core$Platform$Sub$map,
+						$author$project$Main$Page,
+						$author$project$View$EnginePage$subscriptions(app.bN))
+					]));
+		case 2:
+			return $elm$core$Platform$Sub$batch(
+				_List_fromArray(
+					[
+						A2($elm$core$Platform$Sub$map, $author$project$Main$Taping, $author$project$Tape$subscriptions),
+						A2(
+						$elm$core$Platform$Sub$map,
+						$author$project$Main$Page,
+						$author$project$View$EnginePage$subscriptions(app.bN))
+					]));
+		default:
+			return $elm$core$Platform$Sub$batch(
+				_List_fromArray(
+					[
+						A2($elm$core$Platform$Sub$map, $author$project$Main$Unit, $author$project$Model$subscriptions),
+						A2(
+						$elm$core$Platform$Sub$map,
+						$author$project$Main$Page,
+						$author$project$View$EnginePage$subscriptions(app.bN)),
+						A2($author$project$Update$latestSub, $author$project$Main$LatestIs, $author$project$Main$Ignore)
+					]));
+	}
+};
+var $author$project$Update$Types$Newer = 0;
+var $author$project$Main$Offered = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$View$EnginePage$OpenUpdate = {$: 10};
+var $author$project$Main$Settled = {$: 3};
+var $author$project$Main$TapePanel = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Main$UpdatePanel = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Main$Asking = function (a) {
+	return {$: 1, a: a};
+};
+var $elm$json$Json$Encode$object = function (pairs) {
+	return _Json_wrap(
+		A3(
+			$elm$core$List$foldl,
+			F2(
+				function (_v0, obj) {
+					var k = _v0.a;
+					var v = _v0.b;
+					return A3(_Json_addField, k, v, obj);
+				}),
+			_Json_emptyObject(0),
+			pairs));
+};
+var $elm$json$Json$Encode$string = _Json_wrap;
+var $author$project$Update$updateOut = _Platform_outgoingPort('updateOut', $elm$core$Basics$identity);
+var $author$project$Update$askLatest = $author$project$Update$updateOut(
+	$elm$json$Json$Encode$object(
+		_List_fromArray(
+			[
+				_Utils_Tuple2(
+				'op',
+				$elm$json$Json$Encode$string('latest'))
+			])));
+var $author$project$Model$Following = {$: 4};
+var $author$project$Model$ViaSimulator = 1;
+var $author$project$Unit$engineName = function (e) {
+	switch (e) {
+		case 0:
+			return 'ALGO';
+		case 1:
+			return 'MODAL';
+		case 2:
+			return 'VA';
+		case 3:
+			return 'TAPE';
+		default:
+			return 'DRUM';
+	}
+};
+var $elm$core$Maybe$map2 = F3(
+	function (func, ma, mb) {
+		if (ma.$ === 1) {
+			return $elm$core$Maybe$Nothing;
+		} else {
+			var a = ma.a;
+			if (mb.$ === 1) {
+				return $elm$core$Maybe$Nothing;
+			} else {
+				var b = mb.a;
+				return $elm$core$Maybe$Just(
+					A2(func, a, b));
+			}
+		}
+	});
+var $author$project$Unit$partNumber = function (p) {
+	switch (p) {
+		case 0:
+			return 1;
+		case 1:
+			return 2;
+		case 2:
+			return 3;
+		case 3:
+			return 4;
+		case 4:
+			return 5;
+		default:
+			return 6;
+	}
+};
+var $author$project$Protocol$EngineSchema = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Protocol$MatrixSchema = function (a) {
+	return {$: 2, a: a};
+};
+var $elm$core$Dict$member = F2(
+	function (key, dict) {
+		var _v0 = A2($elm$core$Dict$get, key, dict);
+		if (!_v0.$) {
+			return true;
+		} else {
+			return false;
+		}
+	});
+var $elm$core$Set$member = F2(
+	function (key, _v0) {
+		var dict = _v0;
+		return A2($elm$core$Dict$member, key, dict);
+	});
+var $author$project$Protocol$schemaToken = function (s) {
+	switch (s.$) {
+		case 0:
+			var e = s.a;
+			return $author$project$Unit$engineName(e);
+		case 1:
+			return 'MIXER';
+		case 2:
+			var e = s.a;
+			return 'MTX-' + $author$project$Unit$engineName(e);
+		case 3:
+			return 'SETTINGS';
+		case 4:
+			return 'MAP';
+		default:
+			return 'ORBIT';
+	}
+};
+var $author$project$Model$unchecked = function (m) {
+	var _v0 = m.o;
+	if (!_v0.$) {
+		var e = _v0.a;
+		return !(A2(
+			$elm$core$Set$member,
+			$author$project$Protocol$schemaToken(
+				$author$project$Protocol$EngineSchema(e)),
+			m.M) && A2(
+			$elm$core$Set$member,
+			$author$project$Protocol$schemaToken(
+				$author$project$Protocol$MatrixSchema(e)),
+			m.M));
+	} else {
+		return false;
+	}
+};
+var $author$project$Model$status = function (m) {
+	return (_Utils_eq(
+		m.aR,
+		$elm$core$Maybe$Just(0)) && (_Utils_eq(m.b, $author$project$Model$Following) && (_Utils_eq(m.aJ, m.o) && (!$author$project$Model$unchecked(m))))) ? A3(
+		$elm$core$Maybe$map2,
+		F2(
+			function (p, e) {
+				return A2(
+					$elm$core$String$join,
+					' · ',
+					_List_fromArray(
+						[
+							_Utils_eq(
+							m.gC,
+							$elm$core$Maybe$Just(1)) ? 'SIMULATOR' : 'UNIT',
+							'PART ' + $elm$core$String$fromInt(
+							$author$project$Unit$partNumber(p)),
+							$author$project$Unit$engineName(e)
+						]));
+			}),
+		m.ez,
+		m.o) : $elm$core$Maybe$Nothing;
+};
+var $author$project$Main$firmware = function (unit) {
+	return A2(
+		$elm$core$Maybe$andThen,
+		function (_v0) {
+			return unit.fG;
+		},
+		$author$project$Model$status(unit));
+};
+var $author$project$Main$asking = F2(
+	function (unit, offer) {
+		var _v0 = _Utils_Tuple3(
+			offer,
+			$author$project$Main$firmware(unit),
+			unit.gC);
+		switch (_v0.a.$) {
+			case 0:
+				if (((!_v0.b.$) && (!_v0.c.$)) && (!_v0.c.a)) {
+					var _v1 = _v0.a;
+					var have = _v0.b.a;
+					var _v2 = _v0.c.a;
+					return _Utils_Tuple2(
+						$author$project$Main$Asking(have),
+						$author$project$Update$askLatest);
+				} else {
+					var _v3 = _v0.a;
+					return _Utils_Tuple2(offer, $elm$core$Platform$Cmd$none);
+				}
+			case 1:
+				return _Utils_Tuple2(offer, $elm$core$Platform$Cmd$none);
+			case 2:
+				return _Utils_Tuple2(offer, $elm$core$Platform$Cmd$none);
+			default:
+				var _v4 = _v0.a;
+				return _Utils_Tuple2(offer, $elm$core$Platform$Cmd$none);
+		}
+	});
+var $author$project$Tape$Types$Begin = {$: 0};
+var $author$project$Tape$Card$FactoryPending = {$: 0};
+var $author$project$Tape$Types$Idle = {$: 0};
+var $author$project$Tape$Types$Model = $elm$core$Basics$identity;
+var $author$project$Tape$Card$NotRead = {$: 0};
+var $author$project$Tape$Types$Opening = {$: 0};
+var $author$project$Tape$Types$ToJs = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Tape$Types$Unlinked = 1;
+var $author$project$Tape$Types$QuietOver = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Tape$Types$TimedOut = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Step$drainMs = 6000;
+var $author$project$Tape$Settings$argsFrom = function (_v0) {
+	var made = _v0;
+	return made.c4;
+};
+var $author$project$Tape$Settings$argsLines = function (_v0) {
+	var made = _v0;
+	return made.eo;
+};
+var $author$project$Tape$Settings$argsTo = function (_v0) {
+	var made = _v0;
+	return made.dL;
+};
+var $elm$json$Json$Encode$int = _Json_wrap;
+var $elm$json$Json$Encode$list = F2(
+	function (func, entries) {
+		return _Json_wrap(
+			A3(
+				$elm$core$List$foldl,
+				_Json_addEntry(func),
+				_Json_emptyArray(0),
+				entries));
+	});
+var $author$project$Tape$Wire$encode = function (request) {
+	var op = F2(
+		function (name, rest) {
+			return $elm$json$Json$Encode$object(
+				A2(
+					$elm$core$List$cons,
+					_Utils_Tuple2(
+						'op',
+						$elm$json$Json$Encode$string(name)),
+					rest));
+		});
+	switch (request.$) {
+		case 0:
+			return A2(op, 'begin', _List_Nil);
+		case 1:
+			return A2(op, 'choose', _List_Nil);
+		case 2:
+			return A2(op, 'read', _List_Nil);
+		case 3:
+			var number = request.a;
+			var made = request.b;
+			return A2(
+				op,
+				'convert',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'id',
+						$elm$json$Json$Encode$int(number)),
+						_Utils_Tuple2(
+						'args',
+						A2(
+							$elm$json$Json$Encode$list,
+							$elm$json$Json$Encode$string,
+							$author$project$Tape$Settings$argsLines(made))),
+						_Utils_Tuple2(
+						'from',
+						$elm$json$Json$Encode$int(
+							$author$project$Tape$Settings$argsFrom(made))),
+						_Utils_Tuple2(
+						'to',
+						$elm$json$Json$Encode$int(
+							$author$project$Tape$Settings$argsTo(made)))
+					]));
+		case 4:
+			return A2(op, 'play', _List_Nil);
+		case 5:
+			return A2(op, 'stop', _List_Nil);
+		case 6:
+			var line = request.a;
+			return A2(
+				op,
+				'line',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'line',
+						$elm$json$Json$Encode$string(line))
+					]));
+		case 7:
+			var index = request.a;
+			return A2(
+				op,
+				'chunk',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'index',
+						$elm$json$Json$Encode$int(index))
+					]));
+		case 8:
+			return A2(op, 'abort', _List_Nil);
+		default:
+			return A2(op, 'end', _List_Nil);
+	}
+};
+var $author$project$Tape$Step$replyWaitMs = 35000;
+var $author$project$Tape$Step$settleMs = 300;
+var $elm$core$Process$sleep = _Process_sleep;
+var $author$project$Tape$tapeOut = _Platform_outgoingPort('tapeOut', $elm$core$Basics$identity);
+var $author$project$Tape$one = function (request) {
+	switch (request.$) {
+		case 0:
+			var ask = request.a;
+			return $author$project$Tape$tapeOut(
+				$author$project$Tape$Wire$encode(ask));
+		case 1:
+			var tick = request.a;
+			return A2(
+				$elm$core$Task$perform,
+				function (_v1) {
+					return $author$project$Tape$Types$TimedOut(tick);
+				},
+				$elm$core$Process$sleep($author$project$Tape$Step$replyWaitMs));
+		case 2:
+			var number = request.a;
+			return A2(
+				$elm$core$Task$perform,
+				function (_v2) {
+					return $author$project$Tape$Types$QuietOver(number);
+				},
+				$elm$core$Process$sleep($author$project$Tape$Step$replyWaitMs));
+		case 3:
+			var drain = request.a;
+			return A2(
+				$elm$core$Task$perform,
+				function (_v3) {
+					return $author$project$Tape$Types$QuietOver(drain);
+				},
+				$elm$core$Process$sleep($author$project$Tape$Step$drainMs));
+		default:
+			var drain = request.a;
+			return A2(
+				$elm$core$Task$perform,
+				function (_v4) {
+					return $author$project$Tape$Types$QuietOver(drain);
+				},
+				$elm$core$Process$sleep($author$project$Tape$Step$settleMs));
+	}
+};
+var $author$project$Tape$send = function (reqs) {
+	return $elm$core$Platform$Cmd$batch(
+		A2($elm$core$List$map, $author$project$Tape$one, reqs));
+};
+var $author$project$Tape$begin = _Utils_Tuple2(
+	{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, fx: 0, fD: $author$project$Tape$Card$FactoryPending, aR: 1, bh: $elm$core$Dict$empty, b: $author$project$Tape$Types$Opening, gx: 0},
+	$author$project$Tape$send(
+		_List_fromArray(
+			[
+				$author$project$Tape$Types$ToJs($author$project$Tape$Types$Begin)
+			])));
+var $author$project$Update$Types$Begin = {$: 0};
+var $author$project$Update$Types$Connected = 0;
+var $author$project$Update$Types$Model = $elm$core$Basics$identity;
+var $author$project$Update$Types$Opening = {$: 0};
+var $author$project$Update$Types$TDfu = 6;
+var $author$project$Update$Types$TPut = 3;
+var $author$project$Update$Types$TPutBin = 4;
+var $elm$json$Json$Encode$bool = _Json_wrap;
+var $author$project$Update$Wire$ticketId = function (which) {
+	switch (which) {
+		case 0:
+			return 'status';
+		case 1:
+			return 'project';
+		case 2:
+			return 'save';
+		case 4:
+			return 'putbin';
+		case 5:
+			return 'self';
+		case 3:
+			return 'put';
+		case 6:
+			return 'dfu';
+		case 7:
+			return 'install';
+		default:
+			return 'verify';
+	}
+};
+var $elm$json$Json$Encode$null = _Json_encodeNull;
+var $author$project$Update$Wire$unitValue = function (unit) {
+	return A2(
+		$elm$core$Maybe$withDefault,
+		$elm$json$Json$Encode$null,
+		A2($elm$core$Maybe$map, $elm$json$Json$Encode$string, unit));
+};
+var $author$project$Update$Wire$encode = function (request) {
+	var op = F2(
+		function (name, rest) {
+			return $elm$json$Json$Encode$object(
+				A2(
+					$elm$core$List$cons,
+					_Utils_Tuple2(
+						'op',
+						$elm$json$Json$Encode$string(name)),
+					rest));
+		});
+	switch (request.$) {
+		case 0:
+			return A2(op, 'begin', _List_Nil);
+		case 1:
+			return A2(
+				op,
+				'release',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'how',
+						$elm$json$Json$Encode$string('latest'))
+					]));
+		case 2:
+			return A2(
+				op,
+				'release',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'how',
+						$elm$json$Json$Encode$string('choose'))
+					]));
+		case 3:
+			var which = request.a;
+			var line = request.b;
+			var wait = request.c;
+			var delay = request.d;
+			var unit = request.e;
+			return A2(
+				op,
+				'ask',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'id',
+						$elm$json$Json$Encode$string(
+							$author$project$Update$Wire$ticketId(which))),
+						_Utils_Tuple2(
+						'line',
+						$elm$json$Json$Encode$string(line)),
+						_Utils_Tuple2(
+						'wait',
+						$elm$json$Json$Encode$int(wait)),
+						_Utils_Tuple2(
+						'delay',
+						$elm$json$Json$Encode$int(delay)),
+						_Utils_Tuple2(
+						'unit',
+						$author$project$Update$Wire$unitValue(unit))
+					]));
+		case 4:
+			var rel = request.a;
+			var unit = request.b;
+			return A2(
+				op,
+				'put',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'id',
+						$elm$json$Json$Encode$string(
+							$author$project$Update$Wire$ticketId(3))),
+						_Utils_Tuple2(
+						'file',
+						$elm$json$Json$Encode$string('bk2')),
+						_Utils_Tuple2(
+						'seal',
+						$elm$json$Json$Encode$string(rel.dy)),
+						_Utils_Tuple2(
+						'sha',
+						$elm$json$Json$Encode$string(rel.fi)),
+						_Utils_Tuple2(
+						'unit',
+						$author$project$Update$Wire$unitValue(unit))
+					]));
+		case 5:
+			var rel = request.a;
+			var remote = request.b;
+			var unit = request.c;
+			return A2(
+				op,
+				'put',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'id',
+						$elm$json$Json$Encode$string(
+							$author$project$Update$Wire$ticketId(4))),
+						_Utils_Tuple2(
+						'file',
+						$elm$json$Json$Encode$string('bin')),
+						_Utils_Tuple2(
+						'remote',
+						$elm$json$Json$Encode$string(remote)),
+						_Utils_Tuple2(
+						'seal',
+						$elm$json$Json$Encode$string(rel.dy)),
+						_Utils_Tuple2(
+						'sha',
+						$elm$json$Json$Encode$string(rel.fg)),
+						_Utils_Tuple2(
+						'unit',
+						$author$project$Update$Wire$unitValue(unit))
+					]));
+		case 6:
+			var unit = request.a;
+			return A2(
+				op,
+				'dfu',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'id',
+						$elm$json$Json$Encode$string(
+							$author$project$Update$Wire$ticketId(6))),
+						_Utils_Tuple2(
+						'unit',
+						$author$project$Update$Wire$unitValue(unit))
+					]));
+		case 7:
+			var secs = request.a;
+			return A2(
+				op,
+				'findDevice',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'secs',
+						$elm$json$Json$Encode$int(secs))
+					]));
+		case 8:
+			return A2(op, 'pickDevice', _List_Nil);
+		case 9:
+			var rel = request.a;
+			return A2(
+				op,
+				'write',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'seal',
+						$elm$json$Json$Encode$string(rel.dy)),
+						_Utils_Tuple2(
+						'sha',
+						$elm$json$Json$Encode$string(rel.fg))
+					]));
+		case 10:
+			var secs = request.a;
+			var restart = request.b;
+			var unit = request.c;
+			return A2(
+				op,
+				'back',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'secs',
+						$elm$json$Json$Encode$int(secs)),
+						_Utils_Tuple2(
+						'restart',
+						$elm$json$Json$Encode$bool(restart)),
+						_Utils_Tuple2(
+						'unit',
+						$author$project$Update$Wire$unitValue(unit))
+					]));
+		case 11:
+			return A2(op, 'pickPort', _List_Nil);
+		case 12:
+			var on = request.a;
+			return A2(
+				op,
+				'hold',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'on',
+						$elm$json$Json$Encode$bool(on))
+					]));
+		default:
+			return A2(op, 'end', _List_Nil);
+	}
+};
+var $author$project$Update$send = function (reqs) {
+	return $elm$core$Platform$Cmd$batch(
+		A2(
+			$elm$core$List$map,
+			A2($elm$core$Basics$composeR, $author$project$Update$Wire$encode, $author$project$Update$updateOut),
+			reqs));
+};
+var $author$project$Update$begin = _Utils_Tuple2(
+	{eq: 0, b: $author$project$Update$Types$Opening, e4: true, e7: false},
+	$author$project$Update$send(
+		_List_fromArray(
+			[$author$project$Update$Types$Begin])));
+var $author$project$Update$Types$Stuck = 1;
+var $author$project$Update$beginStuck = _Utils_Tuple2(
+	{eq: 1, b: $author$project$Update$Types$Opening, e4: true, e7: false},
+	$author$project$Update$send(
+		_List_fromArray(
+			[$author$project$Update$Types$Begin])));
 var $author$project$Model$seat = function (m) {
-	return m._;
+	return m.ad;
+};
+var $author$project$View$EnginePage$DescribedDefault = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$View$EnginePage$unwatched = function (source) {
+	if (!source.$) {
+		return $author$project$View$EnginePage$UnitDefault(_List_Nil);
+	} else {
+		var firmware = source.a;
+		return $author$project$View$EnginePage$DescribedDefault(firmware);
+	}
 };
 var $author$project$View$EnginePage$follow = F2(
-	function (m, s) {
+	function (model, previous) {
+		var state = function () {
+			var _v0 = previous.H;
+			if (_v0.$ === 1) {
+				var firmware = _v0.a;
+				return _Utils_eq(firmware, model.fG) ? previous : _Utils_update(
+					previous,
+					{
+						H: $author$project$View$EnginePage$UnitDefault(_List_Nil)
+					});
+			} else {
+				return previous;
+			}
+		}();
 		return _Utils_eq(
-			s._,
+			state.ad,
 			$elm$core$Maybe$Just(
-				$author$project$Model$seat(m))) ? s : _Utils_update(
-			s,
+				$author$project$Model$seat(model))) ? state : _Utils_update(
+			state,
 			{
-				aW: $author$project$Ui$Control$idle,
-				bA: $author$project$Ui$Menu$shut,
-				ah: $elm$core$Dict$empty,
-				_: $elm$core$Maybe$Just(
-					$author$project$Model$seat(m)),
-				ak: $author$project$Ui$Control$empty
+				H: $author$project$View$EnginePage$unwatched(state.H),
+				a1: $author$project$Ui$Control$idle,
+				bG: $author$project$Ui$Menu$shut,
+				ak: $elm$core$Dict$empty,
+				ad: $elm$core$Maybe$Just(
+					$author$project$Model$seat(model)),
+				af: $author$project$Ui$Control$empty
 			});
 	});
 var $elm$core$Platform$Cmd$map = _Platform_map;
-var $author$project$Ui$Tokens$name = function (t) {
-	if (!t) {
-		return 'day';
-	} else {
-		return 'night';
-	}
-};
-var $elm$json$Json$Encode$string = _Json_wrap;
-var $author$project$Main$storeTheme = _Platform_outgoingPort('storeTheme', $elm$json$Json$Encode$string);
 var $elm$core$List$isEmpty = function (xs) {
 	if (!xs.b) {
 		return true;
@@ -6427,7 +7162,6 @@ var $elm$core$Tuple$mapSecond = F2(
 			x,
 			func(y));
 	});
-var $elm$json$Json$Encode$null = _Json_encodeNull;
 var $author$project$Transport$connectSerial = _Platform_outgoingPort(
 	'connectSerial',
 	function ($) {
@@ -6486,28 +7220,6 @@ var $author$project$Protocol$outgoingLine = function (_v0) {
 	var l = _v0.b;
 	return l;
 };
-var $elm$json$Json$Encode$list = F2(
-	function (func, entries) {
-		return _Json_wrap(
-			A3(
-				$elm$core$List$foldl,
-				_Json_addEntry(func),
-				_Json_emptyArray(0),
-				entries));
-	});
-var $elm$json$Json$Encode$object = function (pairs) {
-	return _Json_wrap(
-		A3(
-			$elm$core$List$foldl,
-			F2(
-				function (_v0, obj) {
-					var k = _v0.a;
-					var v = _v0.b;
-					return A3(_Json_addField, k, v, obj);
-				}),
-			_Json_emptyObject(0),
-			pairs));
-};
 var $author$project$Cache$keep = _Platform_outgoingPort(
 	'keep',
 	function ($) {
@@ -6516,10 +7228,10 @@ var $author$project$Cache$keep = _Platform_outgoingPort(
 				[
 					_Utils_Tuple2(
 					'key',
-					$elm$json$Json$Encode$string($.dM)),
+					$elm$json$Json$Encode$string($.eg)),
 					_Utils_Tuple2(
 					'lines',
-					$elm$json$Json$Encode$list($elm$json$Json$Encode$string)($.dT))
+					$elm$json$Json$Encode$list($elm$json$Json$Encode$string)($.eo))
 				]));
 	});
 var $author$project$Cache$recall = _Platform_outgoingPort('recall', $elm$json$Json$Encode$string);
@@ -6536,7 +7248,7 @@ var $author$project$Model$run = function (e) {
 			var lines = e.b;
 			return $elm$core$Maybe$Just(
 				$author$project$Cache$keep(
-					{dM: key, dT: lines}));
+					{eg: key, eo: lines}));
 	}
 };
 var $author$project$Transport$send = _Platform_outgoingPort(
@@ -6704,7 +7416,7 @@ var $elm$core$List$take = F2(
 	});
 var $author$project$Model$evict = function (all) {
 	var isUnread = function (k) {
-		var _v1 = k.a1;
+		var _v1 = k.a8;
 		switch (_v1.$) {
 			case 1:
 				return true;
@@ -6771,33 +7483,33 @@ var $author$project$Model$keep = F2(
 			A2(
 				$elm$core$List$map,
 				function ($) {
-					return $.di;
+					return $.dK;
 				},
 				A2(
 					$elm$core$List$filter,
 					function (k) {
-						return _Utils_eq(k.a1, n);
+						return _Utils_eq(k.a8, n);
 					},
-					m.N)));
+					m.P)));
 		var all = A2(
 			$elm$core$List$cons,
-			{a1: n, di: times + 1},
+			{a8: n, dK: times + 1},
 			A2(
 				$elm$core$List$filter,
 				function (k) {
-					return !_Utils_eq(k.a1, n);
+					return !_Utils_eq(k.a8, n);
 				},
-				m.N));
+				m.P));
 		return (_Utils_cmp(
 			$elm$core$List$length(all),
 			$author$project$Model$noticesKept) > 0) ? _Utils_update(
 			m,
 			{
-				N: $author$project$Model$evict(all),
-				ar: m.ar + 1
+				P: $author$project$Model$evict(all),
+				av: m.av + 1
 			}) : _Utils_update(
 			m,
-			{N: all});
+			{P: all});
 	});
 var $author$project$Protocol$Outgoing = F2(
 	function (a, b) {
@@ -7174,54 +7886,6 @@ var $author$project$Unit$genToInt = function (_v0) {
 	var n = _v0;
 	return n;
 };
-var $author$project$Unit$partNumber = function (p) {
-	switch (p) {
-		case 0:
-			return 1;
-		case 1:
-			return 2;
-		case 2:
-			return 3;
-		case 3:
-			return 4;
-		case 4:
-			return 5;
-		default:
-			return 6;
-	}
-};
-var $author$project$Unit$engineName = function (e) {
-	switch (e) {
-		case 0:
-			return 'ALGO';
-		case 1:
-			return 'MODAL';
-		case 2:
-			return 'VA';
-		case 3:
-			return 'TAPE';
-		default:
-			return 'DRUM';
-	}
-};
-var $author$project$Protocol$schemaToken = function (s) {
-	switch (s.$) {
-		case 0:
-			var e = s.a;
-			return $author$project$Unit$engineName(e);
-		case 1:
-			return 'MIXER';
-		case 2:
-			var e = s.a;
-			return 'MTX-' + $author$project$Unit$engineName(e);
-		case 3:
-			return 'SETTINGS';
-		case 4:
-			return 'MAP';
-		default:
-			return 'ORBIT';
-	}
-};
 var $elm$core$String$fromFloat = _String_fromNumber;
 var $elm$core$Basics$isInfinite = _Basics_isInfinite;
 var $elm$core$Basics$isNaN = _Basics_isNaN;
@@ -7443,11 +8107,11 @@ var $author$project$Model$holdHand = F2(
 		return _Utils_update(
 			m,
 			{
-				ac: A3(
+				ag: A3(
 					$elm$core$Dict$insert,
 					$author$project$Model$handKey(e),
-					_Utils_Tuple2(m.d0, e),
-					m.ac)
+					_Utils_Tuple2(m.ez, e),
+					m.ag)
 			});
 	});
 var $author$project$Schema$param = F2(
@@ -7456,24 +8120,24 @@ var $author$project$Schema$param = F2(
 		return A2(
 			$elm$core$Dict$get,
 			$author$project$Addr$key(a),
-			s.e_);
+			s.fS);
 	});
 var $author$project$Model$isMixer = F2(
 	function (a, m) {
 		return !_Utils_eq(
-			A2($author$project$Schema$param, a, m.au),
+			A2($author$project$Schema$param, a, m.ay),
 			$elm$core$Maybe$Nothing);
 	});
 var $author$project$Model$isOrbit = F2(
 	function (a, m) {
 		return !_Utils_eq(
-			A2($author$project$Schema$param, a, m.bE),
+			A2($author$project$Schema$param, a, m.bL),
 			$elm$core$Maybe$Nothing);
 	});
 var $author$project$Model$isSettings = F2(
 	function (a, m) {
 		return !_Utils_eq(
-			A2($author$project$Schema$param, a, m.bM),
+			A2($author$project$Schema$param, a, m.bV),
 			$elm$core$Maybe$Nothing);
 	});
 var $author$project$Model$isDescribed = F2(
@@ -7515,52 +8179,15 @@ var $author$project$Model$halted = function (m) {
 			return false;
 	}
 };
-var $author$project$Model$Following = {$: 4};
 var $author$project$Model$takesEdits = function (m) {
-	return _Utils_eq(m.b, $author$project$Model$Following) && ((!_Utils_eq(m.o, $elm$core$Maybe$Nothing)) && _Utils_eq(m.o, m.aD));
-};
-var $author$project$Protocol$EngineSchema = function (a) {
-	return {$: 0, a: a};
-};
-var $author$project$Protocol$MatrixSchema = function (a) {
-	return {$: 2, a: a};
-};
-var $elm$core$Dict$member = F2(
-	function (key, dict) {
-		var _v0 = A2($elm$core$Dict$get, key, dict);
-		if (!_v0.$) {
-			return true;
-		} else {
-			return false;
-		}
-	});
-var $elm$core$Set$member = F2(
-	function (key, _v0) {
-		var dict = _v0;
-		return A2($elm$core$Dict$member, key, dict);
-	});
-var $author$project$Model$unchecked = function (m) {
-	var _v0 = m.o;
-	if (!_v0.$) {
-		var e = _v0.a;
-		return !(A2(
-			$elm$core$Set$member,
-			$author$project$Protocol$schemaToken(
-				$author$project$Protocol$EngineSchema(e)),
-			m.J) && A2(
-			$elm$core$Set$member,
-			$author$project$Protocol$schemaToken(
-				$author$project$Protocol$MatrixSchema(e)),
-			m.J));
-	} else {
-		return false;
-	}
+	return _Utils_eq(m.b, $author$project$Model$Following) && ((!_Utils_eq(m.o, $elm$core$Maybe$Nothing)) && _Utils_eq(m.o, m.aJ));
 };
 var $author$project$Model$readingPage = function (m) {
 	return _Utils_eq(
-		m.aL,
+		m.aR,
 		$elm$core$Maybe$Just(0)) && ((!$author$project$Model$halted(m)) && (!($author$project$Model$takesEdits(m) && (!$author$project$Model$unchecked(m)))));
 };
+var $author$project$Flow$Mentioned = 2;
 var $author$project$Protocol$SetRoute = F2(
 	function (a, b) {
 		return {$: 7, a: a, b: b};
@@ -7949,13 +8576,13 @@ var $elm$core$Dict$remove = F2(
 	});
 var $author$project$Flow$sent = F2(
 	function (now, e) {
-		return {S: now, g: e, bL: false};
+		return {K: now, g: e, bU: false};
 	});
 var $author$project$Flow$wait = F2(
 	function (e, f) {
 		var at = A2(
 			$elm$core$Maybe$withDefault,
-			f.cm,
+			f.cC,
 			A2(
 				$elm$core$Maybe$map,
 				$elm$core$Tuple$first,
@@ -7971,36 +8598,36 @@ var $author$project$Flow$wait = F2(
 					$author$project$Flow$keyOf(e),
 					_Utils_Tuple2(at, e),
 					f.k),
-				cm: f.cm + 1
+				cC: f.cC + 1
 			});
 	});
 var $author$project$Flow$want = F3(
 	function (now, e, _v0) {
 		var f = _v0;
-		var _v1 = f.v;
+		var _v1 = f.w;
 		if (_v1.$ === 1) {
 			return (_Utils_eq(
 				A2(
 					$elm$core$Maybe$map,
-					function (l) {
-						return _Utils_eq(l.g, e) && (!l.bv);
+					function (was) {
+						return _Utils_eq(was.g, e) && (was.aE !== 2);
 					},
 					A2(
 						$elm$core$Dict$get,
 						$author$project$Flow$keyOf(e),
-						f.j)),
+						f.i)),
 				$elm$core$Maybe$Just(true)) && (!A2(
 				$elm$core$Dict$member,
 				$author$project$Flow$keyOf(e),
-				f.k))) ? _Utils_Tuple2(f, $elm$core$Maybe$Nothing) : (_Utils_eq(f.bc, $elm$core$Maybe$Nothing) ? _Utils_Tuple2(
+				f.k))) ? _Utils_Tuple2(f, $elm$core$Maybe$Nothing) : (_Utils_eq(f.bi, $elm$core$Maybe$Nothing) ? _Utils_Tuple2(
 				_Utils_update(
 					f,
 					{
-						j: A2(
+						i: A2(
 							$elm$core$Dict$remove,
 							$author$project$Flow$keyOf(e),
-							f.j),
-						v: $elm$core$Maybe$Just(
+							f.i),
+						w: $elm$core$Maybe$Just(
 							A2($author$project$Flow$sent, now, e))
 					}),
 				$elm$core$Maybe$Just(
@@ -8047,7 +8674,7 @@ var $author$project$Model$edit = F3(
 						$author$project$Model$maybeList,
 						A3(
 							$author$project$Flow$want,
-							m.x,
+							m.t,
 							A2($author$project$Flow$SetTo, a, v),
 							m.c));
 				} else {
@@ -8097,9 +8724,9 @@ var $author$project$Model$handsGo = function (m00) {
 		F2(
 			function (_v1, _v2) {
 				var p = _v2.a;
-				return !_Utils_eq(p, m00.d0);
+				return !_Utils_eq(p, m00.ez);
 			}),
-		m00.ac);
+		m00.ag);
 	var stale = _v0.a;
 	var mine = _v0.b;
 	var m0 = A3(
@@ -8115,9 +8742,9 @@ var $author$project$Model$handsGo = function (m00) {
 			}),
 		_Utils_update(
 			m00,
-			{ac: mine}),
+			{ag: mine}),
 		stale);
-	return ($elm$core$Dict$isEmpty(m0.ac) || ($author$project$Model$readingPage(m0) || (!$author$project$Model$takesEdits(m0)))) ? _Utils_Tuple2(m0, _List_Nil) : A3(
+	return ($elm$core$Dict$isEmpty(m0.ag) || ($author$project$Model$readingPage(m0) || (!$author$project$Model$takesEdits(m0)))) ? _Utils_Tuple2(m0, _List_Nil) : A3(
 		$elm$core$Dict$foldl,
 		F3(
 			function (_v3, _v4, _v5) {
@@ -8160,7 +8787,7 @@ var $author$project$Model$handsGo = function (m00) {
 						},
 						A3(
 							$author$project$Flow$want,
-							m.x,
+							m.t,
 							A2($author$project$Flow$RouteOf, c, to),
 							m.c));
 				}
@@ -8168,10 +8795,11 @@ var $author$project$Model$handsGo = function (m00) {
 		_Utils_Tuple2(
 			_Utils_update(
 				m0,
-				{ac: $elm$core$Dict$empty}),
+				{ag: $elm$core$Dict$empty}),
 			_List_Nil),
-		m0.ac);
+		m0.ag);
 };
+var $author$project$Flow$Awaiting = 0;
 var $elm$core$Tuple$second = function (_v0) {
 	var y = _v0.b;
 	return y;
@@ -8195,9 +8823,9 @@ var $author$project$Flow$next = F2(
 				_Utils_update(
 					f,
 					{
-						j: A2($elm$core$Dict$remove, k, f.j),
+						i: A2($elm$core$Dict$remove, k, f.i),
 						k: A2($elm$core$Dict$remove, k, f.k),
-						v: $elm$core$Maybe$Just(
+						w: $elm$core$Maybe$Just(
 							A2($author$project$Flow$sent, now, e))
 					}),
 				$elm$core$Maybe$Just(
@@ -8206,14 +8834,14 @@ var $author$project$Flow$next = F2(
 			return _Utils_Tuple2(
 				_Utils_update(
 					f,
-					{v: $elm$core$Maybe$Nothing}),
+					{w: $elm$core$Maybe$Nothing}),
 				$elm$core$Maybe$Nothing);
 		}
 	});
 var $author$project$Flow$acked = F2(
 	function (now, _v0) {
 		var f = _v0;
-		var _v1 = f.v;
+		var _v1 = f.w;
 		if (_v1.$ === 1) {
 			return _Utils_Tuple2(f, $elm$core$Maybe$Nothing);
 		} else {
@@ -8224,13 +8852,13 @@ var $author$project$Flow$acked = F2(
 				_Utils_update(
 					f,
 					{
-						bn: 0,
-						j: A3(
+						bt: 0,
+						i: A3(
 							$elm$core$Dict$insert,
 							$author$project$Flow$keyOf(s.g),
-							{S: now, g: s.g, bv: false},
-							f.j),
-						v: $elm$core$Maybe$Nothing
+							{K: now, g: s.g, aE: 0},
+							f.i),
+						w: $elm$core$Maybe$Nothing
 					}));
 		}
 	});
@@ -8244,7 +8872,7 @@ var $author$project$Flow$inFlight = function (_v0) {
 				return $.g;
 			},
 			$author$project$Flow$command),
-		f.v);
+		f.w);
 };
 var $elm$core$List$member = F2(
 	function (x, xs) {
@@ -8299,7 +8927,7 @@ var $author$project$Model$released = function (_v0) {
 			if (A2($elm$core$List$member, c, m.e)) {
 				return _Utils_Tuple2(m, effects);
 			} else {
-				var _v2 = A2($author$project$Flow$acked, m.x, m.c);
+				var _v2 = A2($author$project$Flow$acked, m.t, m.c);
 				var flow = _v2.a;
 				var next = _v2.b;
 				var _v3 = A2(
@@ -8404,7 +9032,7 @@ var $author$project$Model$heldSchema = F2(
 			A2(
 				$elm$core$Dict$get,
 				$author$project$Protocol$schemaToken(s),
-				m.aZ));
+				m.a4));
 	});
 var $elm$core$Tuple$pair = F2(
 	function (a, b) {
@@ -8430,8 +9058,8 @@ var $author$project$Model$adopt = function (m) {
 		return _Utils_update(
 			m,
 			{
-				aD: $elm$core$Maybe$Just(e),
-				ca: A2(
+				aJ: $elm$core$Maybe$Just(e),
+				cp: A2(
 					$elm$core$Maybe$withDefault,
 					$author$project$Schema$empty,
 					A2(
@@ -8465,7 +9093,7 @@ var $author$project$Schema$onLastPanel = function (f) {
 			return _Utils_update(
 				pg,
 				{
-					fk: A2($author$project$Schema$onLast, f, pg.fk)
+					gd: A2($author$project$Schema$onLast, f, pg.gd)
 				});
 		});
 };
@@ -8474,7 +9102,7 @@ var $author$project$Schema$onMidiMap = F2(
 		return _Utils_update(
 			s,
 			{
-				cX: f(s.cX)
+				dj: f(s.dj)
 			});
 	});
 var $elm$core$Dict$update = F3(
@@ -8497,17 +9125,17 @@ var $author$project$Schema$add = F2(
 				return _Utils_update(
 					s,
 					{
-						cD: $elm$core$Maybe$Just(p.cD),
-						ag: _Utils_ap(
+						cW: $elm$core$Maybe$Just(p.cW),
+						aj: _Utils_ap(
 							A2(
 								$elm$core$List$filter,
 								function (x) {
-									return !_Utils_eq(x.e8, p.e8);
+									return !_Utils_eq(x.f1, p.f1);
 								},
-								s.ag),
+								s.aj),
 							_List_fromArray(
 								[
-									{bY: _List_Nil, cE: $elm$core$Maybe$Nothing, dQ: p.dQ, e8: p.e8, fk: _List_Nil}
+									{b7: _List_Nil, cX: $elm$core$Maybe$Nothing, ek: p.ek, f1: p.f1, gd: _List_Nil}
 								]))
 					});
 			case 3:
@@ -8515,161 +9143,161 @@ var $author$project$Schema$add = F2(
 				return _Utils_update(
 					s,
 					{
-						ag: A2(
+						aj: A2(
 							$author$project$Schema$onLast,
 							function (pg) {
 								return _Utils_update(
 									pg,
 									{
-										fk: _Utils_ap(
-											pg.fk,
+										gd: _Utils_ap(
+											pg.gd,
 											_List_fromArray(
 												[
-													{a0: p.a0, fl: _List_Nil, Z: _List_Nil, es: p.es}
+													{a7: p.a7, ge: _List_Nil, ac: _List_Nil, e2: p.e2}
 												]))
 									});
 							},
-							s.ag)
+							s.aj)
 					});
 			case 4:
 				var p = line.a;
-				var q = {cx: p.cx, eH: p.eH, eR: p.eR, cR: p.cR, dQ: p.dQ, cT: p.cT, cY: p.cY, bD: _List_Nil, ck: p.ck, fu: p.fu};
+				var q = {cP: p.cP, ft: p.ft, fI: p.fI, dc: p.dc, ek: p.ek, df: p.df, dk: p.dk, bK: _List_Nil, cA: p.cA, gr: p.gr};
 				return _Utils_update(
 					s,
 					{
-						e_: A3(
+						fS: A3(
 							$elm$core$Dict$insert,
-							$author$project$Addr$key(p.cx),
+							$author$project$Addr$key(p.cP),
 							q,
-							s.e_),
-						a3: A2(
+							s.fS),
+						ba: A2(
 							$elm$core$Dict$member,
-							$author$project$Addr$key(p.cx),
-							s.e_) ? s.a3 : A2($elm$core$List$cons, p.cx, s.a3),
-						ag: A2(
+							$author$project$Addr$key(p.cP),
+							s.fS) ? s.ba : A2($elm$core$List$cons, p.cP, s.ba),
+						aj: A2(
 							$author$project$Schema$onLastPanel,
 							function (pn) {
 								return _Utils_update(
 									pn,
 									{
-										fl: _Utils_ap(
-											pn.fl,
+										ge: _Utils_ap(
+											pn.ge,
 											_List_fromArray(
 												[q]))
 									});
 							},
-							s.ag)
+							s.aj)
 					});
 			case 5:
 				var o = line.a;
 				var withOpt = function (q) {
-					return _Utils_eq(q.cx, o.cx) ? _Utils_update(
+					return _Utils_eq(q.cP, o.cP) ? _Utils_update(
 						q,
 						{
-							bD: _Utils_ap(
-								q.bD,
+							bK: _Utils_ap(
+								q.bK,
 								_List_fromArray(
 									[
-										_Utils_Tuple2(o.e_, o.a0)
+										_Utils_Tuple2(o.fS, o.a7)
 									]))
 						}) : q;
 				};
 				return _Utils_update(
 					s,
 					{
-						e_: A3(
+						fS: A3(
 							$elm$core$Dict$update,
-							$author$project$Addr$key(o.cx),
+							$author$project$Addr$key(o.cP),
 							$elm$core$Maybe$map(withOpt),
-							s.e_),
-						ag: A2(
+							s.fS),
+						aj: A2(
 							$author$project$Schema$onLastPanel,
 							function (pn) {
 								return _Utils_update(
 									pn,
 									{
-										fl: A2($elm$core$List$map, withOpt, pn.fl)
+										ge: A2($elm$core$List$map, withOpt, pn.ge)
 									});
 							},
-							s.ag)
+							s.aj)
 					});
 			case 6:
 				var r = line.a;
 				return _Utils_update(
 					s,
 					{
-						ag: A2(
+						aj: A2(
 							$author$project$Schema$onLastPanel,
 							function (pn) {
 								return _Utils_update(
 									pn,
 									{
-										Z: _Utils_ap(
-											pn.Z,
+										ac: _Utils_ap(
+											pn.ac,
 											_List_fromArray(
 												[r]))
 									});
 							},
-							s.ag)
+							s.aj)
 					});
 			case 8:
 				var r = line.a;
-				var m = s.ca;
+				var m = s.cp;
 				return _Utils_update(
 					s,
 					{
-						ca: _Utils_update(
+						cp: _Utils_update(
 							m,
 							{
-								cq: _Utils_ap(
-									m.cq,
+								cG: _Utils_ap(
+									m.cG,
 									_List_fromArray(
 										[
-											_Utils_Tuple2(r.ft, r.dQ)
+											_Utils_Tuple2(r.gq, r.ek)
 										]))
 							})
 					});
 			case 9:
 				var c = line.a;
-				var m = s.ca;
+				var m = s.cp;
 				return _Utils_update(
 					s,
 					{
-						ca: _Utils_update(
+						cp: _Utils_update(
 							m,
 							{
-								b3: _Utils_ap(
-									m.b3,
+								ch: _Utils_ap(
+									m.ch,
 									_List_fromArray(
 										[
-											_Utils_Tuple2(c.fx, c.cx)
+											_Utils_Tuple2(c.gu, c.cP)
 										]))
 							})
 					});
 			case 10:
 				var lo = line.a;
 				var hi = line.b;
-				var m = s.ca;
+				var m = s.cp;
 				return _Utils_update(
 					s,
 					{
-						ca: _Utils_update(
+						cp: _Utils_update(
 							m,
 							{
-								c6: $elm$core$Maybe$Just(
+								dv: $elm$core$Maybe$Just(
 									_Utils_Tuple2(lo, hi))
 							})
 					});
 			case 11:
 				var n = line.a;
-				var m = s.ca;
+				var m = s.cp;
 				return _Utils_update(
 					s,
 					{
-						ca: _Utils_update(
+						cp: _Utils_update(
 							m,
 							{
-								cH: $elm$core$Maybe$Just(n)
+								c_: $elm$core$Maybe$Just(n)
 							})
 					});
 			case 12:
@@ -8680,9 +9308,9 @@ var $author$project$Schema$add = F2(
 				return s;
 			case 7:
 				return s;
-			case 47:
+			case 48:
 				return s;
-			case 24:
+			case 25:
 				return s;
 			case 0:
 				return s;
@@ -8690,57 +9318,44 @@ var $author$project$Schema$add = F2(
 				return s;
 			case 16:
 				return s;
-			case 1:
-				return s;
 			case 17:
 				return s;
-			case 20:
+			case 1:
+				return s;
+			case 18:
+				return s;
+			case 21:
 				var c = line.a;
 				return _Utils_update(
 					s,
 					{
-						ag: A2(
+						aj: A2(
 							$author$project$Schema$onLast,
 							function (pg) {
 								return _Utils_update(
 									pg,
 									{
-										cE: $elm$core$Maybe$Just(c)
+										cX: $elm$core$Maybe$Just(c)
 									});
 							},
-							s.ag)
+							s.aj)
 					});
-			case 21:
-				return s;
 			case 22:
 				return s;
 			case 23:
 				return s;
-			case 25:
+			case 24:
 				return s;
 			case 26:
 				return s;
 			case 27:
 				return s;
-			case 18:
+			case 28:
 				return s;
 			case 19:
 				return s;
-			case 28:
-				var r = line.a;
-				return A2(
-					$author$project$Schema$onMidiMap,
-					function (mm) {
-						return _Utils_update(
-							mm,
-							{
-								b8: _Utils_ap(
-									mm.b8,
-									_List_fromArray(
-										[r]))
-							});
-					},
-					s);
+			case 20:
+				return s;
 			case 29:
 				var r = line.a;
 				return A2(
@@ -8749,21 +9364,26 @@ var $author$project$Schema$add = F2(
 						return _Utils_update(
 							mm,
 							{
-								e2: _Utils_ap(
-									mm.e2,
+								cn: _Utils_ap(
+									mm.cn,
 									_List_fromArray(
 										[r]))
 							});
 					},
 					s);
 			case 30:
-				var ns = line.a;
+				var r = line.a;
 				return A2(
 					$author$project$Schema$onMidiMap,
 					function (mm) {
 						return _Utils_update(
 							mm,
-							{cB: ns});
+							{
+								fW: _Utils_ap(
+									mm.fW,
+									_List_fromArray(
+										[r]))
+							});
 					},
 					s);
 			case 31:
@@ -8773,10 +9393,20 @@ var $author$project$Schema$add = F2(
 					function (mm) {
 						return _Utils_update(
 							mm,
-							{c_: ns});
+							{cU: ns});
 					},
 					s);
 			case 32:
+				var ns = line.a;
+				return A2(
+					$author$project$Schema$onMidiMap,
+					function (mm) {
+						return _Utils_update(
+							mm,
+							{dn: ns});
+					},
+					s);
+			case 33:
 				var lo = line.a;
 				var hi = line.b;
 				return A2(
@@ -8785,20 +9415,8 @@ var $author$project$Schema$add = F2(
 						return _Utils_update(
 							mm,
 							{
-								dc: $elm$core$Maybe$Just(
+								dD: $elm$core$Maybe$Just(
 									_Utils_Tuple2(lo, hi))
-							});
-					},
-					s);
-			case 33:
-				var n = line.a;
-				return A2(
-					$author$project$Schema$onMidiMap,
-					function (mm) {
-						return _Utils_update(
-							mm,
-							{
-								c8: $elm$core$Maybe$Just(n)
 							});
 					},
 					s);
@@ -8810,12 +9428,22 @@ var $author$project$Schema$add = F2(
 						return _Utils_update(
 							mm,
 							{
-								by: $elm$core$Maybe$Just(n)
+								dx: $elm$core$Maybe$Just(n)
 							});
 					},
 					s);
 			case 35:
-				return s;
+				var n = line.a;
+				return A2(
+					$author$project$Schema$onMidiMap,
+					function (mm) {
+						return _Utils_update(
+							mm,
+							{
+								bE: $elm$core$Maybe$Just(n)
+							});
+					},
+					s);
 			case 36:
 				return s;
 			case 37:
@@ -8823,26 +9451,26 @@ var $author$project$Schema$add = F2(
 			case 38:
 				return s;
 			case 39:
+				return s;
+			case 40:
 				var a = line.a;
 				return _Utils_update(
 					s,
 					{
-						ag: A2(
+						aj: A2(
 							$author$project$Schema$onLast,
 							function (pg) {
 								return _Utils_update(
 									pg,
 									{
-										bY: _Utils_ap(
-											pg.bY,
+										b7: _Utils_ap(
+											pg.b7,
 											_List_fromArray(
 												[a]))
 									});
 							},
-							s.ag)
+							s.aj)
 					});
-			case 40:
-				return s;
 			case 41:
 				return s;
 			case 42:
@@ -8852,6 +9480,8 @@ var $author$project$Schema$add = F2(
 			case 44:
 				return s;
 			case 45:
+				return s;
+			case 46:
 				return s;
 			default:
 				return s;
@@ -8865,7 +9495,7 @@ var $author$project$Model$describing = F2(
 				return _Utils_update(
 					m,
 					{
-						aI: A2($author$project$Schema$add, a, m.aI)
+						aO: A2($author$project$Schema$add, a, m.aO)
 					});
 			case 0:
 				return m;
@@ -8896,10 +9526,10 @@ var $author$project$Flow$forget = F2(
 		return _Utils_update(
 			f,
 			{
-				j: A2(
+				i: A2(
 					$elm$core$Dict$remove,
 					$author$project$Flow$keyOf(like),
-					f.j)
+					f.i)
 			});
 	});
 var $author$project$Flow$forgetRoutesTo = F2(
@@ -8920,13 +9550,13 @@ var $author$project$Flow$forgetRoutesTo = F2(
 		return _Utils_update(
 			f,
 			{
-				j: A2(
+				i: A2(
 					$elm$core$Dict$filter,
 					F2(
 						function (_v1, l) {
 							return !to(l);
 						}),
-					f.j)
+					f.i)
 			});
 	});
 var $author$project$Schema$hasPanel = F2(
@@ -8938,11 +9568,11 @@ var $author$project$Schema$hasPanel = F2(
 				return A2(
 					$elm$core$List$any,
 					function (pn) {
-						return _Utils_eq(pn.a0, name);
+						return _Utils_eq(pn.a7, name);
 					},
-					pg.fk);
+					pg.gd);
 			},
-			s.ag);
+			s.aj);
 	});
 var $author$project$Flow$heard = F3(
 	function (like, took, _v0) {
@@ -8950,26 +9580,26 @@ var $author$project$Flow$heard = F3(
 		var _v1 = A2(
 			$elm$core$Dict$get,
 			$author$project$Flow$keyOf(like),
-			f.j);
+			f.i);
 		if (!_v1.$) {
 			var l = _v1.a;
 			return took(l.g) ? _Utils_update(
 				f,
 				{
-					j: A2(
+					i: A2(
 						$elm$core$Dict$remove,
 						$author$project$Flow$keyOf(like),
-						f.j)
+						f.i)
 				}) : _Utils_update(
 				f,
 				{
-					j: A3(
+					i: A3(
 						$elm$core$Dict$insert,
 						$author$project$Flow$keyOf(like),
 						_Utils_update(
 							l,
-							{bv: true}),
-						f.j)
+							{aE: 2}),
+						f.i)
 				});
 		} else {
 			return f;
@@ -9015,20 +9645,20 @@ var $author$project$Model$mixerOnly = function (m) {
 	return _Utils_update(
 		m,
 		{
-			P: A2(
+			G: A2(
 				$elm$core$Dict$filter,
 				F2(
 					function (k, _v0) {
 						return A2($author$project$Model$isMixerKey, k, m) || (A2($author$project$Model$isSettingsKey, k, m) || A2($author$project$Model$isOrbitKey, k, m));
 					}),
-				m.P),
-			Q: A2(
+				m.G),
+			V: A2(
 				$elm$core$Dict$filter,
 				F2(
 					function (k, _v1) {
-						return A2($author$project$Schema$hasPanel, k, m.au);
+						return A2($author$project$Schema$hasPanel, k, m.ay);
 					}),
-				m.Q)
+				m.V)
 		});
 };
 var $author$project$Model$nextSeat = function (_v0) {
@@ -9062,7 +9692,7 @@ var $author$project$Model$setRefused = F4(
 			return A2(
 				$author$project$Model$keep,
 				$author$project$Model$Refusal(
-					{ba: sent, aT: why}),
+					{bh: sent, aZ: why}),
 				m);
 		} else {
 			return A2(
@@ -9071,13 +9701,13 @@ var $author$project$Model$setRefused = F4(
 				why) ? A2(
 				$author$project$Model$keep,
 				$author$project$Model$Refusal(
-					{ba: $elm$core$Maybe$Nothing, aT: why}),
+					{bh: $elm$core$Maybe$Nothing, aZ: why}),
 				m) : A2(
 				$author$project$Model$keep,
 				$author$project$Model$Refusal(
 					{
-						ba: $elm$core$Maybe$Nothing,
-						aT: $author$project$Addr$key(a) + (': ' + why)
+						bh: $elm$core$Maybe$Nothing,
+						aZ: $author$project$Addr$key(a) + (': ' + why)
 					}),
 				m);
 		}
@@ -9152,12 +9782,13 @@ var $author$project$Model$answer = F2(
 							m,
 							{
 								o: $elm$core$Maybe$Just(h.o),
-								d0: $elm$core$Maybe$Just(h.d0),
-								av: A3(
+								fG: $elm$core$Maybe$Just(h.fk),
+								ez: $elm$core$Maybe$Just(h.ez),
+								az: A3(
 									$elm$core$Dict$insert,
-									$author$project$Unit$partNumber(h.d0),
+									$author$project$Unit$partNumber(h.ez),
 									h.o,
-									m.av)
+									m.az)
 							});
 					case 1:
 						var n = a.a.a;
@@ -9176,7 +9807,7 @@ var $author$project$Model$answer = F2(
 									$author$project$Model$OtherProtocol(n))
 							});
 				}
-			case 47:
+			case 48:
 				if (a.a.$ === 1) {
 					return _Utils_update(
 						m,
@@ -9209,7 +9840,7 @@ var $author$project$Model$answer = F2(
 										$author$project$Model$Checking,
 										s,
 										$elm$core$Maybe$Just(
-											{r: r.r, ag: r.ag}))
+											{r: r.r, aj: r.aj}))
 								}) : m;
 						} else {
 							return m;
@@ -9225,7 +9856,7 @@ var $author$project$Model$answer = F2(
 					default:
 						return m;
 				}
-			case 16:
+			case 17:
 				var p = a.a;
 				var e = a.b;
 				return $author$project$Model$adopt(
@@ -9233,7 +9864,7 @@ var $author$project$Model$answer = F2(
 						_Utils_update(
 							m,
 							{
-								J: (!_Utils_eq(
+								M: (!_Utils_eq(
 									m.o,
 									$elm$core$Maybe$Just(e))) ? A2(
 									$elm$core$Set$remove,
@@ -9243,59 +9874,59 @@ var $author$project$Model$answer = F2(
 										$elm$core$Set$remove,
 										$author$project$Protocol$schemaToken(
 											$author$project$Protocol$EngineSchema(e)),
-										m.J)) : m.J,
+										m.M)) : m.M,
 								o: $elm$core$Maybe$Just(e),
-								d0: $elm$core$Maybe$Just(p),
-								av: A3(
+								ez: $elm$core$Maybe$Just(p),
+								az: A3(
 									$elm$core$Dict$insert,
 									$author$project$Unit$partNumber(p),
 									e,
-									m.av),
+									m.az),
 								l: $elm$core$Dict$empty,
-								Z: $elm$core$Dict$empty,
-								_: (_Utils_eq(
-									m.d0,
+								ac: $elm$core$Dict$empty,
+								ad: (_Utils_eq(
+									m.ez,
 									$elm$core$Maybe$Just(p)) && _Utils_eq(
 									m.o,
-									$elm$core$Maybe$Just(e))) ? m._ : $author$project$Model$nextSeat(m._),
-								db: $elm$core$Maybe$Nothing,
-								bj: true
+									$elm$core$Maybe$Just(e))) ? m.ad : $author$project$Model$nextSeat(m.ad),
+								dC: $elm$core$Maybe$Nothing,
+								bn: true
 							})));
-			case 17:
+			case 18:
 				return _Utils_update(
 					m,
 					{
-						P: A2(
+						G: A2(
 							$elm$core$Dict$filter,
 							F2(
 								function (k, _v3) {
 									return !A2($author$project$Model$isMixerKey, k, m);
 								}),
-							m.P),
-						Q: A2(
+							m.G),
+						V: A2(
 							$elm$core$Dict$filter,
 							F2(
 								function (k, _v4) {
-									return !A2($author$project$Schema$hasPanel, k, m.au);
+									return !A2($author$project$Schema$hasPanel, k, m.ay);
 								}),
-							m.Q)
+							m.V)
 					});
 			case 3:
 				var p = a.a;
 				if (_Utils_eq(m.b, $author$project$Model$Following)) {
-					var _v5 = p.es;
+					var _v5 = p.e2;
 					if (!_v5.$) {
 						var v = _v5.a;
 						return _Utils_update(
 							m,
 							{
-								Q: A3($elm$core$Dict$insert, p.a0, v, m.Q)
+								V: A3($elm$core$Dict$insert, p.a7, v, m.V)
 							});
 					} else {
 						return _Utils_update(
 							m,
 							{
-								Q: A2($elm$core$Dict$remove, p.a0, m.Q)
+								V: A2($elm$core$Dict$remove, p.a7, m.V)
 							});
 					}
 				} else {
@@ -9303,37 +9934,56 @@ var $author$project$Model$answer = F2(
 				}
 			case 15:
 				var v = a.a;
-				return (!A2($author$project$Model$isDescribed, v.cx, m)) ? m : _Utils_update(
+				return (!A2($author$project$Model$isDescribed, v.cP, m)) ? m : _Utils_update(
 					m,
 					{
 						c: A3(
 							$author$project$Flow$heard,
 							A2(
 								$author$project$Flow$SetTo,
-								v.cx,
-								$author$project$Protocol$Num(v.aP)),
-							$author$project$Model$tookValue(v.aP),
+								v.cP,
+								$author$project$Protocol$Num(v.aV)),
+							$author$project$Model$tookValue(v.aV),
 							m.c),
 						l: A2(
 							$elm$core$Dict$remove,
-							$author$project$Addr$key(v.cx),
+							$author$project$Addr$key(v.cP),
 							m.l),
-						P: A3(
+						G: A3(
 							$elm$core$Dict$insert,
-							$author$project$Addr$key(v.cx),
-							{c0: v.c0, aP: v.aP, be: v.be},
-							m.P)
+							$author$project$Addr$key(v.cP),
+							{c$: $elm$core$Maybe$Nothing, bJ: v.bJ, aV: v.aV, aC: v.aC},
+							m.G)
 					});
-			case 19:
+			case 16:
+				var dim = a.a;
+				return _Utils_update(
+					m,
+					{
+						G: A3(
+							$elm$core$Dict$update,
+							$author$project$Addr$key(dim.cP),
+							$elm$core$Maybe$map(
+								function (value) {
+									return _Utils_update(
+										value,
+										{
+											c$: $elm$core$Maybe$Just(
+												{bJ: dim.bJ, aC: dim.aC})
+										});
+								}),
+							m.G)
+					});
+			case 20:
 				var n = a.a;
-				return m.bj ? m : A2(
+				return m.bn ? m : A2(
 					$author$project$Model$keep,
 					$author$project$Model$RefusedUnnamed(n),
 					m);
-			case 18:
+			case 19:
 				var at = a.a;
 				var why = a.b;
-				return (m.bj || _Utils_eq(
+				return (m.bn || _Utils_eq(
 					A2($author$project$Schema$param, at, m.m),
 					$elm$core$Maybe$Nothing)) ? m : A4(
 					$author$project$Model$setRefused,
@@ -9364,7 +10014,7 @@ var $author$project$Model$answer = F2(
 				return _Utils_eq(m.b, $author$project$Model$Following) ? _Utils_update(
 					m,
 					{
-						db: $elm$core$Maybe$Just(text)
+						dC: $elm$core$Maybe$Just(text)
 					}) : A2($author$project$Model$describing, a, m);
 			case 2:
 				return A2($author$project$Model$describing, a, m);
@@ -9385,7 +10035,7 @@ var $author$project$Model$answer = F2(
 			case 12:
 				return _Utils_update(
 					m,
-					{Z: $elm$core$Dict$empty});
+					{ac: $elm$core$Dict$empty});
 			case 13:
 				var r = a.a;
 				return _Utils_update(
@@ -9393,15 +10043,15 @@ var $author$project$Model$answer = F2(
 					{
 						c: A3(
 							$author$project$Flow$heard,
-							A2($author$project$Flow$RouteOf, r.ds, $author$project$Protocol$RouteOff),
+							A2($author$project$Flow$RouteOf, r.dV, $author$project$Protocol$RouteOff),
 							$author$project$Model$tookRoute(
-								$elm$core$Maybe$Just(r.cy)),
+								$elm$core$Maybe$Just(r.cQ)),
 							m.c),
-						Z: A3(
+						ac: A3(
 							$elm$core$Dict$insert,
-							$author$project$Protocol$cellKey(r.ds),
-							{cy: r.cy, be: r.be},
-							m.Z)
+							$author$project$Protocol$cellKey(r.dV),
+							{cQ: r.cQ, aC: r.aC},
+							m.ac)
 					});
 			case 14:
 				var c = a.a;
@@ -9413,83 +10063,81 @@ var $author$project$Model$answer = F2(
 							A2($author$project$Flow$RouteOf, c, $author$project$Protocol$RouteOff),
 							$author$project$Model$tookRoute($elm$core$Maybe$Nothing),
 							m.c),
-						Z: A2(
+						ac: A2(
 							$elm$core$Dict$remove,
 							$author$project$Protocol$cellKey(c),
-							m.Z)
+							m.ac)
 					});
-			case 20:
-				return A2($author$project$Model$describing, a, m);
 			case 21:
+				return A2($author$project$Model$describing, a, m);
+			case 22:
 				return _Utils_update(
 					m,
-					{a$: $elm$core$Maybe$Nothing, cf: $elm$core$Maybe$Nothing, bO: $elm$core$Dict$empty, cs: $elm$core$Maybe$Nothing});
-			case 22:
+					{a6: $elm$core$Maybe$Nothing, cv: $elm$core$Maybe$Nothing, bX: $elm$core$Dict$empty, cI: $elm$core$Maybe$Nothing});
+			case 23:
 				var p = a.a;
 				return _Utils_update(
 					m,
 					{
-						cf: $elm$core$Maybe$Just(p)
+						cv: $elm$core$Maybe$Just(p)
 					});
-			case 24:
+			case 25:
 				var p = a.a;
 				var e = a.b;
 				return _Utils_update(
 					m,
 					{
-						av: A3(
+						az: A3(
 							$elm$core$Dict$insert,
 							$author$project$Unit$partNumber(p),
 							e,
-							m.av)
+							m.az)
 					});
-			case 23:
+			case 24:
 				var snd = a.a;
 				return _Utils_update(
 					m,
 					{
-						bO: A3(
+						bX: A3(
 							$elm$core$Dict$insert,
-							$author$project$Unit$partNumber(snd.d0),
-							{a0: snd.a0, bP: snd.bP},
-							m.bO)
+							$author$project$Unit$partNumber(snd.ez),
+							{a7: snd.a7, bY: snd.bY},
+							m.bX)
 					});
-			case 25:
+			case 26:
 				var t = a.a;
 				return _Utils_update(
 					m,
 					{
-						cs: $elm$core$Maybe$Just(t)
+						cI: $elm$core$Maybe$Just(t)
 					});
-			case 26:
+			case 27:
 				var r = a.a;
 				return _Utils_update(
 					m,
 					{
-						a$: $elm$core$Maybe$Just(
-							{cZ: r.cZ, cg: _List_Nil})
+						a6: $elm$core$Maybe$Just(
+							{dm: r.dm, cw: _List_Nil})
 					});
-			case 27:
+			case 28:
 				var pr = a.a;
 				return _Utils_update(
 					m,
 					{
-						a$: A2(
+						a6: A2(
 							$elm$core$Maybe$map,
 							function (l) {
 								return _Utils_update(
 									l,
 									{
-										cg: _Utils_ap(
-											l.cg,
+										cw: _Utils_ap(
+											l.cw,
 											_List_fromArray(
 												[pr]))
 									});
 							},
-							m.a$)
+							m.a6)
 					});
-			case 28:
-				return A2($author$project$Model$describing, a, m);
 			case 29:
 				return A2($author$project$Model$describing, a, m);
 			case 30:
@@ -9503,131 +10151,133 @@ var $author$project$Model$answer = F2(
 			case 34:
 				return A2($author$project$Model$describing, a, m);
 			case 35:
+				return A2($author$project$Model$describing, a, m);
+			case 36:
 				var h = a.a;
 				return _Utils_update(
 					m,
 					{
-						ad: $elm$core$Maybe$Nothing,
-						bx: _List_Nil,
-						cS: $elm$core$Maybe$Just(h),
-						by: $elm$core$Dict$empty,
-						bN: $elm$core$Dict$empty
+						ah: $elm$core$Maybe$Nothing,
+						bD: _List_Nil,
+						de: $elm$core$Maybe$Just(h),
+						bE: $elm$core$Dict$empty,
+						bW: $elm$core$Dict$empty
 					});
-			case 36:
+			case 37:
 				var r = a.a;
-				var reading = {cx: r.cx, cI: r.cI, cP: r.cP, cR: r.cR, cT: r.cT, cY: r.cY, bP: r.bP};
-				var _v6 = r.fr;
+				var reading = {cP: r.cP, c0: r.c0, da: r.da, dc: r.dc, df: r.df, dk: r.dk, bY: r.bY};
+				var _v6 = r.gn;
 				if (!_v6.$) {
 					var i = _v6.a;
 					return _Utils_update(
 						m,
 						{
-							bN: A3(
+							bW: A3(
 								$elm$core$Dict$insert,
 								$author$project$Protocol$rowIndexToInt(i),
 								reading,
-								m.bN)
+								m.bW)
 						});
 				} else {
 					var i = _v6.a;
 					return _Utils_update(
 						m,
 						{
-							by: A3(
+							bE: A3(
 								$elm$core$Dict$insert,
 								$author$project$Protocol$rowIndexToInt(i),
 								reading,
-								m.by)
+								m.bE)
 						});
 				}
-			case 37:
+			case 38:
 				var l = a.a;
 				return _Utils_update(
 					m,
 					{
-						ad: $elm$core$Maybe$Just(l)
+						ah: $elm$core$Maybe$Just(l)
 					});
-			case 38:
+			case 39:
 				var name = a.a;
 				return _Utils_update(
 					m,
 					{
-						bx: _Utils_ap(
-							m.bx,
+						bD: _Utils_ap(
+							m.bD,
 							_List_fromArray(
 								[name]))
 					});
-			case 39:
-				return A2($author$project$Model$describing, a, m);
 			case 40:
+				return A2($author$project$Model$describing, a, m);
+			case 41:
 				return _Utils_update(
 					m,
 					{
-						bq: $elm$core$Dict$empty,
-						bI: $elm$core$Dict$empty,
-						ck: $elm$core$Maybe$Nothing,
-						co: $elm$core$Dict$empty,
-						cp: $elm$core$Maybe$Nothing,
+						bw: $elm$core$Dict$empty,
 						bQ: $elm$core$Dict$empty,
-						P: A2(
+						cA: $elm$core$Maybe$Nothing,
+						cE: $elm$core$Dict$empty,
+						cF: $elm$core$Maybe$Nothing,
+						bZ: $elm$core$Dict$empty,
+						G: A2(
 							$elm$core$Dict$filter,
 							F2(
 								function (k, _v7) {
 									return !A2($author$project$Model$isOrbitKey, k, m);
 								}),
-							m.P)
+							m.G)
 					});
-			case 41:
+			case 42:
 				var g = a.a;
 				return _Utils_update(
 					m,
 					{
-						cp: $elm$core$Maybe$Just(g)
+						cF: $elm$core$Maybe$Just(g)
 					});
-			case 42:
+			case 43:
 				var sl = a.a;
 				return _Utils_update(
 					m,
 					{
-						co: A3(
+						cE: A3(
 							$elm$core$Dict$insert,
-							$author$project$Protocol$sceneNoToInt(sl.fs),
-							{ee: sl.ee, ek: sl.ek},
-							m.co)
+							$author$project$Protocol$sceneNoToInt(sl.gp),
+							{eO: sl.eO, eU: sl.eU},
+							m.cE)
 					});
-			case 43:
+			case 44:
 				var sg = a.a;
 				var d = a.b;
 				return _Utils_update(
 					m,
 					{
-						bq: A3(
+						bw: A3(
 							$elm$core$Dict$insert,
 							$author$project$Protocol$segmentToInt(sg),
 							d,
-							m.bq)
+							m.bw)
 					});
-			case 44:
+			case 45:
 				var mask = a.a;
 				return _Utils_update(
 					m,
 					{
-						ck: $elm$core$Maybe$Just(mask)
+						cA: $elm$core$Maybe$Just(mask)
 					});
-			case 45:
+			case 46:
 				var r = a.a;
 				var i = a.b;
 				var n = a.c;
 				return _Utils_update(
 					m,
 					{
-						bQ: A3(
+						bZ: A3(
 							$elm$core$Dict$insert,
 							_Utils_Tuple2(
 								$author$project$Protocol$ringNoToInt(r),
 								$author$project$Protocol$stepNoToInt(i)),
 							n,
-							m.bQ)
+							m.bZ)
 					});
 			default:
 				var r = a.a;
@@ -9635,11 +10285,11 @@ var $author$project$Model$answer = F2(
 				return _Utils_update(
 					m,
 					{
-						bI: A3(
+						bQ: A3(
 							$elm$core$Dict$insert,
 							$author$project$Protocol$ringNoToInt(r),
 							ns,
-							m.bI)
+							m.bQ)
 					});
 		}
 	});
@@ -9648,16 +10298,16 @@ var $author$project$Flow$answerLost = function (_v0) {
 	return _Utils_update(
 		f,
 		{
-			v: A2(
+			w: A2(
 				$elm$core$Maybe$map,
 				function (s) {
 					return _Utils_update(
 						s,
 						{
-							S: $elm$time$Time$millisToPosix(-1000000000000)
+							K: $elm$time$Time$millisToPosix(-1000000000000)
 						});
 				},
-				f.v)
+				f.w)
 		});
 };
 var $author$project$Model$AskedOther = {$: 2};
@@ -9785,9 +10435,9 @@ var $author$project$Model$connectBusy = F2(
 			{
 				f: $elm$core$Maybe$Nothing,
 				B: m.B + 1,
-				a5: $elm$core$Maybe$Just(
+				bc: $elm$core$Maybe$Just(
 					$elm$time$Time$millisToPosix(
-						$elm$time$Time$posixToMillis(m.x) + $author$project$Flow$busyWaitMs(m.B + 1)))
+						$elm$time$Time$posixToMillis(m.t) + $author$project$Flow$busyWaitMs(m.B + 1)))
 			}) : A2(
 			$author$project$Model$refused,
 			why,
@@ -9867,7 +10517,7 @@ var $author$project$Model$readNext = function (m) {
 		return !A2(
 			$elm$core$Set$member,
 			$author$project$Protocol$schemaToken(s),
-			m.J);
+			m.M);
 	};
 	var go = function (st) {
 		return _Utils_update(
@@ -9902,7 +10552,7 @@ var $author$project$Model$following = F4(
 		var m = _Utils_update(
 			m0,
 			{
-				a8: m0.a8 || A2(
+				bf: m0.bf || A2(
 					$elm$core$Maybe$withDefault,
 					false,
 					A2(
@@ -9912,7 +10562,7 @@ var $author$project$Model$following = F4(
 								$author$project$Unit$genToInt(g),
 								$author$project$Unit$genToInt(h)) < 0;
 						},
-						m0.aF))
+						m0.aL))
 			});
 		var m1 = (!owed) ? _Utils_update(
 			m,
@@ -9927,29 +10577,29 @@ var $author$project$Model$following = F4(
 					m.e)
 			}) : m;
 		var quiet = (!owed) && ((!more) && $elm$core$List$isEmpty(m1.e));
-		return (quiet && m.a8) ? _Utils_update(
+		return (quiet && m.bf) ? _Utils_update(
 			m1,
 			{
 				f: $elm$core$Maybe$Nothing,
-				J: $elm$core$Set$empty,
-				aF: $elm$core$Maybe$Nothing,
-				aq: false,
+				M: $elm$core$Set$empty,
+				aL: $elm$core$Maybe$Nothing,
+				au: false,
 				q: 0,
 				l: $elm$core$Dict$empty,
-				a8: false,
-				_: $author$project$Model$nextSeat(m._),
+				bf: false,
+				ad: $author$project$Model$nextSeat(m.ad),
 				b: $author$project$Model$Greeting
-			}) : ((quiet && ((!_Utils_eq(m.o, $elm$core$Maybe$Nothing)) && ((!_Utils_eq(m.o, m.aD)) || $author$project$Model$unchecked(m)))) ? $author$project$Model$readNext(
+			}) : ((quiet && ((!_Utils_eq(m.o, $elm$core$Maybe$Nothing)) && ((!_Utils_eq(m.o, m.aJ)) || $author$project$Model$unchecked(m)))) ? $author$project$Model$readNext(
 			$author$project$Model$adopt(
 				$author$project$Model$mixerOnly(
 					_Utils_update(
 						m1,
-						{f: $elm$core$Maybe$Nothing, aF: $elm$core$Maybe$Nothing, aq: false, q: 0, l: $elm$core$Dict$empty, Z: $elm$core$Dict$empty})))) : _Utils_update(
+						{f: $elm$core$Maybe$Nothing, aL: $elm$core$Maybe$Nothing, au: false, q: 0, l: $elm$core$Dict$empty, ac: $elm$core$Dict$empty})))) : _Utils_update(
 			m1,
 			{
-				f: (owed > 0) ? $elm$core$Maybe$Just(m.x) : $elm$core$Maybe$Nothing,
-				aF: $elm$core$Maybe$Just(g),
-				aq: owed > 0,
+				f: (owed > 0) ? $elm$core$Maybe$Just(m.t) : $elm$core$Maybe$Nothing,
+				aL: $elm$core$Maybe$Just(g),
+				au: owed > 0,
 				q: owed
 			}));
 	});
@@ -9963,21 +10613,21 @@ var $author$project$Model$install = F3(
 		var m1 = _Utils_update(
 			m,
 			{
-				J: A2(
+				M: A2(
 					$elm$core$Set$insert,
 					$author$project$Protocol$schemaToken(s),
-					m.J),
-				aZ: A3(
+					m.M),
+				a4: A3(
 					$elm$core$Dict$insert,
 					$author$project$Protocol$schemaToken(s),
 					h,
-					m.aZ)
+					m.a4)
 			});
 		switch (s.$) {
 			case 1:
 				return _Utils_update(
 					m1,
-					{au: h.m});
+					{ay: h.m});
 			case 0:
 				var e = s.a;
 				return _Utils_eq(
@@ -9985,7 +10635,7 @@ var $author$project$Model$install = F3(
 					$elm$core$Maybe$Just(e)) ? _Utils_update(
 					m1,
 					{
-						aD: $elm$core$Maybe$Just(e),
+						aJ: $elm$core$Maybe$Just(e),
 						m: h.m
 					}) : m1;
 			case 2:
@@ -9994,19 +10644,19 @@ var $author$project$Model$install = F3(
 					m.o,
 					$elm$core$Maybe$Just(e)) ? _Utils_update(
 					m1,
-					{ca: h.m}) : m1;
+					{cp: h.m}) : m1;
 			case 3:
 				return _Utils_update(
 					m1,
-					{bM: h.m});
+					{bV: h.m});
 			case 4:
 				return _Utils_update(
 					m1,
-					{cX: h.m});
+					{dj: h.m});
 			default:
 				return _Utils_update(
 					m1,
-					{bE: h.m});
+					{bL: h.m});
 		}
 	});
 var $author$project$Protocol$PageNo = $elm$core$Basics$identity;
@@ -10091,7 +10741,7 @@ var $author$project$Model$Remember = function (a) {
 };
 var $author$project$Model$recall = F3(
 	function (s, r, m) {
-		return (!r.ag) ? _Utils_Tuple2(
+		return (!r.aj) ? _Utils_Tuple2(
 			$author$project$Model$readNext(
 				A3(
 					$author$project$Model$install,
@@ -10102,7 +10752,7 @@ var $author$project$Model$recall = F3(
 			_Utils_update(
 				m,
 				{
-					f: $elm$core$Maybe$Just(m.x),
+					f: $elm$core$Maybe$Just(m.t),
 					b: A2($author$project$Model$Recalling, s, r)
 				}),
 			_List_fromArray(
@@ -10115,7 +10765,7 @@ var $author$project$Model$ok = F3(
 	function (done, more, m0) {
 		var m = _Utils_update(
 			m0,
-			{bj: false});
+			{bn: false});
 		var _v0 = m.b;
 		switch (_v0.$) {
 			case 0:
@@ -10135,7 +10785,7 @@ var $author$project$Model$ok = F3(
 					var _v1 = A2(
 						$elm$core$Dict$get,
 						$author$project$Protocol$schemaToken(s),
-						m.aZ);
+						m.a4);
 					if (!_v1.$) {
 						var h = _v1.a;
 						return _Utils_eq(h.r, r.r) ? _Utils_Tuple2(
@@ -10167,7 +10817,7 @@ var $author$project$Model$ok = F3(
 					{f: $elm$core$Maybe$Nothing, q: 0});
 				if (_Utils_cmp(
 					$author$project$Protocol$pageNoToInt(n) + 1,
-					r.ag) < 0) {
+					r.aj) < 0) {
 					return _Utils_Tuple2(
 						_Utils_update(
 							m1,
@@ -10180,17 +10830,17 @@ var $author$project$Model$ok = F3(
 							}),
 						_List_Nil);
 				} else {
-					var lines = $elm$core$List$reverse(m.aJ);
+					var lines = $elm$core$List$reverse(m.aP);
 					var read_ = $author$project$Hash$ofLines(lines);
 					return _Utils_eq(read_, r.r) ? _Utils_Tuple2(
 						$author$project$Model$readNext(
 							A3(
 								$author$project$Model$install,
 								s,
-								{r: r.r, m: m.aI},
+								{r: r.r, m: m.aO},
 								_Utils_update(
 									m1,
-									{aI: $author$project$Schema$empty, aJ: _List_Nil}))),
+									{aO: $author$project$Schema$empty, aP: _List_Nil}))),
 						_List_fromArray(
 							[
 								A2(
@@ -10220,7 +10870,7 @@ var $author$project$Model$ok = F3(
 							more,
 							_Utils_update(
 								m,
-								{B: 0, a5: $elm$core$Maybe$Nothing})),
+								{B: 0, bc: $elm$core$Maybe$Nothing})),
 						_List_Nil);
 				} else {
 					return _Utils_Tuple2(m, _List_Nil);
@@ -10236,30 +10886,30 @@ var $elm$core$Basics$ge = _Utils_ge;
 var $author$project$Flow$busy = F2(
 	function (now, _v0) {
 		var f = _v0;
-		var _v1 = f.v;
+		var _v1 = f.w;
 		if (_v1.$ === 1) {
 			return _Utils_Tuple2(f, $elm$core$Maybe$Nothing);
 		} else {
 			var s = _v1.a;
-			var run = f.bn + 1;
+			var run = f.bt + 1;
 			return (_Utils_cmp(run, $author$project$Flow$busyTries) > -1) ? _Utils_Tuple2(
 				_Utils_update(
 					f,
 					{
-						bn: 0,
+						bt: 0,
 						k: A2(
 							$elm$core$Dict$remove,
 							$author$project$Flow$keyOf(s.g),
 							f.k),
-						bc: $elm$core$Maybe$Just(now),
-						v: $elm$core$Maybe$Nothing
+						bi: $elm$core$Maybe$Just(now),
+						w: $elm$core$Maybe$Nothing
 					}),
 				$elm$core$Maybe$Just(
 					$author$project$Flow$command(s.g))) : _Utils_Tuple2(
 				_Utils_update(
 					f,
 					{
-						bn: run,
+						bt: run,
 						k: A2(
 							$elm$core$Dict$member,
 							$author$project$Flow$keyOf(s.g),
@@ -10268,10 +10918,10 @@ var $author$project$Flow$busy = F2(
 							$author$project$Flow$keyOf(s.g),
 							_Utils_Tuple2(-1, s.g),
 							f.k),
-						bc: $elm$core$Maybe$Just(
+						bi: $elm$core$Maybe$Just(
 							$elm$time$Time$millisToPosix(
 								$elm$time$Time$posixToMillis(now) + $author$project$Flow$busyWaitMs(run))),
-						v: $elm$core$Maybe$Nothing
+						w: $elm$core$Maybe$Nothing
 					}),
 				$elm$core$Maybe$Nothing);
 		}
@@ -10336,9 +10986,9 @@ var $author$project$Model$readBusy = F2(
 					$author$project$Model$askedBy(c),
 					$author$project$Model$AskedSince) ? A2($elm$core$Basics$max, 0, m.q - 1) : m.q,
 				B: inARow,
-				a5: $elm$core$Maybe$Just(
+				bc: $elm$core$Maybe$Just(
 					$elm$time$Time$millisToPosix(
-						$elm$time$Time$posixToMillis(m.x) + $author$project$Flow$busyWaitMs(inARow)))
+						$elm$time$Time$posixToMillis(m.t) + $author$project$Flow$busyWaitMs(inARow)))
 			});
 		return (_Utils_cmp(inARow, $author$project$Flow$busyTries) > -1) ? A2(
 			$author$project$Model$keep,
@@ -10350,8 +11000,8 @@ var $author$project$Model$readBusy = F2(
 			$author$project$Model$AskedSince) ? waited : _Utils_update(
 			waited,
 			{
-				a7: _Utils_ap(
-					waited.a7,
+				be: _Utils_ap(
+					waited.be,
 					_List_fromArray(
 						[c]))
 			}));
@@ -10362,8 +11012,8 @@ var $author$project$Model$refusedCommandOf = F2(
 			$author$project$Model$keep,
 			$author$project$Model$Refusal(
 				{
-					ba: $elm$core$List$head(m.e),
-					aT: why
+					bh: $elm$core$List$head(m.e),
+					aZ: why
 				}),
 			_Utils_update(
 				m,
@@ -10405,7 +11055,7 @@ var $author$project$Model$refusedCommand = F2(
 			$elm$core$Maybe$Nothing)) && _Utils_eq(
 			$author$project$Flow$inFlight(m.c),
 			$elm$core$List$head(m.e)))) {
-			var _v0 = A2($author$project$Flow$busy, m.x, m.c);
+			var _v0 = A2($author$project$Flow$busy, m.t, m.c);
 			var flow = _v0.a;
 			var gaveUp = _v0.b;
 			var m1 = _Utils_update(
@@ -10449,6 +11099,54 @@ var $author$project$Model$refusedCommand = F2(
 			}
 		}
 	});
+var $author$project$Flow$Unmentioned = 1;
+var $author$project$Flow$afterReport = function (word) {
+	switch (word) {
+		case 0:
+			return 1;
+		case 1:
+			return 1;
+		default:
+			return 2;
+	}
+};
+var $elm$core$Dict$map = F2(
+	function (func, dict) {
+		if (dict.$ === -2) {
+			return $elm$core$Dict$RBEmpty_elm_builtin;
+		} else {
+			var color = dict.a;
+			var key = dict.b;
+			var value = dict.c;
+			var left = dict.d;
+			var right = dict.e;
+			return A5(
+				$elm$core$Dict$RBNode_elm_builtin,
+				color,
+				key,
+				A2(func, key, value),
+				A2($elm$core$Dict$map, func, left),
+				A2($elm$core$Dict$map, func, right));
+		}
+	});
+var $author$project$Flow$reported = function (_v0) {
+	var f = _v0;
+	return _Utils_update(
+		f,
+		{
+			i: A2(
+				$elm$core$Dict$map,
+				F2(
+					function (_v1, was) {
+						return _Utils_update(
+							was,
+							{
+								aE: $author$project$Flow$afterReport(was.aE)
+							});
+					}),
+				f.i)
+		});
+};
 var $author$project$Model$Unread = function (a) {
 	return {$: 1, a: a};
 };
@@ -10477,12 +11175,15 @@ var $author$project$Model$lineIn = F3(
 						false,
 						A2(
 							$author$project$Model$answered,
-							function (k) {
-								return _Utils_eq(k, $author$project$Model$AskedSince);
+							function (asked) {
+								return _Utils_eq(asked, $author$project$Model$AskedSince);
 							},
 							_Utils_update(
 								m,
-								{B: 0})));
+								{
+									c: $author$project$Flow$reported(m.c),
+									B: 0
+								})));
 				} else {
 					var _v1 = l.a;
 					return A3(
@@ -10690,7 +11391,7 @@ var $author$project$Model$line = F3(
 								A2(
 									$author$project$Model$keep,
 									$author$project$Model$Refusal(
-										{ba: $elm$core$Maybe$Nothing, aT: why}),
+										{bh: $elm$core$Maybe$Nothing, aZ: why}),
 									m),
 								_List_Nil);
 						case 7:
@@ -10732,7 +11433,7 @@ var $author$project$Model$line = F3(
 							_Utils_update(
 								m,
 								{
-									aJ: A2($elm$core$List$cons, raw, m.aJ)
+									aP: A2($elm$core$List$cons, raw, m.aP)
 								}));
 					case 7:
 						return ($elm$core$String$trim(raw) === '') ? _Utils_Tuple2(m, _List_Nil) : _Utils_Tuple2(
@@ -10825,13 +11526,13 @@ var $elm$core$List$concatMap = F2(
 	});
 var $author$project$Schema$panelShown = F2(
 	function (variants, pn) {
-		var _v0 = pn.es;
+		var _v0 = pn.e2;
 		if (_v0.$ === 1) {
 			return true;
 		} else {
 			var v = _v0.a;
 			return _Utils_eq(
-				A2($elm$core$Dict$get, pn.a0, variants),
+				A2($elm$core$Dict$get, pn.a7, variants),
 				$elm$core$Maybe$Just(v));
 		}
 	});
@@ -10845,7 +11546,7 @@ var $author$project$Schema$paramIn = F3(
 				$elm$core$Maybe$map,
 				function (p) {
 					return _Utils_Tuple2(
-						!_Utils_eq(pn.es, $elm$core$Maybe$Nothing),
+						!_Utils_eq(pn.e2, $elm$core$Maybe$Nothing),
 						p);
 				},
 				$elm$core$List$head(
@@ -10853,10 +11554,10 @@ var $author$project$Schema$paramIn = F3(
 						$elm$core$List$filter,
 						function (p) {
 							return _Utils_eq(
-								$author$project$Addr$key(p.cx),
+								$author$project$Addr$key(p.cP),
 								key);
 						},
-						pn.fl)));
+						pn.ge)));
 		};
 		var found = A2(
 			$elm$core$List$concatMap,
@@ -10864,9 +11565,9 @@ var $author$project$Schema$paramIn = F3(
 				return A2(
 					$elm$core$List$filterMap,
 					mine,
-					A2($elm$core$List$filter, shown, pg.fk));
+					A2($elm$core$List$filter, shown, pg.gd));
 			},
-			s.ag);
+			s.aj);
 		var specific = $elm$core$List$head(
 			A2($elm$core$List$filter, $elm$core$Tuple$first, found));
 		if (!specific.$) {
@@ -10879,7 +11580,7 @@ var $author$project$Schema$paramIn = F3(
 				var p = _v4.b;
 				return $elm$core$Maybe$Just(p);
 			} else {
-				return A2($elm$core$Dict$get, key, s.e_);
+				return A2($elm$core$Dict$get, key, s.fS);
 			}
 		}
 	});
@@ -10898,7 +11599,7 @@ var $author$project$Schema$optionName = F4(
 								var k = _v0.a;
 								return _Utils_eq(k, i);
 							},
-							p.bD));
+							p.bK));
 				},
 				A3($author$project$Schema$paramIn, variants, a, sch)));
 	});
@@ -10918,7 +11619,7 @@ var $author$project$Protocol$Queued = {$: 3};
 var $author$project$Protocol$SinceTooLarge = {$: 6};
 var $author$project$Protocol$Unknown = {$: 7};
 var $author$project$Protocol$Act = function (a) {
-	return {$: 39, a: a};
+	return {$: 40, a: a};
 };
 var $author$project$Protocol$AmountRange = F2(
 	function (a, b) {
@@ -10928,49 +11629,52 @@ var $author$project$Protocol$Armed = function (a) {
 	return {$: 1, a: a};
 };
 var $author$project$Protocol$CcsAre = function (a) {
-	return {$: 30, a: a};
+	return {$: 31, a: a};
 };
 var $author$project$Protocol$ChordIs = F2(
 	function (a, b) {
-		return {$: 43, a: a, b: b};
+		return {$: 44, a: a, b: b};
 	});
 var $author$project$Protocol$Col = function (a) {
 	return {$: 9, a: a};
 };
 var $author$project$Protocol$Crumb = function (a) {
-	return {$: 20, a: a};
+	return {$: 21, a: a};
 };
 var $author$project$Protocol$Dests = function (a) {
 	return {$: 11, a: a};
 };
+var $author$project$Protocol$Dimmed = function (a) {
+	return {$: 16, a: a};
+};
 var $author$project$Protocol$EngineIs = F2(
 	function (a, b) {
-		return {$: 24, a: a, b: b};
+		return {$: 25, a: a, b: b};
 	});
 var $author$project$Protocol$InputIs = function (a) {
-	return {$: 28, a: a};
-};
-var $author$project$Protocol$KindIs = function (a) {
 	return {$: 29, a: a};
 };
-var $author$project$Protocol$LearnIs = function (a) {
-	return {$: 37, a: a};
+var $author$project$Protocol$KindIs = function (a) {
+	return {$: 30, a: a};
 };
-var $author$project$Protocol$MapFileIs = function (a) {
+var $author$project$Protocol$LearnIs = function (a) {
 	return {$: 38, a: a};
 };
-var $author$project$Protocol$MapRowsAre = function (a) {
-	return {$: 34, a: a};
+var $author$project$Protocol$MapFileIs = function (a) {
+	return {$: 39, a: a};
 };
-var $author$project$Protocol$MixerIs = {$: 17};
+var $author$project$Protocol$MapRowsAre = function (a) {
+	return {$: 35, a: a};
+};
+var $author$project$Protocol$MixerIs = {$: 18};
 var $author$project$Protocol$MsbsAre = function (a) {
-	return {$: 31, a: a};
+	return {$: 32, a: a};
 };
 var $author$project$Protocol$NotLearning = {$: 0};
 var $author$project$Protocol$Opt = function (a) {
 	return {$: 5, a: a};
 };
-var $author$project$Protocol$OrbitIs = {$: 40};
+var $author$project$Protocol$OrbitIs = {$: 41};
 var $author$project$Protocol$Page = function (a) {
 	return {$: 2, a: a};
 };
@@ -10979,28 +11683,28 @@ var $author$project$Protocol$Panel = function (a) {
 };
 var $author$project$Protocol$PartIs = F2(
 	function (a, b) {
-		return {$: 16, a: a, b: b};
+		return {$: 17, a: a, b: b};
 	});
 var $author$project$Protocol$Pointing = {$: 3};
 var $author$project$Protocol$PoolIs = F2(
 	function (a, b) {
-		return {$: 46, a: a, b: b};
+		return {$: 47, a: a, b: b};
 	});
 var $author$project$Protocol$Proj = function (a) {
-	return {$: 27, a: a};
+	return {$: 28, a: a};
 };
 var $author$project$Protocol$ProjectIs = function (a) {
-	return {$: 22, a: a};
+	return {$: 23, a: a};
 };
 var $author$project$Protocol$ProjectsIs = function (a) {
-	return {$: 26, a: a};
+	return {$: 27, a: a};
 };
 var $author$project$Protocol$Refused = F2(
 	function (a, b) {
-		return {$: 18, a: a, b: b};
+		return {$: 19, a: a, b: b};
 	});
 var $author$project$Protocol$RefusedMore = function (a) {
-	return {$: 19, a: a};
+	return {$: 20, a: a};
 };
 var $author$project$Protocol$Route = function (a) {
 	return {$: 6, a: a};
@@ -11010,10 +11714,10 @@ var $author$project$Protocol$RouteIs = function (a) {
 };
 var $author$project$Protocol$RoutesIs = {$: 12};
 var $author$project$Protocol$RowsAre = function (a) {
-	return {$: 33, a: a};
+	return {$: 34, a: a};
 };
 var $author$project$Protocol$ScaleIs = function (a) {
-	return {$: 44, a: a};
+	return {$: 45, a: a};
 };
 var $author$project$Protocol$SchemaIs = function (a) {
 	return {$: 1, a: a};
@@ -11021,32 +11725,32 @@ var $author$project$Protocol$SchemaIs = function (a) {
 var $author$project$Protocol$Sensing = function (a) {
 	return {$: 2, a: a};
 };
-var $author$project$Protocol$SettingsIs = {$: 21};
+var $author$project$Protocol$SettingsIs = {$: 22};
 var $author$project$Protocol$SlotIs = function (a) {
-	return {$: 42, a: a};
+	return {$: 43, a: a};
 };
 var $author$project$Protocol$SongIs = function (a) {
-	return {$: 41, a: a};
+	return {$: 42, a: a};
 };
 var $author$project$Protocol$SoundIs = function (a) {
-	return {$: 23, a: a};
+	return {$: 24, a: a};
 };
 var $author$project$Protocol$Source = function (a) {
 	return {$: 7, a: a};
 };
 var $author$project$Protocol$SpanIs = F2(
 	function (a, b) {
-		return {$: 32, a: a, b: b};
+		return {$: 33, a: a, b: b};
 	});
 var $author$project$Protocol$Src = function (a) {
 	return {$: 8, a: a};
 };
 var $author$project$Protocol$StepIs = F3(
 	function (a, b, c) {
-		return {$: 45, a: a, b: b, c: c};
+		return {$: 46, a: a, b: b, c: c};
 	});
 var $author$project$Protocol$ToastIs = function (a) {
-	return {$: 25, a: a};
+	return {$: 26, a: a};
 };
 var $author$project$Protocol$Unroute = function (a) {
 	return {$: 14, a: a};
@@ -11182,7 +11886,7 @@ var $author$project$Protocol$engineOf = function (e) {
 		$author$project$Unit$engineFromName(e));
 };
 var $author$project$Protocol$Faulty = function (a) {
-	return {$: 47, a: a};
+	return {$: 48, a: a};
 };
 var $author$project$Protocol$faulty = function (r) {
 	if (!r.$) {
@@ -11217,16 +11921,16 @@ var $author$project$Protocol$flagsOf = function (s) {
 	switch (s) {
 		case '-':
 			return $elm$core$Maybe$Just(
-				{bz: false, bB: false});
+				{bF: false, bH: false});
 		case 'm':
 			return $elm$core$Maybe$Just(
-				{bz: true, bB: false});
+				{bF: true, bH: false});
 		case 'd':
 			return $elm$core$Maybe$Just(
-				{bz: false, bB: true});
+				{bF: false, bH: true});
 		case 'md':
 			return $elm$core$Maybe$Just(
-				{bz: true, bB: true});
+				{bF: true, bH: true});
 		default:
 			return $elm$core$Maybe$Nothing;
 	}
@@ -11257,21 +11961,6 @@ var $author$project$Hash$digit = function (c) {
 		$elm$core$Char$toCode(c) - 48) : (((c >= 'a') && (c <= 'f')) ? $elm$core$Maybe$Just(
 		$elm$core$Char$toCode(c) - 87) : $elm$core$Maybe$Nothing);
 };
-var $elm$core$Maybe$map2 = F3(
-	function (func, ma, mb) {
-		if (ma.$ === 1) {
-			return $elm$core$Maybe$Nothing;
-		} else {
-			var a = ma.a;
-			if (mb.$ === 1) {
-				return $elm$core$Maybe$Nothing;
-			} else {
-				var b = mb.a;
-				return $elm$core$Maybe$Just(
-					A2(func, a, b));
-			}
-		}
-	});
 var $author$project$Hash$limb = A2(
 	$elm$core$String$foldl,
 	F2(
@@ -11417,7 +12106,7 @@ var $author$project$Protocol$hello = F4(
 					function (p, e) {
 						return $author$project$Protocol$HelloIs(
 							$author$project$Protocol$Speaks(
-								{eC: build, o: e, d0: p}));
+								{fk: build, o: e, ez: p}));
 					}),
 				$author$project$Protocol$partOf(n),
 				$author$project$Protocol$engineOf(engine))));
@@ -11476,7 +12165,7 @@ var $elm$core$Maybe$map3 = F4(
 		}
 	});
 var $author$project$Protocol$MapIs = function (a) {
-	return {$: 35, a: a};
+	return {$: 36, a: a};
 };
 var $author$project$Protocol$Off = 1;
 var $author$project$Protocol$On = 0;
@@ -11497,7 +12186,7 @@ var $author$project$Protocol$mapHeader = F3(
 			F2(
 				function (pt, kp) {
 					return $author$project$Protocol$MapIs(
-						{e1: kp, a0: name, d0: pt});
+						{fV: kp, a7: name, ez: pt});
 				}),
 			A2(
 				$elm$core$Maybe$andThen,
@@ -11652,7 +12341,7 @@ var $author$project$Protocol$param = F7(
 					var x = _v2.a;
 					var k = _v2.b;
 					return $author$project$Protocol$Param(
-						{cx: x, eH: d, eR: flags, cR: k, dQ: label, cT: h, cY: l, ck: scale, fu: s});
+						{cP: x, ft: d, fI: flags, dc: k, ek: label, df: h, dk: l, cA: scale, gr: s});
 				}),
 			A3(
 				$elm$core$Maybe$map2,
@@ -11701,7 +12390,7 @@ var $author$project$Protocol$routeKind = function (s) {
 	}
 };
 var $author$project$Protocol$RowIs = function (a) {
-	return {$: 36, a: a};
+	return {$: 37, a: a};
 };
 var $author$project$Protocol$InSysex = {$: 4};
 var $author$project$Protocol$NrpnNo = $elm$core$Basics$identity;
@@ -11812,7 +12501,7 @@ var $author$project$Protocol$rowLine = F7(
 					var mx = _v3.b;
 					var e = _v3.c;
 					return $author$project$Protocol$RowIs(
-						{cx: x, cI: e, cP: inp, cR: k, cT: mx, cY: mn, fr: rw, bP: st});
+						{cP: x, c0: e, da: inp, dc: k, df: mx, dk: mn, gn: rw, bY: st});
 				}),
 			A2(
 				$elm$core$Maybe$andThen,
@@ -11937,7 +12626,7 @@ var $author$project$Protocol$yesNoOf = function (s) {
 	}
 };
 var $author$project$Protocol$answer = function (ts) {
-	_v0$50:
+	_v0$51:
 	while (true) {
 		if (ts.b) {
 			switch (ts.a) {
@@ -11960,7 +12649,7 @@ var $author$project$Protocol$answer = function (ts) {
 							},
 							$author$project$Protocol$nat(proto));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'schema':
 					if (((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (!ts.b.b.b.b.b)) {
@@ -11975,19 +12664,19 @@ var $author$project$Protocol$answer = function (ts) {
 							F3(
 								function (sc, n, h) {
 									return $author$project$Protocol$SchemaIs(
-										{r: h, ag: n, m: sc});
+										{r: h, aj: n, m: sc});
 								}),
 							$author$project$Protocol$schemaFromToken(token),
 							$author$project$Protocol$nat(pages),
 							$author$project$Hash$fromHex(hash));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'mixer':
 					if (!ts.b.b) {
 						return $elm$core$Maybe$Just($author$project$Protocol$MixerIs);
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'page':
 					if (((((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (ts.b.b.b.a === 'of')) && ts.b.b.b.b.b) && (!ts.b.b.b.b.b.b)) {
@@ -12003,13 +12692,13 @@ var $author$project$Protocol$answer = function (ts) {
 							F3(
 								function (a, l, b) {
 									return $author$project$Protocol$Page(
-										{cD: b, dQ: l, e8: a});
+										{cW: b, ek: l, f1: a});
 								}),
 							$author$project$Protocol$nat(n),
 							$author$project$Protocol$pageLabelFrom(label),
 							$author$project$Protocol$nat(count));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'panel':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
@@ -12020,11 +12709,11 @@ var $author$project$Protocol$answer = function (ts) {
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$Panel(
 								{
-									a0: name,
-									es: $author$project$Protocol$variantName(variant)
+									a7: name,
+									e2: $author$project$Protocol$variantName(variant)
 								}));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'part':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
@@ -12040,7 +12729,7 @@ var $author$project$Protocol$answer = function (ts) {
 									$author$project$Protocol$partOf(n),
 									$author$project$Protocol$engineOf(engine))));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'param':
 					if (((((((((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && ts.b.b.b.b.b) && ts.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b.b.b.b) && (!ts.b.b.b.b.b.b.b.b.b.b.b)) {
@@ -12083,7 +12772,7 @@ var $author$project$Protocol$answer = function (ts) {
 								$author$project$Protocol$scaleOf(scale),
 								$author$project$Protocol$flagsOf(flags)));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'opt':
 					if (((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (!ts.b.b.b.b.b)) {
@@ -12098,7 +12787,7 @@ var $author$project$Protocol$answer = function (ts) {
 							F2(
 								function (x, ix) {
 									return $author$project$Protocol$Opt(
-										{cx: x, e_: ix, a0: name});
+										{cP: x, fS: ix, a7: name});
 								}),
 							$author$project$Addr$fromWire(a),
 							A2(
@@ -12106,7 +12795,7 @@ var $author$project$Protocol$answer = function (ts) {
 								$author$project$Protocol$optIndex,
 								$author$project$Protocol$nat(i)));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'route':
 					if (((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (!ts.b.b.b.b.b)) {
@@ -12123,7 +12812,7 @@ var $author$project$Protocol$answer = function (ts) {
 								$elm$core$Maybe$map,
 								function (x) {
 									return $author$project$Protocol$RouteIs(
-										{cy: n, ds: x, be: c});
+										{cQ: n, dV: x, aC: c});
 								},
 								$author$project$Protocol$cell(a));
 						} else {
@@ -12132,13 +12821,13 @@ var $author$project$Protocol$answer = function (ts) {
 								F2(
 									function (x, k) {
 										return $author$project$Protocol$Route(
-											{ds: x, cR: k, dQ: a});
+											{dV: x, dc: k, ek: a});
 									}),
 								$author$project$Protocol$cell(b),
 								$author$project$Protocol$routeKind(c));
 						}
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'unroute':
 					if (ts.b.b && (!ts.b.b.b)) {
@@ -12149,7 +12838,7 @@ var $author$project$Protocol$answer = function (ts) {
 							$author$project$Protocol$Unroute,
 							$author$project$Protocol$cell(c));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'routes':
 					if (ts.b.b && (!ts.b.b.b)) {
@@ -12160,7 +12849,7 @@ var $author$project$Protocol$answer = function (ts) {
 							$elm$core$Basics$always($author$project$Protocol$RoutesIs),
 							$author$project$Protocol$nat(n));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'src':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
@@ -12170,9 +12859,9 @@ var $author$project$Protocol$answer = function (ts) {
 						var label = _v38.a;
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$Src(
-								{dQ: label, ft: src}));
+								{ek: label, gq: src}));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'col':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
@@ -12184,11 +12873,11 @@ var $author$project$Protocol$answer = function (ts) {
 							$elm$core$Maybe$map,
 							function (x) {
 								return $author$project$Protocol$Col(
-									{cx: x, fx: tag});
+									{cP: x, gu: tag});
 							},
 							$author$project$Addr$fromWire(a));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'amount':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
@@ -12202,7 +12891,7 @@ var $author$project$Protocol$answer = function (ts) {
 							$author$project$Protocol$int(lo),
 							$author$project$Protocol$int(hi));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'dests':
 					if (ts.b.b && (!ts.b.b.b)) {
@@ -12213,7 +12902,7 @@ var $author$project$Protocol$answer = function (ts) {
 							$author$project$Protocol$Dests,
 							$author$project$Protocol$nat(n));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'source':
 					if (ts.b.b && (!ts.b.b.b)) {
@@ -12222,7 +12911,7 @@ var $author$project$Protocol$answer = function (ts) {
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$Source(text));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'val':
 					if ((((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && ts.b.b.b.b.b) && (!ts.b.b.b.b.b.b)) {
@@ -12239,29 +12928,49 @@ var $author$project$Protocol$answer = function (ts) {
 							F3(
 								function (x, n, s) {
 									return $author$project$Protocol$Val(
-										{cx: x, c0: n, aP: s, be: text});
+										{cP: x, bJ: n, aV: s, aC: text});
 								}),
 							$author$project$Addr$fromWire(a),
 							$author$project$Protocol$num(norm),
 							$author$project$Protocol$num(stored));
 					} else {
-						break _v0$50;
+						break _v0$51;
+					}
+				case 'held':
+					if (((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (!ts.b.b.b.b.b)) {
+						var _v49 = ts.b;
+						var token = _v49.a;
+						var _v50 = _v49.b;
+						var norm = _v50.a;
+						var _v51 = _v50.b;
+						var text = _v51.a;
+						return A3(
+							$elm$core$Maybe$map2,
+							F2(
+								function (dimAt, dimNorm) {
+									return $author$project$Protocol$Dimmed(
+										{cP: dimAt, bJ: dimNorm, aC: text});
+								}),
+							$author$project$Addr$fromWire(token),
+							$author$project$Protocol$num(norm));
+					} else {
+						break _v0$51;
 					}
 				case 'refused':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
 						if (ts.b.a === 'more') {
-							var _v49 = ts.b;
-							var _v50 = _v49.b;
-							var n = _v50.a;
+							var _v52 = ts.b;
+							var _v53 = _v52.b;
+							var n = _v53.a;
 							return A2(
 								$elm$core$Maybe$map,
 								$author$project$Protocol$RefusedMore,
 								$author$project$Protocol$nat(n));
 						} else {
-							var _v51 = ts.b;
-							var a = _v51.a;
-							var _v52 = _v51.b;
-							var why = _v52.a;
+							var _v54 = ts.b;
+							var a = _v54.a;
+							var _v55 = _v54.b;
+							var why = _v55.a;
 							return A2(
 								$elm$core$Maybe$map,
 								function (x) {
@@ -12270,58 +12979,58 @@ var $author$project$Protocol$answer = function (ts) {
 								$author$project$Addr$fromWire(a));
 						}
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'crumb':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
-						var _v53 = ts.b;
-						var list = _v53.a;
-						var _v54 = _v53.b;
-						var row = _v54.a;
+						var _v56 = ts.b;
+						var list = _v56.a;
+						var _v57 = _v56.b;
+						var row = _v57.a;
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$Crumb(
-								{e5: list, fr: row}));
+								{f_: list, gn: row}));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'settings':
 					if (!ts.b.b) {
 						return $elm$core$Maybe$Just($author$project$Protocol$SettingsIs);
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'project':
 					if ((((((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && ts.b.b.b.b.b) && (ts.b.b.b.b.a === 'gen')) && ts.b.b.b.b.b.b) && (!ts.b.b.b.b.b.b.b)) {
-						var _v55 = ts.b;
-						var name = _v55.a;
-						var _v56 = _v55.b;
-						var file = _v56.a;
-						var _v57 = _v56.b;
-						var edits = _v57.a;
-						var _v58 = _v57.b;
+						var _v58 = ts.b;
+						var name = _v58.a;
 						var _v59 = _v58.b;
-						var g = _v59.a;
+						var file = _v59.a;
+						var _v60 = _v59.b;
+						var edits = _v60.a;
+						var _v61 = _v60.b;
+						var _v62 = _v61.b;
+						var g = _v62.a;
 						return A4(
 							$elm$core$Maybe$map3,
 							F3(
 								function (f, e, gn) {
 									return $author$project$Protocol$ProjectIs(
-										{cJ: e, eQ: f, eU: gn, a0: name});
+										{c1: e, fF: f, fM: gn, a7: name});
 								}),
 							$author$project$Protocol$fileOf(file),
 							$author$project$Protocol$editsOf(edits),
 							$author$project$Protocol$generationOf(g));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'sound':
 					if (((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (!ts.b.b.b.b.b)) {
-						var _v60 = ts.b;
-						var n = _v60.a;
-						var _v61 = _v60.b;
-						var name = _v61.a;
-						var _v62 = _v61.b;
-						var status = _v62.a;
+						var _v63 = ts.b;
+						var n = _v63.a;
+						var _v64 = _v63.b;
+						var name = _v64.a;
+						var _v65 = _v64.b;
+						var status = _v65.a;
 						return A2(
 							$elm$core$Maybe$map,
 							function (st) {
@@ -12330,20 +13039,20 @@ var $author$project$Protocol$answer = function (ts) {
 										$elm$core$Result$map,
 										function (p) {
 											return $author$project$Protocol$SoundIs(
-												{a0: name, d0: p, bP: st});
+												{a7: name, ez: p, bY: st});
 										},
 										$author$project$Protocol$partOf(n)));
 							},
 							$author$project$Protocol$soundStatusOf(status));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'engine':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
-						var _v63 = ts.b;
-						var n = _v63.a;
-						var _v64 = _v63.b;
-						var engine = _v64.a;
+						var _v66 = ts.b;
+						var n = _v66.a;
+						var _v67 = _v66.b;
+						var engine = _v67.a;
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$faulty(
 								A3(
@@ -12352,65 +13061,65 @@ var $author$project$Protocol$answer = function (ts) {
 									$author$project$Protocol$partOf(n),
 									$author$project$Protocol$engineOf(engine))));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'toast':
 					if (ts.b.b && (!ts.b.b.b)) {
-						var _v65 = ts.b;
-						var text = _v65.a;
+						var _v68 = ts.b;
+						var text = _v68.a;
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$ToastIs(text));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'projects':
 					if (ts.b.b) {
 						if (!ts.b.b.b) {
-							var _v66 = ts.b;
-							var n = _v66.a;
+							var _v69 = ts.b;
+							var n = _v69.a;
 							return A2(
 								$elm$core$Maybe$map,
 								function (c) {
 									return $author$project$Protocol$ProjectsIs(
-										{cD: c, cZ: false});
+										{cW: c, dm: false});
 								},
 								$author$project$Protocol$nat(n));
 						} else {
 							if ((ts.b.b.a === 'more') && (!ts.b.b.b.b)) {
-								var _v67 = ts.b;
-								var n = _v67.a;
-								var _v68 = _v67.b;
+								var _v70 = ts.b;
+								var n = _v70.a;
+								var _v71 = _v70.b;
 								return A2(
 									$elm$core$Maybe$map,
 									function (c) {
 										return $author$project$Protocol$ProjectsIs(
-											{cD: c, cZ: true});
+											{cW: c, dm: true});
 									},
 									$author$project$Protocol$nat(n));
 							} else {
-								break _v0$50;
+								break _v0$51;
 							}
 						}
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'proj':
 					if ((((((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && ts.b.b.b.b.b) && (ts.b.b.b.b.a === 'gen')) && ts.b.b.b.b.b.b) && (!ts.b.b.b.b.b.b.b)) {
-						var _v69 = ts.b;
-						var id = _v69.a;
-						var _v70 = _v69.b;
-						var name = _v70.a;
-						var _v71 = _v70.b;
-						var health = _v71.a;
-						var _v72 = _v71.b;
+						var _v72 = ts.b;
+						var id = _v72.a;
 						var _v73 = _v72.b;
-						var g = _v73.a;
+						var name = _v73.a;
+						var _v74 = _v73.b;
+						var health = _v74.a;
+						var _v75 = _v74.b;
+						var _v76 = _v75.b;
+						var g = _v76.a;
 						return A4(
 							$elm$core$Maybe$map3,
 							F3(
 								function (i, h, gn) {
 									return $author$project$Protocol$Proj(
-										{eU: gn, eX: h, eY: i, a0: name});
+										{fM: gn, fP: h, fQ: i, a7: name});
 								}),
 							A2(
 								$elm$core$Maybe$andThen,
@@ -12419,42 +13128,42 @@ var $author$project$Protocol$answer = function (ts) {
 							$author$project$Protocol$healthOf(health),
 							$author$project$Protocol$generationOf(g));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'input':
 					if (ts.b.b) {
-						var _v74 = ts.b;
-						var form = _v74.a;
-						var kinds = _v74.b;
+						var _v77 = ts.b;
+						var form = _v77.a;
+						var kinds = _v77.b;
 						return A3(
 							$elm$core$Maybe$map2,
 							F2(
 								function (f, ks) {
 									return $author$project$Protocol$InputIs(
-										{eT: f, e2: ks});
+										{fK: f, fW: ks});
 								}),
 							$author$project$Protocol$formOf(form),
 							A2($author$project$Protocol$traverse, $author$project$Protocol$mapKindOf, kinds));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'kind':
 					if (((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (!ts.b.b.b.b.b)) {
-						var _v75 = ts.b;
-						var k = _v75.a;
-						var _v76 = _v75.b;
-						var head = _v76.a;
-						var _v77 = _v76.b;
-						var tail = _v77.a;
+						var _v78 = ts.b;
+						var k = _v78.a;
+						var _v79 = _v78.b;
+						var head = _v79.a;
+						var _v80 = _v79.b;
+						var tail = _v80.a;
 						return A2(
 							$elm$core$Maybe$map,
 							function (x) {
 								return $author$project$Protocol$KindIs(
-									{eW: head, cR: x, fz: tail});
+									{fO: head, dc: x, gw: tail});
 							},
 							$author$project$Protocol$mapKindOf(k));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'ccs':
 					var ns = ts.b;
@@ -12482,75 +13191,75 @@ var $author$project$Protocol$answer = function (ts) {
 							ns));
 				case 'span':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
-						var _v78 = ts.b;
-						var lo = _v78.a;
-						var _v79 = _v78.b;
-						var hi = _v79.a;
+						var _v81 = ts.b;
+						var lo = _v81.a;
+						var _v82 = _v81.b;
+						var hi = _v82.a;
 						return A3(
 							$elm$core$Maybe$map2,
 							$author$project$Protocol$SpanIs,
 							$author$project$Protocol$place(lo),
 							$author$project$Protocol$place(hi));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'rows':
 					if (ts.b.b && (!ts.b.b.b)) {
-						var _v80 = ts.b;
-						var n = _v80.a;
+						var _v83 = ts.b;
+						var n = _v83.a;
 						return A2(
 							$elm$core$Maybe$map,
 							$author$project$Protocol$RowsAre,
 							$author$project$Protocol$nat(n));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'maprows':
 					if (ts.b.b && (!ts.b.b.b)) {
-						var _v81 = ts.b;
-						var n = _v81.a;
+						var _v84 = ts.b;
+						var n = _v84.a;
 						return A2(
 							$elm$core$Maybe$map,
 							$author$project$Protocol$MapRowsAre,
 							$author$project$Protocol$nat(n));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'map':
 					if (((((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (ts.b.b.b.a === 'keep')) && ts.b.b.b.b.b) && (!ts.b.b.b.b.b.b)) {
-						var _v82 = ts.b;
-						var n = _v82.a;
-						var _v83 = _v82.b;
-						var name = _v83.a;
-						var _v84 = _v83.b;
-						var _v85 = _v84.b;
-						var k = _v85.a;
+						var _v85 = ts.b;
+						var n = _v85.a;
+						var _v86 = _v85.b;
+						var name = _v86.a;
+						var _v87 = _v86.b;
+						var _v88 = _v87.b;
+						var k = _v88.a;
 						return A3(
 							$author$project$Protocol$mapHeader,
 							n,
 							$elm$core$Maybe$Just(name),
 							k);
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'row':
 					if ((((((((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && ts.b.b.b.b.b) && ts.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b.b.b) && (!ts.b.b.b.b.b.b.b.b.b.b)) {
-						var _v86 = ts.b;
-						var r = _v86.a;
-						var _v87 = _v86.b;
-						var input = _v87.a;
-						var _v88 = _v87.b;
-						var kind = _v88.a;
-						var _v89 = _v88.b;
-						var a = _v89.a;
+						var _v89 = ts.b;
+						var r = _v89.a;
 						var _v90 = _v89.b;
-						var lo = _v90.a;
+						var input = _v90.a;
 						var _v91 = _v90.b;
-						var hi = _v91.a;
+						var kind = _v91.a;
 						var _v92 = _v91.b;
-						var echo = _v92.a;
+						var a = _v92.a;
 						var _v93 = _v92.b;
-						var status = _v93.a;
+						var lo = _v93.a;
+						var _v94 = _v93.b;
+						var hi = _v94.a;
+						var _v95 = _v94.b;
+						var echo = _v95.a;
+						var _v96 = _v95.b;
+						var status = _v96.a;
 						return A7(
 							$author$project$Protocol$rowLine,
 							r,
@@ -12561,7 +13270,7 @@ var $author$project$Protocol$answer = function (ts) {
 							echo,
 							status);
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'learn':
 					if (ts.b.b && ts.b.b.b) {
@@ -12569,27 +13278,27 @@ var $author$project$Protocol$answer = function (ts) {
 							if (!ts.b.b.b.b.b) {
 								switch (ts.b.a) {
 									case 'armed':
-										var _v96 = ts.b;
-										var _v97 = _v96.b;
-										var a = _v97.a;
-										var _v98 = _v97.b;
-										var band = _v98.a;
+										var _v99 = ts.b;
+										var _v100 = _v99.b;
+										var a = _v100.a;
+										var _v101 = _v100.b;
+										var band = _v101.a;
 										return A2(
 											$elm$core$Maybe$map,
 											function (x) {
 												return $author$project$Protocol$LearnIs(
 													{
-														ad: $author$project$Protocol$Armed(x),
-														c1: band
+														ah: $author$project$Protocol$Armed(x),
+														dp: band
 													});
 											},
 											$author$project$Protocol$addrOrNone(a));
 									case 'sensing':
-										var _v99 = ts.b;
-										var _v100 = _v99.b;
-										var r = _v100.a;
-										var _v101 = _v100.b;
-										var band = _v101.a;
+										var _v102 = ts.b;
+										var _v103 = _v102.b;
+										var r = _v103.a;
+										var _v104 = _v103.b;
+										var band = _v104.a;
 										return A2(
 											$elm$core$Maybe$andThen,
 											function (x) {
@@ -12598,8 +13307,8 @@ var $author$project$Protocol$answer = function (ts) {
 													return $elm$core$Maybe$Just(
 														$author$project$Protocol$LearnIs(
 															{
-																ad: $author$project$Protocol$Sensing(i),
-																c1: band
+																ah: $author$project$Protocol$Sensing(i),
+																dp: band
 															}));
 												} else {
 													return $elm$core$Maybe$Nothing;
@@ -12607,91 +13316,91 @@ var $author$project$Protocol$answer = function (ts) {
 											},
 											$author$project$Protocol$rowOf(r));
 									default:
-										break _v0$50;
+										break _v0$51;
 								}
 							} else {
-								break _v0$50;
+								break _v0$51;
 							}
 						} else {
 							switch (ts.b.a) {
 								case 'off':
-									var _v94 = ts.b;
-									var _v95 = _v94.b;
-									var band = _v95.a;
+									var _v97 = ts.b;
+									var _v98 = _v97.b;
+									var band = _v98.a;
 									return $elm$core$Maybe$Just(
 										$author$project$Protocol$LearnIs(
-											{ad: $author$project$Protocol$NotLearning, c1: band}));
+											{ah: $author$project$Protocol$NotLearning, dp: band}));
 								case 'pointing':
-									var _v103 = ts.b;
-									var _v104 = _v103.b;
-									var band = _v104.a;
+									var _v106 = ts.b;
+									var _v107 = _v106.b;
+									var band = _v107.a;
 									return $elm$core$Maybe$Just(
 										$author$project$Protocol$LearnIs(
-											{ad: $author$project$Protocol$Pointing, c1: band}));
+											{ah: $author$project$Protocol$Pointing, dp: band}));
 								default:
-									break _v0$50;
+									break _v0$51;
 							}
 						}
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'mapfile':
 					if (ts.b.b && (!ts.b.b.b)) {
-						var _v105 = ts.b;
-						var name = _v105.a;
+						var _v108 = ts.b;
+						var name = _v108.a;
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$MapFileIs(name));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'act':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
-						var _v106 = ts.b;
-						var label = _v106.a;
-						var _v107 = _v106.b;
-						var token = _v107.a;
+						var _v109 = ts.b;
+						var label = _v109.a;
+						var _v110 = _v109.b;
+						var token = _v110.a;
 						return A2(
 							$elm$core$Maybe$map,
 							function (x) {
 								return $author$project$Protocol$Act(
-									{ds: x, dQ: label});
+									{dV: x, ek: label});
 							},
 							$author$project$Protocol$actCellOf(token));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'orbit':
 					if (!ts.b.b) {
 						return $elm$core$Maybe$Just($author$project$Protocol$OrbitIs);
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'song':
 					if (((((((((((((ts.b.b && ts.b.b.b) && (ts.b.b.a === 'clock')) && ts.b.b.b.b) && ts.b.b.b.b.b) && (ts.b.b.b.b.a === 'scene')) && ts.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b) && (ts.b.b.b.b.b.b.a === 'queued')) && ts.b.b.b.b.b.b.b.b) && ts.b.b.b.b.b.b.b.b.b) && (ts.b.b.b.b.b.b.b.b.a === 'edited')) && ts.b.b.b.b.b.b.b.b.b.b) && (!ts.b.b.b.b.b.b.b.b.b.b.b)) {
-						var _v108 = ts.b;
-						var playback = _v108.a;
-						var _v109 = _v108.b;
-						var _v110 = _v109.b;
-						var clock = _v110.a;
-						var _v111 = _v110.b;
+						var _v111 = ts.b;
+						var playback = _v111.a;
 						var _v112 = _v111.b;
-						var n = _v112.a;
 						var _v113 = _v112.b;
+						var clock = _v113.a;
 						var _v114 = _v113.b;
-						var q = _v114.a;
 						var _v115 = _v114.b;
+						var n = _v115.a;
 						var _v116 = _v115.b;
-						var e = _v116.a;
+						var _v117 = _v116.b;
+						var q = _v117.a;
+						var _v118 = _v117.b;
+						var _v119 = _v118.b;
+						var e = _v119.a;
 						return A4(
 							$elm$core$Maybe$map3,
 							F3(
-								function (_v117, _v118, ed) {
-									var pb = _v117.a;
-									var ck = _v117.b;
-									var sc = _v118.a;
-									var qd = _v118.b;
+								function (_v120, _v121, ed) {
+									var pb = _v120.a;
+									var ck = _v120.b;
+									var sc = _v121.a;
+									var qd = _v121.b;
 									return $author$project$Protocol$SongIs(
-										{du: ck, cJ: ed, d4: pb, ea: qd, eg: sc});
+										{dX: ck, c1: ed, eD: pb, eJ: qd, eQ: sc});
 								}),
 							A3(
 								$elm$core$Maybe$map2,
@@ -12705,63 +13414,63 @@ var $author$project$Protocol$answer = function (ts) {
 								$author$project$Protocol$sceneOrNone(q)),
 							$author$project$Protocol$yesNoOf(e));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'slot':
 					if (((((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (ts.b.b.b.a === 'rev')) && ts.b.b.b.b.b) && (!ts.b.b.b.b.b.b)) {
-						var _v119 = ts.b;
-						var n = _v119.a;
-						var _v120 = _v119.b;
-						var state = _v120.a;
-						var _v121 = _v120.b;
-						var _v122 = _v121.b;
-						var r = _v122.a;
+						var _v122 = ts.b;
+						var n = _v122.a;
+						var _v123 = _v122.b;
+						var state = _v123.a;
+						var _v124 = _v123.b;
+						var _v125 = _v124.b;
+						var r = _v125.a;
 						return A4(
 							$elm$core$Maybe$map3,
 							F3(
 								function (sc, st, rv) {
 									return $author$project$Protocol$SlotIs(
-										{ee: rv, fs: sc, ek: st});
+										{eO: rv, gp: sc, eU: st});
 								}),
 							A2($author$project$Protocol$number, $author$project$Protocol$sceneNo, n),
 							$author$project$Protocol$slotStateOf(state),
 							A2($author$project$Protocol$number, $author$project$Protocol$rev, r));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'chord':
 					if ((ts.b.b && ts.b.b.b) && (!ts.b.b.b.b)) {
-						var _v123 = ts.b;
-						var sg = _v123.a;
-						var _v124 = _v123.b;
-						var d = _v124.a;
+						var _v126 = ts.b;
+						var sg = _v126.a;
+						var _v127 = _v126.b;
+						var d = _v127.a;
 						return A3(
 							$elm$core$Maybe$map2,
 							$author$project$Protocol$ChordIs,
 							A2($author$project$Protocol$number, $author$project$Protocol$segment, sg),
 							A2($author$project$Protocol$number, $author$project$Protocol$degree, d));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'scale':
 					if (ts.b.b && (!ts.b.b.b)) {
-						var _v125 = ts.b;
-						var m = _v125.a;
+						var _v128 = ts.b;
+						var m = _v128.a;
 						return A2(
 							$elm$core$Maybe$map,
 							$author$project$Protocol$ScaleIs,
 							A2($author$project$Protocol$number, $author$project$Protocol$scaleMask, m));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'step':
 					if (((ts.b.b && ts.b.b.b) && ts.b.b.b.b) && (!ts.b.b.b.b.b)) {
-						var _v126 = ts.b;
-						var r = _v126.a;
-						var _v127 = _v126.b;
-						var i = _v127.a;
-						var _v128 = _v127.b;
-						var n = _v128.a;
+						var _v129 = ts.b;
+						var r = _v129.a;
+						var _v130 = _v129.b;
+						var i = _v130.a;
+						var _v131 = _v130.b;
+						var n = _v131.a;
 						return A4(
 							$elm$core$Maybe$map3,
 							$author$project$Protocol$StepIs,
@@ -12769,13 +13478,13 @@ var $author$project$Protocol$answer = function (ts) {
 							A2($author$project$Protocol$number, $author$project$Protocol$stepNo, i),
 							A2($author$project$Protocol$number, $author$project$Protocol$note, n));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				case 'pool':
 					if (ts.b.b) {
-						var _v129 = ts.b;
-						var r = _v129.a;
-						var ns = _v129.b;
+						var _v132 = ts.b;
+						var r = _v132.a;
+						var ns = _v132.b;
 						return A3(
 							$elm$core$Maybe$map2,
 							$author$project$Protocol$PoolIs,
@@ -12788,13 +13497,13 @@ var $author$project$Protocol$answer = function (ts) {
 									$author$project$Protocol$number($author$project$Protocol$note),
 									ns)));
 					} else {
-						break _v0$50;
+						break _v0$51;
 					}
 				default:
-					break _v0$50;
+					break _v0$51;
 			}
 		} else {
-			break _v0$50;
+			break _v0$51;
 		}
 	}
 	return $elm$core$Maybe$Nothing;
@@ -13154,19 +13863,16 @@ var $author$project$Protocol$parse = function (raw) {
 								$author$project$Protocol$Answer,
 								A3($author$project$Protocol$mapHeader, n, $elm$core$Maybe$Nothing, k)));
 					} else {
-						var _v8 = $author$project$Protocol$tokens(line);
-						if (!_v8.$) {
-							var ts = _v8.a;
-							return A2(
-								$elm$core$Maybe$withDefault,
-								$author$project$Protocol$Unknown,
+						return A2(
+							$elm$core$Maybe$withDefault,
+							$author$project$Protocol$Unknown,
+							A2(
+								$elm$core$Maybe$map,
+								$author$project$Protocol$Answer,
 								A2(
-									$elm$core$Maybe$map,
-									$author$project$Protocol$Answer,
-									$author$project$Protocol$answer(ts)));
-						} else {
-							return $author$project$Protocol$Unknown;
-						}
+									$elm$core$Maybe$andThen,
+									$author$project$Protocol$answer,
+									$author$project$Protocol$tokens(line))));
 					}
 				}
 			}
@@ -13184,8 +13890,8 @@ var $author$project$Model$recallMissed = function (m) {
 				m,
 				{
 					f: $elm$core$Maybe$Nothing,
-					aI: $author$project$Schema$empty,
-					aJ: _List_Nil,
+					aO: $author$project$Schema$empty,
+					aP: _List_Nil,
 					b: A3($author$project$Model$Describing, s, reply, $author$project$Protocol$firstPage)
 				});
 		case 0:
@@ -13202,11 +13908,11 @@ var $author$project$Model$recallMissed = function (m) {
 };
 var $author$project$Schema$pageCount = function (_v0) {
 	var s = _v0;
-	return s.cD;
+	return s.cW;
 };
 var $author$project$Schema$pages = function (_v0) {
 	var s = _v0;
-	return s.ag;
+	return s.aj;
 };
 var $author$project$Model$read = F2(
 	function (raw, acc) {
@@ -13245,7 +13951,7 @@ var $author$project$Model$recalled = F2(
 				var s = _v0.a;
 				var reply = _v0.b;
 				if (!_Utils_eq(
-					r.dM,
+					r.eg,
 					A2($author$project$Model$cacheKey, s, reply.r))) {
 					return m;
 				} else {
@@ -13263,7 +13969,7 @@ var $author$project$Model$recalled = F2(
 									$elm$core$Result$Ok($author$project$Schema$empty),
 									ls));
 						},
-						r.dT);
+						r.eo);
 					if (!_v1.$) {
 						if (_v1.a.a) {
 							if (!_v1.a.b.$) {
@@ -13271,10 +13977,10 @@ var $author$project$Model$recalled = F2(
 								var sch = _v2.b.a;
 								return (_Utils_eq(
 									$author$project$Schema$pageCount(sch),
-									$elm$core$Maybe$Just(reply.ag)) && _Utils_eq(
+									$elm$core$Maybe$Just(reply.aj)) && _Utils_eq(
 									$elm$core$List$length(
 										$author$project$Schema$pages(sch)),
-									reply.ag)) ? $author$project$Model$readNext(
+									reply.aj)) ? $author$project$Model$readNext(
 									A3(
 										$author$project$Model$install,
 										s,
@@ -13320,23 +14026,23 @@ var $author$project$Model$schemaOf = F2(
 	function (a, m) {
 		var _v0 = _Utils_Tuple3(
 			A2($author$project$Schema$param, a, m.m),
-			A2($author$project$Schema$param, a, m.au),
+			A2($author$project$Schema$param, a, m.ay),
 			A2($author$project$Model$isOrbit, a, m));
 		if (!_v0.a.$) {
 			return m.m;
 		} else {
 			if (!_v0.b.$) {
 				var _v1 = _v0.a;
-				return m.au;
+				return m.ay;
 			} else {
 				if (_v0.c) {
 					var _v2 = _v0.a;
 					var _v3 = _v0.b;
-					return m.bE;
+					return m.bL;
 				} else {
 					var _v4 = _v0.a;
 					var _v5 = _v0.b;
-					return m.bM;
+					return m.bV;
 				}
 			}
 		}
@@ -13353,7 +14059,7 @@ var $author$project$Model$Silent = {$: 4};
 var $author$project$Protocol$Since = function (a) {
 	return {$: 5, a: a};
 };
-var $author$project$Model$answerTimeoutMs = 1000;
+var $author$project$Pace$Yielded = 1;
 var $author$project$Model$connecting = F4(
 	function (timedOut, silent, go, m) {
 		return timedOut ? silent : (_Utils_eq(m.f, $elm$core$Maybe$Nothing) ? go : _Utils_Tuple2(m, _List_Nil));
@@ -13361,6 +14067,7 @@ var $author$project$Model$connecting = F4(
 var $author$project$Model$NoAnswer = function (a) {
 	return {$: 4, a: a};
 };
+var $author$project$Pace$answerTimeoutMs = 1000;
 var $author$project$Flow$Fresh = {$: 0};
 var $author$project$Flow$GaveUp = F2(
 	function (a, b) {
@@ -13385,17 +14092,19 @@ var $author$project$Flow$expire = F3(
 		var f = _Utils_update(
 			f0,
 			{
-				j: A2(
+				i: A2(
 					$elm$core$Dict$filter,
 					F2(
-						function (_v4, l) {
-							return !late(l.S);
+						function (_v4, was) {
+							return (!late(was.K)) || ((!was.aE) && (_Utils_cmp(
+								$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(was.K),
+								$author$project$Flow$busyUnit * ms) < 0));
 						}),
-					f0.j)
+					f0.i)
 			});
-		var _v1 = f.v;
+		var _v1 = f.w;
 		if (_v1.$ === 1) {
-			var _v2 = f.bc;
+			var _v2 = f.bi;
 			if (!_v2.$) {
 				var until = _v2.a;
 				return (_Utils_cmp(
@@ -13408,21 +14117,21 @@ var $author$project$Flow$expire = F3(
 						now,
 						_Utils_update(
 							f,
-							{bc: $elm$core$Maybe$Nothing}))) : _Utils_Tuple2(f, $author$project$Flow$Fresh);
+							{bi: $elm$core$Maybe$Nothing}))) : _Utils_Tuple2(f, $author$project$Flow$Fresh);
 			} else {
 				return _Utils_Tuple2(f, $author$project$Flow$Fresh);
 			}
 		} else {
 			var s = _v1.a;
-			if (!late(s.S)) {
+			if (!late(s.K)) {
 				return _Utils_Tuple2(f, $author$project$Flow$Fresh);
 			} else {
-				if (s.bL && (_Utils_cmp(
-					$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(s.S),
+				if (s.bU && (_Utils_cmp(
+					$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(s.K),
 					$author$project$Flow$busyUnit * ms) < 0)) {
 					return _Utils_Tuple2(f, $author$project$Flow$Fresh);
 				} else {
-					if (!s.bL) {
+					if (!s.bU) {
 						var e = A2(
 							$elm$core$Maybe$withDefault,
 							s.g,
@@ -13441,10 +14150,10 @@ var $author$project$Flow$expire = F3(
 										$elm$core$Dict$remove,
 										$author$project$Flow$keyOf(s.g),
 										f.k),
-									v: $elm$core$Maybe$Just(
+									w: $elm$core$Maybe$Just(
 										_Utils_update(
 											s,
-											{S: now, g: e, bL: true}))
+											{K: now, g: e, bU: true}))
 								}),
 							A2(
 								$author$project$Flow$Resent,
@@ -13456,7 +14165,7 @@ var $author$project$Flow$expire = F3(
 							now,
 							_Utils_update(
 								f,
-								{v: $elm$core$Maybe$Nothing}));
+								{w: $elm$core$Maybe$Nothing}));
 						var after = _v3.a;
 						var n = _v3.b;
 						return _Utils_Tuple2(
@@ -13493,12 +14202,12 @@ var $author$project$Flow$untaken = F3(
 			},
 			A2(
 				$elm$core$List$filter,
-				function (l) {
-					return (!l.bv) && (_Utils_cmp(
-						$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(l.S),
+				function (was) {
+					return (was.aE === 1) && (_Utils_cmp(
+						$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(was.K),
 						ms) > -1);
 				},
-				$elm$core$Dict$values(f.j)));
+				$elm$core$Dict$values(f.i)));
 	});
 var $author$project$Model$Untaken = function (a) {
 	return {$: 6, a: a};
@@ -13508,7 +14217,7 @@ var $author$project$Model$shown = F2(
 		return A2(
 			$elm$core$Dict$get,
 			$author$project$Addr$key(a),
-			m.P);
+			m.G);
 	});
 var $author$project$Model$untakenSet = F2(
 	function (e, m) {
@@ -13532,14 +14241,14 @@ var $author$project$Model$untakenSet = F2(
 									A2(
 										$elm$core$Maybe$map,
 										function ($) {
-											return $.fu;
+											return $.gr;
 										},
 										A2(
 											$author$project$Schema$param,
 											a,
 											A2($author$project$Model$schemaOf, a, m))));
 								return _Utils_cmp(
-									$elm$core$Basics$abs(x - r.aP),
+									$elm$core$Basics$abs(x - r.aV),
 									A2(
 										$elm$core$Basics$max,
 										stepOf / 2,
@@ -13552,7 +14261,7 @@ var $author$project$Model$untakenSet = F2(
 								var r = _v1.b.a;
 								return !_Utils_eq(
 									$author$project$Protocol$optIndexToInt(i),
-									r.aP);
+									r.aV);
 							default:
 								break _v1$2;
 						}
@@ -13589,7 +14298,7 @@ var $author$project$Model$untakenSet = F2(
 			var made = A2(
 				$elm$core$Dict$member,
 				$author$project$Protocol$cellKey(c),
-				m.Z);
+				m.ac);
 			var dest = A2(
 				$elm$core$Maybe$withDefault,
 				'',
@@ -13617,8 +14326,8 @@ var $author$project$Model$expire = function (m0) {
 		$elm$core$List$foldl,
 		$author$project$Model$untakenSet,
 		m0,
-		A3($author$project$Flow$untaken, m0.x, $author$project$Model$answerTimeoutMs, m0.c));
-	var _v0 = A3($author$project$Flow$expire, m.x, $author$project$Model$answerTimeoutMs, m.c);
+		A3($author$project$Flow$untaken, m0.t, $author$project$Pace$answerTimeoutMs, m0.c));
+	var _v0 = A3($author$project$Flow$expire, m.t, $author$project$Pace$answerTimeoutMs, m.c);
 	var flow = _v0.a;
 	var ex = _v0.b;
 	var dropped = function (c) {
@@ -13669,40 +14378,77 @@ var $elm$core$Tuple$mapFirst = F2(
 			func(x),
 			y);
 	});
-var $author$project$Model$ms = $elm$time$Time$posixToMillis;
+var $author$project$Pace$lateMs = 250;
+var $author$project$Pace$next = F2(
+	function (gapMs, pace) {
+		if (!pace) {
+			return (_Utils_cmp(gapMs, $author$project$Pace$lateMs) > 0) ? 1 : 0;
+		} else {
+			return 0;
+		}
+	});
+var $author$project$Pace$haltMs = 3000;
+var $author$project$Pace$stalled = F3(
+	function (now, asked, heard) {
+		return A2(
+			$elm$core$Maybe$withDefault,
+			false,
+			A2(
+				$elm$core$Maybe$map,
+				function (at) {
+					return _Utils_cmp(
+						$elm$time$Time$posixToMillis(now) - A2(
+							$elm$core$Basics$max,
+							$elm$time$Time$posixToMillis(at),
+							$elm$time$Time$posixToMillis(heard)),
+						$author$project$Pace$haltMs) > -1;
+				},
+				asked));
+	});
+var $author$project$Pace$timedOut = F2(
+	function (now, asked) {
+		return A2(
+			$elm$core$Maybe$withDefault,
+			false,
+			A2(
+				$elm$core$Maybe$map,
+				function (at) {
+					return _Utils_cmp(
+						$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(at),
+						$author$project$Pace$answerTimeoutMs) > -1;
+				},
+				asked));
+	});
 var $author$project$Model$tick = F2(
 	function (t, m0) {
 		var m = _Utils_update(
 			m0,
-			{x: t});
+			{
+				t: t,
+				bM: A2(
+					$author$project$Pace$next,
+					$elm$time$Time$posixToMillis(t) - $elm$time$Time$posixToMillis(m0.t),
+					m0.bM)
+			});
 		var ask = function (c) {
 			return _Utils_Tuple2(
 				_Utils_update(
 					m,
 					{
 						f: $elm$core$Maybe$Just(t),
-						aq: false,
+						au: false,
 						q: m.q + 1
 					}),
 				_List_fromArray(
 					[c]));
 		};
-		if (!_Utils_eq(
-			m.aL,
-			$elm$core$Maybe$Just(0))) {
+		if ((!_Utils_eq(
+			m.aR,
+			$elm$core$Maybe$Just(0))) || (m.bM === 1)) {
 			return _Utils_Tuple2(m, _List_Nil);
 		} else {
-			var timedOut = A2(
-				$elm$core$Maybe$withDefault,
-				false,
-				A2(
-					$elm$core$Maybe$map,
-					function (at) {
-						return _Utils_cmp(
-							$author$project$Model$ms(t) - $author$project$Model$ms(at),
-							$author$project$Model$answerTimeoutMs) > -1;
-					},
-					m.f));
+			var timedOut = A2($author$project$Pace$timedOut, t, m.f);
+			var stalled = A3($author$project$Pace$stalled, t, m.f, m.cm);
 			var silent = _Utils_Tuple2(
 				_Utils_update(
 					m,
@@ -13718,10 +14464,10 @@ var $author$project$Model$tick = F2(
 					$elm$core$Maybe$map,
 					function (u) {
 						return _Utils_cmp(
-							$author$project$Model$ms(t),
-							$author$project$Model$ms(u)) < 0;
+							$elm$time$Time$posixToMillis(t),
+							$elm$time$Time$posixToMillis(u)) < 0;
 					},
-					m.a5));
+					m.bc));
 			var _v0 = m.b;
 			switch (_v0.$) {
 				case 5:
@@ -13738,31 +14484,41 @@ var $author$project$Model$tick = F2(
 								mf,
 								{
 									f: $elm$core$Maybe$Just(t),
-									aq: false,
+									au: false,
 									q: mf.q + 1,
-									a7: _List_Nil
+									be: _List_Nil
 								}),
 							_Utils_ap(
 								window,
 								_Utils_ap(
-									mf.a7,
+									mf.be,
 									_List_fromArray(
 										[
-											$author$project$Protocol$Since(mf.aF)
+											$author$project$Protocol$Since(mf.aL)
 										]))));
-						return (!mf.q) ? again : ((timedOut && ((mf.q === 1) && (!mf.aq))) ? again : (timedOut ? A2(
+						return (!mf.q) ? again : ((timedOut && ((mf.q === 1) && (!mf.au))) ? again : (timedOut ? A2(
 							$elm$core$Tuple$mapFirst,
 							function (fresh) {
 								return _Utils_update(
 									fresh,
-									{e: _List_Nil, q: 1});
+									{
+										e: A2(
+											$elm$core$List$filter,
+											function (command) {
+												return !_Utils_eq(
+													$author$project$Model$askedBy(command),
+													$author$project$Model$AskedSince);
+											},
+											fresh.e),
+										q: 1
+									});
 							},
 							again) : _Utils_Tuple2(mf, window)));
 					}
 				case 0:
 					return shut ? _Utils_Tuple2(m, _List_Nil) : A4(
 						$author$project$Model$connecting,
-						timedOut,
+						stalled,
 						silent,
 						ask($author$project$Protocol$Hello),
 						m);
@@ -13770,7 +14526,7 @@ var $author$project$Model$tick = F2(
 					var s = _v0.a;
 					return shut ? _Utils_Tuple2(m, _List_Nil) : A4(
 						$author$project$Model$connecting,
-						timedOut,
+						stalled,
 						silent,
 						ask(
 							$author$project$Protocol$AskSchema(s)),
@@ -13784,7 +14540,7 @@ var $author$project$Model$tick = F2(
 					var n = _v0.c;
 					return shut ? _Utils_Tuple2(m, _List_Nil) : A4(
 						$author$project$Model$connecting,
-						timedOut,
+						stalled,
 						silent,
 						ask(
 							A2($author$project$Protocol$Describe, s, n)),
@@ -13801,19 +14557,19 @@ var $author$project$Model$stepIn = F2(
 					_Utils_update(
 						$author$project$Model$init,
 						{
-							N: m.N,
-							aL: $elm$core$Maybe$Just(l),
-							ar: m.ar,
-							x: m.x,
-							_: $author$project$Model$nextSeat(m._),
-							bh: m.bh
+							P: m.P,
+							aR: $elm$core$Maybe$Just(l),
+							av: m.av,
+							t: m.t,
+							ad: $author$project$Model$nextSeat(m.ad),
+							gC: m.gC
 						}),
 					_List_Nil);
 			case 17:
 				return _Utils_Tuple2(
 					_Utils_update(
 						m,
-						{N: _List_Nil, ar: 0}),
+						{P: _List_Nil, av: 0}),
 					_List_Nil);
 			case 18:
 				var why = msg.a;
@@ -13835,7 +14591,9 @@ var $author$project$Model$stepIn = F2(
 					$author$project$Model$line,
 					raw,
 					$author$project$Protocol$parse(raw),
-					m);
+					_Utils_update(
+						m,
+						{cm: m.t}));
 			case 3:
 				var a = msg.a;
 				var v = msg.b;
@@ -13848,7 +14606,7 @@ var $author$project$Model$stepIn = F2(
 				var i = msg.b;
 				var _v1 = A4(
 					$author$project$Schema$optionName,
-					m.Q,
+					m.V,
 					a,
 					i,
 					A2($author$project$Model$schemaOf, a, m));
@@ -13879,7 +14637,7 @@ var $author$project$Model$stepIn = F2(
 					_Utils_update(
 						m,
 						{
-							bh: $elm$core$Maybe$Just(v)
+							gC: $elm$core$Maybe$Just(v)
 						}),
 					_List_Nil);
 			case 7:
@@ -13920,7 +14678,7 @@ var $author$project$Model$stepIn = F2(
 						$elm$core$List$map($author$project$Model$Say)),
 					A3(
 						$author$project$Flow$want,
-						m.x,
+						m.t,
 						A2($author$project$Flow$RouteOf, c, to),
 						m.c)) : _Utils_Tuple2(m, _List_Nil));
 			case 11:
@@ -14024,6 +14782,6559 @@ var $author$project$Model$update = function (msg) {
 		_List_fromArray(
 			[msg]));
 };
+var $author$project$Main$closing = F4(
+	function (app, panel, cmd, given) {
+		if (!given.$) {
+			var link = given.a;
+			var _v1 = A2(
+				$author$project$Model$update,
+				$author$project$Model$LinkChanged(
+					$author$project$Transport$parseLink(link)),
+				app.U);
+			var unit = _v1.a;
+			var more = _v1.b;
+			return _Utils_Tuple2(
+				_Utils_update(
+					app,
+					{
+						bN: A2($author$project$View$EnginePage$follow, unit, app.bN),
+						ab: $author$project$Main$NoPanel,
+						U: unit
+					}),
+				$elm$core$Platform$Cmd$batch(
+					_List_fromArray(
+						[
+							cmd,
+							A2($elm$core$Platform$Cmd$map, $author$project$Main$Unit, more)
+						])));
+		} else {
+			return _Utils_Tuple2(
+				_Utils_update(
+					app,
+					{ab: panel}),
+				cmd);
+		}
+	});
+var $author$project$Ui$Tokens$name = function (t) {
+	if (!t) {
+		return 'day';
+	} else {
+		return 'night';
+	}
+};
+var $author$project$Update$Types$Latest = 0;
+var $author$project$Update$Types$Older = 3;
+var $author$project$Update$Types$OtherBuild = 1;
+var $author$project$Update$Types$Same = 2;
+var $author$project$Update$Types$Unknown = 4;
+var $author$project$Update$Read$trimPlus = function (text) {
+	return A2($elm$core$String$endsWith, '+', text) ? A2($elm$core$String$dropRight, 1, text) : text;
+};
+var $author$project$Update$Read$parseVersion = function (text) {
+	var _v0 = $elm$core$String$words(
+		$author$project$Update$Read$trimPlus(text));
+	if (!_v0.b) {
+		return $elm$core$Maybe$Nothing;
+	} else {
+		if (!_v0.b.b) {
+			return $elm$core$Maybe$Nothing;
+		} else {
+			if (!_v0.b.b.b) {
+				var numbers = _v0.a;
+				var _v1 = _v0.b;
+				var build = _v1.a;
+				var _v2 = A2(
+					$elm$core$List$map,
+					$elm$core$String$toInt,
+					A2($elm$core$String$split, '.', numbers));
+				if ((((((_v2.b && (!_v2.a.$)) && _v2.b.b) && (!_v2.b.a.$)) && _v2.b.b.b) && (!_v2.b.b.a.$)) && (!_v2.b.b.b.b)) {
+					var major = _v2.a.a;
+					var _v3 = _v2.b;
+					var minor = _v3.a.a;
+					var _v4 = _v3.b;
+					var patch = _v4.a.a;
+					return $elm$core$Maybe$Just(
+						{fk: build, dd: major, dl: minor, ds: patch});
+				} else {
+					return $elm$core$Maybe$Nothing;
+				}
+			} else {
+				var _v5 = _v0.b;
+				var _v6 = _v5.b;
+				return $elm$core$Maybe$Nothing;
+			}
+		}
+	}
+};
+var $author$project$Update$Read$offer = F2(
+	function (unit, release) {
+		var _v0 = _Utils_Tuple2(
+			A2($elm$core$Maybe$andThen, $author$project$Update$Read$parseVersion, unit.fk),
+			$author$project$Update$Read$parseVersion(release.b6));
+		if (_v0.a.$ === 1) {
+			var _v2 = _v0.a;
+			return 4;
+		} else {
+			if (!_v0.b.$) {
+				var have = _v0.a.a;
+				var want = _v0.b.a;
+				var _v1 = A2(
+					$elm$core$Basics$compare,
+					_Utils_Tuple3(want.dd, want.dl, want.ds),
+					_Utils_Tuple3(have.dd, have.dl, have.ds));
+				switch (_v1) {
+					case 2:
+						return 0;
+					case 0:
+						return 3;
+					default:
+						return _Utils_eq(want.fk, have.fk) ? 2 : 1;
+				}
+			} else {
+				var _v3 = _v0.b;
+				return 4;
+			}
+		}
+	});
+var $author$project$Update$Read$offerFor = F2(
+	function (unitBuild, version) {
+		return A2(
+			$author$project$Update$Read$offer,
+			{
+				b8: $elm$core$Maybe$Nothing,
+				fk: $elm$core$Maybe$Just(
+					A3($elm$core$String$replace, '-', ' ', unitBuild)),
+				er: false,
+				dz: $elm$core$Maybe$Nothing,
+				U: $elm$core$Maybe$Nothing
+			},
+			{ff: '', fg: '', fh: 0, fi: '', dS: 0, d5: 0, dy: '', dC: 0, b6: version});
+	});
+var $author$project$Main$opening = F2(
+	function (app, _v0) {
+		var panel = _v0.a;
+		var cmd = _v0.b;
+		var _v1 = app.ab;
+		switch (_v1.$) {
+			case 0:
+				return _Utils_Tuple2(
+					_Utils_update(
+						app,
+						{ab: panel}),
+					cmd);
+			case 1:
+				return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+			default:
+				return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+		}
+	});
+var $author$project$Main$storeTheme = _Platform_outgoingPort('storeTheme', $elm$json$Json$Encode$string);
+var $author$project$Tape$Types$Garbled = function (a) {
+	return {$: 10, a: a};
+};
+var $elm$json$Json$Decode$andThen = _Json_andThen;
+var $author$project$Tape$Types$Begun = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Tape$Types$Converted = F2(
+	function (a, b) {
+		return {$: 4, a: a, b: b};
+	});
+var $author$project$Tape$Types$Ended = function (a) {
+	return {$: 8, a: a};
+};
+var $author$project$Tape$Types$FactoryRead = function (a) {
+	return {$: 9, a: a};
+};
+var $author$project$Tape$Types$Line = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Tape$Types$LinkLost = {$: 7};
+var $author$project$Tape$Types$Loaded = F2(
+	function (a, b) {
+		return {$: 3, a: a, b: b};
+	});
+var $author$project$Tape$Types$PickCancelled = {$: 2};
+var $author$project$Tape$Types$Picked = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Types$PlayEnded = {$: 5};
+var $author$project$Tape$Report$Trapped = {$: 15};
+var $author$project$Tape$Report$UnknownStatus = function (a) {
+	return {$: 16, a: a};
+};
+var $elm$json$Json$Decode$int = _Json_decodeInt;
+var $elm$core$Result$mapError = F2(
+	function (f, result) {
+		if (!result.$) {
+			var v = result.a;
+			return $elm$core$Result$Ok(v);
+		} else {
+			var e = result.a;
+			return $elm$core$Result$Err(
+				f(e));
+		}
+	});
+var $author$project$Tape$Report$BadArgs = {$: 9};
+var $author$project$Tape$Report$BadRange = {$: 10};
+var $author$project$Tape$Report$BadRate = {$: 1};
+var $author$project$Tape$Report$BadText = {$: 12};
+var $author$project$Tape$Report$NoCycles = {$: 7};
+var $author$project$Tape$Report$NoSound = {$: 4};
+var $author$project$Tape$Report$NoWav = {$: 11};
+var $author$project$Tape$Report$NotAudio = {$: 2};
+var $author$project$Tape$Report$NotWav = {$: 0};
+var $author$project$Tape$Report$Resample = {$: 6};
+var $author$project$Tape$Report$TooBig = {$: 8};
+var $author$project$Tape$Report$TooShort = {$: 5};
+var $author$project$Tape$Report$Unwritten = {$: 13};
+var $author$project$Tape$Report$WavTooBig = {$: 3};
+var $author$project$Tape$Report$WavetableTooLong = {$: 14};
+var $author$project$Tape$Report$problemOf = function (status) {
+	var _v0 = -status;
+	switch (_v0) {
+		case 1:
+			return $author$project$Tape$Report$NotWav;
+		case 2:
+			return $author$project$Tape$Report$BadRate;
+		case 3:
+			return $author$project$Tape$Report$NotAudio;
+		case 4:
+			return $author$project$Tape$Report$WavTooBig;
+		case 5:
+			return $author$project$Tape$Report$NoSound;
+		case 6:
+			return $author$project$Tape$Report$TooShort;
+		case 7:
+			return $author$project$Tape$Report$Resample;
+		case 8:
+			return $author$project$Tape$Report$NoCycles;
+		case 9:
+			return $author$project$Tape$Report$TooBig;
+		case 10:
+			return $author$project$Tape$Report$BadArgs;
+		case 11:
+			return $author$project$Tape$Report$BadRange;
+		case 12:
+			return $author$project$Tape$Report$NoWav;
+		case 13:
+			return $author$project$Tape$Report$BadText;
+		case 14:
+			return $author$project$Tape$Report$Unwritten;
+		case 15:
+			return $author$project$Tape$Report$WavetableTooLong;
+		default:
+			return $author$project$Tape$Report$UnknownStatus(status);
+	}
+};
+var $author$project$Tape$Wire$answer = function (parse) {
+	return $elm$json$Json$Decode$oneOf(
+		_List_fromArray(
+			[
+				A2(
+				$elm$json$Json$Decode$map,
+				function (detail) {
+					return $elm$core$Result$Err(
+						{fu: detail, gg: $author$project$Tape$Report$Trapped});
+				},
+				A2($elm$json$Json$Decode$field, 'trapped', $elm$json$Json$Decode$string)),
+				A3(
+				$elm$json$Json$Decode$map2,
+				F2(
+					function (status, report) {
+						return (!status) ? A2(
+							$elm$core$Result$mapError,
+							function (why) {
+								return {
+									fu: 'a report it can\'t read: ' + why,
+									gg: $author$project$Tape$Report$UnknownStatus(0)
+								};
+							},
+							parse(report)) : $elm$core$Result$Err(
+							{
+								fu: report,
+								gg: $author$project$Tape$Report$problemOf(status)
+							});
+					}),
+				A2($elm$json$Json$Decode$field, 'status', $elm$json$Json$Decode$int),
+				A2($elm$json$Json$Decode$field, 'report', $elm$json$Json$Decode$string))
+			]));
+};
+var $elm$json$Json$Decode$fail = _Json_fail;
+var $author$project$Tape$Reply$Ack = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Reply$Busy = {$: 4};
+var $author$project$Tape$Reply$Done = {$: 3};
+var $author$project$Tape$Reply$LsLine = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Tape$Reply$LsRefused = function (a) {
+	return {$: 7, a: a};
+};
+var $author$project$Tape$Reply$NotInBuild = {$: 9};
+var $author$project$Tape$Reply$Present = {$: 1};
+var $author$project$Tape$Reply$Ready = {$: 0};
+var $author$project$Tape$Card$Refusal = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Reply$Refused = function (a) {
+	return {$: 5, a: a};
+};
+var $author$project$Tape$Card$RmNotInBuild = {$: 3};
+var $author$project$Tape$Reply$RmRefused = function (a) {
+	return {$: 8, a: a};
+};
+var $author$project$Tape$Card$RmUsage = {$: 4};
+var $author$project$Tape$Reply$Unexpected = function (a) {
+	return {$: 9, a: a};
+};
+var $author$project$Tape$Reply$Usage = {$: 10};
+var $author$project$Tape$Reply$inRange = F3(
+	function (low, high, value) {
+		return ((_Utils_cmp(value, low) > -1) && (_Utils_cmp(value, high) < 1)) ? $elm$core$Maybe$Just(value) : $elm$core$Maybe$Nothing;
+	});
+var $author$project$Tape$Reply$ack = function (digits) {
+	return ((digits !== '') && (($elm$core$String$length(digits) <= 10) && A2($elm$core$String$all, $elm$core$Char$isDigit, digits))) ? A2(
+		$elm$core$Maybe$andThen,
+		A2($author$project$Tape$Reply$inRange, 0, 4294967295),
+		$elm$core$String$toInt(digits)) : $elm$core$Maybe$Nothing;
+};
+var $author$project$Tape$Card$OtherFile = {$: 1};
+var $author$project$Tape$Card$SourceFile = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Tape$Report$Stem = $elm$core$Basics$identity;
+var $elm$core$Char$isHexDigit = function (_char) {
+	var code = $elm$core$Char$toCode(_char);
+	return ((48 <= code) && (code <= 57)) || (((65 <= code) && (code <= 70)) || ((97 <= code) && (code <= 102)));
+};
+var $elm$core$String$toUpper = _String_toUpper;
+var $author$project$Tape$Report$stemFrom = function (digits) {
+	return (($elm$core$String$length(digits) === 8) && A2($elm$core$String$all, $elm$core$Char$isHexDigit, digits)) ? $elm$core$Maybe$Just(
+		$elm$core$String$toUpper(digits)) : $elm$core$Maybe$Nothing;
+};
+var $author$project$Tape$Card$entryLine = function (line) {
+	var _v0 = $elm$core$String$words(line);
+	if (!_v0.b) {
+		return $elm$core$Maybe$Nothing;
+	} else {
+		if (!_v0.b.b) {
+			return $elm$core$Maybe$Nothing;
+		} else {
+			if (!_v0.b.b.b) {
+				var name = _v0.a;
+				var _v1 = _v0.b;
+				var size = _v1.a;
+				return ((size !== '') && (($elm$core$String$length(size) <= 10) && (A2($elm$core$String$all, $elm$core$Char$isDigit, size) && A2($elm$core$String$contains, '.', name)))) ? A2(
+					$elm$core$Maybe$map,
+					function (bytes) {
+						var _v2 = _Utils_Tuple2(
+							A2($elm$core$String$endsWith, '.SRC', name) && ($elm$core$String$length(name) === 12),
+							$author$project$Tape$Report$stemFrom(
+								A2($elm$core$String$left, 8, name)));
+						if (_v2.a) {
+							if (!_v2.b.$) {
+								var stem = _v2.b.a;
+								return $author$project$Tape$Card$SourceFile(
+									{dU: bytes, eV: stem});
+							} else {
+								var _v3 = _v2.b;
+								return $author$project$Tape$Card$OtherFile;
+							}
+						} else {
+							return $author$project$Tape$Card$OtherFile;
+						}
+					},
+					$elm$core$String$toInt(size)) : $elm$core$Maybe$Nothing;
+			} else {
+				var _v4 = _v0.b;
+				var _v5 = _v4.b;
+				return $elm$core$Maybe$Nothing;
+			}
+		}
+	}
+};
+var $author$project$Tape$Card$LsOther = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Card$NoFolder = {$: 0};
+var $author$project$Tape$Card$lsError = function (why) {
+	if (why === 'FILE NOT FOUND') {
+		return $author$project$Tape$Card$NoFolder;
+	} else {
+		return $author$project$Tape$Card$LsOther(why);
+	}
+};
+var $author$project$Tape$Reply$Aborted = {$: 3};
+var $author$project$Tape$Reply$BadCrc = {$: 6};
+var $author$project$Tape$Reply$BadData = {$: 4};
+var $author$project$Tape$Reply$ChunkCrc = {$: 8};
+var $author$project$Tape$Reply$Damaged = {$: 7};
+var $author$project$Tape$Reply$Other = function (a) {
+	return {$: 11, a: a};
+};
+var $author$project$Tape$Reply$Stalled = {$: 2};
+var $author$project$Tape$Reply$Timeout = {$: 1};
+var $author$project$Tape$Reply$TooBig = {$: 0};
+var $author$project$Tape$Reply$TooLong = {$: 5};
+var $author$project$Tape$Reply$putError = function (message) {
+	switch (message) {
+		case 'over 1 MiB':
+			return $author$project$Tape$Reply$TooBig;
+		case 'timeout':
+			return $author$project$Tape$Reply$Timeout;
+		case 'no block for 500 ms':
+			return $author$project$Tape$Reply$Stalled;
+		case 'aborted':
+			return $author$project$Tape$Reply$Aborted;
+		case 'bad data line':
+			return $author$project$Tape$Reply$BadData;
+		case 'more data than its size':
+			return $author$project$Tape$Reply$TooLong;
+		case 'CRC mismatch':
+			return $author$project$Tape$Reply$BadCrc;
+		case 'damaged':
+			return $author$project$Tape$Reply$Damaged;
+		case 'chunk':
+			return $author$project$Tape$Reply$ChunkCrc;
+		default:
+			return $author$project$Tape$Reply$Other(message);
+	}
+};
+var $author$project$Tape$Card$InUse = {$: 2};
+var $author$project$Tape$Card$NotFound = {$: 0};
+var $author$project$Tape$Card$RmOther = function (a) {
+	return {$: 5, a: a};
+};
+var $author$project$Tape$Card$rmError = function (why) {
+	switch (why) {
+		case 'the open project uses it':
+			return $author$project$Tape$Card$Refusal($author$project$Tape$Card$InUse);
+		case 'not found':
+			return $author$project$Tape$Card$NotFound;
+		default:
+			return $author$project$Tape$Card$Refusal(
+				$author$project$Tape$Card$RmOther(why));
+	}
+};
+var $author$project$Tape$Reply$parse = function (raw) {
+	var line = $elm$core$String$trim(raw);
+	switch (line) {
+		case 'READY':
+			return $author$project$Tape$Reply$Ready;
+		case 'OK PRESENT':
+			return $author$project$Tape$Reply$Present;
+		case 'OK':
+			return $author$project$Tape$Reply$Done;
+		case 'ERR busy':
+			return $author$project$Tape$Reply$Busy;
+		case 'ERR put is not in this build':
+			return $author$project$Tape$Reply$Refused($author$project$Tape$Reply$NotInBuild);
+		case 'ERR rm is not in this build':
+			return $author$project$Tape$Reply$RmRefused(
+				$author$project$Tape$Card$Refusal($author$project$Tape$Card$RmNotInBuild));
+		default:
+			return A2($elm$core$String$startsWith, 'ACK ', line) ? A2(
+				$elm$core$Maybe$withDefault,
+				$author$project$Tape$Reply$Unexpected(line),
+				A2(
+					$elm$core$Maybe$map,
+					$author$project$Tape$Reply$Ack,
+					$author$project$Tape$Reply$ack(
+						A2($elm$core$String$dropLeft, 4, line)))) : (A2($elm$core$String$startsWith, 'ERR put: ', line) ? $author$project$Tape$Reply$Refused(
+				$author$project$Tape$Reply$putError(
+					A2($elm$core$String$dropLeft, 9, line))) : (A2($elm$core$String$startsWith, 'ERR put takes ', line) ? $author$project$Tape$Reply$Refused($author$project$Tape$Reply$Usage) : (A2($elm$core$String$startsWith, 'ERR rm: ', line) ? $author$project$Tape$Reply$RmRefused(
+				$author$project$Tape$Card$rmError(
+					A2($elm$core$String$dropLeft, 8, line))) : (A2($elm$core$String$startsWith, 'ERR rm takes ', line) ? $author$project$Tape$Reply$RmRefused(
+				$author$project$Tape$Card$Refusal($author$project$Tape$Card$RmUsage)) : (A2($elm$core$String$startsWith, 'ERR ls: ', line) ? $author$project$Tape$Reply$LsRefused(
+				$author$project$Tape$Card$lsError(
+					A2($elm$core$String$dropLeft, 8, line))) : A2(
+				$elm$core$Maybe$withDefault,
+				$author$project$Tape$Reply$Unexpected(line),
+				A2(
+					$elm$core$Maybe$map,
+					$author$project$Tape$Reply$LsLine,
+					$author$project$Tape$Card$entryLine(line))))))));
+	}
+};
+var $elm$core$Result$andThen = F2(
+	function (callback, result) {
+		if (!result.$) {
+			var value = result.a;
+			return callback(value);
+		} else {
+			var msg = result.a;
+			return $elm$core$Result$Err(msg);
+		}
+	});
+var $author$project$Tape$Report$stemText = function (_v0) {
+	var stem = _v0;
+	return stem;
+};
+var $author$project$Tape$Card$factoryLine = F2(
+	function (line, names) {
+		var _v0 = _Utils_Tuple3(
+			$author$project$Tape$Report$stemFrom(
+				A2($elm$core$String$left, 8, line)),
+			A3($elm$core$String$slice, 8, 9, line),
+			$elm$core$String$trim(
+				A2($elm$core$String$dropLeft, 8, line)));
+		if ((!_v0.a.$) && (_v0.b === ' ')) {
+			var stem = _v0.a.a;
+			var name = _v0.c;
+			return $elm$core$Result$Ok(
+				A3(
+					$elm$core$Dict$insert,
+					$author$project$Tape$Report$stemText(stem),
+					name,
+					names));
+		} else {
+			return $elm$core$Result$Err('`' + (line + '` isn\'t `<CRC> <NAME>`'));
+		}
+	});
+var $elm$core$String$lines = _String_lines;
+var $elm$core$Dict$sizeHelp = F2(
+	function (n, dict) {
+		sizeHelp:
+		while (true) {
+			if (dict.$ === -2) {
+				return n;
+			} else {
+				var left = dict.d;
+				var right = dict.e;
+				var $temp$n = A2($elm$core$Dict$sizeHelp, n + 1, right),
+					$temp$dict = left;
+				n = $temp$n;
+				dict = $temp$dict;
+				continue sizeHelp;
+			}
+		}
+	});
+var $elm$core$Dict$size = function (dict) {
+	return A2($elm$core$Dict$sizeHelp, 0, dict);
+};
+var $author$project$Tape$Card$parseFactory = function (text) {
+	var _v0 = $elm$core$List$reverse(
+		A2(
+			$elm$core$List$filter,
+			$elm$core$Basics$neq(''),
+			A2(
+				$elm$core$List$map,
+				$elm$core$String$trim,
+				$elm$core$String$lines(text))));
+	if (!_v0.b) {
+		return $elm$core$Result$Err('it is empty');
+	} else {
+		var end = _v0.a;
+		var named = _v0.b;
+		return A2(
+			$elm$core$Result$andThen,
+			function (names) {
+				return ((!$elm$core$Dict$isEmpty(names)) && _Utils_eq(
+					end,
+					'END ' + $elm$core$String$fromInt(
+						$elm$core$Dict$size(names)))) ? $elm$core$Result$Ok(names) : $elm$core$Result$Err(
+					'it has ' + ($elm$core$String$fromInt(
+						$elm$core$Dict$size(names)) + (' sources and ends `' + (end + '`'))));
+			},
+			A3(
+				$elm$core$List$foldr,
+				function (line) {
+					return $elm$core$Result$andThen(
+						$author$project$Tape$Card$factoryLine(line));
+				},
+				$elm$core$Result$Ok($elm$core$Dict$empty),
+				named));
+	}
+};
+var $author$project$Tape$Report$Source = function (stem) {
+	return function (bytes) {
+		return function (crc) {
+			return function (name) {
+				return function (shape) {
+					return function (rate) {
+						return function (frames) {
+							return function (count) {
+								return function (root) {
+									return function (period) {
+										return function (cost) {
+											return function (free) {
+												return function (fit) {
+													return function (limit) {
+														return {dU: bytes, fq: cost, cW: count, fr: crc, fH: fit, d7: frames, fL: free, fZ: limit, a7: name, gf: period, eK: rate, gm: root, go: shape, eV: stem};
+													};
+												};
+											};
+										};
+									};
+								};
+							};
+						};
+					};
+				};
+			};
+		};
+	};
+};
+var $author$project$Tape$Report$andMap = F2(
+	function (value, _function) {
+		return A2(
+			$elm$core$Result$andThen,
+			function (apply) {
+				return A2($elm$core$Result$map, apply, value);
+			},
+			_function);
+	});
+var $author$project$Tape$Report$text = F2(
+	function (key, dict) {
+		return A2(
+			$elm$core$Result$fromMaybe,
+			'no ' + key,
+			A2($elm$core$Dict$get, key, dict));
+	});
+var $author$project$Tape$Report$count = F2(
+	function (key, dict) {
+		return A2(
+			$elm$core$Result$andThen,
+			function (value) {
+				if ((value !== '') && (($elm$core$String$length(value) <= 10) && A2($elm$core$String$all, $elm$core$Char$isDigit, value))) {
+					var _v0 = $elm$core$String$toInt(value);
+					if (!_v0.$) {
+						var number = _v0.a;
+						return (number <= 2147483647) ? $elm$core$Result$Ok(number) : $elm$core$Result$Err('too big: ' + key);
+					} else {
+						return $elm$core$Result$Err('not a number: ' + key);
+					}
+				} else {
+					return $elm$core$Result$Err('not a number: ' + key);
+				}
+			},
+			A2($author$project$Tape$Report$text, key, dict));
+	});
+var $author$project$Tape$Report$fields = function (report) {
+	return A3(
+		$elm$core$List$foldl,
+		F2(
+			function (line, result) {
+				return A2(
+					$elm$core$Result$andThen,
+					function (dict) {
+						var _v0 = A2($elm$core$String$indexes, ' ', line);
+						if (_v0.b) {
+							var at = _v0.a;
+							var key = A2($elm$core$String$left, at, line);
+							return A2($elm$core$Dict$member, key, dict) ? $elm$core$Result$Err('twice: ' + key) : $elm$core$Result$Ok(
+								A3(
+									$elm$core$Dict$insert,
+									key,
+									A2($elm$core$String$dropLeft, at + 1, line),
+									dict));
+						} else {
+							return $elm$core$Result$Err('no value: ' + line);
+						}
+					},
+					result);
+			}),
+		$elm$core$Result$Ok($elm$core$Dict$empty),
+		A2(
+			$elm$core$List$filter,
+			A2(
+				$elm$core$Basics$composeR,
+				$elm$core$String$trim,
+				$elm$core$Basics$neq('')),
+			$elm$core$String$lines(report)));
+};
+var $author$project$Tape$Report$Streams = {$: 1};
+var $author$project$Tape$Report$Whole = {$: 0};
+var $author$project$Tape$Report$WontLoad = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Report$BankClosed = 4;
+var $author$project$Tape$Report$NeedsRam = 0;
+var $author$project$Tape$Report$TooShortToStream = 3;
+var $author$project$Tape$Report$WavetableTooBig = 1;
+var $author$project$Tape$Report$ZoneSetTooBig = 2;
+var $author$project$Tape$Report$loadRefusal = function (dict) {
+	var _v0 = A2($elm$core$Dict$get, 'why', dict);
+	_v0$5:
+	while (true) {
+		if (!_v0.$) {
+			switch (_v0.a) {
+				case 'needs-ram':
+					return $elm$core$Result$Ok(0);
+				case 'transwave':
+					return $elm$core$Result$Ok(1);
+				case 'zoneset':
+					return $elm$core$Result$Ok(2);
+				case 'too-short':
+					return $elm$core$Result$Ok(3);
+				case 'closed':
+					return $elm$core$Result$Ok(4);
+				default:
+					break _v0$5;
+			}
+		} else {
+			break _v0$5;
+		}
+	}
+	return $elm$core$Result$Err('why: a refusal it knows');
+};
+var $author$project$Tape$Report$fit = function (dict) {
+	var _v0 = A2($elm$core$Dict$get, 'fit', dict);
+	_v0$3:
+	while (true) {
+		if (!_v0.$) {
+			switch (_v0.a) {
+				case 'whole':
+					return $elm$core$Result$Ok($author$project$Tape$Report$Whole);
+				case 'streams':
+					return $elm$core$Result$Ok($author$project$Tape$Report$Streams);
+				case 'refused':
+					return A2(
+						$elm$core$Result$map,
+						$author$project$Tape$Report$WontLoad,
+						$author$project$Tape$Report$loadRefusal(dict));
+				default:
+					break _v0$3;
+			}
+		} else {
+			break _v0$3;
+		}
+	}
+	return $elm$core$Result$Err('fit: whole, streams or refused');
+};
+var $author$project$Tape$Report$hex8 = F2(
+	function (key, dict) {
+		return A2(
+			$elm$core$Result$andThen,
+			function (value) {
+				return (($elm$core$String$length(value) === 8) && A2($elm$core$String$all, $elm$core$Char$isHexDigit, value)) ? $elm$core$Result$Ok(
+					$elm$core$String$toUpper(value)) : $elm$core$Result$Err('not eight hex digits: ' + key);
+			},
+			A2($author$project$Tape$Report$text, key, dict));
+	});
+var $author$project$Tape$Report$name = function (dict) {
+	return A2(
+		$elm$core$Result$andThen,
+		function (value) {
+			return ((value !== '') && ($elm$core$String$length(value) <= 16)) ? $elm$core$Result$Ok(value) : $elm$core$Result$Err('a name of 1 to 16');
+		},
+		A2($author$project$Tape$Report$text, 'name', dict));
+};
+var $author$project$Tape$Report$positive = F2(
+	function (key, dict) {
+		return A2(
+			$elm$core$Result$andThen,
+			function (number) {
+				return (number > 0) ? $elm$core$Result$Ok(number) : $elm$core$Result$Err('zero: ' + key);
+			},
+			A2($author$project$Tape$Report$count, key, dict));
+	});
+var $author$project$Tape$Report$Plain = 0;
+var $author$project$Tape$Report$Transwave = 1;
+var $author$project$Tape$Report$shape = function (dict) {
+	var _v0 = A2($elm$core$Dict$get, 'shape', dict);
+	_v0$2:
+	while (true) {
+		if (!_v0.$) {
+			switch (_v0.a) {
+				case 'plain':
+					return $elm$core$Result$Ok(0);
+				case 'transwave':
+					return $elm$core$Result$Ok(1);
+				default:
+					break _v0$2;
+			}
+		} else {
+			break _v0$2;
+		}
+	}
+	return $elm$core$Result$Err('shape: plain or transwave');
+};
+var $author$project$Tape$Report$parseSource = function (report) {
+	return A2(
+		$elm$core$Result$andThen,
+		function (dict) {
+			return A2(
+				$author$project$Tape$Report$andMap,
+				A2($author$project$Tape$Report$positive, 'limit', dict),
+				A2(
+					$author$project$Tape$Report$andMap,
+					$author$project$Tape$Report$fit(dict),
+					A2(
+						$author$project$Tape$Report$andMap,
+						A2($author$project$Tape$Report$count, 'free', dict),
+						A2(
+							$author$project$Tape$Report$andMap,
+							A2($author$project$Tape$Report$positive, 'cost', dict),
+							A2(
+								$author$project$Tape$Report$andMap,
+								A2($author$project$Tape$Report$count, 'period', dict),
+								A2(
+									$author$project$Tape$Report$andMap,
+									A2($author$project$Tape$Report$count, 'root', dict),
+									A2(
+										$author$project$Tape$Report$andMap,
+										A2($author$project$Tape$Report$positive, 'count', dict),
+										A2(
+											$author$project$Tape$Report$andMap,
+											A2($author$project$Tape$Report$positive, 'frames', dict),
+											A2(
+												$author$project$Tape$Report$andMap,
+												A2($author$project$Tape$Report$positive, 'rate', dict),
+												A2(
+													$author$project$Tape$Report$andMap,
+													$author$project$Tape$Report$shape(dict),
+													A2(
+														$author$project$Tape$Report$andMap,
+														$author$project$Tape$Report$name(dict),
+														A2(
+															$author$project$Tape$Report$andMap,
+															A2($author$project$Tape$Report$hex8, 'crc', dict),
+															A2(
+																$author$project$Tape$Report$andMap,
+																A2($author$project$Tape$Report$positive, 'bytes', dict),
+																A2(
+																	$author$project$Tape$Report$andMap,
+																	A2(
+																		$elm$core$Result$map,
+																		$elm$core$Basics$identity,
+																		A2($author$project$Tape$Report$hex8, 'stem', dict)),
+																	$elm$core$Result$Ok($author$project$Tape$Report$Source)))))))))))))));
+		},
+		$author$project$Tape$Report$fields(report));
+};
+var $author$project$Tape$Report$Take = F4(
+	function (file, rate, frames, name) {
+		return {fF: file, d7: frames, a7: name, eK: rate};
+	});
+var $elm$core$Result$map3 = F4(
+	function (func, ra, rb, rc) {
+		if (ra.$ === 1) {
+			var x = ra.a;
+			return $elm$core$Result$Err(x);
+		} else {
+			var a = ra.a;
+			if (rb.$ === 1) {
+				var x = rb.a;
+				return $elm$core$Result$Err(x);
+			} else {
+				var b = rb.a;
+				if (rc.$ === 1) {
+					var x = rc.a;
+					return $elm$core$Result$Err(x);
+				} else {
+					var c = rc.a;
+					return $elm$core$Result$Ok(
+						A3(func, a, b, c));
+				}
+			}
+		}
+	});
+var $author$project$Tape$Report$parseTake = F2(
+	function (file, report) {
+		return A2(
+			$elm$core$Result$andThen,
+			function (dict) {
+				return A4(
+					$elm$core$Result$map3,
+					$author$project$Tape$Report$Take(file),
+					A2($author$project$Tape$Report$positive, 'rate', dict),
+					A2($author$project$Tape$Report$positive, 'frames', dict),
+					$author$project$Tape$Report$name(dict));
+			},
+			$author$project$Tape$Report$fields(report));
+	});
+var $author$project$Tape$Wire$event = function (op) {
+	switch (op) {
+		case 'begun':
+			return A2(
+				$elm$json$Json$Decode$map,
+				$author$project$Tape$Types$Begun,
+				A2($elm$json$Json$Decode$field, 'open', $elm$json$Json$Decode$bool));
+		case 'picked':
+			return A2(
+				$elm$json$Json$Decode$map,
+				$author$project$Tape$Types$Picked,
+				A2($elm$json$Json$Decode$field, 'file', $elm$json$Json$Decode$string));
+		case 'cancelled':
+			return $elm$json$Json$Decode$succeed($author$project$Tape$Types$PickCancelled);
+		case 'loaded':
+			return A2(
+				$elm$json$Json$Decode$andThen,
+				function (file) {
+					return A2(
+						$elm$json$Json$Decode$map,
+						$author$project$Tape$Types$Loaded(file),
+						$author$project$Tape$Wire$answer(
+							$author$project$Tape$Report$parseTake(file)));
+				},
+				A2($elm$json$Json$Decode$field, 'file', $elm$json$Json$Decode$string));
+		case 'converted':
+			return A3(
+				$elm$json$Json$Decode$map2,
+				$author$project$Tape$Types$Converted,
+				A2($elm$json$Json$Decode$field, 'id', $elm$json$Json$Decode$int),
+				$author$project$Tape$Wire$answer($author$project$Tape$Report$parseSource));
+		case 'played':
+			return $elm$json$Json$Decode$succeed($author$project$Tape$Types$PlayEnded);
+		case 'line':
+			return A2(
+				$elm$json$Json$Decode$map,
+				A2($elm$core$Basics$composeR, $author$project$Tape$Reply$parse, $author$project$Tape$Types$Line),
+				A2($elm$json$Json$Decode$field, 'line', $elm$json$Json$Decode$string));
+		case 'lost':
+			return $elm$json$Json$Decode$succeed($author$project$Tape$Types$LinkLost);
+		case 'ended':
+			return A2(
+				$elm$json$Json$Decode$map,
+				$author$project$Tape$Types$Ended,
+				A2($elm$json$Json$Decode$field, 'link', $elm$json$Json$Decode$string));
+		case 'factory':
+			return $elm$json$Json$Decode$oneOf(
+				_List_fromArray(
+					[
+						A2(
+						$elm$json$Json$Decode$map,
+						A2(
+							$elm$core$Basics$composeR,
+							$author$project$Tape$Card$parseFactory,
+							A2(
+								$elm$core$Basics$composeR,
+								$elm$core$Result$mapError(
+									function (why) {
+										return 'factory-tapes.txt: ' + why;
+									}),
+								$author$project$Tape$Types$FactoryRead)),
+						A2($elm$json$Json$Decode$field, 'text', $elm$json$Json$Decode$string)),
+						A2(
+						$elm$json$Json$Decode$map,
+						A2($elm$core$Basics$composeR, $elm$core$Result$Err, $author$project$Tape$Types$FactoryRead),
+						A2($elm$json$Json$Decode$field, 'missing', $elm$json$Json$Decode$string))
+					]));
+		default:
+			var other = op;
+			return $elm$json$Json$Decode$fail('no such op: ' + other);
+	}
+};
+var $author$project$Tape$Wire$decode = function (value) {
+	var _v0 = A2(
+		$elm$json$Json$Decode$decodeValue,
+		A2(
+			$elm$json$Json$Decode$andThen,
+			$author$project$Tape$Wire$event,
+			A2($elm$json$Json$Decode$field, 'op', $elm$json$Json$Decode$string)),
+		value);
+	if (!_v0.$) {
+		var decoded = _v0.a;
+		return decoded;
+	} else {
+		var error = _v0.a;
+		return $author$project$Tape$Types$Garbled(
+			$elm$json$Json$Decode$errorToString(error));
+	}
+};
+var $author$project$Tape$Types$AwaitCard = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Types$Listing = F2(
+	function (a, b) {
+		return {$: 3, a: a, b: b};
+	});
+var $author$project$Tape$Types$SendLine = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Tape$Card$Step$waiting = function (_v0) {
+	var fields = _v0;
+	return _Utils_Tuple2(
+		_Utils_update(
+			fields,
+			{fx: fields.fx + 1}),
+		fields.fx + 1);
+};
+var $author$project$Tape$Card$Free = 0;
+var $author$project$Tape$Card$Taken = 1;
+var $author$project$Tape$Card$Step$putOut = function (stage) {
+	switch (stage.$) {
+		case 3:
+			var held = stage.a;
+			var _v1 = held.gE;
+			switch (_v1.$) {
+				case 4:
+					return true;
+				case 0:
+					return false;
+				case 1:
+					return false;
+				case 2:
+					return false;
+				case 3:
+					return false;
+				default:
+					return false;
+			}
+		case 0:
+			return false;
+		case 1:
+			return false;
+		case 2:
+			return false;
+		default:
+			return false;
+	}
+};
+var $author$project$Tape$Card$Step$wire = function (_v0) {
+	var fields = _v0;
+	var _v1 = _Utils_Tuple3(
+		fields.aR,
+		fields.fp,
+		$author$project$Tape$Card$Step$putOut(fields.b));
+	if (((!_v1.a) && (!_v1.b.$)) && (!_v1.c)) {
+		var _v2 = _v1.a;
+		var _v3 = _v1.b;
+		return 0;
+	} else {
+		return 1;
+	}
+};
+var $author$project$Tape$Card$Step$list = function (model) {
+	var _v0 = $author$project$Tape$Card$Step$wire(model);
+	if (!_v0) {
+		var _v1 = $author$project$Tape$Card$Step$waiting(model);
+		var fields = _v1.a;
+		var number = _v1.b;
+		return _Utils_Tuple2(
+			_Utils_update(
+				fields,
+				{
+					fp: A2($author$project$Tape$Types$Listing, number, _List_Nil)
+				}),
+			_List_fromArray(
+				[
+					$author$project$Tape$Types$ToJs(
+					$author$project$Tape$Types$SendLine('ls tapes')),
+					$author$project$Tape$Types$AwaitCard(number)
+				]));
+	} else {
+		return _Utils_Tuple2(model, _List_Nil);
+	}
+};
+var $author$project$Tape$Card$ListNoAnswer = {$: 1};
+var $author$project$Tape$Card$Read = F2(
+	function (a, b) {
+		return {$: 1, a: a, b: b};
+	});
+var $author$project$Tape$Card$ReadFailed = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Card$Unknown = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Tape$Types$Resyncing = {$: 5};
+var $author$project$Tape$Card$Step$resync = function (_v0) {
+	var fields = _v0;
+	return _Utils_Tuple2(
+		_Utils_update(
+			fields,
+			{fp: $author$project$Tape$Types$Resyncing}),
+		_List_fromArray(
+			[
+				$author$project$Tape$Types$ToJs(
+				$author$project$Tape$Types$SendLine('abort'))
+			]));
+};
+var $author$project$Tape$Card$Step$shownOf = function (card) {
+	switch (card.$) {
+		case 1:
+			var shown = card.a;
+			return shown;
+		case 0:
+			return _List_Nil;
+		default:
+			return _List_Nil;
+	}
+};
+var $author$project$Tape$Card$Step$withCard = F2(
+	function (card, _v0) {
+		var fields = _v0;
+		return _Utils_update(
+			fields,
+			{fl: card});
+	});
+var $author$project$Tape$Card$Step$unanswered = F2(
+	function (number, model) {
+		var fields = model;
+		var _v0 = fields.fp;
+		switch (_v0.$) {
+			case 3:
+				var current = _v0.a;
+				return _Utils_eq(current, number) ? $author$project$Tape$Card$Step$resync(
+					A2(
+						$author$project$Tape$Card$Step$withCard,
+						$author$project$Tape$Card$ReadFailed($author$project$Tape$Card$ListNoAnswer),
+						model)) : _Utils_Tuple2(model, _List_Nil);
+			case 4:
+				var current = _v0.a;
+				var entry = _v0.b;
+				return _Utils_eq(current, number) ? $author$project$Tape$Card$Step$resync(
+					A2(
+						$author$project$Tape$Card$Step$withCard,
+						A2(
+							$author$project$Tape$Card$Read,
+							$author$project$Tape$Card$Step$shownOf(fields.fl),
+							$author$project$Tape$Card$Unknown(entry.eV)),
+						model)) : _Utils_Tuple2(model, _List_Nil);
+			case 0:
+				return _Utils_Tuple2(model, _List_Nil);
+			case 1:
+				return _Utils_Tuple2(model, _List_Nil);
+			case 2:
+				return _Utils_Tuple2(model, _List_Nil);
+			default:
+				return _Utils_Tuple2(model, _List_Nil);
+		}
+	});
+var $author$project$Tape$Step$drainOver = F2(
+	function (drain, model) {
+		var fields = model;
+		var _v0 = fields.fp;
+		switch (_v0.$) {
+			case 1:
+				var current = _v0.a;
+				return _Utils_eq(current, drain) ? _Utils_Tuple2(
+					_Utils_update(
+						fields,
+						{fp: $author$project$Tape$Types$Idle}),
+					_List_Nil) : _Utils_Tuple2(model, _List_Nil);
+			case 2:
+				var current = _v0.a;
+				return _Utils_eq(current, drain) ? $author$project$Tape$Card$Step$list(
+					_Utils_update(
+						fields,
+						{fp: $author$project$Tape$Types$Idle})) : _Utils_Tuple2(model, _List_Nil);
+			case 0:
+				return _Utils_Tuple2(model, _List_Nil);
+			case 3:
+				return A2($author$project$Tape$Card$Step$unanswered, drain, model);
+			case 4:
+				return A2($author$project$Tape$Card$Step$unanswered, drain, model);
+			default:
+				return _Utils_Tuple2(model, _List_Nil);
+		}
+	});
+var $author$project$Tape$ended = function (event) {
+	switch (event.$) {
+		case 8:
+			var link = event.a;
+			return $elm$core$Maybe$Just(link);
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 2:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 4:
+			return $elm$core$Maybe$Nothing;
+		case 5:
+			return $elm$core$Maybe$Nothing;
+		case 6:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Tape$Types$Asking = {$: 0};
+var $author$project$Tape$Types$Await = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Types$ChooseFile = {$: 1};
+var $author$project$Tape$Types$Closing = {$: 4};
+var $author$project$Tape$Types$End = {$: 9};
+var $author$project$Tape$Types$Made = F2(
+	function (a, b) {
+		return {$: 2, a: a, b: b};
+	});
+var $author$project$Tape$Types$Playing = 1;
+var $author$project$Tape$Types$Sending = F2(
+	function (a, b) {
+		return {$: 4, a: a, b: b};
+	});
+var $author$project$Tape$Types$Silent = 0;
+var $author$project$Tape$Types$StartPlay = {$: 4};
+var $author$project$Tape$Types$StopPlay = {$: 5};
+var $author$project$Tape$Types$Unmade = {$: 0};
+var $author$project$Tape$Card$Step$asking = function (_v0) {
+	var fields = _v0;
+	var _v1 = fields.fp;
+	switch (_v1.$) {
+		case 3:
+			return true;
+		case 4:
+			return true;
+		case 0:
+			return false;
+		case 1:
+			return false;
+		case 2:
+			return false;
+		default:
+			return false;
+	}
+};
+var $author$project$Tape$Card$Calm = {$: 0};
+var $author$project$Tape$Card$Confirm = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Types$Removing = F2(
+	function (a, b) {
+		return {$: 4, a: a, b: b};
+	});
+var $author$project$Tape$Card$Step$find = function (stem) {
+	return A2(
+		$elm$core$Basics$composeR,
+		$elm$core$List$filter(
+			function (entry) {
+				return _Utils_eq(entry.eV, stem);
+			}),
+		$elm$core$List$head);
+};
+var $author$project$Tape$Card$FactorySource = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Tape$Card$Imported = {$: 1};
+var $author$project$Tape$Card$Unsure = {$: 2};
+var $author$project$Tape$Card$kindOf = F2(
+	function (factory, stem) {
+		switch (factory.$) {
+			case 1:
+				var names = factory.a;
+				var _v1 = A2(
+					$elm$core$Dict$get,
+					$author$project$Tape$Report$stemText(stem),
+					names);
+				if (!_v1.$) {
+					var name = _v1.a;
+					return $author$project$Tape$Card$FactorySource(name);
+				} else {
+					return $author$project$Tape$Card$Imported;
+				}
+			case 0:
+				return $author$project$Tape$Card$Unsure;
+			default:
+				return $author$project$Tape$Card$Unsure;
+		}
+	});
+var $author$project$Tape$Report$remotePath = function (_v0) {
+	var stem = _v0;
+	return '/CHIMERA/TAPES/' + (stem + '.SRC');
+};
+var $author$project$Tape$Card$rmPath = function (stem) {
+	return 'rm ' + $author$project$Tape$Report$remotePath(stem);
+};
+var $author$project$Tape$Card$Step$hand = F2(
+	function (cardHand, model) {
+		var fields = model;
+		var _v0 = _Utils_Tuple2(cardHand, fields.fl);
+		_v0$3:
+		while (true) {
+			if (_v0.b.$ === 1) {
+				switch (_v0.a.$) {
+					case 0:
+						var stem = _v0.a.a;
+						var _v1 = _v0.b;
+						var entries = _v1.a;
+						var _v2 = _Utils_Tuple2(
+							A2($author$project$Tape$Card$Step$find, stem, entries),
+							A2($author$project$Tape$Card$kindOf, fields.fD, stem));
+						if ((!_v2.a.$) && (_v2.b.$ === 1)) {
+							var _v3 = _v2.b;
+							return _Utils_Tuple2(
+								A2(
+									$author$project$Tape$Card$Step$withCard,
+									A2(
+										$author$project$Tape$Card$Read,
+										entries,
+										$author$project$Tape$Card$Confirm(stem)),
+									model),
+								_List_Nil);
+						} else {
+							return _Utils_Tuple2(model, _List_Nil);
+						}
+					case 2:
+						if (_v0.b.b.$ === 1) {
+							var _v4 = _v0.a;
+							var _v5 = _v0.b;
+							var entries = _v5.a;
+							return _Utils_Tuple2(
+								A2(
+									$author$project$Tape$Card$Step$withCard,
+									A2($author$project$Tape$Card$Read, entries, $author$project$Tape$Card$Calm),
+									model),
+								_List_Nil);
+						} else {
+							break _v0$3;
+						}
+					default:
+						if (_v0.b.b.$ === 1) {
+							var _v6 = _v0.a;
+							var _v7 = _v0.b;
+							var entries = _v7.a;
+							var stem = _v7.b.a;
+							var _v8 = _Utils_Tuple2(
+								A2($author$project$Tape$Card$Step$find, stem, entries),
+								$author$project$Tape$Card$Step$wire(model));
+							if ((!_v8.a.$) && (!_v8.b)) {
+								var entry = _v8.a.a;
+								var _v9 = _v8.b;
+								var _v10 = $author$project$Tape$Card$Step$waiting(
+									A2(
+										$author$project$Tape$Card$Step$withCard,
+										A2($author$project$Tape$Card$Read, entries, $author$project$Tape$Card$Calm),
+										model));
+								var asked = _v10.a;
+								var number = _v10.b;
+								return _Utils_Tuple2(
+									_Utils_update(
+										asked,
+										{
+											fp: A2($author$project$Tape$Types$Removing, number, entry)
+										}),
+									_List_fromArray(
+										[
+											$author$project$Tape$Types$ToJs(
+											$author$project$Tape$Types$SendLine(
+												$author$project$Tape$Card$rmPath(stem))),
+											$author$project$Tape$Types$AwaitCard(number)
+										]));
+							} else {
+								return _Utils_Tuple2(model, _List_Nil);
+							}
+						} else {
+							break _v0$3;
+						}
+				}
+			} else {
+				break _v0$3;
+			}
+		}
+		return _Utils_Tuple2(model, _List_Nil);
+	});
+var $author$project$Tape$Types$Holding = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Tape$Step$with = F2(
+	function (stage, _v0) {
+		var fields = _v0;
+		return _Utils_update(
+			fields,
+			{b: stage});
+	});
+var $author$project$Tape$Step$holding = function (held) {
+	return $author$project$Tape$Step$with(
+		$author$project$Tape$Types$Holding(held));
+};
+var $author$project$Tape$Step$madeOf = function (work) {
+	switch (work.$) {
+		case 2:
+			var source = work.a;
+			var playback = work.b;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple2(source, playback));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 4:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Tape$Types$Convert = F2(
+	function (a, b) {
+		return {$: 3, a: a, b: b};
+	});
+var $author$project$Tape$Types$Making = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Settings$Args = $elm$core$Basics$identity;
+var $author$project$Tape$Settings$cycleOk = function (form) {
+	if (!form.$) {
+		return $elm$core$Result$Ok(0);
+	} else {
+		var table = form.a;
+		var _v1 = $elm$core$String$toInt(
+			$elm$core$String$trim(table.dZ));
+		if (!_v1.$) {
+			var samples = _v1.a;
+			return ((samples >= 2) && (samples <= 65536)) ? $elm$core$Result$Ok(0) : $elm$core$Result$Err('CYCLE: 2 to 65536 samples');
+		} else {
+			return $elm$core$Result$Err('CYCLE: a whole number of samples');
+		}
+	}
+};
+var $author$project$Tape$Settings$rateHz = function (rate) {
+	switch (rate) {
+		case 0:
+			return 48000;
+		case 1:
+			return 32000;
+		case 2:
+			return 24000;
+		case 3:
+			return 16000;
+		case 4:
+			return 12000;
+		default:
+			return 8000;
+	}
+};
+var $author$project$Tape$Settings$formLines = function (settings) {
+	var _v0 = settings.fK;
+	if (!_v0.$) {
+		return _List_fromArray(
+			[
+				'--rate',
+				$elm$core$String$fromInt(
+				($author$project$Tape$Settings$rateHz(settings.eK) / 1000) | 0) + 'k'
+			]);
+	} else {
+		var table = _v0.a;
+		return _Utils_ap(
+			_List_fromArray(
+				[
+					'--transwave',
+					$elm$core$String$trim(table.dZ),
+					'--frames',
+					$elm$core$String$fromInt(table.d7)
+				]),
+			function () {
+				var _v1 = table.gz;
+				if (!_v1) {
+					return _List_Nil;
+				} else {
+					return _List_fromArray(
+						['--top', '1024']);
+				}
+			}());
+	}
+};
+var $elm$core$Basics$round = _Basics_round;
+var $author$project$Tape$Settings$frameAt = F2(
+	function (take, typed) {
+		var _v0 = $elm$core$String$toFloat(
+			$elm$core$String$trim(typed));
+		if (!_v0.$) {
+			var secs = _v0.a;
+			return ($elm$core$Basics$isNaN(secs) || (secs < 0)) ? $elm$core$Result$Err('a time from 0') : $elm$core$Result$Ok(
+				A2(
+					$elm$core$Basics$min,
+					take.d7,
+					$elm$core$Basics$round(secs * take.eK)));
+		} else {
+			return $elm$core$Result$Err('a time in seconds');
+		}
+	});
+var $author$project$Tape$Name$BadCharacter = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Name$EdgeSpace = {$: 3};
+var $author$project$Tape$Name$Name = $elm$core$Basics$identity;
+var $author$project$Tape$Name$NoName = {$: 0};
+var $author$project$Tape$Name$TooLong = {$: 1};
+var $author$project$Tape$Name$allowed = function (_char) {
+	return $elm$core$Char$isUpper(_char) || ($elm$core$Char$isDigit(_char) || ((_char === ' ') || (_char === '-')));
+};
+var $author$project$Tape$Name$fromString = function (typed) {
+	var raised = $elm$core$String$toUpper(typed);
+	if ($elm$core$String$trim(raised) === '') {
+		return $elm$core$Result$Err($author$project$Tape$Name$NoName);
+	} else {
+		if ($elm$core$String$length(raised) > 16) {
+			return $elm$core$Result$Err($author$project$Tape$Name$TooLong);
+		} else {
+			var _v0 = A2(
+				$elm$core$List$filter,
+				A2($elm$core$Basics$composeR, $author$project$Tape$Name$allowed, $elm$core$Basics$not),
+				$elm$core$String$toList(raised));
+			if (_v0.b) {
+				var bad = _v0.a;
+				return $elm$core$Result$Err(
+					$author$project$Tape$Name$BadCharacter(bad));
+			} else {
+				return (!_Utils_eq(
+					$elm$core$String$trim(raised),
+					raised)) ? $elm$core$Result$Err($author$project$Tape$Name$EdgeSpace) : $elm$core$Result$Ok(raised);
+			}
+		}
+	}
+};
+var $elm$core$String$cons = _String_cons;
+var $elm$core$String$fromChar = function (_char) {
+	return A2($elm$core$String$cons, _char, '');
+};
+var $author$project$Tape$Settings$nameIssue = function (problem) {
+	switch (problem.$) {
+		case 0:
+			return 'NAME: give it one';
+		case 1:
+			return 'NAME: 16 characters at most';
+		case 2:
+			var _char = problem.a;
+			return 'NAME: A-Z, 0-9, space and - only, not ' + $elm$core$String$fromChar(_char);
+		default:
+			return 'NAME: no space at either end';
+	}
+};
+var $author$project$Tape$Name$toString = function (_v0) {
+	var name = _v0;
+	return name;
+};
+var $author$project$Tape$Settings$args = F2(
+	function (take, settings) {
+		return A2(
+			$elm$core$Result$andThen,
+			function (_v0) {
+				var made = _v0;
+				return (_Utils_cmp(made.dL, made.c4) > 0) ? A2(
+					$elm$core$Result$map,
+					function (_v1) {
+						return made;
+					},
+					$author$project$Tape$Settings$cycleOk(settings.fK)) : $elm$core$Result$Err('END must come after START');
+			},
+			A4(
+				$elm$core$Result$map3,
+				F3(
+					function (from, to, nameLines) {
+						return {
+							c4: from,
+							eo: _Utils_ap(
+								$author$project$Tape$Settings$formLines(settings),
+								nameLines),
+							dL: to
+						};
+					}),
+				A2(
+					$elm$core$Result$mapError,
+					$elm$core$Basics$append('START: '),
+					A2($author$project$Tape$Settings$frameAt, take, settings.dF)),
+				A2(
+					$elm$core$Result$mapError,
+					$elm$core$Basics$append('END: '),
+					A2($author$project$Tape$Settings$frameAt, take, settings.c2)),
+				A2(
+					$elm$core$Result$mapError,
+					$author$project$Tape$Settings$nameIssue,
+					A2(
+						$elm$core$Result$map,
+						function (named) {
+							return _List_fromArray(
+								[
+									'--name',
+									$author$project$Tape$Name$toString(named)
+								]);
+						},
+						$author$project$Tape$Name$fromString(settings.a7)))));
+	});
+var $author$project$Tape$Step$ticked = function (_v0) {
+	var fields = _v0;
+	return _Utils_Tuple2(
+		_Utils_update(
+			fields,
+			{gx: fields.gx + 1}),
+		fields.gx + 1);
+};
+var $author$project$Tape$Step$make = F2(
+	function (held, model) {
+		var _v0 = A2($author$project$Tape$Settings$args, held.e$, held.bV);
+		if (!_v0.$) {
+			var made = _v0.a;
+			var _v1 = $author$project$Tape$Step$ticked(model);
+			var fields = _v1.a;
+			var number = _v1.b;
+			return _Utils_Tuple2(
+				_Utils_update(
+					fields,
+					{
+						b: $author$project$Tape$Types$Holding(
+							_Utils_update(
+								held,
+								{
+									gE: $author$project$Tape$Types$Making(number)
+								}))
+					}),
+				_List_fromArray(
+					[
+						$author$project$Tape$Types$ToJs(
+						A2($author$project$Tape$Types$Convert, number, made))
+					]));
+		} else {
+			return _Utils_Tuple2(
+				A2(
+					$author$project$Tape$Step$holding,
+					_Utils_update(
+						held,
+						{gE: $author$project$Tape$Types$Unmade}),
+					model),
+				_List_Nil);
+		}
+	});
+var $author$project$Tape$Step$putLine = function (source) {
+	return A2(
+		$elm$core$String$join,
+		' ',
+		_List_fromArray(
+			[
+				'put',
+				$author$project$Tape$Report$remotePath(source.eV),
+				$elm$core$String$fromInt(source.dU),
+				source.fr
+			]));
+};
+var $author$project$Tape$Step$sendable = function (work) {
+	switch (work.$) {
+		case 2:
+			var source = work.a;
+			var playback = work.b;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple2(source, playback));
+		case 5:
+			var source = work.a;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple2(source, 0));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Tape$Step$sendingOf = function (work) {
+	switch (work.$) {
+		case 4:
+			var source = work.a;
+			var send = work.b;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple2(source, send));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 2:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Tape$Settings$Sample = {$: 0};
+var $author$project$Tape$Settings$Top512 = 0;
+var $author$project$Tape$Settings$Wavetable = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Settings$cycleDefault = '2048';
+var $author$project$Tape$Step$wavetable = F2(
+	function (settings, change) {
+		var _v0 = settings.fK;
+		if (_v0.$ === 1) {
+			var table = _v0.a;
+			return $elm$core$Maybe$Just(
+				_Utils_update(
+					settings,
+					{
+						fK: $author$project$Tape$Settings$Wavetable(
+							change(table))
+					}));
+		} else {
+			return $elm$core$Maybe$Nothing;
+		}
+	});
+var $author$project$Tape$Step$setting = F2(
+	function (msg, settings) {
+		switch (msg.$) {
+			case 1:
+				var rate = msg.a;
+				return $elm$core$Maybe$Just(
+					_Utils_update(
+						settings,
+						{eK: rate}));
+			case 2:
+				var typed = msg.a;
+				return $elm$core$Maybe$Just(
+					_Utils_update(
+						settings,
+						{dF: typed}));
+			case 3:
+				var typed = msg.a;
+				return $elm$core$Maybe$Just(
+					_Utils_update(
+						settings,
+						{c2: typed}));
+			case 4:
+				var typed = msg.a;
+				return $elm$core$Maybe$Just(
+					_Utils_update(
+						settings,
+						{
+							a7: $elm$core$String$toUpper(typed)
+						}));
+			case 5:
+				if (!msg.a) {
+					var _v1 = msg.a;
+					return $elm$core$Maybe$Just(
+						_Utils_update(
+							settings,
+							{fK: $author$project$Tape$Settings$Sample}));
+				} else {
+					var _v2 = msg.a;
+					var _v3 = settings.fK;
+					if (!_v3.$) {
+						return $elm$core$Maybe$Just(
+							_Utils_update(
+								settings,
+								{
+									fK: $author$project$Tape$Settings$Wavetable(
+										{dZ: $author$project$Tape$Settings$cycleDefault, d7: 32, gz: 0})
+								}));
+					} else {
+						return $elm$core$Maybe$Nothing;
+					}
+				}
+			case 6:
+				var typed = msg.a;
+				return A2(
+					$author$project$Tape$Step$wavetable,
+					settings,
+					function (table) {
+						return _Utils_update(
+							table,
+							{dZ: typed});
+					});
+			case 7:
+				var typed = msg.a;
+				return A2(
+					$elm$core$Maybe$andThen,
+					function (frames) {
+						return ((frames >= 1) && (frames <= 32)) ? A2(
+							$author$project$Tape$Step$wavetable,
+							settings,
+							function (table) {
+								return _Utils_update(
+									table,
+									{d7: frames});
+							}) : $elm$core$Maybe$Nothing;
+					},
+					$elm$core$String$toInt(typed));
+			case 8:
+				var top = msg.a;
+				return A2(
+					$author$project$Tape$Step$wavetable,
+					settings,
+					function (table) {
+						return _Utils_update(
+							table,
+							{gz: top});
+					});
+			case 0:
+				return $elm$core$Maybe$Nothing;
+			case 9:
+				return $elm$core$Maybe$Nothing;
+			case 10:
+				return $elm$core$Maybe$Nothing;
+			case 11:
+				return $elm$core$Maybe$Nothing;
+			case 12:
+				return $elm$core$Maybe$Nothing;
+			case 13:
+				return $elm$core$Maybe$Nothing;
+			default:
+				return $elm$core$Maybe$Nothing;
+		}
+	});
+var $author$project$Tape$Step$stopFirst = F2(
+	function (held, _v0) {
+		var model = _v0.a;
+		var reqs = _v0.b;
+		var _v1 = $author$project$Tape$Step$madeOf(held.gE);
+		if (!_v1.$) {
+			if (_v1.a.b === 1) {
+				var _v2 = _v1.a;
+				var _v3 = _v2.b;
+				return _Utils_Tuple2(
+					model,
+					A2(
+						$elm$core$List$cons,
+						$author$project$Tape$Types$ToJs($author$project$Tape$Types$StopPlay),
+						reqs));
+			} else {
+				var _v4 = _v1.a;
+				var _v5 = _v4.b;
+				return _Utils_Tuple2(model, reqs);
+			}
+		} else {
+			return _Utils_Tuple2(model, reqs);
+		}
+	});
+var $author$project$Tape$Step$stopping = function (playback) {
+	if (playback === 1) {
+		return _List_fromArray(
+			[
+				$author$project$Tape$Types$ToJs($author$project$Tape$Types$StopPlay)
+			]);
+	} else {
+		return _List_Nil;
+	}
+};
+var $author$project$Tape$Step$hand = F2(
+	function (msg, model) {
+		var fields = model;
+		var _v0 = _Utils_Tuple2(msg, fields.b);
+		_v0$8:
+		while (true) {
+			switch (_v0.a.$) {
+				case 0:
+					var _v1 = _v0.a;
+					var stage = _v0.b;
+					return $author$project$Tape$Card$Step$putOut(stage) ? _Utils_Tuple2(model, _List_Nil) : _Utils_Tuple2(
+						model,
+						_List_fromArray(
+							[
+								$author$project$Tape$Types$ToJs($author$project$Tape$Types$ChooseFile)
+							]));
+				case 14:
+					var cardHand = _v0.a.a;
+					return A2($author$project$Tape$Card$Step$hand, cardHand, model);
+				case 13:
+					var _v2 = _v0.a;
+					var stage = _v0.b;
+					return ($author$project$Tape$Card$Step$putOut(stage) || $author$project$Tape$Card$Step$asking(model)) ? _Utils_Tuple2(model, _List_Nil) : _Utils_Tuple2(
+						A2($author$project$Tape$Step$with, $author$project$Tape$Types$Closing, model),
+						_List_fromArray(
+							[
+								$author$project$Tape$Types$ToJs($author$project$Tape$Types$StopPlay),
+								$author$project$Tape$Types$ToJs($author$project$Tape$Types$End)
+							]));
+				case 9:
+					if (_v0.b.$ === 3) {
+						var _v3 = _v0.a;
+						var held = _v0.b.a;
+						return $author$project$Tape$Card$Step$putOut(fields.b) ? _Utils_Tuple2(model, _List_Nil) : A2(
+							$author$project$Tape$Step$stopFirst,
+							held,
+							A2($author$project$Tape$Step$make, held, model));
+					} else {
+						break _v0$8;
+					}
+				case 10:
+					if (_v0.b.$ === 3) {
+						var _v4 = _v0.a;
+						var held = _v0.b.a;
+						var _v5 = $author$project$Tape$Step$madeOf(held.gE);
+						if (!_v5.$) {
+							if (!_v5.a.b) {
+								var _v6 = _v5.a;
+								var source = _v6.a;
+								var _v7 = _v6.b;
+								return _Utils_Tuple2(
+									A2(
+										$author$project$Tape$Step$holding,
+										_Utils_update(
+											held,
+											{
+												gE: A2($author$project$Tape$Types$Made, source, 1)
+											}),
+										model),
+									_List_fromArray(
+										[
+											$author$project$Tape$Types$ToJs($author$project$Tape$Types$StartPlay)
+										]));
+							} else {
+								var _v8 = _v5.a;
+								var _v9 = _v8.b;
+								return _Utils_Tuple2(model, _List_Nil);
+							}
+						} else {
+							return _Utils_Tuple2(model, _List_Nil);
+						}
+					} else {
+						break _v0$8;
+					}
+				case 11:
+					if (_v0.b.$ === 3) {
+						var _v10 = _v0.a;
+						var held = _v0.b.a;
+						var _v11 = $author$project$Tape$Step$madeOf(held.gE);
+						if (!_v11.$) {
+							if (_v11.a.b === 1) {
+								var _v12 = _v11.a;
+								var source = _v12.a;
+								var _v13 = _v12.b;
+								return _Utils_Tuple2(
+									A2(
+										$author$project$Tape$Step$holding,
+										_Utils_update(
+											held,
+											{
+												gE: A2($author$project$Tape$Types$Made, source, 0)
+											}),
+										model),
+									_List_fromArray(
+										[
+											$author$project$Tape$Types$ToJs($author$project$Tape$Types$StopPlay)
+										]));
+							} else {
+								var _v14 = _v11.a;
+								var _v15 = _v14.b;
+								return _Utils_Tuple2(model, _List_Nil);
+							}
+						} else {
+							return _Utils_Tuple2(model, _List_Nil);
+						}
+					} else {
+						break _v0$8;
+					}
+				case 12:
+					if (_v0.b.$ === 3) {
+						var _v16 = _v0.a;
+						var held = _v0.b.a;
+						var _v17 = _Utils_Tuple3(
+							$author$project$Tape$Step$sendable(held.gE),
+							fields.aR,
+							fields.fp);
+						if (((!_v17.a.$) && (!_v17.b)) && (!_v17.c.$)) {
+							var _v18 = _v17.a.a;
+							var source = _v18.a;
+							var playback = _v18.b;
+							var _v19 = _v17.b;
+							var _v20 = _v17.c;
+							var _v21 = $author$project$Tape$Step$ticked(
+								A2(
+									$author$project$Tape$Step$holding,
+									_Utils_update(
+										held,
+										{
+											gE: A2($author$project$Tape$Types$Sending, source, $author$project$Tape$Types$Asking)
+										}),
+									model));
+							var waited = _v21.a;
+							var tick = _v21.b;
+							return _Utils_Tuple2(
+								waited,
+								_Utils_ap(
+									$author$project$Tape$Step$stopping(playback),
+									_List_fromArray(
+										[
+											$author$project$Tape$Types$ToJs(
+											$author$project$Tape$Types$SendLine(
+												$author$project$Tape$Step$putLine(source))),
+											$author$project$Tape$Types$Await(tick)
+										])));
+						} else {
+							return _Utils_Tuple2(model, _List_Nil);
+						}
+					} else {
+						break _v0$8;
+					}
+				default:
+					if (_v0.b.$ === 3) {
+						var held = _v0.b.a;
+						var _v22 = _Utils_Tuple2(
+							$author$project$Tape$Step$sendingOf(held.gE),
+							A2($author$project$Tape$Step$setting, msg, held.bV));
+						if ((_v22.a.$ === 1) && (!_v22.b.$)) {
+							var _v23 = _v22.a;
+							var settings = _v22.b.a;
+							return A2(
+								$author$project$Tape$Step$stopFirst,
+								held,
+								_Utils_Tuple2(
+									A2(
+										$author$project$Tape$Step$holding,
+										_Utils_update(
+											held,
+											{bV: settings, gE: $author$project$Tape$Types$Unmade}),
+										model),
+									_List_Nil));
+						} else {
+							return _Utils_Tuple2(model, _List_Nil);
+						}
+					} else {
+						break _v0$8;
+					}
+			}
+		}
+		return _Utils_Tuple2(model, _List_Nil);
+	});
+var $author$project$Tape$Card$ListBusy = {$: 0};
+var $author$project$Tape$Card$ListOutOfTurn = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Card$ListRefused = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Tape$Card$Step$idle = function (_v0) {
+	var fields = _v0;
+	return _Utils_update(
+		fields,
+		{fp: $author$project$Tape$Types$Idle});
+};
+var $author$project$Tape$Card$Deleted = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Card$Kept = F2(
+	function (a, b) {
+		return {$: 5, a: a, b: b};
+	});
+var $author$project$Tape$Card$RmNoAnswer = {$: 1};
+var $author$project$Tape$Card$Step$settled = F2(
+	function (entries, card) {
+		switch (card.$) {
+			case 1:
+				switch (card.b.$) {
+					case 4:
+						var stem = card.b.a;
+						var _v1 = A2($author$project$Tape$Card$Step$find, stem, entries);
+						if (!_v1.$) {
+							return A2($author$project$Tape$Card$Kept, stem, $author$project$Tape$Card$RmNoAnswer);
+						} else {
+							return $author$project$Tape$Card$Deleted(stem);
+						}
+					case 1:
+						return $author$project$Tape$Card$Calm;
+					case 2:
+						var note = card.b;
+						return note;
+					case 3:
+						var note = card.b;
+						return note;
+					case 5:
+						var note = card.b;
+						return note;
+					default:
+						var _v2 = card.b;
+						return $author$project$Tape$Card$Calm;
+				}
+			case 0:
+				return $author$project$Tape$Card$Calm;
+			default:
+				return $author$project$Tape$Card$Calm;
+		}
+	});
+var $author$project$Tape$Reply$word = function (reply) {
+	switch (reply.$) {
+		case 0:
+			return 'READY';
+		case 1:
+			return 'OK PRESENT';
+		case 2:
+			var bytes = reply.a;
+			return 'ACK ' + $elm$core$String$fromInt(bytes);
+		case 3:
+			return 'OK';
+		case 4:
+			return 'ERR busy';
+		case 5:
+			return 'ERR put';
+		case 6:
+			if (!reply.a.$) {
+				var entry = reply.a.a;
+				return $author$project$Tape$Report$stemText(entry.eV) + ('.SRC ' + $elm$core$String$fromInt(entry.dU));
+			} else {
+				var _v1 = reply.a;
+				return 'another file';
+			}
+		case 7:
+			if (!reply.a.$) {
+				var _v2 = reply.a;
+				return 'ERR ls: FILE NOT FOUND';
+			} else {
+				var why = reply.a.a;
+				return 'ERR ls: ' + why;
+			}
+		case 8:
+			return 'ERR rm';
+		default:
+			var line = reply.a;
+			return line;
+	}
+};
+var $author$project$Tape$Card$Step$listed = F4(
+	function (line, number, sofar, model) {
+		var fields = model;
+		var read = function (entries) {
+			return _Utils_Tuple2(
+				$author$project$Tape$Card$Step$idle(
+					A2(
+						$author$project$Tape$Card$Step$withCard,
+						A2(
+							$author$project$Tape$Card$Read,
+							entries,
+							A2($author$project$Tape$Card$Step$settled, entries, fields.fl)),
+						model)),
+				_List_Nil);
+		};
+		var outOfTurn = $author$project$Tape$Card$Step$resync(
+			A2(
+				$author$project$Tape$Card$Step$withCard,
+				$author$project$Tape$Card$ReadFailed(
+					$author$project$Tape$Card$ListOutOfTurn(
+						$author$project$Tape$Reply$word(line))),
+				model));
+		var gathering = function (entries) {
+			return _Utils_Tuple2(
+				_Utils_update(
+					fields,
+					{
+						fp: A2($author$project$Tape$Types$Listing, number, entries)
+					}),
+				_List_Nil);
+		};
+		var failed = function (failure) {
+			return _Utils_Tuple2(
+				$author$project$Tape$Card$Step$idle(
+					A2(
+						$author$project$Tape$Card$Step$withCard,
+						$author$project$Tape$Card$ReadFailed(failure),
+						model)),
+				_List_Nil);
+		};
+		switch (line.$) {
+			case 6:
+				if (!line.a.$) {
+					var entry = line.a.a;
+					return gathering(
+						A2($elm$core$List$cons, entry, sofar));
+				} else {
+					var _v1 = line.a;
+					return gathering(sofar);
+				}
+			case 3:
+				return read(
+					$elm$core$List$reverse(sofar));
+			case 7:
+				if (!line.a.$) {
+					var _v2 = line.a;
+					return read(_List_Nil);
+				} else {
+					var why = line.a.a;
+					return failed(
+						$author$project$Tape$Card$ListRefused(why));
+				}
+			case 4:
+				return failed($author$project$Tape$Card$ListBusy);
+			case 0:
+				return outOfTurn;
+			case 1:
+				return outOfTurn;
+			case 2:
+				return outOfTurn;
+			case 5:
+				return outOfTurn;
+			case 8:
+				return outOfTurn;
+			default:
+				return outOfTurn;
+		}
+	});
+var $author$project$Tape$Card$AlreadyGone = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Tape$Card$RmBusy = {$: 0};
+var $author$project$Tape$Card$Step$removed = F3(
+	function (line, entry, model) {
+		var fields = model;
+		var entries = $author$project$Tape$Card$Step$shownOf(fields.fl);
+		var kept = function (reason) {
+			return _Utils_Tuple2(
+				$author$project$Tape$Card$Step$idle(
+					A2(
+						$author$project$Tape$Card$Step$withCard,
+						A2(
+							$author$project$Tape$Card$Read,
+							entries,
+							A2($author$project$Tape$Card$Kept, entry.eV, reason)),
+						model)),
+				_List_Nil);
+		};
+		var outOfTurn = $author$project$Tape$Card$Step$resync(
+			A2(
+				$author$project$Tape$Card$Step$withCard,
+				A2(
+					$author$project$Tape$Card$Read,
+					entries,
+					$author$project$Tape$Card$Unknown(entry.eV)),
+				model));
+		var relist = function (note) {
+			return $author$project$Tape$Card$Step$list(
+				$author$project$Tape$Card$Step$idle(
+					A2(
+						$author$project$Tape$Card$Step$withCard,
+						A2($author$project$Tape$Card$Read, entries, note),
+						model)));
+		};
+		switch (line.$) {
+			case 3:
+				return relist(
+					$author$project$Tape$Card$Deleted(entry.eV));
+			case 8:
+				if (!line.a.$) {
+					var _v1 = line.a;
+					return relist(
+						$author$project$Tape$Card$AlreadyGone(entry.eV));
+				} else {
+					var reason = line.a.a;
+					return kept(reason);
+				}
+			case 4:
+				return kept($author$project$Tape$Card$RmBusy);
+			case 0:
+				return outOfTurn;
+			case 1:
+				return outOfTurn;
+			case 2:
+				return outOfTurn;
+			case 5:
+				return outOfTurn;
+			case 6:
+				return outOfTurn;
+			case 7:
+				return outOfTurn;
+			default:
+				return outOfTurn;
+		}
+	});
+var $author$project$Tape$Card$Step$reply = F2(
+	function (line, model) {
+		var fields = model;
+		var _v0 = fields.fp;
+		switch (_v0.$) {
+			case 3:
+				var number = _v0.a;
+				var sofar = _v0.b;
+				return $elm$core$Maybe$Just(
+					A4($author$project$Tape$Card$Step$listed, line, number, sofar, model));
+			case 4:
+				var entry = _v0.b;
+				return $elm$core$Maybe$Just(
+					A3($author$project$Tape$Card$Step$removed, line, entry, model));
+			case 0:
+				return $elm$core$Maybe$Nothing;
+			case 1:
+				return $elm$core$Maybe$Nothing;
+			case 2:
+				return $elm$core$Maybe$Nothing;
+			default:
+				return $elm$core$Maybe$Nothing;
+		}
+	});
+var $author$project$Tape$Card$Step$garbled = F2(
+	function (what, model) {
+		return A2(
+			$author$project$Tape$Card$Step$reply,
+			$author$project$Tape$Reply$Unexpected(what),
+			model);
+	});
+var $author$project$Tape$Types$Empty = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Card$FactoryKnown = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Card$FactoryMissing = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Types$Failed = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Types$Fresh = {$: 0};
+var $author$project$Tape$Types$LinkGone = {$: 3};
+var $author$project$Tape$Types$Linked = 0;
+var $author$project$Tape$Types$OutOfTurn = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Tape$Types$ReadFile = {$: 2};
+var $author$project$Tape$Types$Reading = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Types$Sent = F2(
+	function (a, b) {
+		return {$: 5, a: a, b: b};
+	});
+var $author$project$Tape$Types$Unmakeable = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Tape$Types$Unread = F2(
+	function (a, b) {
+		return {$: 1, a: a, b: b};
+	});
+var $author$project$Tape$Types$Abort = {$: 8};
+var $author$project$Tape$Types$AwaitQuiet = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Tape$Types$Draining = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Step$abort = F4(
+	function (failure, source, held, model) {
+		var _v0 = A2(
+			$author$project$Tape$Step$holding,
+			_Utils_update(
+				held,
+				{
+					gE: A2(
+						$author$project$Tape$Types$Sent,
+						source,
+						$author$project$Tape$Types$Failed(failure))
+				}),
+			model);
+		var fields = _v0;
+		var drain = fields.fx + 1;
+		return _Utils_Tuple2(
+			_Utils_update(
+				fields,
+				{
+					fp: $author$project$Tape$Types$Draining(drain),
+					fx: drain
+				}),
+			_List_fromArray(
+				[
+					$author$project$Tape$Types$ToJs($author$project$Tape$Types$Abort),
+					$author$project$Tape$Types$AwaitQuiet(drain)
+				]));
+	});
+var $author$project$Tape$Settings$K24 = 2;
+var $author$project$Tape$Settings$maxSeconds = F2(
+	function (limit, rate) {
+		return ((((limit - 1024) * (504 / 508)) * 2) / 3) / $author$project$Tape$Settings$rateHz(rate);
+	});
+var $elm$core$Bitwise$shiftRightBy = _Bitwise_shiftRightBy;
+var $elm$core$String$repeatHelp = F3(
+	function (n, chunk, result) {
+		return (n <= 0) ? result : A3(
+			$elm$core$String$repeatHelp,
+			n >> 1,
+			_Utils_ap(chunk, chunk),
+			(!(n & 1)) ? result : _Utils_ap(result, chunk));
+	});
+var $elm$core$String$repeat = F2(
+	function (n, chunk) {
+		return A3($elm$core$String$repeatHelp, n, chunk, '');
+	});
+var $elm$core$String$padLeft = F3(
+	function (n, _char, string) {
+		return _Utils_ap(
+			A2(
+				$elm$core$String$repeat,
+				n - $elm$core$String$length(string),
+				$elm$core$String$fromChar(_char)),
+			string);
+	});
+var $author$project$Tape$Settings$seconds = F2(
+	function (frames, rate) {
+		var millis = $elm$core$Basics$round((frames * 1000) / rate);
+		return $elm$core$String$fromInt((millis / 1000) | 0) + ('.' + A3(
+			$elm$core$String$padLeft,
+			3,
+			'0',
+			$elm$core$String$fromInt(
+				A2($elm$core$Basics$modBy, 1000, millis))));
+	});
+var $author$project$Tape$Settings$defaults = function (take) {
+	var most = $elm$core$Basics$floor(
+		A2($author$project$Tape$Settings$maxSeconds, 1048576, 2) * take.eK);
+	return {
+		c2: A2(
+			$author$project$Tape$Settings$seconds,
+			A2($elm$core$Basics$min, take.d7, most),
+			take.eK),
+		fK: $author$project$Tape$Settings$Sample,
+		a7: take.a7,
+		eK: 2,
+		dF: '0'
+	};
+};
+var $author$project$Tape$Step$abortRefused = function (reply) {
+	switch (reply.$) {
+		case 9:
+			var line = reply.a;
+			return A2($elm$core$String$startsWith, 'ERR unknown command abort', line);
+		case 0:
+			return false;
+		case 1:
+			return false;
+		case 2:
+			return false;
+		case 3:
+			return false;
+		case 4:
+			return false;
+		case 5:
+			return false;
+		case 6:
+			return false;
+		case 7:
+			return false;
+		default:
+			return false;
+	}
+};
+var $author$project$Tape$Card$Step$resynced = function (model) {
+	var fields = model;
+	var _v0 = fields.fl;
+	switch (_v0.$) {
+		case 1:
+			return $author$project$Tape$Card$Step$list(
+				$author$project$Tape$Card$Step$idle(model));
+		case 0:
+			return _Utils_Tuple2(
+				$author$project$Tape$Card$Step$idle(model),
+				_List_Nil);
+		default:
+			return _Utils_Tuple2(
+				$author$project$Tape$Card$Step$idle(model),
+				_List_Nil);
+	}
+};
+var $author$project$Tape$Types$AwaitSettle = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Tape$Types$Settling = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Step$settle = function (_v0) {
+	var fields = _v0;
+	var drain = fields.fx + 1;
+	return _Utils_Tuple2(
+		_Utils_update(
+			fields,
+			{
+				fp: $author$project$Tape$Types$Settling(drain),
+				fx: drain
+			}),
+		_List_fromArray(
+			[
+				$author$project$Tape$Types$AwaitSettle(drain)
+			]));
+};
+var $author$project$Tape$Step$quieted = F2(
+	function (reply, model) {
+		var fields = model;
+		var ends = function () {
+			switch (reply.$) {
+				case 5:
+					return true;
+				case 3:
+					return true;
+				case 1:
+					return true;
+				case 4:
+					return true;
+				case 0:
+					return false;
+				case 2:
+					return false;
+				case 6:
+					return false;
+				case 7:
+					return false;
+				case 8:
+					return false;
+				default:
+					return $author$project$Tape$Step$abortRefused(reply);
+			}
+		}();
+		var _v0 = _Utils_Tuple2(fields.fp, ends);
+		switch (_v0.a.$) {
+			case 5:
+				var _v1 = _v0.a;
+				return $author$project$Tape$Step$abortRefused(reply) ? $author$project$Tape$Card$Step$resynced(model) : _Utils_Tuple2(model, _List_Nil);
+			case 1:
+				if (_v0.b) {
+					return _Utils_Tuple2(
+						_Utils_update(
+							fields,
+							{fp: $author$project$Tape$Types$Idle}),
+						_List_Nil);
+				} else {
+					return _Utils_Tuple2(model, _List_Nil);
+				}
+			case 2:
+				return $author$project$Tape$Step$settle(model);
+			case 0:
+				var _v2 = _v0.a;
+				return _Utils_Tuple2(model, _List_Nil);
+			case 3:
+				var _v3 = _v0.a;
+				return _Utils_Tuple2(model, _List_Nil);
+			default:
+				var _v4 = _v0.a;
+				return _Utils_Tuple2(model, _List_Nil);
+		}
+	});
+var $author$project$Tape$Types$AlreadyThere = {$: 1};
+var $author$project$Tape$Types$Chunk = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Types$Landed = {$: 0};
+var $author$project$Tape$Types$Sealing = {$: 2};
+var $author$project$Tape$Types$SendChunk = function (a) {
+	return {$: 7, a: a};
+};
+var $author$project$Tape$Types$UnitBusy = {$: 1};
+var $author$project$Tape$Types$UnitRefused = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Tape$Step$chunkBytes = 256 * 1024;
+var $author$project$Tape$Step$sendStep = F5(
+	function (reply, source, send, held, model) {
+		var stop = function (outcome) {
+			return _Utils_Tuple2(
+				A2(
+					$author$project$Tape$Step$holding,
+					_Utils_update(
+						held,
+						{
+							gE: A2($author$project$Tape$Types$Sent, source, outcome)
+						}),
+					model),
+				_List_Nil);
+		};
+		var outOfTurn = A4(
+			$author$project$Tape$Step$abort,
+			$author$project$Tape$Types$OutOfTurn(
+				$author$project$Tape$Reply$word(reply)),
+			source,
+			held,
+			model);
+		var onCard = function (outcome) {
+			var _v5 = A2(
+				$author$project$Tape$Step$holding,
+				_Utils_update(
+					held,
+					{
+						gE: A2($author$project$Tape$Types$Sent, source, outcome)
+					}),
+				model);
+			var fields = _v5;
+			return $author$project$Tape$Card$Step$list(
+				_Utils_update(
+					fields,
+					{
+						bh: A3(
+							$elm$core$Dict$insert,
+							$author$project$Tape$Report$stemText(source.eV),
+							source.a7,
+							fields.bh)
+					}));
+		};
+		var next = F2(
+			function (to, reqs) {
+				var _v4 = $author$project$Tape$Step$ticked(
+					A2(
+						$author$project$Tape$Step$holding,
+						_Utils_update(
+							held,
+							{
+								gE: A2($author$project$Tape$Types$Sending, source, to)
+							}),
+						model));
+				var waited = _v4.a;
+				var tick = _v4.b;
+				return _Utils_Tuple2(
+					waited,
+					_Utils_ap(
+						reqs,
+						_List_fromArray(
+							[
+								$author$project$Tape$Types$Await(tick)
+							])));
+			});
+		switch (send.$) {
+			case 0:
+				switch (reply.$) {
+					case 0:
+						return A2(
+							next,
+							$author$project$Tape$Types$Chunk(0),
+							_List_fromArray(
+								[
+									$author$project$Tape$Types$ToJs(
+									$author$project$Tape$Types$SendChunk(0))
+								]));
+					case 1:
+						return onCard($author$project$Tape$Types$AlreadyThere);
+					case 4:
+						return stop(
+							$author$project$Tape$Types$Failed($author$project$Tape$Types$UnitBusy));
+					case 5:
+						var error = reply.a;
+						return stop(
+							$author$project$Tape$Types$Failed(
+								$author$project$Tape$Types$UnitRefused(error)));
+					case 2:
+						return outOfTurn;
+					case 3:
+						return outOfTurn;
+					case 6:
+						return outOfTurn;
+					case 7:
+						return outOfTurn;
+					case 8:
+						return outOfTurn;
+					default:
+						return outOfTurn;
+				}
+			case 1:
+				var index = send.a;
+				switch (reply.$) {
+					case 2:
+						var bytes = reply.a;
+						var end = A2($elm$core$Basics$min, source.dU, (index + 1) * $author$project$Tape$Step$chunkBytes);
+						return (!_Utils_eq(bytes, end)) ? outOfTurn : (_Utils_eq(end, source.dU) ? A2(next, $author$project$Tape$Types$Sealing, _List_Nil) : A2(
+							next,
+							$author$project$Tape$Types$Chunk(index + 1),
+							_List_fromArray(
+								[
+									$author$project$Tape$Types$ToJs(
+									$author$project$Tape$Types$SendChunk(index + 1))
+								])));
+					case 5:
+						var error = reply.a;
+						return stop(
+							$author$project$Tape$Types$Failed(
+								$author$project$Tape$Types$UnitRefused(error)));
+					case 0:
+						return outOfTurn;
+					case 1:
+						return outOfTurn;
+					case 3:
+						return outOfTurn;
+					case 4:
+						return outOfTurn;
+					case 6:
+						return outOfTurn;
+					case 7:
+						return outOfTurn;
+					case 8:
+						return outOfTurn;
+					default:
+						return outOfTurn;
+				}
+			default:
+				switch (reply.$) {
+					case 3:
+						return onCard($author$project$Tape$Types$Landed);
+					case 5:
+						var error = reply.a;
+						return stop(
+							$author$project$Tape$Types$Failed(
+								$author$project$Tape$Types$UnitRefused(error)));
+					case 0:
+						return outOfTurn;
+					case 1:
+						return outOfTurn;
+					case 2:
+						return outOfTurn;
+					case 4:
+						return outOfTurn;
+					case 6:
+						return outOfTurn;
+					case 7:
+						return outOfTurn;
+					case 8:
+						return outOfTurn;
+					default:
+						return outOfTurn;
+				}
+		}
+	});
+var $author$project$Tape$Step$stepImport = F2(
+	function (event, model) {
+		var fields = model;
+		var _v0 = _Utils_Tuple2(event, fields.b);
+		_v0$9:
+		while (true) {
+			switch (_v0.a.$) {
+				case 0:
+					var open = _v0.a.a;
+					return open ? $author$project$Tape$Step$settle(
+						_Utils_update(
+							fields,
+							{
+								aR: 0,
+								b: $author$project$Tape$Types$Empty($author$project$Tape$Types$Fresh)
+							})) : _Utils_Tuple2(
+						_Utils_update(
+							fields,
+							{
+								aR: 1,
+								b: $author$project$Tape$Types$Empty($author$project$Tape$Types$Fresh)
+							}),
+						_List_Nil);
+				case 9:
+					if (!_v0.a.a.$) {
+						var names = _v0.a.a.a;
+						return _Utils_Tuple2(
+							_Utils_update(
+								fields,
+								{
+									fD: $author$project$Tape$Card$FactoryKnown(names)
+								}),
+							_List_Nil);
+					} else {
+						var why = _v0.a.a.a;
+						return _Utils_Tuple2(
+							_Utils_update(
+								fields,
+								{
+									fD: $author$project$Tape$Card$FactoryMissing(why)
+								}),
+							_List_Nil);
+					}
+				case 1:
+					switch (_v0.b.$) {
+						case 1:
+							var file = _v0.a.a;
+							return _Utils_Tuple2(
+								A2(
+									$author$project$Tape$Step$with,
+									$author$project$Tape$Types$Reading(file),
+									model),
+								_List_fromArray(
+									[
+										$author$project$Tape$Types$ToJs($author$project$Tape$Types$ReadFile)
+									]));
+						case 3:
+							var file = _v0.a.a;
+							var held = _v0.b.a;
+							return $author$project$Tape$Card$Step$putOut(fields.b) ? _Utils_Tuple2(model, _List_Nil) : A2(
+								$author$project$Tape$Step$stopFirst,
+								held,
+								_Utils_Tuple2(
+									A2(
+										$author$project$Tape$Step$with,
+										$author$project$Tape$Types$Reading(file),
+										model),
+									_List_fromArray(
+										[
+											$author$project$Tape$Types$ToJs($author$project$Tape$Types$ReadFile)
+										])));
+						default:
+							return _Utils_Tuple2(model, _List_Nil);
+					}
+				case 2:
+					var _v1 = _v0.a;
+					return _Utils_Tuple2(model, _List_Nil);
+				case 3:
+					if (_v0.a.b.$ === 1) {
+						if (_v0.b.$ === 2) {
+							var _v2 = _v0.a;
+							var file = _v2.a;
+							var refusal = _v2.b.a;
+							return _Utils_Tuple2(
+								A2(
+									$author$project$Tape$Step$with,
+									$author$project$Tape$Types$Empty(
+										A2($author$project$Tape$Types$Unread, file, refusal)),
+									model),
+								_List_Nil);
+						} else {
+							break _v0$9;
+						}
+					} else {
+						if (_v0.b.$ === 2) {
+							var _v3 = _v0.a;
+							var take = _v3.b.a;
+							return A2(
+								$author$project$Tape$Step$make,
+								{
+									bV: $author$project$Tape$Settings$defaults(take),
+									e$: take,
+									gE: $author$project$Tape$Types$Unmade
+								},
+								model);
+						} else {
+							break _v0$9;
+						}
+					}
+				case 4:
+					if (_v0.b.$ === 3) {
+						var _v5 = _v0.a;
+						var number = _v5.a;
+						var result = _v5.b;
+						var held = _v0.b.a;
+						var _v6 = held.gE;
+						switch (_v6.$) {
+							case 1:
+								var asked = _v6.a;
+								if (!_Utils_eq(asked, number)) {
+									return _Utils_Tuple2(model, _List_Nil);
+								} else {
+									if (!result.$) {
+										var source = result.a;
+										return _Utils_Tuple2(
+											A2(
+												$author$project$Tape$Step$holding,
+												_Utils_update(
+													held,
+													{
+														gE: A2($author$project$Tape$Types$Made, source, 0)
+													}),
+												model),
+											_List_Nil);
+									} else {
+										var refusal = result.a;
+										return _Utils_Tuple2(
+											A2(
+												$author$project$Tape$Step$holding,
+												_Utils_update(
+													held,
+													{
+														gE: $author$project$Tape$Types$Unmakeable(refusal)
+													}),
+												model),
+											_List_Nil);
+									}
+								}
+							case 0:
+								return _Utils_Tuple2(model, _List_Nil);
+							case 2:
+								return _Utils_Tuple2(model, _List_Nil);
+							case 3:
+								return _Utils_Tuple2(model, _List_Nil);
+							case 4:
+								return _Utils_Tuple2(model, _List_Nil);
+							default:
+								return _Utils_Tuple2(model, _List_Nil);
+						}
+					} else {
+						var _v8 = _v0.a;
+						return _Utils_Tuple2(model, _List_Nil);
+					}
+				case 5:
+					if (_v0.b.$ === 3) {
+						var _v9 = _v0.a;
+						var held = _v0.b.a;
+						var _v10 = $author$project$Tape$Step$madeOf(held.gE);
+						if (!_v10.$) {
+							if (_v10.a.b === 1) {
+								var _v11 = _v10.a;
+								var source = _v11.a;
+								var _v12 = _v11.b;
+								return _Utils_Tuple2(
+									A2(
+										$author$project$Tape$Step$holding,
+										_Utils_update(
+											held,
+											{
+												gE: A2($author$project$Tape$Types$Made, source, 0)
+											}),
+										model),
+									_List_Nil);
+							} else {
+								var _v13 = _v10.a;
+								var _v14 = _v13.b;
+								return _Utils_Tuple2(model, _List_Nil);
+							}
+						} else {
+							return _Utils_Tuple2(model, _List_Nil);
+						}
+					} else {
+						var _v15 = _v0.a;
+						return _Utils_Tuple2(model, _List_Nil);
+					}
+				case 6:
+					if (_v0.b.$ === 3) {
+						var reply = _v0.a.a;
+						var held = _v0.b.a;
+						var _v16 = $author$project$Tape$Step$sendingOf(held.gE);
+						if (!_v16.$) {
+							var _v17 = _v16.a;
+							var source = _v17.a;
+							var send = _v17.b;
+							return A5($author$project$Tape$Step$sendStep, reply, source, send, held, model);
+						} else {
+							return A2($author$project$Tape$Step$quieted, reply, model);
+						}
+					} else {
+						var reply = _v0.a.a;
+						return A2($author$project$Tape$Step$quieted, reply, model);
+					}
+				case 7:
+					if (_v0.b.$ === 3) {
+						var _v18 = _v0.a;
+						var held = _v0.b.a;
+						var _v19 = $author$project$Tape$Step$sendingOf(held.gE);
+						if (!_v19.$) {
+							var _v20 = _v19.a;
+							var source = _v20.a;
+							return _Utils_Tuple2(
+								_Utils_update(
+									fields,
+									{
+										fl: $author$project$Tape$Card$NotRead,
+										fp: $author$project$Tape$Types$Idle,
+										aR: 1,
+										b: $author$project$Tape$Types$Holding(
+											_Utils_update(
+												held,
+												{
+													gE: A2(
+														$author$project$Tape$Types$Sent,
+														source,
+														$author$project$Tape$Types$Failed($author$project$Tape$Types$LinkGone))
+												}))
+									}),
+								_List_Nil);
+						} else {
+							return _Utils_Tuple2(
+								_Utils_update(
+									fields,
+									{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, aR: 1}),
+								_List_Nil);
+						}
+					} else {
+						var _v21 = _v0.a;
+						return _Utils_Tuple2(
+							_Utils_update(
+								fields,
+								{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, aR: 1}),
+							_List_Nil);
+					}
+				case 10:
+					if (_v0.b.$ === 3) {
+						var what = _v0.a.a;
+						var held = _v0.b.a;
+						var _v22 = $author$project$Tape$Step$sendingOf(held.gE);
+						if (!_v22.$) {
+							var _v23 = _v22.a;
+							var source = _v23.a;
+							return A4(
+								$author$project$Tape$Step$abort,
+								$author$project$Tape$Types$OutOfTurn(what),
+								source,
+								held,
+								model);
+						} else {
+							return _Utils_Tuple2(model, _List_Nil);
+						}
+					} else {
+						return _Utils_Tuple2(model, _List_Nil);
+					}
+				default:
+					return _Utils_Tuple2(model, _List_Nil);
+			}
+		}
+		var _v4 = _v0.a;
+		return _Utils_Tuple2(model, _List_Nil);
+	});
+var $author$project$Tape$Step$step = F2(
+	function (event, model) {
+		var card = function () {
+			switch (event.$) {
+				case 6:
+					var reply = event.a;
+					return A2($author$project$Tape$Card$Step$reply, reply, model);
+				case 10:
+					var what = event.a;
+					return A2($author$project$Tape$Card$Step$garbled, what, model);
+				case 0:
+					return $elm$core$Maybe$Nothing;
+				case 1:
+					return $elm$core$Maybe$Nothing;
+				case 2:
+					return $elm$core$Maybe$Nothing;
+				case 3:
+					return $elm$core$Maybe$Nothing;
+				case 4:
+					return $elm$core$Maybe$Nothing;
+				case 5:
+					return $elm$core$Maybe$Nothing;
+				case 7:
+					return $elm$core$Maybe$Nothing;
+				case 8:
+					return $elm$core$Maybe$Nothing;
+				default:
+					return $elm$core$Maybe$Nothing;
+			}
+		}();
+		if (!card.$) {
+			var taken = card.a;
+			return taken;
+		} else {
+			return A2($author$project$Tape$Step$stepImport, event, model);
+		}
+	});
+var $author$project$Tape$Types$NoAnswer = {$: 2};
+var $author$project$Tape$Step$timedOut = F2(
+	function (tick, model) {
+		var fields = model;
+		var _v0 = _Utils_Tuple2(
+			_Utils_eq(tick, fields.gx),
+			fields.b);
+		if (_v0.a && (_v0.b.$ === 3)) {
+			var held = _v0.b.a;
+			var _v1 = $author$project$Tape$Step$sendingOf(held.gE);
+			if (!_v1.$) {
+				var _v2 = _v1.a;
+				var source = _v2.a;
+				return A4($author$project$Tape$Step$abort, $author$project$Tape$Types$NoAnswer, source, held, model);
+			} else {
+				return _Utils_Tuple2(model, _List_Nil);
+			}
+		} else {
+			return _Utils_Tuple2(model, _List_Nil);
+		}
+	});
+var $author$project$Tape$update = F2(
+	function (msg, model) {
+		switch (msg.$) {
+			case 0:
+				var value = msg.a;
+				var event = $author$project$Tape$Wire$decode(value);
+				var _v1 = A2($author$project$Tape$Step$step, event, model);
+				var next = _v1.a;
+				var reqs = _v1.b;
+				return _Utils_Tuple3(
+					next,
+					$author$project$Tape$send(reqs),
+					$author$project$Tape$ended(event));
+			case 1:
+				var pressed = msg.a;
+				var _v2 = A2($author$project$Tape$Step$hand, pressed, model);
+				var next = _v2.a;
+				var reqs = _v2.b;
+				return _Utils_Tuple3(
+					next,
+					$author$project$Tape$send(reqs),
+					$elm$core$Maybe$Nothing);
+			case 2:
+				var tick = msg.a;
+				var _v3 = A2($author$project$Tape$Step$timedOut, tick, model);
+				var next = _v3.a;
+				var reqs = _v3.b;
+				return _Utils_Tuple3(
+					next,
+					$author$project$Tape$send(reqs),
+					$elm$core$Maybe$Nothing);
+			default:
+				var drain = msg.a;
+				var _v4 = A2($author$project$Tape$Step$drainOver, drain, model);
+				var next = _v4.a;
+				var reqs = _v4.b;
+				return _Utils_Tuple3(
+					next,
+					$author$project$Tape$send(reqs),
+					$elm$core$Maybe$Nothing);
+		}
+	});
+var $author$project$Update$Types$Hold = function (a) {
+	return {$: 12, a: a};
+};
+var $author$project$Update$Types$Garbled = function (a) {
+	return {$: 11, a: a};
+};
+var $author$project$Update$Types$Answered = F2(
+	function (a, b) {
+		return {$: 3, a: a, b: b};
+	});
+var $author$project$Update$Types$BackDone = function (a) {
+	return {$: 8, a: a};
+};
+var $author$project$Update$Types$Begun = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Update$Types$Cancelled = {$: 2};
+var $author$project$Update$Types$Copied = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Update$Types$DeviceIs = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Update$Types$Ended = function (a) {
+	return {$: 10, a: a};
+};
+var $author$project$Update$Types$Found = {$: 0};
+var $author$project$Update$Types$Mismatch = function (a) {
+	return {$: 9, a: a};
+};
+var $author$project$Update$Types$NoWebUsb = {$: 4};
+var $author$project$Update$Types$NotFound = {$: 1};
+var $author$project$Update$Types$OtherOnLink = function (a) {
+	return {$: 14, a: a};
+};
+var $author$project$Update$Types$ReleaseCancelled = {$: 2};
+var $author$project$Update$Types$ReleaseIs = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Update$Types$Unrelated = {$: 12};
+var $author$project$Update$Types$Unsent = function (a) {
+	return {$: 13, a: a};
+};
+var $author$project$Update$Types$WriteDone = function (a) {
+	return {$: 7, a: a};
+};
+var $author$project$Update$Types$WriteOk = {$: 0};
+var $author$project$Update$Types$Written = function (a) {
+	return {$: 5, a: a};
+};
+var $author$project$Update$Types$Wrong = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Update$Types$Gone = {$: 2};
+var $author$project$Update$Types$NoAnswer = {$: 1};
+var $author$project$Update$Types$Said = F2(
+	function (a, b) {
+		return {$: 0, a: a, b: b};
+	});
+var $author$project$Update$Wire$exactly = function (want) {
+	return A2(
+		$elm$json$Json$Decode$andThen,
+		function (got) {
+			return _Utils_eq(got, want) ? $elm$json$Json$Decode$succeed(got) : $elm$json$Json$Decode$fail('not this one');
+		},
+		$elm$json$Json$Decode$bool);
+};
+var $author$project$Update$Wire$answer = $elm$json$Json$Decode$oneOf(
+	_List_fromArray(
+		[
+			A3(
+			$elm$json$Json$Decode$map2,
+			$author$project$Update$Types$Said,
+			A2(
+				$elm$json$Json$Decode$field,
+				'lines',
+				$elm$json$Json$Decode$list($elm$json$Json$Decode$string)),
+			A2($elm$json$Json$Decode$field, 'end', $elm$json$Json$Decode$string)),
+			A2(
+			$elm$json$Json$Decode$map,
+			function (_v0) {
+				return $author$project$Update$Types$Gone;
+			},
+			A2(
+				$elm$json$Json$Decode$field,
+				'gone',
+				$author$project$Update$Wire$exactly(true))),
+			A2(
+			$elm$json$Json$Decode$map,
+			function (_v1) {
+				return $author$project$Update$Types$NoAnswer;
+			},
+			A2(
+				$elm$json$Json$Decode$field,
+				'noAnswer',
+				$author$project$Update$Wire$exactly(true)))
+		]));
+var $author$project$Update$Wire$backCause = function (cause) {
+	switch (cause) {
+		case 'several':
+			return 'more than one unit\'s console is on USB, and the editor can\'t tell which is this one: unplug the others';
+		case 'other':
+			return 'no console on USB is this unit\'s: unplug the other units';
+		case 'busy':
+			return 'it still answers busy';
+		case 'silent':
+			return 'its console doesn\'t answer';
+		default:
+			return 'its console is not on USB';
+	}
+};
+var $elm$json$Json$Decode$map3 = _Json_map3;
+var $author$project$Update$Wire$problem = function (reason) {
+	switch (reason) {
+		case 'several':
+			return 'More than one new STM32 DFU device is on USB: unplug the others, then press WRITE AGAIN';
+		case 'stale':
+			return 'That DFU device was already there before the unit restarted into update mode, so it isn\'t this unit: press WRITE AGAIN and pick the new one';
+		default:
+			return 'No new STM32 DFU device came up (' + (reason + ')');
+	}
+};
+var $author$project$Update$Types$Progress = F2(
+	function (done, total) {
+		return {at: done, am: total};
+	});
+var $author$project$Update$Wire$progress = function (key) {
+	return A3(
+		$elm$json$Json$Decode$map2,
+		$author$project$Update$Types$Progress,
+		A2($elm$json$Json$Decode$field, key, $elm$json$Json$Decode$int),
+		A2($elm$json$Json$Decode$field, 'total', $elm$json$Json$Decode$int));
+};
+var $author$project$Update$Types$Release = F9(
+	function (version, seal, format, binSize, bk2Size, binSha, bk2Sha, binCrc, source) {
+		return {ff: binCrc, fg: binSha, fh: binSize, fi: bk2Sha, dS: bk2Size, d5: format, dy: seal, dC: source, b6: version};
+	});
+var $elm$json$Json$Decode$map7 = _Json_map7;
+var $author$project$Update$Types$Chosen = 1;
+var $author$project$Update$Wire$source = A2(
+	$elm$json$Json$Decode$andThen,
+	function (text) {
+		switch (text) {
+			case 'chosen':
+				return $elm$json$Json$Decode$succeed(1);
+			case 'latest':
+				return $elm$json$Json$Decode$succeed(0);
+			default:
+				return $elm$json$Json$Decode$fail('not a source: ' + text);
+		}
+	},
+	A2($elm$json$Json$Decode$field, 'source', $elm$json$Json$Decode$string));
+var $author$project$Update$Wire$release = A2(
+	$elm$json$Json$Decode$andThen,
+	function (mk) {
+		return A3(
+			$elm$json$Json$Decode$map2,
+			mk,
+			A2($elm$json$Json$Decode$field, 'binCrc', $elm$json$Json$Decode$string),
+			$author$project$Update$Wire$source);
+	},
+	A8(
+		$elm$json$Json$Decode$map7,
+		F7(
+			function (value, seal, format, binSize, bk2Size, binSha, bk2Sha) {
+				return F2(
+					function (binCrc, src) {
+						return A9($author$project$Update$Types$Release, value, seal, format, binSize, bk2Size, binSha, bk2Sha, binCrc, src);
+					});
+			}),
+		A2($elm$json$Json$Decode$field, 'version', $elm$json$Json$Decode$string),
+		A2($elm$json$Json$Decode$field, 'seal', $elm$json$Json$Decode$string),
+		A2($elm$json$Json$Decode$field, 'format', $elm$json$Json$Decode$int),
+		A2($elm$json$Json$Decode$field, 'binSize', $elm$json$Json$Decode$int),
+		A2($elm$json$Json$Decode$field, 'bk2Size', $elm$json$Json$Decode$int),
+		A2($elm$json$Json$Decode$field, 'binSha', $elm$json$Json$Decode$string),
+		A2($elm$json$Json$Decode$field, 'bk2Sha', $elm$json$Json$Decode$string)));
+var $author$project$Update$Types$TInstall = 7;
+var $author$project$Update$Types$TProject = 1;
+var $author$project$Update$Types$TSave = 2;
+var $author$project$Update$Types$TSelf = 5;
+var $author$project$Update$Types$TStatus = 0;
+var $author$project$Update$Types$TVerify = 8;
+var $author$project$Update$Wire$ticket = A2(
+	$elm$json$Json$Decode$andThen,
+	function (text) {
+		switch (text) {
+			case 'status':
+				return $elm$json$Json$Decode$succeed(0);
+			case 'project':
+				return $elm$json$Json$Decode$succeed(1);
+			case 'save':
+				return $elm$json$Json$Decode$succeed(2);
+			case 'putbin':
+				return $elm$json$Json$Decode$succeed(4);
+			case 'self':
+				return $elm$json$Json$Decode$succeed(5);
+			case 'put':
+				return $elm$json$Json$Decode$succeed(3);
+			case 'dfu':
+				return $elm$json$Json$Decode$succeed(6);
+			case 'install':
+				return $elm$json$Json$Decode$succeed(7);
+			case 'verify':
+				return $elm$json$Json$Decode$succeed(8);
+			default:
+				return $elm$json$Json$Decode$fail('not a request id: ' + text);
+		}
+	},
+	$elm$json$Json$Decode$string);
+var $author$project$Update$Types$Cut = F2(
+	function (a, b) {
+		return {$: 2, a: a, b: b};
+	});
+var $author$project$Update$Types$GuardRefused = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Update$Types$LeaveFail = function (a) {
+	return {$: 5, a: a};
+};
+var $author$project$Update$Types$Refused = F2(
+	function (a, b) {
+		return {$: 3, a: a, b: b};
+	});
+var $author$project$Update$Types$Unopenable = {$: 1};
+var $author$project$Update$Wire$writeFault = F3(
+	function (kind, detail, started) {
+		switch (kind) {
+			case 'unopenable':
+				return $elm$json$Json$Decode$succeed(
+					$author$project$Update$Types$WriteDone($author$project$Update$Types$Unopenable));
+			case 'refused':
+				return $elm$json$Json$Decode$succeed(
+					$author$project$Update$Types$WriteDone(
+						A2($author$project$Update$Types$Refused, started, detail)));
+			case 'guard':
+				return $elm$json$Json$Decode$succeed(
+					$author$project$Update$Types$WriteDone(
+						$author$project$Update$Types$GuardRefused(detail)));
+			case 'lost':
+				return $elm$json$Json$Decode$succeed(
+					$author$project$Update$Types$WriteDone(
+						A2($author$project$Update$Types$Cut, started, detail)));
+			case 'leave':
+				return $elm$json$Json$Decode$succeed(
+					$author$project$Update$Types$WriteDone(
+						$author$project$Update$Types$LeaveFail(detail)));
+			default:
+				return $elm$json$Json$Decode$fail('not a write fault: ' + kind);
+		}
+	});
+var $author$project$Update$Wire$event = A2(
+	$elm$json$Json$Decode$andThen,
+	function (op) {
+		switch (op) {
+			case 'begun':
+				return A4(
+					$elm$json$Json$Decode$map3,
+					F3(
+						function (open, webusb, win) {
+							return $author$project$Update$Types$Begun(
+								{gc: open, e4: webusb, e7: win});
+						}),
+					A2($elm$json$Json$Decode$field, 'open', $elm$json$Json$Decode$bool),
+					A2($elm$json$Json$Decode$field, 'webusb', $elm$json$Json$Decode$bool),
+					A2($elm$json$Json$Decode$field, 'windows', $elm$json$Json$Decode$bool));
+			case 'release':
+				return $elm$json$Json$Decode$oneOf(
+					_List_fromArray(
+						[
+							A2(
+							$elm$json$Json$Decode$map,
+							A2($elm$core$Basics$composeR, $elm$core$Result$Ok, $author$project$Update$Types$ReleaseIs),
+							A2($elm$json$Json$Decode$field, 'release', $author$project$Update$Wire$release)),
+							A2(
+							$elm$json$Json$Decode$map,
+							function (_v1) {
+								return $author$project$Update$Types$ReleaseCancelled;
+							},
+							A2(
+								$elm$json$Json$Decode$field,
+								'cancelled',
+								$author$project$Update$Wire$exactly(true))),
+							A2(
+							$elm$json$Json$Decode$map,
+							A2($elm$core$Basics$composeR, $elm$core$Result$Err, $author$project$Update$Types$ReleaseIs),
+							A2($elm$json$Json$Decode$field, 'detail', $elm$json$Json$Decode$string))
+						]));
+			case 'answer':
+				return $elm$json$Json$Decode$oneOf(
+					_List_fromArray(
+						[
+							A2(
+							$elm$json$Json$Decode$andThen,
+							function (_v2) {
+								return A2(
+									$elm$json$Json$Decode$map,
+									$author$project$Update$Types$Unsent,
+									A2($elm$json$Json$Decode$field, 'id', $author$project$Update$Wire$ticket));
+							},
+							A2(
+								$elm$json$Json$Decode$field,
+								'unsent',
+								$author$project$Update$Wire$exactly(true))),
+							A2(
+							$elm$json$Json$Decode$map,
+							$author$project$Update$Types$OtherOnLink,
+							A2(
+								$elm$json$Json$Decode$field,
+								'other',
+								$elm$json$Json$Decode$nullable($elm$json$Json$Decode$string))),
+							A3(
+							$elm$json$Json$Decode$map2,
+							$author$project$Update$Types$Answered,
+							A2($elm$json$Json$Decode$field, 'id', $author$project$Update$Wire$ticket),
+							$author$project$Update$Wire$answer)
+						]));
+			case 'copied':
+				return A2(
+					$elm$json$Json$Decode$map,
+					$author$project$Update$Types$Copied,
+					$author$project$Update$Wire$progress('sent'));
+			case 'written':
+				return A2(
+					$elm$json$Json$Decode$map,
+					$author$project$Update$Types$Written,
+					$author$project$Update$Wire$progress('done'));
+			case 'device':
+				return $elm$json$Json$Decode$oneOf(
+					_List_fromArray(
+						[
+							A2(
+							$elm$json$Json$Decode$map,
+							function (_v3) {
+								return $author$project$Update$Types$DeviceIs($author$project$Update$Types$Found);
+							},
+							A2(
+								$elm$json$Json$Decode$field,
+								'found',
+								$author$project$Update$Wire$exactly(true))),
+							A2(
+							$elm$json$Json$Decode$map,
+							function (_v4) {
+								return $author$project$Update$Types$DeviceIs($author$project$Update$Types$NoWebUsb);
+							},
+							A2(
+								$elm$json$Json$Decode$field,
+								'unsupported',
+								$author$project$Update$Wire$exactly(true))),
+							A2(
+							$elm$json$Json$Decode$map,
+							function (_v5) {
+								return $author$project$Update$Types$DeviceIs($author$project$Update$Types$Cancelled);
+							},
+							A2(
+								$elm$json$Json$Decode$field,
+								'cancelled',
+								$author$project$Update$Wire$exactly(true))),
+							A2(
+							$elm$json$Json$Decode$map,
+							A2(
+								$elm$core$Basics$composeR,
+								$author$project$Update$Wire$problem,
+								A2($elm$core$Basics$composeR, $author$project$Update$Types$Wrong, $author$project$Update$Types$DeviceIs)),
+							A2($elm$json$Json$Decode$field, 'problem', $elm$json$Json$Decode$string)),
+							A2(
+							$elm$json$Json$Decode$map,
+							function (_v6) {
+								return $author$project$Update$Types$DeviceIs($author$project$Update$Types$NotFound);
+							},
+							A2(
+								$elm$json$Json$Decode$field,
+								'found',
+								$author$project$Update$Wire$exactly(false)))
+						]));
+			case 'write':
+				return $elm$json$Json$Decode$oneOf(
+					_List_fromArray(
+						[
+							A2(
+							$elm$json$Json$Decode$map,
+							function (_v7) {
+								return $author$project$Update$Types$WriteDone($author$project$Update$Types$WriteOk);
+							},
+							A2(
+								$elm$json$Json$Decode$field,
+								'ok',
+								$author$project$Update$Wire$exactly(true))),
+							A2(
+							$elm$json$Json$Decode$andThen,
+							$elm$core$Basics$identity,
+							A4(
+								$elm$json$Json$Decode$map3,
+								$author$project$Update$Wire$writeFault,
+								A2($elm$json$Json$Decode$field, 'fault', $elm$json$Json$Decode$string),
+								A2($elm$json$Json$Decode$field, 'detail', $elm$json$Json$Decode$string),
+								A2($elm$json$Json$Decode$field, 'started', $elm$json$Json$Decode$bool)))
+						]));
+			case 'back':
+				return $elm$json$Json$Decode$oneOf(
+					_List_fromArray(
+						[
+							A2(
+							$elm$json$Json$Decode$map,
+							A2(
+								$elm$core$Basics$composeR,
+								$author$project$Update$Wire$backCause,
+								A2($elm$core$Basics$composeR, $elm$core$Result$Err, $author$project$Update$Types$BackDone)),
+							A2($elm$json$Json$Decode$field, 'cause', $elm$json$Json$Decode$string)),
+							A2(
+							$elm$json$Json$Decode$map,
+							A2($elm$core$Basics$composeR, $elm$core$Result$Ok, $author$project$Update$Types$BackDone),
+							$author$project$Update$Wire$answer)
+						]));
+			case 'mismatch':
+				return A2(
+					$elm$json$Json$Decode$map,
+					$author$project$Update$Types$Mismatch,
+					A2($elm$json$Json$Decode$field, 'detail', $elm$json$Json$Decode$string));
+			case 'ended':
+				return A2(
+					$elm$json$Json$Decode$map,
+					$author$project$Update$Types$Ended,
+					A2($elm$json$Json$Decode$field, 'link', $elm$json$Json$Decode$string));
+			case 'latest':
+				return $elm$json$Json$Decode$succeed($author$project$Update$Types$Unrelated);
+			default:
+				return $elm$json$Json$Decode$fail('not an update event: ' + op);
+		}
+	},
+	A2($elm$json$Json$Decode$field, 'op', $elm$json$Json$Decode$string));
+var $author$project$Update$Wire$decode = function (value) {
+	var _v0 = A2($elm$json$Json$Decode$decodeValue, $author$project$Update$Wire$event, value);
+	if (!_v0.$) {
+		var decoded = _v0.a;
+		return decoded;
+	} else {
+		var err = _v0.a;
+		return $author$project$Update$Types$Garbled(
+			'an answer the editor can\'t read (' + (A2(
+				$elm$core$String$left,
+				160,
+				$elm$json$Json$Decode$errorToString(err)) + ')'));
+	}
+};
+var $author$project$Update$endedLink = function (event) {
+	switch (event.$) {
+		case 10:
+			var link = event.a;
+			return $elm$core$Maybe$Just(link);
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 2:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 4:
+			return $elm$core$Maybe$Nothing;
+		case 5:
+			return $elm$core$Maybe$Nothing;
+		case 6:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 8:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		case 11:
+			return $elm$core$Maybe$Nothing;
+		case 12:
+			return $elm$core$Maybe$Nothing;
+		case 13:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Types$AfterFlash = 1;
+var $author$project$Update$Types$Ask = F5(
+	function (a, b, c, d, e) {
+		return {$: 3, a: a, b: b, c: c, d: d, e: e};
+	});
+var $author$project$Update$Types$Back = F3(
+	function (a, b, c) {
+		return {$: 10, a: a, b: b, c: c};
+	});
+var $author$project$Update$Types$Checking = {$: 0};
+var $author$project$Update$Types$ChooseFiles = {$: 2};
+var $author$project$Update$Types$Choosing = F2(
+	function (a, b) {
+		return {$: 3, a: a, b: b};
+	});
+var $author$project$Update$Types$Closing = {$: 10};
+var $author$project$Update$Types$Confirm = F2(
+	function (a, b) {
+		return {$: 4, a: a, b: b};
+	});
+var $author$project$Update$Types$Discarding = {$: 3};
+var $author$project$Update$Types$End = {$: 13};
+var $author$project$Update$Types$Got = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Update$Types$PickCancelled = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Update$Types$PickDevice = {$: 8};
+var $author$project$Update$Types$PickPort = {$: 11};
+var $author$project$Update$Types$PickingDevice = function (a) {
+	return {$: 10, a: a};
+};
+var $author$project$Update$Types$Post = F2(
+	function (a, b) {
+		return {$: 2, a: a, b: b};
+	});
+var $author$project$Update$Types$Pre = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Update$Types$Ready = F2(
+	function (a, b) {
+		return {$: 2, a: a, b: b};
+	});
+var $author$project$Update$Types$Running = F3(
+	function (a, b, c) {
+		return {$: 5, a: a, b: b, c: c};
+	});
+var $author$project$Update$Types$Saving = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Update$Types$StoppedBefore = F3(
+	function (a, b, c) {
+		return {$: 7, a: a, b: b, c: c};
+	});
+var $author$project$Update$Types$Touched = 1;
+var $author$project$Update$Types$stoppedAfterOf = function (stage) {
+	switch (stage.$) {
+		case 8:
+			var unit = stage.a;
+			var release = stage.b;
+			var bk2 = stage.c;
+			var failure = stage.d;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple3(
+					unit,
+					release,
+					_Utils_Tuple2(bk2, failure)));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 2:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 4:
+			return $elm$core$Maybe$Nothing;
+		case 5:
+			return $elm$core$Maybe$Nothing;
+		case 6:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Types$Restarting = {$: 0};
+var $author$project$Update$Types$RestartingSelf = {$: 1};
+var $author$project$Update$Hand$waitAgain = F2(
+	function (unit, failure) {
+		var _v0 = _Utils_Tuple2(failure, unit.dz);
+		switch (_v0.a.$) {
+			case 5:
+				return _Utils_Tuple2($author$project$Update$Types$RestartingSelf, 180);
+			case 6:
+				if (!_v0.b.$) {
+					return _Utils_Tuple2($author$project$Update$Types$RestartingSelf, 180);
+				} else {
+					var _v1 = _v0.b;
+					return _Utils_Tuple2($author$project$Update$Types$Restarting, 120);
+				}
+			case 0:
+				return _Utils_Tuple2($author$project$Update$Types$Restarting, 120);
+			case 1:
+				return _Utils_Tuple2($author$project$Update$Types$Restarting, 120);
+			case 2:
+				return _Utils_Tuple2($author$project$Update$Types$Restarting, 120);
+			case 3:
+				return _Utils_Tuple2($author$project$Update$Types$Restarting, 120);
+			default:
+				return _Utils_Tuple2($author$project$Update$Types$Restarting, 120);
+		}
+	});
+var $author$project$Update$Hand$afterAgain = function (stage) {
+	return A2(
+		$elm$core$Maybe$andThen,
+		function (_v0) {
+			var unit = _v0.a;
+			var release = _v0.b;
+			var _v1 = _v0.c;
+			var bk2 = _v1.a;
+			var failure = _v1.b;
+			var _v2 = A2($author$project$Update$Hand$waitAgain, unit, failure);
+			var wait = _v2.a;
+			var secs = _v2.b;
+			var again = $elm$core$Maybe$Just(
+				_Utils_Tuple2(
+					A3(
+						$author$project$Update$Types$Running,
+						unit,
+						release,
+						A2($author$project$Update$Types$Post, bk2, wait)),
+					_List_fromArray(
+						[
+							A3($author$project$Update$Types$Back, secs, false, unit.U)
+						])));
+			switch (failure.$) {
+				case 0:
+					return $elm$core$Maybe$Nothing;
+				case 1:
+					return again;
+				case 2:
+					return again;
+				case 3:
+					return again;
+				case 4:
+					return again;
+				case 5:
+					return again;
+				default:
+					return again;
+			}
+		},
+		$author$project$Update$Types$stoppedAfterOf(stage));
+};
+var $author$project$Update$Types$confirmOf = function (stage) {
+	switch (stage.$) {
+		case 4:
+			var unit = stage.a;
+			var release = stage.b;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple2(unit, release));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 2:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 5:
+			return $elm$core$Maybe$Nothing;
+		case 6:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 8:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Types$Untouched = 0;
+var $author$project$Update$Hand$inUpdateMode = function (failure) {
+	switch (failure.$) {
+		case 2:
+			var bk2 = failure.a;
+			return $elm$core$Maybe$Just(
+				{cR: bk2, c3: 0});
+		case 3:
+			var inDfu = failure.a;
+			return $elm$core$Maybe$Just(inDfu);
+		case 4:
+			var inDfu = failure.a;
+			return $elm$core$Maybe$Just(inDfu);
+		case 5:
+			var inDfu = failure.a;
+			return $elm$core$Maybe$Just(inDfu);
+		case 6:
+			var inDfu = failure.a;
+			return $elm$core$Maybe$Just(inDfu);
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 8:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Types$runningOf = function (stage) {
+	switch (stage.$) {
+		case 5:
+			var unit = stage.a;
+			var release = stage.b;
+			var run = stage.c;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple3(unit, release, run));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 2:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 4:
+			return $elm$core$Maybe$Nothing;
+		case 6:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 8:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Types$pickingOf = function (stage) {
+	var _v0 = $author$project$Update$Types$runningOf(stage);
+	if (!_v0.$) {
+		switch (_v0.a.c.$) {
+			case 0:
+				switch (_v0.a.c.a.$) {
+					case 10:
+						var _v1 = _v0.a;
+						var unit = _v1.a;
+						var release = _v1.b;
+						var bk2 = _v1.c.a.a;
+						return $elm$core$Maybe$Just(
+							_Utils_Tuple3(unit, release, bk2));
+					case 0:
+						var _v2 = _v0.a;
+						var _v3 = _v2.c.a;
+						return $elm$core$Maybe$Nothing;
+					case 1:
+						var _v4 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 2:
+						var _v5 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 3:
+						var _v6 = _v0.a;
+						var _v7 = _v6.c.a;
+						return $elm$core$Maybe$Nothing;
+					case 4:
+						var _v8 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 5:
+						var _v9 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 6:
+						var _v10 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 7:
+						var _v11 = _v0.a;
+						var _v12 = _v11.c.a;
+						return $elm$core$Maybe$Nothing;
+					case 8:
+						var _v13 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					default:
+						var _v14 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+				}
+			case 1:
+				var _v15 = _v0.a;
+				var _v16 = _v15.c;
+				return $elm$core$Maybe$Nothing;
+			default:
+				var _v17 = _v0.a;
+				var _v18 = _v17.c;
+				return $elm$core$Maybe$Nothing;
+		}
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Types$readyOf = function (stage) {
+	switch (stage.$) {
+		case 2:
+			var unit = stage.a;
+			var rel = stage.b;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple2(unit, rel));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 4:
+			return $elm$core$Maybe$Nothing;
+		case 5:
+			return $elm$core$Maybe$Nothing;
+		case 6:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 8:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Step$status = F3(
+	function (unit, ticket, delay) {
+		return A5($author$project$Update$Types$Ask, ticket, 'status', 2000, delay, unit);
+	});
+var $author$project$Update$Types$stoppedBeforeOf = function (stage) {
+	switch (stage.$) {
+		case 7:
+			var unit = stage.a;
+			var release = stage.b;
+			var failure = stage.c;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple3(unit, release, failure));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 2:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 4:
+			return $elm$core$Maybe$Nothing;
+		case 5:
+			return $elm$core$Maybe$Nothing;
+		case 6:
+			return $elm$core$Maybe$Nothing;
+		case 8:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Hand$unsavedOf = function (stage) {
+	var _v0 = $author$project$Update$Types$stoppedBeforeOf(stage);
+	if (!_v0.$) {
+		switch (_v0.a.c.$) {
+			case 0:
+				var _v1 = _v0.a;
+				var unit = _v1.a;
+				var release = _v1.b;
+				var loaded = _v1.c.a;
+				return $elm$core$Maybe$Just(
+					_Utils_Tuple3(unit, release, loaded));
+			case 1:
+				var _v2 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+			case 2:
+				var _v3 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+			case 3:
+				var _v4 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+			case 4:
+				var _v5 = _v0.a;
+				var _v6 = _v5.c;
+				return $elm$core$Maybe$Nothing;
+			case 5:
+				var _v7 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+			case 6:
+				var _v8 = _v0.a;
+				var _v9 = _v8.c;
+				return $elm$core$Maybe$Nothing;
+			case 7:
+				var _v10 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+			case 8:
+				var _v11 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+			case 9:
+				var _v12 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+			default:
+				var _v13 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+		}
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Hand$hand = F2(
+	function (msg, model) {
+		var fields = model;
+		var ignore = _Utils_Tuple2(model, _List_Nil);
+		var go = F2(
+			function (stage, reqs) {
+				return _Utils_Tuple2(
+					_Utils_update(
+						fields,
+						{b: stage}),
+					reqs);
+			});
+		var pickAgain = function (_v80) {
+			var unit = _v80.a;
+			var release = _v80.b;
+			var failure = _v80.c;
+			var _v79 = $author$project$Update$Hand$inUpdateMode(failure);
+			if (!_v79.$) {
+				var inDfu = _v79.a;
+				return A2(
+					go,
+					A3(
+						$author$project$Update$Types$Running,
+						unit,
+						release,
+						$author$project$Update$Types$Pre(
+							$author$project$Update$Types$PickingDevice(inDfu))),
+					_List_fromArray(
+						[$author$project$Update$Types$PickDevice]));
+			} else {
+				return ignore;
+			}
+		};
+		switch (msg.$) {
+			case 0:
+				return ignore;
+			case 1:
+				var _v1 = $author$project$Update$Types$readyOf(fields.b);
+				if (!_v1.$) {
+					var _v2 = _v1.a;
+					var unit = _v2.a;
+					var rel = _v2.b;
+					return A2(
+						go,
+						A2($author$project$Update$Types$Choosing, unit, rel),
+						_List_fromArray(
+							[$author$project$Update$Types$ChooseFiles]));
+				} else {
+					return ignore;
+				}
+			case 2:
+				var _v3 = $author$project$Update$Types$readyOf(fields.b);
+				if (!_v3.$) {
+					switch (_v3.a.b.$) {
+						case 1:
+							var _v4 = _v3.a;
+							var unit = _v4.a;
+							var release = _v4.b.a;
+							return A2(
+								go,
+								A2($author$project$Update$Types$Confirm, unit, release),
+								_List_Nil);
+						case 0:
+							var _v5 = _v3.a;
+							var _v6 = _v5.b;
+							return ignore;
+						default:
+							var _v7 = _v3.a;
+							return ignore;
+					}
+				} else {
+					return ignore;
+				}
+			case 3:
+				var _v8 = $author$project$Update$Types$confirmOf(fields.b);
+				if (!_v8.$) {
+					var _v9 = _v8.a;
+					var unit = _v9.a;
+					var release = _v9.b;
+					var _v10 = fields.eq;
+					if (!_v10) {
+						return A2(
+							go,
+							A3(
+								$author$project$Update$Types$Running,
+								unit,
+								release,
+								$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+							_List_fromArray(
+								[
+									A3($author$project$Update$Step$status, unit.U, 0, 0)
+								]));
+					} else {
+						return A2(
+							go,
+							A3(
+								$author$project$Update$Types$Running,
+								unit,
+								release,
+								$author$project$Update$Types$Pre(
+									$author$project$Update$Types$PickingDevice(
+										{cR: 1, c3: 1}))),
+							_List_Nil);
+					}
+				} else {
+					return ignore;
+				}
+			case 4:
+				var _v11 = _Utils_Tuple3(
+					$author$project$Update$Types$confirmOf(fields.b),
+					$author$project$Update$Types$pickingOf(fields.b),
+					$author$project$Update$Hand$unsavedOf(fields.b));
+				if (!_v11.a.$) {
+					var _v12 = _v11.a.a;
+					var unit = _v12.a;
+					var release = _v12.b;
+					return A2(
+						go,
+						A2(
+							$author$project$Update$Types$Ready,
+							unit,
+							$author$project$Update$Types$Got(release)),
+						_List_Nil);
+				} else {
+					if (!_v11.b.$) {
+						var _v13 = _v11.a;
+						var _v14 = _v11.b.a;
+						var unit = _v14.a;
+						var release = _v14.b;
+						var bk2 = _v14.c;
+						return A2(
+							go,
+							A3(
+								$author$project$Update$Types$StoppedBefore,
+								unit,
+								release,
+								$author$project$Update$Types$PickCancelled(bk2)),
+							_List_Nil);
+					} else {
+						if (!_v11.c.$) {
+							var _v15 = _v11.a;
+							var _v16 = _v11.b;
+							var _v17 = _v11.c.a;
+							var unit = _v17.a;
+							var release = _v17.b;
+							return A2(
+								go,
+								A2(
+									$author$project$Update$Types$Ready,
+									unit,
+									$author$project$Update$Types$Got(release)),
+								_List_Nil);
+						} else {
+							var _v18 = _v11.a;
+							var _v19 = _v11.b;
+							var _v20 = _v11.c;
+							return ignore;
+						}
+					}
+				}
+			case 10:
+				var _v21 = $author$project$Update$Hand$unsavedOf(fields.b);
+				if (!_v21.$) {
+					var _v22 = _v21.a;
+					var unit = _v22.a;
+					var release = _v22.b;
+					return A2(
+						go,
+						A3(
+							$author$project$Update$Types$Running,
+							unit,
+							release,
+							$author$project$Update$Types$Pre(
+								$author$project$Update$Types$Saving(false))),
+						_List_fromArray(
+							[
+								A5($author$project$Update$Types$Ask, 2, 'ed project save', 15000, 0, unit.U)
+							]));
+				} else {
+					return ignore;
+				}
+			case 11:
+				var _v23 = $author$project$Update$Hand$unsavedOf(fields.b);
+				if (!_v23.$) {
+					if (!_v23.a.c.$) {
+						var _v24 = _v23.a;
+						var unit = _v24.a;
+						var release = _v24.b;
+						var loaded = _v24.c.a;
+						return A2(
+							go,
+							A3(
+								$author$project$Update$Types$Running,
+								unit,
+								release,
+								$author$project$Update$Types$Pre($author$project$Update$Types$Discarding)),
+							_List_fromArray(
+								[
+									A5(
+									$author$project$Update$Types$Ask,
+									2,
+									'ed project load ' + ($elm$core$String$fromInt(loaded.fQ) + (' ' + ($elm$core$String$fromInt(loaded.aL) + ' discard'))),
+									15000,
+									0,
+									unit.U)
+								]));
+					} else {
+						var _v25 = _v23.a;
+						var _v26 = _v25.c;
+						return ignore;
+					}
+				} else {
+					return ignore;
+				}
+			case 5:
+				var _v27 = _Utils_Tuple2(
+					$author$project$Update$Types$pickingOf(fields.b),
+					$author$project$Update$Types$stoppedBeforeOf(fields.b));
+				if (!_v27.a.$) {
+					return _Utils_Tuple2(
+						model,
+						_List_fromArray(
+							[$author$project$Update$Types$PickDevice]));
+				} else {
+					if (!_v27.b.$) {
+						var _v28 = _v27.a;
+						var stopped = _v27.b.a;
+						return pickAgain(stopped);
+					} else {
+						var _v29 = _v27.a;
+						var _v30 = _v27.b;
+						return ignore;
+					}
+				}
+			case 6:
+				var _v31 = _Utils_Tuple2(
+					$author$project$Update$Types$stoppedBeforeOf(fields.b),
+					$author$project$Update$Types$stoppedAfterOf(fields.b));
+				if (!_v31.a.$) {
+					var stopped = _v31.a.a;
+					return pickAgain(stopped);
+				} else {
+					if (!_v31.b.$) {
+						switch (_v31.b.a.c.b.$) {
+							case 0:
+								var _v32 = _v31.a;
+								var _v33 = _v31.b.a;
+								var unit = _v33.a;
+								var release = _v33.b;
+								var _v34 = _v33.c;
+								var bk2 = _v34.a;
+								return A2(
+									go,
+									A3(
+										$author$project$Update$Types$Running,
+										unit,
+										release,
+										$author$project$Update$Types$Pre(
+											$author$project$Update$Types$PickingDevice(
+												{cR: bk2, c3: 1}))),
+									_List_fromArray(
+										[$author$project$Update$Types$PickDevice]));
+							case 1:
+								var _v35 = _v31.a;
+								var _v36 = _v31.b.a;
+								var _v37 = _v36.c;
+								return ignore;
+							case 2:
+								var _v38 = _v31.a;
+								var _v39 = _v31.b.a;
+								var _v40 = _v39.c;
+								return ignore;
+							case 3:
+								var _v41 = _v31.a;
+								var _v42 = _v31.b.a;
+								var _v43 = _v42.c;
+								return ignore;
+							case 4:
+								var _v44 = _v31.a;
+								var _v45 = _v31.b.a;
+								var _v46 = _v45.c;
+								return ignore;
+							case 5:
+								var _v47 = _v31.a;
+								var _v48 = _v31.b.a;
+								var _v49 = _v48.c;
+								return ignore;
+							default:
+								var _v50 = _v31.a;
+								var _v51 = _v31.b.a;
+								var _v52 = _v51.c;
+								return ignore;
+						}
+					} else {
+						var _v53 = _v31.a;
+						var _v54 = _v31.b;
+						return ignore;
+					}
+				}
+			case 7:
+				return A2(
+					$elm$core$Maybe$withDefault,
+					ignore,
+					A2(
+						$elm$core$Maybe$map,
+						function (_v55) {
+							var stage = _v55.a;
+							var reqs = _v55.b;
+							return A2(go, stage, reqs);
+						},
+						$author$project$Update$Hand$afterAgain(fields.b)));
+			case 8:
+				var _v56 = $author$project$Update$Types$stoppedBeforeOf(fields.b);
+				if (!_v56.$) {
+					var _v57 = _v56.a;
+					var unit = _v57.a;
+					var release = _v57.b;
+					var failure = _v57.c;
+					switch (failure.$) {
+						case 0:
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 1:
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 7:
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 2:
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 8:
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 9:
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 10:
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 3:
+							return ignore;
+						case 4:
+							return ignore;
+						case 5:
+							return ignore;
+						default:
+							return ignore;
+					}
+				} else {
+					return A2(
+						$elm$core$Maybe$withDefault,
+						ignore,
+						A2(
+							$elm$core$Maybe$map,
+							function (_v59) {
+								var stage = _v59.a;
+								var reqs = _v59.b;
+								return A2(go, stage, reqs);
+							},
+							$author$project$Update$Hand$afterAgain(fields.b)));
+				}
+			case 9:
+				var _v60 = $author$project$Update$Types$stoppedAfterOf(fields.b);
+				if (!_v60.$) {
+					var _v61 = _v60.a;
+					var unit = _v61.a;
+					var release = _v61.b;
+					var _v62 = _v61.c;
+					var bk2 = _v62.a;
+					var failure = _v62.b;
+					var _v63 = A2($author$project$Update$Hand$waitAgain, unit, failure);
+					var wait = _v63.a;
+					var secs = _v63.b;
+					return A2(
+						go,
+						A3(
+							$author$project$Update$Types$Running,
+							unit,
+							release,
+							A2($author$project$Update$Types$Post, bk2, wait)),
+						_List_fromArray(
+							[
+								$author$project$Update$Types$PickPort,
+								A3($author$project$Update$Types$Back, secs, false, unit.U)
+							]));
+				} else {
+					return ignore;
+				}
+			case 12:
+				var _v64 = $author$project$Update$Types$stoppedBeforeOf(fields.b);
+				if (!_v64.$) {
+					switch (_v64.a.c.$) {
+						case 8:
+							var _v65 = _v64.a;
+							var unit = _v65.a;
+							var release = _v65.b;
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									_Utils_update(
+										unit,
+										{dz: $elm$core$Maybe$Nothing}),
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 9:
+							var _v66 = _v64.a;
+							var unit = _v66.a;
+							var release = _v66.b;
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									_Utils_update(
+										unit,
+										{dz: $elm$core$Maybe$Nothing}),
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
+						case 0:
+							var _v67 = _v64.a;
+							return ignore;
+						case 1:
+							var _v68 = _v64.a;
+							return ignore;
+						case 2:
+							var _v69 = _v64.a;
+							return ignore;
+						case 3:
+							var _v70 = _v64.a;
+							return ignore;
+						case 4:
+							var _v71 = _v64.a;
+							var _v72 = _v71.c;
+							return ignore;
+						case 5:
+							var _v73 = _v64.a;
+							return ignore;
+						case 6:
+							var _v74 = _v64.a;
+							var _v75 = _v74.c;
+							return ignore;
+						case 7:
+							var _v76 = _v64.a;
+							return ignore;
+						default:
+							var _v77 = _v64.a;
+							return ignore;
+					}
+				} else {
+					return ignore;
+				}
+			default:
+				var closing = A2(
+					go,
+					$author$project$Update$Types$Closing,
+					_List_fromArray(
+						[$author$project$Update$Types$End]));
+				var _v78 = fields.b;
+				switch (_v78.$) {
+					case 5:
+						return ignore;
+					case 10:
+						return ignore;
+					case 3:
+						return ignore;
+					case 0:
+						return closing;
+					case 1:
+						return closing;
+					case 2:
+						return closing;
+					case 4:
+						return closing;
+					case 6:
+						return closing;
+					case 7:
+						return closing;
+					case 8:
+						return closing;
+					default:
+						return closing;
+				}
+		}
+	});
+var $author$project$Update$holding = function (_v0) {
+	var fields = _v0;
+	var _v1 = $author$project$Update$Types$runningOf(fields.b);
+	if (!_v1.$) {
+		switch (_v1.a.c.$) {
+			case 0:
+				switch (_v1.a.c.a.$) {
+					case 0:
+						var _v2 = _v1.a;
+						var _v3 = _v2.c.a;
+						return false;
+					case 1:
+						var _v4 = _v1.a;
+						return false;
+					case 2:
+						var _v5 = _v1.a;
+						return true;
+					case 3:
+						var _v6 = _v1.a;
+						var _v7 = _v6.c.a;
+						return true;
+					case 4:
+						var _v8 = _v1.a;
+						return true;
+					case 5:
+						var _v9 = _v1.a;
+						return true;
+					case 6:
+						var _v10 = _v1.a;
+						return true;
+					case 7:
+						var _v11 = _v1.a;
+						var _v12 = _v11.c.a;
+						return true;
+					case 8:
+						var _v13 = _v1.a;
+						return true;
+					case 9:
+						var _v14 = _v1.a;
+						return true;
+					default:
+						var _v15 = _v1.a;
+						return true;
+				}
+			case 1:
+				var _v16 = _v1.a;
+				var _v17 = _v16.c;
+				return true;
+			default:
+				var _v18 = _v1.a;
+				var _v19 = _v18.c;
+				return true;
+		}
+	} else {
+		return false;
+	}
+};
+var $author$project$Update$Types$FetchLatest = {$: 1};
+var $author$project$Update$Types$Fetching = {$: 0};
+var $author$project$Update$Types$GarbledAfter = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Update$Types$GarbledBefore = function (a) {
+	return {$: 7, a: a};
+};
+var $author$project$Update$Types$NoLink = {$: 9};
+var $author$project$Update$Types$OtherUnit = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Update$Types$OtherUnitBefore = function (a) {
+	return {$: 10, a: a};
+};
+var $author$project$Update$Types$Reading = F2(
+	function (a, b) {
+		return {$: 1, a: a, b: b};
+	});
+var $author$project$Update$Types$Staged = 0;
+var $author$project$Update$Types$StoppedAfter = F4(
+	function (a, b, c, d) {
+		return {$: 8, a: a, b: b, c: c, d: d};
+	});
+var $author$project$Update$Step$answerFor = F2(
+	function (ticket, incoming) {
+		return A2(
+			$elm$core$Maybe$andThen,
+			function (_v0) {
+				var got = _v0.a;
+				var answer = _v0.b;
+				return _Utils_eq(got, ticket) ? $elm$core$Maybe$Just(answer) : $elm$core$Maybe$Nothing;
+			},
+			incoming.br);
+	});
+var $author$project$Update$Step$classify = function (event) {
+	var none = {br: $elm$core$Maybe$Nothing, aG: $elm$core$Maybe$Nothing, b9: $elm$core$Maybe$Nothing, bs: $elm$core$Maybe$Nothing, ce: false, a0: $elm$core$Maybe$Nothing, by: $elm$core$Maybe$Nothing, ct: $elm$core$Maybe$Nothing, bT: $elm$core$Maybe$Nothing, b5: $elm$core$Maybe$Nothing, cL: $elm$core$Maybe$Nothing, cM: $elm$core$Maybe$Nothing};
+	switch (event.$) {
+		case 0:
+			var carried = event.a;
+			return _Utils_update(
+				none,
+				{
+					b9: $elm$core$Maybe$Just(carried)
+				});
+		case 1:
+			var carried = event.a;
+			return _Utils_update(
+				none,
+				{
+					bT: $elm$core$Maybe$Just(carried)
+				});
+		case 2:
+			return _Utils_update(
+				none,
+				{ce: true});
+		case 3:
+			var ticket = event.a;
+			var answer = event.b;
+			return _Utils_update(
+				none,
+				{
+					br: $elm$core$Maybe$Just(
+						_Utils_Tuple2(ticket, answer))
+				});
+		case 4:
+			var carried = event.a;
+			return _Utils_update(
+				none,
+				{
+					a0: $elm$core$Maybe$Just(carried)
+				});
+		case 5:
+			var carried = event.a;
+			return _Utils_update(
+				none,
+				{
+					cM: $elm$core$Maybe$Just(carried)
+				});
+		case 6:
+			var carried = event.a;
+			return _Utils_update(
+				none,
+				{
+					by: $elm$core$Maybe$Just(carried)
+				});
+		case 7:
+			var carried = event.a;
+			return _Utils_update(
+				none,
+				{
+					cL: $elm$core$Maybe$Just(carried)
+				});
+		case 8:
+			var carried = event.a;
+			return _Utils_update(
+				none,
+				{
+					aG: $elm$core$Maybe$Just(carried)
+				});
+		case 9:
+			var why = event.a;
+			return _Utils_update(
+				none,
+				{
+					bs: $elm$core$Maybe$Just(why)
+				});
+		case 11:
+			var why = event.a;
+			return _Utils_update(
+				none,
+				{
+					bs: $elm$core$Maybe$Just(why)
+				});
+		case 10:
+			return none;
+		case 12:
+			return none;
+		case 14:
+			var id = event.a;
+			return _Utils_update(
+				none,
+				{
+					ct: $elm$core$Maybe$Just(id)
+				});
+		default:
+			var ticket = event.a;
+			return _Utils_update(
+				none,
+				{
+					br: $elm$core$Maybe$Just(
+						_Utils_Tuple2(ticket, $author$project$Update$Types$Gone)),
+					b5: $elm$core$Maybe$Just(ticket)
+				});
+	}
+};
+var $author$project$Update$Read$selfUpdateOf = function (lines) {
+	return $elm$core$List$head(
+		A2(
+			$elm$core$List$filterMap,
+			function (line) {
+				var _v0 = $elm$core$String$words(line);
+				if (((_v0.b && (_v0.a === 'selfupdate')) && _v0.b.b) && (!_v0.b.b.b)) {
+					var _v1 = _v0.b;
+					var number = _v1.a;
+					return A2(
+						$elm$core$Maybe$andThen,
+						function (version) {
+							return (version >= 1) ? $elm$core$Maybe$Just(
+								{b6: version}) : $elm$core$Maybe$Nothing;
+						},
+						$elm$core$String$toInt(number));
+				} else {
+					return $elm$core$Maybe$Nothing;
+				}
+			},
+			lines));
+};
+var $elm$core$String$toLower = _String_toLower;
+var $author$project$Update$Read$unitId = function (text) {
+	return (($elm$core$String$length(text) === 24) && A2($elm$core$String$all, $elm$core$Char$isHexDigit, text)) ? $elm$core$Maybe$Just(
+		$elm$core$String$toLower(text)) : $elm$core$Maybe$Nothing;
+};
+var $author$project$Update$Read$readStatus = function (lines) {
+	var after = function (key) {
+		return A2(
+			$elm$core$Maybe$map,
+			A2(
+				$elm$core$Basics$composeR,
+				$elm$core$String$dropLeft(
+					$elm$core$String$length(key) + 1),
+				$elm$core$String$trim),
+			$elm$core$List$head(
+				A2(
+					$elm$core$List$filter,
+					$elm$core$String$startsWith(key + ' '),
+					lines)));
+	};
+	return {
+		b8: after('bank2'),
+		fk: after('build'),
+		er: A2($elm$core$List$member, 'state MODIFIED', lines),
+		dz: $author$project$Update$Read$selfUpdateOf(lines),
+		U: A2(
+			$elm$core$Maybe$andThen,
+			$author$project$Update$Read$unitId,
+			after('unit'))
+	};
+};
+var $author$project$Update$Step$reading = F3(
+	function (maybeUnit, rel, fields) {
+		var _v0 = _Utils_Tuple2(maybeUnit, rel);
+		if (!_v0.a.$) {
+			switch (_v0.b.$) {
+				case 1:
+					var unit = _v0.a.a;
+					return _Utils_Tuple2(
+						_Utils_update(
+							fields,
+							{
+								b: A2($author$project$Update$Types$Ready, unit, rel)
+							}),
+						_List_Nil);
+				case 2:
+					var unit = _v0.a.a;
+					return _Utils_Tuple2(
+						_Utils_update(
+							fields,
+							{
+								b: A2($author$project$Update$Types$Ready, unit, rel)
+							}),
+						_List_Nil);
+				default:
+					var _v1 = _v0.b;
+					return _Utils_Tuple2(
+						_Utils_update(
+							fields,
+							{
+								b: A2($author$project$Update$Types$Reading, maybeUnit, rel)
+							}),
+						_List_Nil);
+			}
+		} else {
+			var _v2 = _v0.a;
+			return _Utils_Tuple2(
+				_Utils_update(
+					fields,
+					{
+						b: A2($author$project$Update$Types$Reading, maybeUnit, rel)
+					}),
+				_List_Nil);
+		}
+	});
+var $author$project$Update$Types$Missing = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Update$Step$releaseState = function (result) {
+	if (!result.$) {
+		var rel = result.a;
+		return $author$project$Update$Types$Got(rel);
+	} else {
+		var why = result.a;
+		return $author$project$Update$Types$Missing(why);
+	}
+};
+var $author$project$Update$Read$otherUnit = F2(
+	function (unit, answer) {
+		switch (answer.$) {
+			case 0:
+				var lines = answer.a;
+				var _v1 = _Utils_Tuple2(
+					unit.U,
+					$author$project$Update$Read$readStatus(lines).U);
+				if (!_v1.a.$) {
+					if (!_v1.b.$) {
+						var was = _v1.a.a;
+						var now = _v1.b.a;
+						return (!_Utils_eq(was, now)) ? $elm$core$Maybe$Just(now) : $elm$core$Maybe$Nothing;
+					} else {
+						var _v2 = _v1.b;
+						return $elm$core$Maybe$Nothing;
+					}
+				} else {
+					var _v3 = _v1.a;
+					return $elm$core$Maybe$Nothing;
+				}
+			case 1:
+				return $elm$core$Maybe$Nothing;
+			default:
+				return $elm$core$Maybe$Nothing;
+		}
+	});
+var $author$project$Update$Types$CantOpen = function (a) {
+	return {$: 5, a: a};
+};
+var $author$project$Update$Types$Copying = function (a) {
+	return {$: 5, a: a};
+};
+var $author$project$Update$Types$CopyingBin = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Update$Types$CopyingLate = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Update$Types$Dfu = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Update$Types$DfuSilent = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Update$Types$Done = F3(
+	function (a, b, c) {
+		return {$: 6, a: a, b: b, c: c};
+	});
+var $author$project$Update$Types$EnteringDfu = function (a) {
+	return {$: 8, a: a};
+};
+var $author$project$Update$Types$FindDevice = function (a) {
+	return {$: 7, a: a};
+};
+var $author$project$Update$Types$FindingDevice = function (a) {
+	return {$: 9, a: a};
+};
+var $author$project$Update$Types$Guarded = F2(
+	function (a, b) {
+		return {$: 6, a: a, b: b};
+	});
+var $author$project$Update$Types$Installing = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Update$Types$InstallingSelf = {$: 7};
+var $author$project$Update$Types$LeaveFailed = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Update$Types$NotBack = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Update$Types$NothingFlashed = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Update$Types$Put = F2(
+	function (a, b) {
+		return {$: 4, a: a, b: b};
+	});
+var $author$project$Update$Types$PutBin = F3(
+	function (a, b, c) {
+		return {$: 5, a: a, b: b, c: c};
+	});
+var $author$project$Update$Types$ReadingProject = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Update$Types$RestartingAfterInstall = {$: 4};
+var $author$project$Update$Types$SelfAborted = function (a) {
+	return {$: 9, a: a};
+};
+var $author$project$Update$Types$SelfNotBack = function (a) {
+	return {$: 5, a: a};
+};
+var $author$project$Update$Types$SelfRefused = function (a) {
+	return {$: 8, a: a};
+};
+var $author$project$Update$Types$Settling = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Update$Types$Unfinished = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Update$Types$Unsaved = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Update$Types$Verifying = {$: 5};
+var $author$project$Update$Types$Write = function (a) {
+	return {$: 9, a: a};
+};
+var $author$project$Update$Types$WriteCut = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Update$Types$Writing = F2(
+	function (a, b) {
+		return {$: 1, a: a, b: b};
+	});
+var $author$project$Update$Types$WrongDevice = F2(
+	function (a, b) {
+		return {$: 4, a: a, b: b};
+	});
+var $author$project$Update$Read$isOk = function (line) {
+	return (line === 'OK') || A2($elm$core$String$startsWith, 'OK ', line);
+};
+var $author$project$Update$Read$unitOf = function (answer) {
+	switch (answer.$) {
+		case 0:
+			var lines = answer.a;
+			var end = answer.b;
+			return $author$project$Update$Read$isOk(end) ? $author$project$Update$Read$readStatus(lines) : $author$project$Update$Read$readStatus(_List_Nil);
+		case 1:
+			return $author$project$Update$Read$readStatus(_List_Nil);
+		default:
+			return $author$project$Update$Read$readStatus(_List_Nil);
+	}
+};
+var $author$project$Update$Step$afresh = F2(
+	function (confirmed, answer) {
+		var now = $author$project$Update$Read$unitOf(answer);
+		return _Utils_update(
+			now,
+			{
+				dz: A2(
+					$elm$core$Maybe$andThen,
+					function (_v0) {
+						return now.dz;
+					},
+					confirmed.dz),
+				U: function () {
+					var _v1 = now.U;
+					if (!_v1.$) {
+						return now.U;
+					} else {
+						return confirmed.U;
+					}
+				}()
+			});
+	});
+var $author$project$Update$Read$bank1Last = function (lines) {
+	return $elm$core$List$head(
+		A2(
+			$elm$core$List$filterMap,
+			function (line) {
+				var _v0 = $elm$core$String$words(line);
+				if ((((_v0.b && (_v0.a === 'bank1')) && _v0.b.b) && (_v0.b.a === 'last')) && _v0.b.b.b) {
+					var _v1 = _v0.b;
+					var _v2 = _v1.b;
+					var word = _v2.a;
+					var rest = _v2.b;
+					return $elm$core$Maybe$Just(
+						_Utils_Tuple2(
+							word,
+							A2($elm$core$String$join, ' ', rest)));
+				} else {
+					return $elm$core$Maybe$Nothing;
+				}
+			},
+			lines));
+};
+var $author$project$Update$Step$binRemote = '/CHIMERA.BIN';
+var $author$project$Update$Read$crcEq = F2(
+	function (left, right) {
+		var dropZeros = function (digits) {
+			dropZeros:
+			while (true) {
+				if (A2($elm$core$String$startsWith, '0', digits) && ($elm$core$String$length(digits) > 1)) {
+					var $temp$digits = A2($elm$core$String$dropLeft, 1, digits);
+					digits = $temp$digits;
+					continue dropZeros;
+				} else {
+					return digits;
+				}
+			}
+		};
+		var norm = A2(
+			$elm$core$Basics$composeR,
+			$elm$core$String$toLower,
+			A2($elm$core$Basics$composeR, $elm$core$String$trim, dropZeros));
+		return _Utils_eq(
+			norm(left),
+			norm(right));
+	});
+var $author$project$Update$Types$Installed = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Update$Types$NeedsInstall = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Update$Types$NotFinished = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Update$Read$lastWord = function (text) {
+	return $elm$core$List$head(
+		$elm$core$List$reverse(
+			$elm$core$String$words(text)));
+};
+var $author$project$Update$Read$foreignSlot = function (line) {
+	if (A2($elm$core$String$contains, 'slot foreign', line)) {
+		var _v0 = $author$project$Update$Read$lastWord(line);
+		_v0$2:
+		while (true) {
+			if (!_v0.$) {
+				switch (_v0.a) {
+					case 'mixer':
+						return $elm$core$Maybe$Just('The unit\'s MIXER slot (0x08180000) holds other code; bank 2 not installed');
+					case 'edit':
+						return $elm$core$Maybe$Just('The unit\'s EDIT slot (0x081C0000) holds other code; bank 2 not installed');
+					default:
+						break _v0$2;
+				}
+			} else {
+				break _v0$2;
+			}
+		}
+		return $elm$core$Maybe$Nothing;
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Read$verdict = F2(
+	function (release, answer) {
+		switch (answer.$) {
+			case 0:
+				var lines = answer.a;
+				var end = answer.b;
+				if (!$author$project$Update$Read$isOk(end)) {
+					return $author$project$Update$Types$NotFinished('The unit answered status with ' + end);
+				} else {
+					var unit = $author$project$Update$Read$readStatus(lines);
+					var runs = A2(
+						$elm$core$Maybe$andThen,
+						A2($elm$core$Basics$composeR, $author$project$Update$Read$trimPlus, $author$project$Update$Read$lastWord),
+						unit.fk);
+					var hash = $author$project$Update$Read$lastWord(release.b6);
+					if (_Utils_eq(hash, $elm$core$Maybe$Nothing) || (!_Utils_eq(runs, hash))) {
+						return $author$project$Update$Types$NotFinished(
+							'The unit says build ' + (A2($elm$core$Maybe$withDefault, '(none)', unit.fk) + (': the new firmware (' + (release.b6 + ') isn\'t the one running'))));
+					} else {
+						var _v1 = unit.b8;
+						if (!_v1.$) {
+							var bank2 = _v1.a;
+							var _v2 = $author$project$Update$Read$foreignSlot('bank2 ' + bank2);
+							if (!_v2.$) {
+								var foreign = _v2.a;
+								return $author$project$Update$Types$NotFinished(foreign);
+							} else {
+								return (A2($elm$core$String$startsWith, 'open ', bank2) && A2($elm$core$String$endsWith, ' seal=' + release.dy, bank2)) ? $author$project$Update$Types$Installed(unit) : $author$project$Update$Types$NeedsInstall('bank2 ' + bank2);
+							}
+						} else {
+							return $author$project$Update$Types$NeedsInstall('no bank2 line');
+						}
+					}
+				}
+			case 1:
+				return $author$project$Update$Types$NotFinished('The unit didn\'t answer status');
+			default:
+				return $author$project$Update$Types$NotFinished('The unit was disconnected');
+		}
+	});
+var $author$project$Update$Step$finish = F5(
+	function (unit, release, bk2, answer, fields) {
+		var _v0 = A2($author$project$Update$Read$verdict, release, answer);
+		switch (_v0.$) {
+			case 0:
+				var now = _v0.a;
+				return _Utils_Tuple2(
+					_Utils_update(
+						fields,
+						{
+							b: A3($author$project$Update$Types$Done, unit, release, now)
+						}),
+					_List_Nil);
+			case 1:
+				var said = _v0.a;
+				return _Utils_Tuple2(
+					_Utils_update(
+						fields,
+						{
+							b: A4(
+								$author$project$Update$Types$StoppedAfter,
+								unit,
+								release,
+								bk2,
+								$author$project$Update$Types$Unfinished('The unit says ' + (said + (', not bank2 open ' + (release.b6 + (' seal=' + (release.dy + ' (a staged CHIMERA.BK2 stays on the card for the next start)')))))))
+						}),
+					_List_Nil);
+			default:
+				var why = _v0.a;
+				return _Utils_Tuple2(
+					_Utils_update(
+						fields,
+						{
+							b: A4(
+								$author$project$Update$Types$StoppedAfter,
+								unit,
+								release,
+								bk2,
+								$author$project$Update$Types$Unfinished(why))
+						}),
+					_List_Nil);
+		}
+	});
+var $author$project$Update$Step$install = F2(
+	function (unit, delay) {
+		return A5($author$project$Update$Types$Ask, 7, 'bank2 install', 120000, delay, unit);
+	});
+var $author$project$Update$Read$later = ' (it installs at that firmware\'s next start)';
+var $author$project$Update$Read$installRefusal = function (end) {
+	var _v0 = $author$project$Update$Read$foreignSlot(end);
+	if (!_v0.$) {
+		var foreign = _v0.a;
+		return foreign;
+	} else {
+		return A2($elm$core$String$contains, 'staged: needs firmware', end) ? _Utils_ap(
+			A2($elm$core$String$dropLeft, 4, end),
+			$author$project$Update$Read$later) : ('bank2 install: ' + end);
+	}
+};
+var $author$project$Update$Types$Loaded = F2(
+	function (id, gen) {
+		return {aL: gen, fQ: id};
+	});
+var $author$project$Update$Read$loadedOf = function (lines) {
+	return A2(
+		$elm$core$Maybe$map,
+		function (line) {
+			var _v0 = $elm$core$String$words(
+				A2(
+					$elm$core$String$dropLeft,
+					A2(
+						$elm$core$Maybe$withDefault,
+						0,
+						$elm$core$List$head(
+							$elm$core$List$reverse(
+								A2($elm$core$String$indexes, '\"', line)))) + 1,
+					line));
+			if (((((_v0.b && _v0.b.b) && _v0.b.b.b) && (_v0.b.b.a === 'gen')) && _v0.b.b.b.b) && (!_v0.b.b.b.b.b)) {
+				var id = _v0.a;
+				var _v1 = _v0.b;
+				var _v2 = _v1.b;
+				var _v3 = _v2.b;
+				var gen = _v3.a;
+				return A3(
+					$elm$core$Maybe$map2,
+					$author$project$Update$Types$Loaded,
+					$elm$core$String$toInt(id),
+					$elm$core$String$toInt(gen));
+			} else {
+				return $elm$core$Maybe$Nothing;
+			}
+		},
+		$elm$core$List$head(
+			A2(
+				$elm$core$List$filter,
+				$elm$core$String$startsWith('project \"'),
+				lines)));
+};
+var $author$project$Update$Read$sealOpen = F2(
+	function (release, unit) {
+		var _v0 = unit.b8;
+		if (!_v0.$) {
+			var bank2 = _v0.a;
+			return A2($elm$core$String$startsWith, 'open ', bank2) && A2($elm$core$String$endsWith, ' seal=' + release.dy, bank2);
+		} else {
+			return false;
+		}
+	});
+var $author$project$Update$Step$sincePages = 64;
+var $author$project$Update$Read$oldPutRefusal = F2(
+	function (end, bk2Size) {
+		return A2(
+			$elm$core$List$member,
+			end,
+			_List_fromArray(
+				['ERR put takes /CHIMERA/PROJECTS/P#######.A, /CHIMERA/SOUNDS/S#######.A [--over] or /CHIMERA/TAPES/<CRC>.SRC, its size and CRC-32 in hex', 'ERR put takes /CHIMERA/PROJECTS/P#######.A or /CHIMERA/SOUNDS/S#######.A [--over], its size and CRC-32 in hex'])) || (A2($elm$core$String$startsWith, 'ERR put takes', end) && (A2($elm$core$String$contains, 'BANK2.BK2', end) && (_Utils_cmp(bk2Size, 512 * 1024) > 0)));
+	});
+var $author$project$Update$Read$staging = F2(
+	function (release, answer) {
+		switch (answer.$) {
+			case 0:
+				var end = answer.b;
+				return $author$project$Update$Read$isOk(end) ? $elm$core$Result$Ok(0) : (A2($author$project$Update$Read$oldPutRefusal, end, release.dS) ? $elm$core$Result$Ok(1) : ((A2($elm$core$String$contains, 'not a bank-2 image', end) && (release.d5 !== 2)) ? $elm$core$Result$Ok(1) : $elm$core$Result$Err('The unit refused CHIMERA.BK2: ' + end)));
+			case 1:
+				return $elm$core$Result$Err('The unit stopped answering while CHIMERA.BK2 was copied');
+			default:
+				return $elm$core$Result$Err('The unit was disconnected while CHIMERA.BK2 was copied');
+		}
+	});
+var $author$project$Update$Read$verdictWhy = function (outcome) {
+	switch (outcome.$) {
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			var why = outcome.a;
+			return $elm$core$Maybe$Just(why);
+		default:
+			var why = outcome.a;
+			return $elm$core$Maybe$Just(why);
+	}
+};
+var $author$project$Update$Step$runningOn = F5(
+	function (incoming, unit, release, run, fields) {
+		var to = F2(
+			function (next, reqs) {
+				return _Utils_Tuple2(
+					_Utils_update(
+						fields,
+						{
+							b: A3($author$project$Update$Types$Running, unit, release, next)
+						}),
+					reqs);
+			});
+		var ignore = _Utils_Tuple2(fields, _List_Nil);
+		var both = release.dS + release.fh;
+		var copyFirst = function (now) {
+			var copy = F2(
+				function (next, reqs) {
+					return _Utils_Tuple2(
+						_Utils_update(
+							fields,
+							{
+								b: A3($author$project$Update$Types$Running, now, release, next)
+							}),
+						reqs);
+				});
+			var _v94 = _Utils_Tuple2(
+				now.dz,
+				A2($author$project$Update$Read$sealOpen, release, now));
+			if (!_v94.a.$) {
+				if (_v94.b) {
+					return A2(
+						copy,
+						$author$project$Update$Types$Pre(
+							$author$project$Update$Types$CopyingBin(
+								{at: release.dS, am: both})),
+						_List_fromArray(
+							[
+								A3($author$project$Update$Types$PutBin, release, $author$project$Update$Step$binRemote, now.U)
+							]));
+				} else {
+					return A2(
+						copy,
+						$author$project$Update$Types$Pre(
+							$author$project$Update$Types$Copying(
+								{at: 0, am: both})),
+						_List_fromArray(
+							[
+								A2($author$project$Update$Types$Put, release, now.U)
+							]));
+				}
+			} else {
+				var _v95 = _v94.a;
+				return A2(
+					copy,
+					$author$project$Update$Types$Pre(
+						$author$project$Update$Types$Copying(
+							{at: 0, am: release.dS})),
+					_List_fromArray(
+						[
+							A2($author$project$Update$Types$Put, release, now.U)
+						]));
+			}
+		};
+		var before = function (failure) {
+			return _Utils_Tuple2(
+				_Utils_update(
+					fields,
+					{
+						b: A3($author$project$Update$Types$StoppedBefore, unit, release, failure)
+					}),
+				_List_Nil);
+		};
+		var device = F2(
+			function (at, picked) {
+				switch (picked.$) {
+					case 0:
+						return A2(
+							to,
+							A2(
+								$author$project$Update$Types$Writing,
+								at,
+								{at: 0, am: 1}),
+							_List_fromArray(
+								[
+									$author$project$Update$Types$Write(release)
+								]));
+					case 1:
+						return A2(
+							to,
+							$author$project$Update$Types$Pre(
+								$author$project$Update$Types$PickingDevice(at)),
+							_List_Nil);
+					case 2:
+						return before(
+							$author$project$Update$Types$PickCancelled(at));
+					case 3:
+						var why = picked.a;
+						return before(
+							A2($author$project$Update$Types$WrongDevice, at, why));
+					default:
+						return before(
+							$author$project$Update$Types$CantOpen(at));
+				}
+			});
+		var after = F2(
+			function (bk2, failure) {
+				return _Utils_Tuple2(
+					_Utils_update(
+						fields,
+						{
+							b: A4($author$project$Update$Types$StoppedAfter, unit, release, bk2, failure)
+						}),
+					_List_Nil);
+			});
+		switch (run.$) {
+			case 0:
+				switch (run.a.$) {
+					case 0:
+						var _v1 = run.a;
+						var _v2 = A2($author$project$Update$Step$answerFor, 0, incoming);
+						if (!_v2.$) {
+							switch (_v2.a.$) {
+								case 2:
+									var _v3 = _v2.a;
+									return before(
+										$author$project$Update$Types$NothingFlashed('The unit isn\'t connected'));
+								case 0:
+									var answer = _v2.a;
+									var end = answer.b;
+									var _v4 = _Utils_Tuple2(
+										$author$project$Update$Read$isOk(end),
+										A2($author$project$Update$Read$otherUnit, unit, answer));
+									if (!_v4.a) {
+										return before(
+											$author$project$Update$Types$NothingFlashed('The unit answered status with ' + end));
+									} else {
+										if (!_v4.b.$) {
+											var other = _v4.b.a;
+											return before(
+												$author$project$Update$Types$OtherUnitBefore(other));
+										} else {
+											var _v5 = _v4.b;
+											var now = A2($author$project$Update$Step$afresh, unit, answer);
+											return now.er ? _Utils_Tuple2(
+												_Utils_update(
+													fields,
+													{
+														b: A3(
+															$author$project$Update$Types$Running,
+															now,
+															release,
+															$author$project$Update$Types$Pre(
+																$author$project$Update$Types$ReadingProject(1)))
+													}),
+												_List_fromArray(
+													[
+														A5($author$project$Update$Types$Ask, 1, 'ed since 0', 2000, 0, now.U)
+													])) : copyFirst(now);
+										}
+									}
+								default:
+									var _v6 = _v2.a;
+									return copyFirst(unit);
+							}
+						} else {
+							return ignore;
+						}
+					case 1:
+						var page = run.a.a;
+						var _v7 = A2($author$project$Update$Step$answerFor, 1, incoming);
+						if (!_v7.$) {
+							switch (_v7.a.$) {
+								case 0:
+									var _v8 = _v7.a;
+									var lines = _v8.a;
+									var end = _v8.b;
+									var _v9 = _Utils_Tuple2(
+										$author$project$Update$Read$loadedOf(lines),
+										$elm$core$String$words(end));
+									if (!_v9.a.$) {
+										var loaded = _v9.a.a;
+										return before(
+											$author$project$Update$Types$Unsaved(loaded));
+									} else {
+										if (((((_v9.b.b && (_v9.b.a === 'OK')) && _v9.b.b.b) && _v9.b.b.b.b) && (_v9.b.b.b.a === 'more')) && (!_v9.b.b.b.b.b)) {
+											var _v10 = _v9.a;
+											var _v11 = _v9.b;
+											var _v12 = _v11.b;
+											var next = _v12.a;
+											var _v13 = _v12.b;
+											var _v14 = $elm$core$String$toInt(next);
+											if (!_v14.$) {
+												var from = _v14.a;
+												return (_Utils_cmp(page, $author$project$Update$Step$sincePages) < 0) ? A2(
+													to,
+													$author$project$Update$Types$Pre(
+														$author$project$Update$Types$ReadingProject(page + 1)),
+													_List_fromArray(
+														[
+															A5(
+															$author$project$Update$Types$Ask,
+															1,
+															'ed since ' + $elm$core$String$fromInt(from),
+															2000,
+															0,
+															unit.U)
+														])) : before(
+													$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing));
+											} else {
+												return before(
+													$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing));
+											}
+										} else {
+											var _v15 = _v9.a;
+											return before(
+												$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing));
+										}
+									}
+								case 1:
+									var _v16 = _v7.a;
+									return before(
+										$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing));
+								default:
+									var _v17 = _v7.a;
+									return before(
+										$author$project$Update$Types$NothingFlashed('The unit isn\'t connected'));
+							}
+						} else {
+							return ignore;
+						}
+					case 2:
+						var asNew = run.a.a;
+						var _v18 = A2($author$project$Update$Step$answerFor, 2, incoming);
+						if (!_v18.$) {
+							switch (_v18.a.$) {
+								case 0:
+									var _v19 = _v18.a;
+									var end = _v19.b;
+									return $author$project$Update$Read$isOk(end) ? A2(
+										to,
+										$author$project$Update$Types$Pre(
+											$author$project$Update$Types$Settling(0)),
+										_List_fromArray(
+											[
+												A3($author$project$Update$Step$status, unit.U, 0, 500)
+											])) : (((!asNew) && A2($elm$core$String$contains, 'no file of its own', end)) ? A2(
+										to,
+										$author$project$Update$Types$Pre(
+											$author$project$Update$Types$Saving(true)),
+										_List_fromArray(
+											[
+												A5($author$project$Update$Types$Ask, 2, 'ed project saveas BEFORE_UPDATE', 15000, 0, unit.U)
+											])) : before(
+										$author$project$Update$Types$NothingFlashed('The project couldn\'t be saved: ' + end)));
+								case 1:
+									var _v20 = _v18.a;
+									return before(
+										$author$project$Update$Types$NothingFlashed('The unit didn\'t answer the save'));
+								default:
+									var _v21 = _v18.a;
+									return before(
+										$author$project$Update$Types$NothingFlashed('The unit was disconnected during the save'));
+							}
+						} else {
+							return ignore;
+						}
+					case 3:
+						var _v22 = run.a;
+						var _v23 = A2($author$project$Update$Step$answerFor, 2, incoming);
+						if (!_v23.$) {
+							switch (_v23.a.$) {
+								case 0:
+									var _v24 = _v23.a;
+									var end = _v24.b;
+									return $author$project$Update$Read$isOk(end) ? A2(
+										to,
+										$author$project$Update$Types$Pre(
+											$author$project$Update$Types$Settling(0)),
+										_List_fromArray(
+											[
+												A3($author$project$Update$Step$status, unit.U, 0, 500)
+											])) : before(
+										$author$project$Update$Types$NothingFlashed('The changes couldn\'t be discarded: ' + end));
+								case 1:
+									var _v25 = _v23.a;
+									return before(
+										$author$project$Update$Types$NothingFlashed('The unit didn\'t answer the reload'));
+								default:
+									var _v26 = _v23.a;
+									return before(
+										$author$project$Update$Types$NothingFlashed('The unit was disconnected during the reload'));
+							}
+						} else {
+							return ignore;
+						}
+					case 4:
+						var polls = run.a.a;
+						var _v27 = A2($author$project$Update$Step$answerFor, 0, incoming);
+						if (!_v27.$) {
+							switch (_v27.a.$) {
+								case 0:
+									var answer = _v27.a;
+									var end = answer.b;
+									var _v28 = A2($author$project$Update$Read$otherUnit, unit, answer);
+									if (!_v28.$) {
+										var other = _v28.a;
+										return before(
+											$author$project$Update$Types$OtherUnitBefore(other));
+									} else {
+										return (!$author$project$Update$Read$unitOf(answer).er) ? copyFirst(
+											$author$project$Update$Read$isOk(end) ? A2($author$project$Update$Step$afresh, unit, answer) : unit) : ((polls < 20) ? A2(
+											to,
+											$author$project$Update$Types$Pre(
+												$author$project$Update$Types$Settling(polls + 1)),
+											_List_fromArray(
+												[
+													A3($author$project$Update$Step$status, unit.U, 0, 500)
+												])) : before(
+											$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing)));
+									}
+								case 1:
+									var _v29 = _v27.a;
+									return (polls < 20) ? A2(
+										to,
+										$author$project$Update$Types$Pre(
+											$author$project$Update$Types$Settling(polls + 1)),
+										_List_fromArray(
+											[
+												A3($author$project$Update$Step$status, unit.U, 0, 500)
+											])) : before(
+										$author$project$Update$Types$NothingFlashed('The unit stopped answering after the save'));
+								default:
+									var _v30 = _v27.a;
+									return before(
+										$author$project$Update$Types$NothingFlashed('The unit was disconnected after the save'));
+							}
+						} else {
+							return ignore;
+						}
+					case 5:
+						var _v31 = _Utils_Tuple2(
+							incoming.a0,
+							A2($author$project$Update$Step$answerFor, 3, incoming));
+						if (!_v31.a.$) {
+							var progress = _v31.a.a;
+							return A2(
+								to,
+								$author$project$Update$Types$Pre(
+									$author$project$Update$Types$Copying(
+										_Utils_update(
+											progress,
+											{
+												am: A2(
+													$elm$core$Maybe$withDefault,
+													progress.am,
+													A2(
+														$elm$core$Maybe$map,
+														function (_v32) {
+															return both;
+														},
+														unit.dz))
+											}))),
+								_List_Nil);
+						} else {
+							if (!_v31.b.$) {
+								var _v33 = _v31.a;
+								var answer = _v31.b.a;
+								var _v34 = _Utils_Tuple2(
+									A2($author$project$Update$Read$staging, release, answer),
+									unit.dz);
+								if (!_v34.a.$) {
+									if ((!_v34.a.a) && (!_v34.b.$)) {
+										var _v35 = _v34.a.a;
+										return A2(
+											to,
+											$author$project$Update$Types$Pre(
+												$author$project$Update$Types$CopyingBin(
+													{at: release.dS, am: both})),
+											_List_fromArray(
+												[
+													A3($author$project$Update$Types$PutBin, release, $author$project$Update$Step$binRemote, unit.U)
+												]));
+									} else {
+										var bk2 = _v34.a.a;
+										return _Utils_Tuple2(
+											_Utils_update(
+												fields,
+												{
+													b: A3(
+														$author$project$Update$Types$Running,
+														_Utils_update(
+															unit,
+															{dz: $elm$core$Maybe$Nothing}),
+														release,
+														$author$project$Update$Types$Pre(
+															$author$project$Update$Types$EnteringDfu(bk2)))
+												}),
+											_List_fromArray(
+												[
+													$author$project$Update$Types$Dfu(unit.U)
+												]));
+									}
+								} else {
+									var why = _v34.a.a;
+									return before(
+										$author$project$Update$Types$NothingFlashed(why));
+								}
+							} else {
+								var _v36 = _v31.a;
+								var _v37 = _v31.b;
+								return ignore;
+							}
+						}
+					case 6:
+						var _v38 = _Utils_Tuple2(
+							incoming.a0,
+							A2($author$project$Update$Step$answerFor, 4, incoming));
+						if (!_v38.a.$) {
+							var progress = _v38.a.a;
+							return A2(
+								to,
+								$author$project$Update$Types$Pre(
+									$author$project$Update$Types$CopyingBin(
+										{at: release.dS + progress.at, am: both})),
+								_List_Nil);
+						} else {
+							if (!_v38.b.$) {
+								switch (_v38.b.a.$) {
+									case 0:
+										var _v39 = _v38.a;
+										var _v40 = _v38.b.a;
+										var end = _v40.b;
+										return $author$project$Update$Read$isOk(end) ? A2(
+											to,
+											$author$project$Update$Types$Pre($author$project$Update$Types$InstallingSelf),
+											_List_fromArray(
+												[
+													A5(
+													$author$project$Update$Types$Ask,
+													5,
+													'bank1 install ' + ($elm$core$String$fromInt(release.fh) + (' ' + release.ff)),
+													120000,
+													0,
+													unit.U)
+												])) : before(
+											$author$project$Update$Types$NothingFlashed('The unit refused CHIMERA.BIN: ' + end));
+									case 1:
+										var _v41 = _v38.a;
+										var _v42 = _v38.b.a;
+										return before(
+											$author$project$Update$Types$NothingFlashed('The unit stopped answering while CHIMERA.BIN was copied'));
+									default:
+										var _v43 = _v38.a;
+										var _v44 = _v38.b.a;
+										return before(
+											$author$project$Update$Types$NothingFlashed('The unit was disconnected while CHIMERA.BIN was copied'));
+								}
+							} else {
+								var _v45 = _v38.a;
+								var _v46 = _v38.b;
+								return ignore;
+							}
+						}
+					case 7:
+						var _v47 = run.a;
+						var _v48 = _Utils_Tuple2(
+							incoming.b5,
+							A2($author$project$Update$Step$answerFor, 5, incoming));
+						_v48$0:
+						while (true) {
+							if (!_v48.b.$) {
+								switch (_v48.b.a.$) {
+									case 0:
+										if ((!_v48.a.$) && (_v48.a.a === 5)) {
+											break _v48$0;
+										} else {
+											var _v50 = _v48.b.a;
+											var end = _v50.b;
+											return A2($elm$core$String$startsWith, 'OK bank1 verified ', end) ? A2(
+												to,
+												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$RestartingSelf),
+												_List_fromArray(
+													[
+														A3($author$project$Update$Types$Back, 180, true, unit.U)
+													])) : ((end === 'OK already installed') ? A2(
+												to,
+												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$Verifying),
+												_List_fromArray(
+													[
+														A3($author$project$Update$Step$status, unit.U, 8, 0)
+													])) : ($author$project$Update$Read$isOk(end) ? A2(
+												to,
+												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$RestartingSelf),
+												_List_fromArray(
+													[
+														A3($author$project$Update$Types$Back, 180, true, unit.U)
+													])) : before(
+												$author$project$Update$Types$SelfRefused(end))));
+										}
+									case 2:
+										if ((!_v48.a.$) && (_v48.a.a === 5)) {
+											break _v48$0;
+										} else {
+											var _v51 = _v48.b.a;
+											return A2(
+												to,
+												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$RestartingSelf),
+												_List_fromArray(
+													[
+														A3($author$project$Update$Types$Back, 180, true, unit.U)
+													]));
+										}
+									default:
+										if ((!_v48.a.$) && (_v48.a.a === 5)) {
+											break _v48$0;
+										} else {
+											var _v52 = _v48.b.a;
+											return A2(
+												to,
+												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$RestartingSelf),
+												_List_fromArray(
+													[
+														A3($author$project$Update$Types$Back, 180, true, unit.U)
+													]));
+										}
+								}
+							} else {
+								if ((!_v48.a.$) && (_v48.a.a === 5)) {
+									break _v48$0;
+								} else {
+									var _v53 = _v48.b;
+									return ignore;
+								}
+							}
+						}
+						var _v49 = _v48.a.a;
+						return before(
+							$author$project$Update$Types$NothingFlashed('The unit was disconnected before the install was sent'));
+					case 8:
+						var bk2 = run.a.a;
+						var _v61 = _Utils_Tuple2(
+							incoming.b5,
+							A2($author$project$Update$Step$answerFor, 6, incoming));
+						_v61$0:
+						while (true) {
+							if (!_v61.b.$) {
+								switch (_v61.b.a.$) {
+									case 0:
+										if ((!_v61.a.$) && (_v61.a.a === 6)) {
+											break _v61$0;
+										} else {
+											var _v63 = _v61.b.a;
+											var end = _v63.b;
+											return $author$project$Update$Read$isOk(end) ? A2(
+												to,
+												$author$project$Update$Types$Pre(
+													$author$project$Update$Types$FindingDevice(bk2)),
+												_List_fromArray(
+													[
+														$author$project$Update$Types$FindDevice(10)
+													])) : before(
+												$author$project$Update$Types$NothingFlashed('The unit refused update mode: ' + end));
+										}
+									case 2:
+										if ((!_v61.a.$) && (_v61.a.a === 6)) {
+											break _v61$0;
+										} else {
+											var _v64 = _v61.b.a;
+											return A2(
+												to,
+												$author$project$Update$Types$Pre(
+													$author$project$Update$Types$FindingDevice(bk2)),
+												_List_fromArray(
+													[
+														$author$project$Update$Types$FindDevice(10)
+													]));
+										}
+									default:
+										if ((!_v61.a.$) && (_v61.a.a === 6)) {
+											break _v61$0;
+										} else {
+											var _v65 = _v61.b.a;
+											return before(
+												$author$project$Update$Types$DfuSilent(bk2));
+										}
+								}
+							} else {
+								if ((!_v61.a.$) && (_v61.a.a === 6)) {
+									break _v61$0;
+								} else {
+									var _v66 = _v61.b;
+									return ignore;
+								}
+							}
+						}
+						var _v62 = _v61.a.a;
+						return before(
+							$author$project$Update$Types$NothingFlashed('The unit was disconnected before the request for update mode was sent'));
+					case 9:
+						var bk2 = run.a.a;
+						return A2(
+							$elm$core$Maybe$withDefault,
+							ignore,
+							A2(
+								$elm$core$Maybe$map,
+								device(
+									{cR: bk2, c3: 0}),
+								incoming.by));
+					default:
+						var at = run.a.a;
+						return A2(
+							$elm$core$Maybe$withDefault,
+							ignore,
+							A2(
+								$elm$core$Maybe$map,
+								device(at),
+								incoming.by));
+				}
+			case 1:
+				var at = run.a;
+				var cut = F2(
+					function (started, why) {
+						return (started || (at.c3 === 1)) ? A2(
+							after,
+							at.cR,
+							$author$project$Update$Types$WriteCut(why)) : before(
+							A2($author$project$Update$Types$Guarded, at, why));
+					});
+				var _v67 = _Utils_Tuple2(incoming.cM, incoming.cL);
+				if (!_v67.a.$) {
+					var progress = _v67.a.a;
+					return A2(
+						to,
+						A2($author$project$Update$Types$Writing, at, progress),
+						_List_Nil);
+				} else {
+					if (!_v67.b.$) {
+						var _v68 = _v67.a;
+						var outcome = _v67.b.a;
+						switch (outcome.$) {
+							case 0:
+								return A2(
+									to,
+									A2($author$project$Update$Types$Post, at.cR, $author$project$Update$Types$Restarting),
+									_List_fromArray(
+										[
+											A3($author$project$Update$Types$Back, 120, false, unit.U)
+										]));
+							case 1:
+								return before(
+									$author$project$Update$Types$CantOpen(at));
+							case 4:
+								var why = outcome.a;
+								return before(
+									A2($author$project$Update$Types$Guarded, at, why));
+							case 2:
+								var started = outcome.a;
+								var why = outcome.b;
+								return A2(cut, started, why);
+							case 3:
+								var started = outcome.a;
+								var why = outcome.b;
+								return A2(cut, started, why);
+							default:
+								var why = outcome.a;
+								return A2(
+									after,
+									at.cR,
+									$author$project$Update$Types$LeaveFailed(why));
+						}
+					} else {
+						var _v70 = _v67.a;
+						var _v71 = _v67.b;
+						return ignore;
+					}
+				}
+			default:
+				switch (run.b.$) {
+					case 1:
+						var bk2 = run.a;
+						var _v54 = run.b;
+						var _v55 = incoming.aG;
+						if (!_v55.$) {
+							if (_v55.a.$ === 1) {
+								var cause = _v55.a.a;
+								return A2(
+									after,
+									bk2,
+									$author$project$Update$Types$SelfNotBack(cause));
+							} else {
+								if (!_v55.a.a.$) {
+									var answer = _v55.a.a;
+									var lines = answer.a;
+									var _v56 = $author$project$Update$Read$bank1Last(lines);
+									if (!_v56.$) {
+										switch (_v56.a.a) {
+											case 'aborted':
+												var _v57 = _v56.a;
+												var why = _v57.b;
+												return before(
+													$author$project$Update$Types$SelfAborted(why));
+											case 'ok':
+												var _v58 = _v56.a;
+												var crc = _v58.b;
+												if (A2($author$project$Update$Read$crcEq, crc, release.ff)) {
+													var _v59 = A2($author$project$Update$Read$verdict, release, answer);
+													switch (_v59.$) {
+														case 0:
+															var now = _v59.a;
+															return _Utils_Tuple2(
+																_Utils_update(
+																	fields,
+																	{
+																		b: A3($author$project$Update$Types$Done, unit, release, now)
+																	}),
+																_List_Nil);
+														case 1:
+															return A2(
+																to,
+																A2(
+																	$author$project$Update$Types$Post,
+																	bk2,
+																	$author$project$Update$Types$Installing(1)),
+																_List_fromArray(
+																	[
+																		A2($author$project$Update$Step$install, unit.U, 0)
+																	]));
+														default:
+															var why = _v59.a;
+															return A2(
+																after,
+																bk2,
+																$author$project$Update$Types$Unfinished(why));
+													}
+												} else {
+													return A2(
+														after,
+														bk2,
+														$author$project$Update$Types$Unfinished('The unit says bank1 last ok ' + (crc + (', not this release\'s CHIMERA.BIN (' + (release.ff + ')')))));
+												}
+											default:
+												var _v60 = _v56.a;
+												var word = _v60.a;
+												var rest = _v60.b;
+												return A2(
+													after,
+													bk2,
+													$author$project$Update$Types$Unfinished('The unit says bank1 last ' + (word + (' ' + rest))));
+										}
+									} else {
+										return A2(
+											after,
+											bk2,
+											$author$project$Update$Types$Unfinished('The unit\'s status has no bank1 line'));
+									}
+								} else {
+									var answer = _v55.a.a;
+									return A2(
+										after,
+										bk2,
+										$author$project$Update$Types$Unfinished(
+											A2(
+												$elm$core$Maybe$withDefault,
+												'no status',
+												$author$project$Update$Read$verdictWhy(
+													A2($author$project$Update$Read$verdict, release, answer)))));
+								}
+							}
+						} else {
+							return ignore;
+						}
+					case 0:
+						var bk2 = run.a;
+						var _v72 = run.b;
+						var _v73 = incoming.aG;
+						if (!_v73.$) {
+							if (_v73.a.$ === 1) {
+								var cause = _v73.a.a;
+								return A2(
+									after,
+									bk2,
+									$author$project$Update$Types$NotBack(cause));
+							} else {
+								var answer = _v73.a.a;
+								var _v74 = A2($author$project$Update$Read$verdict, release, answer);
+								switch (_v74.$) {
+									case 0:
+										var now = _v74.a;
+										return _Utils_Tuple2(
+											_Utils_update(
+												fields,
+												{
+													b: A3($author$project$Update$Types$Done, unit, release, now)
+												}),
+											_List_Nil);
+									case 1:
+										if (!bk2) {
+											return A2(
+												to,
+												A2(
+													$author$project$Update$Types$Post,
+													bk2,
+													$author$project$Update$Types$Installing(1)),
+												_List_fromArray(
+													[
+														A2($author$project$Update$Step$install, unit.U, 0)
+													]));
+										} else {
+											return A2(
+												to,
+												A2(
+													$author$project$Update$Types$Post,
+													bk2,
+													$author$project$Update$Types$CopyingLate(
+														{at: 0, am: release.dS})),
+												_List_fromArray(
+													[
+														A2($author$project$Update$Types$Put, release, unit.U)
+													]));
+										}
+									default:
+										var why = _v74.a;
+										return A2(
+											after,
+											bk2,
+											$author$project$Update$Types$Unfinished(why));
+								}
+							}
+						} else {
+							return ignore;
+						}
+					case 2:
+						var bk2 = run.a;
+						var _v76 = _Utils_Tuple2(
+							incoming.a0,
+							A2($author$project$Update$Step$answerFor, 3, incoming));
+						if (!_v76.a.$) {
+							var progress = _v76.a.a;
+							return A2(
+								to,
+								A2(
+									$author$project$Update$Types$Post,
+									bk2,
+									$author$project$Update$Types$CopyingLate(progress)),
+								_List_Nil);
+						} else {
+							if (!_v76.b.$) {
+								switch (_v76.b.a.$) {
+									case 0:
+										var _v77 = _v76.a;
+										var _v78 = _v76.b.a;
+										var end = _v78.b;
+										return A2($elm$core$String$startsWith, 'OK staged:', end) ? A2(
+											after,
+											bk2,
+											$author$project$Update$Types$Unfinished(
+												_Utils_ap(
+													A2($elm$core$String$dropLeft, 3, end),
+													$author$project$Update$Read$later))) : ($author$project$Update$Read$isOk(end) ? A2(
+											to,
+											A2(
+												$author$project$Update$Types$Post,
+												bk2,
+												$author$project$Update$Types$Installing(1)),
+											_List_fromArray(
+												[
+													A2($author$project$Update$Step$install, unit.U, 0)
+												])) : A2(
+											after,
+											bk2,
+											$author$project$Update$Types$Unfinished('Copying CHIMERA.BK2 after the flash: ' + end)));
+									case 1:
+										var _v79 = _v76.a;
+										var _v80 = _v76.b.a;
+										return A2(
+											after,
+											bk2,
+											$author$project$Update$Types$Unfinished('The unit stopped answering while CHIMERA.BK2 was copied'));
+									default:
+										var _v81 = _v76.a;
+										var _v82 = _v76.b.a;
+										return A2(
+											after,
+											bk2,
+											$author$project$Update$Types$Unfinished('The unit was disconnected while CHIMERA.BK2 was copied'));
+								}
+							} else {
+								var _v83 = _v76.a;
+								var _v84 = _v76.b;
+								return ignore;
+							}
+						}
+					case 3:
+						var bk2 = run.a;
+						var tries = run.b.a;
+						var _v85 = A2($author$project$Update$Step$answerFor, 7, incoming);
+						if (!_v85.$) {
+							switch (_v85.a.$) {
+								case 0:
+									var _v86 = _v85.a;
+									var end = _v86.b;
+									return A2($elm$core$String$startsWith, 'OK bank2 open ', end) ? A2(
+										to,
+										A2($author$project$Update$Types$Post, bk2, $author$project$Update$Types$RestartingAfterInstall),
+										_List_fromArray(
+											[
+												A3($author$project$Update$Types$Back, 60, true, unit.U)
+											])) : ($author$project$Update$Read$isOk(end) ? A2(
+										to,
+										A2($author$project$Update$Types$Post, bk2, $author$project$Update$Types$Verifying),
+										_List_fromArray(
+											[
+												A3($author$project$Update$Step$status, unit.U, 8, 0)
+											])) : (((end === 'ERR bank2: busy') && (tries < 5)) ? A2(
+										to,
+										A2(
+											$author$project$Update$Types$Post,
+											bk2,
+											$author$project$Update$Types$Installing(tries + 1)),
+										_List_fromArray(
+											[
+												A2($author$project$Update$Step$install, unit.U, 200)
+											])) : A2(
+										after,
+										bk2,
+										$author$project$Update$Types$Unfinished(
+											$author$project$Update$Read$installRefusal(end)))));
+								case 2:
+									var _v87 = _v85.a;
+									return A2(
+										to,
+										A2($author$project$Update$Types$Post, bk2, $author$project$Update$Types$RestartingAfterInstall),
+										_List_fromArray(
+											[
+												A3($author$project$Update$Types$Back, 60, true, unit.U)
+											]));
+								default:
+									var _v88 = _v85.a;
+									return A2(
+										after,
+										bk2,
+										$author$project$Update$Types$Unfinished('The unit didn\'t answer bank2 install'));
+							}
+						} else {
+							return ignore;
+						}
+					case 4:
+						var bk2 = run.a;
+						var _v89 = run.b;
+						var _v90 = incoming.aG;
+						if (!_v90.$) {
+							if (_v90.a.$ === 1) {
+								var cause = _v90.a.a;
+								return A2(
+									after,
+									bk2,
+									$author$project$Update$Types$NotBack(cause));
+							} else {
+								var answer = _v90.a.a;
+								return A5($author$project$Update$Step$finish, unit, release, bk2, answer, fields);
+							}
+						} else {
+							return ignore;
+						}
+					default:
+						var bk2 = run.a;
+						var _v91 = run.b;
+						var _v92 = A2($author$project$Update$Step$answerFor, 8, incoming);
+						if (!_v92.$) {
+							var answer = _v92.a;
+							return A5($author$project$Update$Step$finish, unit, release, bk2, answer, fields);
+						} else {
+							return ignore;
+						}
+				}
+		}
+	});
+var $author$project$Update$Step$running = F5(
+	function (incoming, unit, release, run, fields) {
+		var answered = function () {
+			var _v4 = _Utils_Tuple2(
+				incoming.aG,
+				A2($author$project$Update$Step$answerFor, 8, incoming));
+			if (!_v4.a.$) {
+				if (!_v4.a.a.$) {
+					var answer = _v4.a.a.a;
+					return $elm$core$Maybe$Just(answer);
+				} else {
+					var verified = _v4.b;
+					return verified;
+				}
+			} else {
+				var _v5 = _v4.a;
+				var verified = _v4.b;
+				return verified;
+			}
+		}();
+		var after = function () {
+			switch (run.$) {
+				case 2:
+					var bk2 = run.a;
+					return $elm$core$Maybe$Just(bk2);
+				case 0:
+					return $elm$core$Maybe$Nothing;
+				default:
+					return $elm$core$Maybe$Nothing;
+			}
+		}();
+		var _v0 = _Utils_Tuple2(
+			after,
+			A2(
+				$elm$core$Maybe$andThen,
+				$author$project$Update$Read$otherUnit(unit),
+				answered));
+		if (!_v0.a.$) {
+			if (!_v0.b.$) {
+				var bk2 = _v0.a.a;
+				var id = _v0.b.a;
+				return _Utils_Tuple2(
+					_Utils_update(
+						fields,
+						{
+							b: A4(
+								$author$project$Update$Types$StoppedAfter,
+								unit,
+								release,
+								bk2,
+								$author$project$Update$Types$OtherUnit(id))
+						}),
+					_List_Nil);
+			} else {
+				var _v1 = _v0.b;
+				return A5($author$project$Update$Step$runningOn, incoming, unit, release, run, fields);
+			}
+		} else {
+			var _v2 = _v0.a;
+			return A5($author$project$Update$Step$runningOn, incoming, unit, release, run, fields);
+		}
+	});
+var $author$project$Update$Step$step = F2(
+	function (event, model) {
+		var fields = model;
+		var to = function (stage) {
+			return _Utils_Tuple2(
+				_Utils_update(
+					fields,
+					{b: stage}),
+				_List_Nil);
+		};
+		var incoming = $author$project$Update$Step$classify(event);
+		var ignore = _Utils_Tuple2(model, _List_Nil);
+		var _v0 = fields.b;
+		switch (_v0.$) {
+			case 0:
+				var _v1 = incoming.b9;
+				if (!_v1.$) {
+					var begun = _v1.a;
+					var opened = _Utils_update(
+						fields,
+						{e4: begun.e4, e7: begun.e7});
+					var _v2 = _Utils_Tuple2(fields.eq, begun.gc);
+					if (_v2.a === 1) {
+						var _v3 = _v2.a;
+						return _Utils_Tuple2(
+							_Utils_update(
+								opened,
+								{
+									b: A2(
+										$author$project$Update$Types$Reading,
+										$elm$core$Maybe$Just(
+											$author$project$Update$Read$readStatus(_List_Nil)),
+										$author$project$Update$Types$Fetching)
+								}),
+							_List_fromArray(
+								[$author$project$Update$Types$FetchLatest]));
+					} else {
+						if (_v2.b) {
+							var _v4 = _v2.a;
+							return _Utils_Tuple2(
+								_Utils_update(
+									opened,
+									{
+										b: A2($author$project$Update$Types$Reading, $elm$core$Maybe$Nothing, $author$project$Update$Types$Fetching)
+									}),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, $elm$core$Maybe$Nothing, 0, 0),
+										$author$project$Update$Types$FetchLatest
+									]));
+						} else {
+							var _v5 = _v2.a;
+							return _Utils_Tuple2(
+								_Utils_update(
+									opened,
+									{b: $author$project$Update$Types$NoLink}),
+								_List_Nil);
+						}
+					}
+				} else {
+					return ignore;
+				}
+			case 1:
+				var unit = _v0.a;
+				var rel = _v0.b;
+				var _v6 = _Utils_Tuple2(
+					A2($author$project$Update$Step$answerFor, 0, incoming),
+					incoming.bT);
+				if (!_v6.a.$) {
+					var answer = _v6.a.a;
+					return A3(
+						$author$project$Update$Step$reading,
+						$elm$core$Maybe$Just(
+							$author$project$Update$Read$unitOf(answer)),
+						rel,
+						fields);
+				} else {
+					if (!_v6.b.$) {
+						var _v7 = _v6.a;
+						var release = _v6.b.a;
+						return A3(
+							$author$project$Update$Step$reading,
+							unit,
+							$author$project$Update$Step$releaseState(release),
+							fields);
+					} else {
+						var _v8 = _v6.a;
+						var _v9 = _v6.b;
+						return ignore;
+					}
+				}
+			case 3:
+				var unit = _v0.a;
+				var prev = _v0.b;
+				var _v10 = _Utils_Tuple2(incoming.bT, incoming.ce);
+				if (!_v10.a.$) {
+					var release = _v10.a.a;
+					return to(
+						A2(
+							$author$project$Update$Types$Ready,
+							unit,
+							$author$project$Update$Step$releaseState(release)));
+				} else {
+					if (_v10.b) {
+						var _v11 = _v10.a;
+						return to(
+							A2($author$project$Update$Types$Ready, unit, prev));
+					} else {
+						var _v12 = _v10.a;
+						return ignore;
+					}
+				}
+			case 5:
+				var unit = _v0.a;
+				var release = _v0.b;
+				var run = _v0.c;
+				var _v13 = incoming.bs;
+				if (!_v13.$) {
+					var why = _v13.a;
+					switch (run.$) {
+						case 0:
+							if (run.a.$ === 7) {
+								var _v15 = run.a;
+								return _Utils_Tuple2(
+									_Utils_update(
+										fields,
+										{
+											b: A3(
+												$author$project$Update$Types$Running,
+												unit,
+												release,
+												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$RestartingSelf))
+										}),
+									_List_fromArray(
+										[
+											A3($author$project$Update$Types$Back, 180, true, unit.U)
+										]));
+							} else {
+								return to(
+									A3(
+										$author$project$Update$Types$StoppedBefore,
+										unit,
+										release,
+										$author$project$Update$Types$GarbledBefore(why)));
+							}
+						case 1:
+							var at = run.a;
+							return to(
+								A4(
+									$author$project$Update$Types$StoppedAfter,
+									unit,
+									release,
+									at.cR,
+									$author$project$Update$Types$GarbledAfter(why)));
+						default:
+							var bk2 = run.a;
+							return to(
+								A4(
+									$author$project$Update$Types$StoppedAfter,
+									unit,
+									release,
+									bk2,
+									$author$project$Update$Types$GarbledAfter(why)));
+					}
+				} else {
+					var _v16 = incoming.ct;
+					if (!_v16.$) {
+						var maybeId = _v16.a;
+						var id = A2($elm$core$Maybe$withDefault, 'unknown', maybeId);
+						switch (run.$) {
+							case 0:
+								return to(
+									A3(
+										$author$project$Update$Types$StoppedBefore,
+										unit,
+										release,
+										$author$project$Update$Types$OtherUnitBefore(id)));
+							case 1:
+								var at = run.a;
+								return to(
+									A4(
+										$author$project$Update$Types$StoppedAfter,
+										unit,
+										release,
+										at.cR,
+										$author$project$Update$Types$OtherUnit(id)));
+							default:
+								var bk2 = run.a;
+								return to(
+									A4(
+										$author$project$Update$Types$StoppedAfter,
+										unit,
+										release,
+										bk2,
+										$author$project$Update$Types$OtherUnit(id)));
+						}
+					} else {
+						return A5($author$project$Update$Step$running, incoming, unit, release, run, fields);
+					}
+				}
+			case 2:
+				return ignore;
+			case 4:
+				return ignore;
+			case 6:
+				return ignore;
+			case 7:
+				return ignore;
+			case 8:
+				return ignore;
+			case 9:
+				return ignore;
+			default:
+				return ignore;
+		}
+	});
+var $author$project$Update$update = F2(
+	function (msg, model) {
+		var event = function () {
+			switch (msg.$) {
+				case 0:
+					var value = msg.a;
+					return $elm$core$Maybe$Just(
+						$author$project$Update$Wire$decode(value));
+				case 1:
+					return $elm$core$Maybe$Nothing;
+				case 2:
+					return $elm$core$Maybe$Nothing;
+				case 3:
+					return $elm$core$Maybe$Nothing;
+				case 4:
+					return $elm$core$Maybe$Nothing;
+				case 5:
+					return $elm$core$Maybe$Nothing;
+				case 6:
+					return $elm$core$Maybe$Nothing;
+				case 7:
+					return $elm$core$Maybe$Nothing;
+				case 8:
+					return $elm$core$Maybe$Nothing;
+				case 9:
+					return $elm$core$Maybe$Nothing;
+				case 10:
+					return $elm$core$Maybe$Nothing;
+				case 11:
+					return $elm$core$Maybe$Nothing;
+				case 12:
+					return $elm$core$Maybe$Nothing;
+				default:
+					return $elm$core$Maybe$Nothing;
+			}
+		}();
+		var _v0 = function () {
+			if (!event.$) {
+				var ev = event.a;
+				return A2($author$project$Update$Step$step, ev, model);
+			} else {
+				return A2($author$project$Update$Hand$hand, msg, model);
+			}
+		}();
+		var next = _v0.a;
+		var reqs = _v0.b;
+		var held = (!_Utils_eq(
+			$author$project$Update$holding(next),
+			$author$project$Update$holding(model))) ? _List_fromArray(
+			[
+				$author$project$Update$Types$Hold(
+				$author$project$Update$holding(next))
+			]) : _List_Nil;
+		return _Utils_Tuple3(
+			next,
+			$author$project$Update$send(
+				_Utils_ap(held, reqs)),
+			A2($elm$core$Maybe$andThen, $author$project$Update$endedLink, event));
+	});
 var $author$project$Model$Edit = F2(
 	function (a, b) {
 		return {$: 3, a: a, b: b};
@@ -14064,7 +21375,6 @@ var $author$project$Ui$Routes$amount = A2(
 	$elm$core$Basics$composeR,
 	A2($elm$core$Basics$clamp, -100, 100),
 	$elm$core$Basics$identity);
-var $elm$core$Basics$round = _Basics_round;
 var $author$project$Ui$Routes$amountFromNorm = function (t) {
 	return $author$project$Ui$Routes$amount(
 		$elm$core$Basics$round(
@@ -14079,26 +21389,26 @@ var $author$project$Ui$Control$roundAway = function (x) {
 };
 var $author$project$Ui$Control$onStep = F2(
 	function (p, v) {
-		return (p.fu > 0) ? ($author$project$Ui$Control$roundAway(v / p.fu) * p.fu) : v;
+		return (p.gr > 0) ? ($author$project$Ui$Control$roundAway(v / p.gr) * p.gr) : v;
 	});
 var $author$project$Ui$Control$stored = F2(
 	function (p, v) {
 		return $elm$core$Basics$round(
-			A3($elm$core$Basics$clamp, p.cY, p.cT, v) * 10000) / 10000;
+			A3($elm$core$Basics$clamp, p.dk, p.df, v) * 10000) / 10000;
 	});
 var $author$project$Ui$Control$scaleOf = function (p) {
-	return p.ck;
+	return p.cA;
 };
 var $author$project$Ui$Control$valueAt = F2(
 	function (p, t) {
 		var _v0 = $author$project$Ui$Control$scaleOf(p);
 		if (!_v0) {
-			return p.cY + (t * (p.cT - p.cY));
+			return p.dk + (t * (p.df - p.dk));
 		} else {
-			return p.cY * A2(
+			return p.dk * A2(
 				$elm$core$Basics$pow,
 				2,
-				t * A2($elm$core$Basics$logBase, 2, p.cT / p.cY));
+				t * A2($elm$core$Basics$logBase, 2, p.df / p.dk));
 		}
 	});
 var $author$project$Ui$Control$atNorm = F2(
@@ -14111,7 +21421,7 @@ var $author$project$Ui$Control$atNorm = F2(
 			$author$project$Ui$Control$stored,
 			p,
 			function () {
-				var _v0 = p.cR;
+				var _v0 = p.dc;
 				switch (_v0) {
 					case 1:
 						return A2($author$project$Ui$Control$onStep, p, v);
@@ -14126,7 +21436,7 @@ var $author$project$Ui$Control$atNorm = F2(
 	});
 var $author$project$Ui$Routes$cables = function (_v0) {
 	var r = _v0;
-	return r.ap;
+	return r.as;
 };
 var $author$project$Ui$Routes$destOption = function (_v0) {
 	var i = _v0.a;
@@ -14140,8 +21450,9 @@ var $author$project$View$EnginePage$boxAt = function (t) {
 		$elm$core$Basics$round(
 			((A3($elm$core$Basics$clamp, 0, 1, t) * 2) - 1) * 127));
 };
+var $author$project$Ui$Control$Default = {$: 2};
 var $author$project$View$EnginePage$isChoice = function (p) {
-	var _v0 = p.cR;
+	var _v0 = p.dc;
 	switch (_v0) {
 		case 0:
 			return false;
@@ -14153,12 +21464,65 @@ var $author$project$View$EnginePage$isChoice = function (p) {
 			return true;
 	}
 };
+var $author$project$Ui$Control$want = F3(
+	function (a, w, _v0) {
+		var d = _v0;
+		var first = A2(
+			$elm$core$Maybe$withDefault,
+			d.cr,
+			A2(
+				$elm$core$Maybe$map,
+				$elm$core$Tuple$first,
+				A2(
+					$elm$core$Dict$get,
+					$author$project$Addr$key(a),
+					d.aY)));
+		return {
+			cr: d.cr + 1,
+			aY: A3(
+				$elm$core$Dict$insert,
+				$author$project$Addr$key(a),
+				_Utils_Tuple2(
+					first,
+					_Utils_Tuple2(a, w)),
+				d.aY)
+		};
+	});
+var $author$project$View$EnginePage$want = F3(
+	function (a, w, s) {
+		return _Utils_update(
+			s,
+			{
+				af: A3($author$project$Ui$Control$want, a, w, s.af)
+			});
+	});
+var $author$project$View$EnginePage$described = F2(
+	function (param, state) {
+		return $author$project$View$EnginePage$isChoice(param) ? A2(
+			$elm$core$Maybe$withDefault,
+			state,
+			A2(
+				$elm$core$Maybe$map,
+				function (idx) {
+					return A3(
+						$author$project$View$EnginePage$want,
+						param.cP,
+						$author$project$Ui$Control$Option(idx),
+						state);
+				},
+				$author$project$Protocol$optIndex(
+					$elm$core$Basics$round(param.ft)))) : A3(
+			$author$project$View$EnginePage$want,
+			param.cP,
+			$author$project$Ui$Control$Number(param.ft),
+			state);
+	});
 var $author$project$Ui$Control$nudged = F2(
 	function (p, n) {
 		var notch = function (_v6) {
-			return A2($author$project$Ui$Control$atNorm, p, n.ab + (n.cA * n.dl));
+			return A2($author$project$Ui$Control$atNorm, p, n.c4 + (n.cT * n.dO));
 		};
-		var _v0 = _Utils_Tuple2(p.cR, p.fu > 0);
+		var _v0 = _Utils_Tuple2(p.dc, p.gr > 0);
 		switch (_v0.a) {
 			case 1:
 				if (_v0.b) {
@@ -14170,7 +21534,7 @@ var $author$project$Ui$Control$nudged = F2(
 							A2(
 								$author$project$Ui$Control$valueAt,
 								p,
-								A3($elm$core$Basics$clamp, 0, 1, n.ab)) / p.fu) + n.cA) * p.fu);
+								A3($elm$core$Basics$clamp, 0, 1, n.c4)) / p.gr) + n.cT) * p.gr);
 				} else {
 					var _v2 = _v0.a;
 					return notch(0);
@@ -14188,45 +21552,20 @@ var $author$project$Ui$Control$nudged = F2(
 	});
 var $author$project$View$EnginePage$paramOf = F2(
 	function (m, a) {
-		var _v0 = A3($author$project$Schema$paramIn, m.Q, a, m.m);
+		var _v0 = A3($author$project$Schema$paramIn, m.V, a, m.m);
 		if (!_v0.$) {
 			var p = _v0.a;
 			return $elm$core$Maybe$Just(p);
 		} else {
-			return A3($author$project$Schema$paramIn, m.Q, a, m.au);
+			return A3($author$project$Schema$paramIn, m.V, a, m.ay);
 		}
 	});
-var $author$project$Ui$Control$want = F3(
-	function (a, w, _v0) {
-		var d = _v0;
-		var first = A2(
-			$elm$core$Maybe$withDefault,
-			d.cc,
-			A2(
-				$elm$core$Maybe$map,
-				$elm$core$Tuple$first,
-				A2(
-					$elm$core$Dict$get,
-					$author$project$Addr$key(a),
-					d.aS)));
-		return {
-			cc: d.cc + 1,
-			aS: A3(
-				$elm$core$Dict$insert,
-				$author$project$Addr$key(a),
-				_Utils_Tuple2(
-					first,
-					_Utils_Tuple2(a, w)),
-				d.aS)
-		};
-	});
-var $author$project$View$EnginePage$want = F3(
-	function (a, w, s) {
-		return _Utils_update(
-			s,
-			{
-				ak: A3($author$project$Ui$Control$want, a, w, s.ak)
-			});
+var $author$project$Model$refusal = F2(
+	function (a, m) {
+		return A2(
+			$elm$core$Dict$get,
+			$author$project$Addr$key(a),
+			m.l);
 	});
 var $author$project$View$EnginePage$intendParam = F3(
 	function (m, intent, s) {
@@ -14250,7 +21589,7 @@ var $author$project$View$EnginePage$intendParam = F3(
 					function (p) {
 						return A3(
 							$author$project$View$EnginePage$want,
-							p.cx,
+							p.cP,
 							$author$project$Ui$Control$Number(
 								A2($author$project$Ui$Control$atNorm, p, t)),
 							s);
@@ -14264,7 +21603,7 @@ var $author$project$View$EnginePage$intendParam = F3(
 					function (p) {
 						return A3(
 							$author$project$View$EnginePage$want,
-							p.cx,
+							p.cP,
 							$author$project$Ui$Control$Number(
 								A2($author$project$Ui$Control$nudged, p, n)),
 							s);
@@ -14283,24 +21622,33 @@ var $author$project$View$EnginePage$intendParam = F3(
 					on,
 					a,
 					function (p) {
-						return $author$project$View$EnginePage$isChoice(p) ? A2(
-							$elm$core$Maybe$withDefault,
-							s,
-							A2(
-								$elm$core$Maybe$map,
-								function (i) {
-									return A3(
-										$author$project$View$EnginePage$want,
-										p.cx,
-										$author$project$Ui$Control$Option(i),
-										s);
-								},
-								$author$project$Protocol$optIndex(
-									$elm$core$Basics$round(p.eH)))) : A3(
-							$author$project$View$EnginePage$want,
-							p.cx,
-							$author$project$Ui$Control$Number(p.eH),
-							s);
+						var _v1 = s.H;
+						if (!_v1.$) {
+							var asked = _v1.a;
+							return A3(
+								$author$project$View$EnginePage$want,
+								p.cP,
+								$author$project$Ui$Control$Default,
+								_Utils_update(
+									s,
+									{
+										H: $author$project$View$EnginePage$UnitDefault(
+											A2(
+												$elm$core$List$cons,
+												{
+													bO: p,
+													dE: A2($author$project$Model$refusal, p.cP, m)
+												},
+												A2(
+													$elm$core$List$filter,
+													function (ask) {
+														return !_Utils_eq(ask.bO.cP, p.cP);
+													},
+													asked)))
+									}));
+						} else {
+							return A2($author$project$View$EnginePage$described, p, s);
+						}
 					});
 		}
 	});
@@ -14342,7 +21690,7 @@ var $author$project$Flow$target = F2(
 					function ($) {
 						return $.g;
 					},
-					f.v));
+					f.w));
 			if (!_v3.$) {
 				var e = _v3.a;
 				return $elm$core$Maybe$Just(e);
@@ -14352,7 +21700,7 @@ var $author$project$Flow$target = F2(
 					function ($) {
 						return $.g;
 					},
-					A2($elm$core$Dict$get, k, f.j));
+					A2($elm$core$Dict$get, k, f.i));
 			}
 		}
 	});
@@ -14385,7 +21733,7 @@ var $author$project$View$EnginePage$partRoute = F3(
 				var _v1 = A2(
 					$elm$core$Dict$get,
 					$author$project$Addr$key(a),
-					s.ah);
+					s.ak);
 				if (!_v1.$) {
 					var _v2 = _v1.a;
 					var n = _v2.b;
@@ -14400,10 +21748,10 @@ var $author$project$View$EnginePage$partRoute = F3(
 								$author$project$Protocol$amountToInt(x));
 						} else {
 							var _v4 = _v3.a;
-							return _Utils_Tuple2(c, r.cy);
+							return _Utils_Tuple2(c, r.cQ);
 						}
 					} else {
-						return _Utils_Tuple2(c, r.cy);
+						return _Utils_Tuple2(c, r.cQ);
 					}
 				}
 			},
@@ -14415,18 +21763,18 @@ var $author$project$View$EnginePage$partRoute = F3(
 				A2(
 					$elm$core$Dict$get,
 					$author$project$Addr$key(a),
-					m.Z)));
+					m.ac)));
 	});
 var $author$project$View$EnginePage$wantRoute = F3(
 	function (c, n, s) {
 		return _Utils_update(
 			s,
 			{
-				ah: A3(
+				ak: A3(
 					$elm$core$Dict$insert,
 					$author$project$Protocol$cellKey(c),
 					_Utils_Tuple2(c, n),
-					s.ah)
+					s.ak)
 			});
 	});
 var $author$project$View$EnginePage$intend = F3(
@@ -14452,7 +21800,7 @@ var $author$project$View$EnginePage$intend = F3(
 					return A3(
 						$author$project$View$EnginePage$wantRoute,
 						c,
-						$author$project$View$EnginePage$boxAt(n.ab + (n.cA * n.dl)),
+						$author$project$View$EnginePage$boxAt(n.c4 + (n.cT * n.dO)),
 						s);
 				case 2:
 					return s;
@@ -14499,21 +21847,26 @@ var $author$project$Ui$Control$On = function (a) {
 };
 var $author$project$Ui$Control$chosen = function (i) {
 	return {
-		bp: $author$project$Ui$Control$On(i),
-		ae: $author$project$Ui$Control$Clear
+		bv: $author$project$Ui$Control$On(i),
+		Q: $author$project$Ui$Control$Clear
 	};
 };
-var $author$project$Ui$Control$NoValue = {$: 2};
-var $author$project$Ui$Control$noValue = {bp: $author$project$Ui$Control$NoValue, ae: $author$project$Ui$Control$Clear};
-var $author$project$Ui$Control$NotInList = {$: 1};
-var $author$project$Ui$Control$notInList = {bp: $author$project$Ui$Control$NotInList, ae: $author$project$Ui$Control$Clear};
-var $author$project$Model$refusal = F2(
-	function (a, m) {
-		return A2(
-			$elm$core$Dict$get,
-			$author$project$Addr$key(a),
-			m.l);
+var $author$project$Ui$Control$Dimmed = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Ui$Control$dimmedChoice = F2(
+	function (words, _v0) {
+		var c = _v0;
+		return _Utils_update(
+			c,
+			{
+				Q: $author$project$Ui$Control$Dimmed(words)
+			});
 	});
+var $author$project$Ui$Control$NoValue = {$: 2};
+var $author$project$Ui$Control$noValue = {bv: $author$project$Ui$Control$NoValue, Q: $author$project$Ui$Control$Clear};
+var $author$project$Ui$Control$NotInList = {$: 1};
+var $author$project$Ui$Control$notInList = {bv: $author$project$Ui$Control$NotInList, Q: $author$project$Ui$Control$Clear};
 var $author$project$Ui$Control$Refused = function (a) {
 	return {$: 1, a: a};
 };
@@ -14523,41 +21876,54 @@ var $author$project$Ui$Control$refusedChoice = F2(
 		return _Utils_update(
 			c,
 			{
-				ae: $author$project$Ui$Control$Refused(why)
+				Q: $author$project$Ui$Control$Refused(why)
 			});
 	});
 var $author$project$View$EnginePage$chosen = F2(
 	function (m, p) {
+		var on = function (value) {
+			var _v3 = A2(
+				$elm$core$Maybe$andThen,
+				function (index) {
+					return $elm$core$List$head(
+						A2(
+							$elm$core$List$filter,
+							function (_v4) {
+								var option = _v4.a;
+								return _Utils_eq(option, index);
+							},
+							p.bK));
+				},
+				$author$project$Protocol$optIndex(
+					$elm$core$Basics$round(value)));
+			if (!_v3.$) {
+				var _v5 = _v3.a;
+				var listed = _v5.a;
+				return $author$project$Ui$Control$chosen(listed);
+			} else {
+				return $author$project$Ui$Control$notInList;
+			}
+		};
 		var c = function () {
-			var _v1 = A2($author$project$Model$shown, p.cx, m);
+			var _v1 = A2($author$project$Model$shown, p.cP, m);
 			if (!_v1.$) {
 				var v = _v1.a;
-				var _v2 = A2(
-					$elm$core$Maybe$andThen,
-					function (i) {
-						return $elm$core$List$head(
-							A2(
-								$elm$core$List$filter,
-								function (_v3) {
-									var k = _v3.a;
-									return _Utils_eq(k, i);
-								},
-								p.bD));
-					},
-					$author$project$Protocol$optIndex(
-						$elm$core$Basics$round(v.aP)));
+				var _v2 = v.c$;
 				if (!_v2.$) {
-					var _v4 = _v2.a;
-					var i = _v4.a;
-					return $author$project$Ui$Control$chosen(i);
+					var dim = _v2.a;
+					return A2(
+						$author$project$Ui$Control$dimmedChoice,
+						dim.aC,
+						on(
+							A2($author$project$Ui$Control$atNorm, p, dim.bJ)));
 				} else {
-					return $author$project$Ui$Control$notInList;
+					return on(v.aV);
 				}
 			} else {
 				return $author$project$Ui$Control$noValue;
 			}
 		}();
-		var _v0 = A2($author$project$Model$refusal, p.cx, m);
+		var _v0 = A2($author$project$Model$refusal, p.cP, m);
 		if (!_v0.$) {
 			var why = _v0.a;
 			return A2($author$project$Ui$Control$refusedChoice, why, c);
@@ -14567,7 +21933,7 @@ var $author$project$View$EnginePage$chosen = F2(
 	});
 var $author$project$Ui$Control$current = function (_v0) {
 	var c = _v0;
-	var _v1 = c.bp;
+	var _v1 = c.bv;
 	switch (_v1.$) {
 		case 0:
 			var i = _v1.a;
@@ -14587,9 +21953,9 @@ var $author$project$Ui$Control$normOf = F2(
 			function () {
 				var _v0 = $author$project$Ui$Control$scaleOf(p);
 				if (!_v0) {
-					return _Utils_eq(p.cT, p.cY) ? 0 : ((v - p.cY) / (p.cT - p.cY));
+					return _Utils_eq(p.df, p.dk) ? 0 : ((v - p.dk) / (p.df - p.dk));
 				} else {
-					return ((p.cY <= 0) || ((v <= 0) || _Utils_eq(p.cT, p.cY))) ? 0 : (A2($elm$core$Basics$logBase, 2, v / p.cY) / A2($elm$core$Basics$logBase, 2, p.cT / p.cY));
+					return ((p.dk <= 0) || ((v <= 0) || _Utils_eq(p.df, p.dk))) ? 0 : (A2($elm$core$Basics$logBase, 2, v / p.dk) / A2($elm$core$Basics$logBase, 2, p.df / p.dk));
 				}
 			}());
 	});
@@ -14638,18 +22004,18 @@ var $author$project$Ui$Control$wanted = F2(
 			A2(
 				$elm$core$Dict$get,
 				$author$project$Addr$key(a),
-				d.aS));
+				d.aY));
 	});
 var $author$project$Ui$Control$wheelNorm = function (p) {
 	var travel = function () {
 		var _v0 = $author$project$Ui$Control$scaleOf(p);
 		if (!_v0) {
-			return p.cT - p.cY;
+			return p.df - p.dk;
 		} else {
-			return A2($elm$core$Basics$logBase, 2, p.cT / p.cY);
+			return A2($elm$core$Basics$logBase, 2, p.df / p.dk);
 		}
 	}();
-	return (travel <= 0) ? (1 / 64) : A2($elm$core$Basics$max, 1 / 64, p.fu / travel);
+	return (travel <= 0) ? (1 / 64) : A2($elm$core$Basics$max, 1 / 64, p.gr / travel);
 };
 var $author$project$View$EnginePage$paramTarget = F3(
 	function (m, s, a) {
@@ -14657,15 +22023,15 @@ var $author$project$View$EnginePage$paramTarget = F3(
 			$elm$core$Maybe$andThen,
 			function (p) {
 				var local = function () {
-					var _v2 = A2($author$project$Ui$Control$wanted, p.cx, s.ak);
-					if (!_v2.$) {
-						var w = _v2.a;
+					var _v4 = A2($author$project$Ui$Control$wanted, p.cP, s.af);
+					if (!_v4.$) {
+						var w = _v4.a;
 						return $elm$core$Maybe$Just(w);
 					} else {
 						return A2(
 							$elm$core$Maybe$andThen,
 							$author$project$View$EnginePage$wantOf,
-							A2($author$project$Model$pending, p.cx, m));
+							A2($author$project$Model$pending, p.cP, m));
 					}
 				}();
 				return $author$project$View$EnginePage$isChoice(p) ? A2(
@@ -14673,18 +22039,23 @@ var $author$project$View$EnginePage$paramTarget = F3(
 					function (i) {
 						return $author$project$Ui$Control$Discrete(
 							{
-								dv: i,
-								bD: A2($elm$core$List$map, $elm$core$Tuple$first, p.bD)
+								dY: i,
+								bK: A2($elm$core$List$map, $elm$core$Tuple$first, p.bK)
 							});
 					},
 					function () {
 						if (!local.$) {
-							if (local.a.$ === 1) {
-								var i = local.a.a;
-								return $elm$core$Maybe$Just(i);
-							} else {
-								return $author$project$Ui$Control$current(
-									A2($author$project$View$EnginePage$chosen, m, p));
+							switch (local.a.$) {
+								case 1:
+									var i = local.a.a;
+									return $elm$core$Maybe$Just(i);
+								case 0:
+									return $author$project$Ui$Control$current(
+										A2($author$project$View$EnginePage$chosen, m, p));
+								default:
+									var _v1 = local.a;
+									return $author$project$Ui$Control$current(
+										A2($author$project$View$EnginePage$chosen, m, p));
 							}
 						} else {
 							return $author$project$Ui$Control$current(
@@ -14695,22 +22066,26 @@ var $author$project$View$EnginePage$paramTarget = F3(
 					function (v) {
 						return $author$project$Ui$Control$Continuous(
 							{
-								c0: function () {
+								bJ: function () {
 									if (!local.$) {
-										if (!local.a.$) {
-											var x = local.a.a;
-											return A2($author$project$Ui$Control$normOf, p, x);
-										} else {
-											return v.c0;
+										switch (local.a.$) {
+											case 0:
+												var x = local.a.a;
+												return A2($author$project$Ui$Control$normOf, p, x);
+											case 1:
+												return v.bJ;
+											default:
+												var _v3 = local.a;
+												return v.bJ;
 										}
 									} else {
-										return v.c0;
+										return v.bJ;
 									}
 								}(),
-								dl: $author$project$Ui$Control$wheelNorm(p)
+								dO: $author$project$Ui$Control$wheelNorm(p)
 							});
 					},
-					A2($author$project$Model$shown, p.cx, m));
+					A2($author$project$Model$shown, p.cP, m));
 			},
 			A2($author$project$View$EnginePage$paramOf, m, a));
 	});
@@ -14724,8 +22099,8 @@ var $author$project$View$EnginePage$target = F3(
 			return $elm$core$Maybe$Just(
 				$author$project$Ui$Control$Continuous(
 					{
-						c0: $author$project$View$EnginePage$normOfBox(n),
-						dl: $author$project$View$EnginePage$routeWheel
+						bJ: $author$project$View$EnginePage$normOfBox(n),
+						dO: $author$project$View$EnginePage$routeWheel
 					}));
 		} else {
 			return A3($author$project$View$EnginePage$paramTarget, m, s, a);
@@ -14756,8 +22131,8 @@ var $author$project$Ui$Control$at = F2(
 	});
 var $author$project$Ui$Control$dragIndex = F3(
 	function (_v0, startY, y) {
-		var n = _v0.e8;
-		var from = _v0.ab;
+		var n = _v0.f1;
+		var from = _v0.c4;
 		return A3(
 			$elm$core$Basics$clamp,
 			0,
@@ -14767,8 +22142,8 @@ var $author$project$Ui$Control$dragIndex = F3(
 	});
 var $author$project$Ui$Control$dragNorm = F3(
 	function (_v0, startY, y) {
-		var px = _v0.a4;
-		var from = _v0.ab;
+		var px = _v0.bb;
+		var from = _v0.c4;
 		return A3($elm$core$Basics$clamp, 0, 1, from + ((startY - y) / px));
 	});
 var $author$project$Ui$Control$positionOf = F2(
@@ -14809,7 +22184,7 @@ var $author$project$Ui$Control$update = F3(
 					var from = _v1.a;
 					return _Utils_Tuple2(
 						$author$project$Ui$Control$Dragging(
-							{cx: a, ab: from, de: y, er: t}),
+							{cP: a, c4: from, dG: y, e1: t}),
 						_List_Nil);
 				} else {
 					return _Utils_Tuple2(held, _List_Nil);
@@ -14821,21 +22196,21 @@ var $author$project$Ui$Control$update = F3(
 					return _Utils_Tuple2(
 						held,
 						function () {
-							var _v3 = d.ab;
+							var _v3 = d.c4;
 							if (!_v3.$) {
 								var c = _v3.a;
 								return _List_fromArray(
 									[
 										A2(
 										$author$project$Ui$Control$SetNorm,
-										d.cx,
+										d.cP,
 										A3(
 											$author$project$Ui$Control$dragNorm,
 											{
-												ab: c.c0,
-												a4: $author$project$Ui$Control$travelPx(d.er)
+												c4: c.bJ,
+												bb: $author$project$Ui$Control$travelPx(d.e1)
 											},
-											d.de,
+											d.dG,
 											y))
 									]);
 							} else {
@@ -14848,13 +22223,13 @@ var $author$project$Ui$Control$update = F3(
 										function (i) {
 											return _List_fromArray(
 												[
-													A2($author$project$Ui$Control$SetOption, d.cx, i)
+													A2($author$project$Ui$Control$SetOption, d.cP, i)
 												]);
 										},
 										A2(
 											$elm$core$Maybe$andThen,
 											function (i) {
-												return A2($author$project$Ui$Control$at, i, o.bD);
+												return A2($author$project$Ui$Control$at, i, o.bK);
 											},
 											A2(
 												$elm$core$Maybe$map,
@@ -14862,13 +22237,13 @@ var $author$project$Ui$Control$update = F3(
 													return A3(
 														$author$project$Ui$Control$dragIndex,
 														{
-															ab: from,
-															e8: $elm$core$List$length(o.bD)
+															c4: from,
+															f1: $elm$core$List$length(o.bK)
 														},
-														d.de,
+														d.dG,
 														y);
 												},
-												A2($author$project$Ui$Control$positionOf, o.dv, o.bD)))));
+												A2($author$project$Ui$Control$positionOf, o.dY, o.bK)))));
 							}
 						}());
 				} else {
@@ -14898,7 +22273,7 @@ var $author$project$Ui$Control$update = F3(
 										A2(
 										$author$project$Ui$Control$Nudge,
 										a,
-										{cA: sign, ab: c.c0, dl: c.dl})
+										{cT: sign, c4: c.bJ, dO: c.dO})
 									]);
 							} else {
 								var o = _v4.a.a;
@@ -14921,11 +22296,11 @@ var $author$project$Ui$Control$update = F3(
 													A3(
 														$elm$core$Basics$clamp,
 														0,
-														$elm$core$List$length(o.bD) - 1,
+														$elm$core$List$length(o.bK) - 1,
 														p + sign),
-													o.bD);
+													o.bK);
 											},
-											A2($author$project$Ui$Control$positionOf, o.dv, o.bD))));
+											A2($author$project$Ui$Control$positionOf, o.dY, o.bK))));
 							}
 						} else {
 							return _List_Nil;
@@ -14971,7 +22346,7 @@ var $author$project$View$EnginePage$hand = F3(
 			$author$project$Ui$Control$update,
 			A2($author$project$View$EnginePage$target, m, s),
 			h,
-			s.aW);
+			s.a1);
 		var drag = _v0.a;
 		var intents = _v0.b;
 		return _Utils_Tuple2(
@@ -14980,7 +22355,7 @@ var $author$project$View$EnginePage$hand = F3(
 				$author$project$View$EnginePage$intend(m),
 				_Utils_update(
 					s,
-					{aW: drag}),
+					{a1: drag}),
 				intents),
 			unread);
 	});
@@ -15012,32 +22387,6 @@ var $author$project$Ui$Pad$number = function (p) {
 			return 12;
 	}
 };
-var $elm$core$String$cons = _String_cons;
-var $elm$core$String$fromChar = function (_char) {
-	return A2($elm$core$String$cons, _char, '');
-};
-var $elm$core$Bitwise$shiftRightBy = _Bitwise_shiftRightBy;
-var $elm$core$String$repeatHelp = F3(
-	function (n, chunk, result) {
-		return (n <= 0) ? result : A3(
-			$elm$core$String$repeatHelp,
-			n >> 1,
-			_Utils_ap(chunk, chunk),
-			(!(n & 1)) ? result : _Utils_ap(result, chunk));
-	});
-var $elm$core$String$repeat = F2(
-	function (n, chunk) {
-		return A3($elm$core$String$repeatHelp, n, chunk, '');
-	});
-var $elm$core$String$padLeft = F3(
-	function (n, _char, string) {
-		return _Utils_ap(
-			A2(
-				$elm$core$String$repeat,
-				n - $elm$core$String$length(string),
-				$elm$core$String$fromChar(_char)),
-			string);
-	});
 var $author$project$Ui$Pad$label = function (p) {
 	return A3(
 		$elm$core$String$padLeft,
@@ -15054,13 +22403,13 @@ var $author$project$Ui$Routes$add = F2(
 		return _Utils_update(
 			r,
 			{
-				ap: _Utils_ap(
+				as: _Utils_ap(
 					A2(
 						$elm$core$List$filter,
 						function (x) {
-							return (!_Utils_eq(x.ab, c.ab)) || (!_Utils_eq(x.fA, c.fA));
+							return (!_Utils_eq(x.c4, c.c4)) || (!_Utils_eq(x.dL, c.dL));
 						},
-						r.ap),
+						r.as),
 					_List_fromArray(
 						[c]))
 			});
@@ -15080,7 +22429,7 @@ var $author$project$View$EnginePage$lookup = function (k) {
 };
 var $author$project$Ui$Routes$new = F2(
 	function (ss, ds) {
-		return {ap: _List_Nil, cH: ds, cq: ss};
+		return {as: _List_Nil, c_: ds, cG: ss};
 	});
 var $author$project$Ui$Routes$Dest = F2(
 	function (a, b) {
@@ -15093,7 +22442,7 @@ var $author$project$Ui$Routes$dest = function (_v0) {
 };
 var $author$project$Schema$matrix = function (_v0) {
 	var s = _v0;
-	return s.ca;
+	return s.cp;
 };
 var $author$project$Ui$Routes$Source = F2(
 	function (a, b) {
@@ -15116,13 +22465,13 @@ var $author$project$View$EnginePage$partJacks = function (m) {
 					return _Utils_Tuple3(
 						A2($elm$core$String$left, i, k),
 						A2($elm$core$String$dropLeft, i + 1, k),
-						r.cy);
+						r.cQ);
 				},
 				$elm$core$List$head(
 					A2($elm$core$String$indexes, ':', k)));
 		},
-		$elm$core$Dict$toList(m.Z));
-	var mtx = $author$project$Schema$matrix(m.ca);
+		$elm$core$Dict$toList(m.ac));
+	var mtx = $author$project$Schema$matrix(m.cp);
 	var indexed = function (make) {
 		return A2(
 			$elm$core$Basics$composeR,
@@ -15152,7 +22501,7 @@ var $author$project$View$EnginePage$partJacks = function (m) {
 				$author$project$Addr$key(a),
 				tag);
 		},
-		mtx.b3);
+		mtx.ch);
 	var named = A3(
 		$elm$core$List$foldl,
 		F2(
@@ -15174,9 +22523,9 @@ var $author$project$View$EnginePage$partJacks = function (m) {
 		fixed,
 		routed);
 	return {
-		cH: A2(indexed, $author$project$Ui$Routes$dest, named),
-		c7: routed,
-		cq: A2(indexed, $author$project$Ui$Routes$source, mtx.cq)
+		c_: A2(indexed, $author$project$Ui$Routes$dest, named),
+		dw: routed,
+		cG: A2(indexed, $author$project$Ui$Routes$source, mtx.cG)
 	};
 };
 var $author$project$View$EnginePage$partBay = function (m) {
@@ -15190,15 +22539,15 @@ var $author$project$View$EnginePage$partBay = function (m) {
 			F3(
 				function (from, to, key) {
 					return {
-						cx: key,
-						cy: $author$project$Ui$Routes$amount(
+						cP: key,
+						cQ: $author$project$Ui$Routes$amount(
 							$elm$core$Basics$round((a * 100) / 127)),
-						ab: from,
-						fA: to
+						c4: from,
+						dL: to
 					};
 				}),
-			A2($author$project$View$EnginePage$lookup, s, jacks.cq),
-			A2($author$project$View$EnginePage$lookup, d, jacks.cH),
+			A2($author$project$View$EnginePage$lookup, s, jacks.cG),
+			A2($author$project$View$EnginePage$lookup, d, jacks.c_),
 			$author$project$Addr$fromWire(s + (':' + d)));
 	};
 	return A3(
@@ -15206,9 +22555,9 @@ var $author$project$View$EnginePage$partBay = function (m) {
 		$author$project$Ui$Routes$add,
 		A2(
 			$author$project$Ui$Routes$new,
-			A2($elm$core$List$map, $elm$core$Tuple$second, jacks.cq),
-			A2($elm$core$List$map, $elm$core$Tuple$second, jacks.cH)),
-		A2($elm$core$List$filterMap, cable, jacks.c7));
+			A2($elm$core$List$map, $elm$core$Tuple$second, jacks.cG),
+			A2($elm$core$List$map, $elm$core$Tuple$second, jacks.c_)),
+		A2($elm$core$List$filterMap, cable, jacks.dw));
 };
 var $author$project$View$EnginePage$wordOf = function (jack) {
 	return A2(
@@ -15235,8 +22584,8 @@ var $author$project$View$EnginePage$partCell = F3(
 					function (s, d) {
 						return s + (':' + d);
 					}),
-				A2($author$project$View$EnginePage$wordOf, from, jacks.cq),
-				A2($author$project$View$EnginePage$wordOf, to, jacks.cH)));
+				A2($author$project$View$EnginePage$wordOf, from, jacks.cG),
+				A2($author$project$View$EnginePage$wordOf, to, jacks.c_)));
 	});
 var $author$project$Addr$Pad = F2(
 	function (a, b) {
@@ -15403,7 +22752,7 @@ var $author$project$Layout$Shared$builtRoutes = function (p) {
 				var dest = _v0.b.a;
 				var amount = _v0.c.a;
 				return $elm$core$Result$Ok(
-					{cy: amount, cG: dest, db: source});
+					{cQ: amount, cZ: dest, dC: source});
 			} else {
 				var s = _v0.a;
 				var d = _v0.b;
@@ -15443,21 +22792,21 @@ var $author$project$View$EnginePage$routesNow = F2(
 												var k = _v0.a;
 												return _Utils_eq(k, i);
 											},
-											q.bD));
+											q.bK));
 								},
 								$author$project$Ui$Control$current(
 									A2($author$project$View$EnginePage$chosen, m, q)));
 						},
 						A2($author$project$View$EnginePage$paramOf, m, a));
 				};
-				var amount = A2($author$project$View$EnginePage$paramOf, m, r.cy);
+				var amount = A2($author$project$View$EnginePage$paramOf, m, r.cQ);
 				return {
-					cy: amount,
-					ab: A2(
+					cQ: amount,
+					c4: A2(
 						$elm$core$Maybe$map,
 						$author$project$Ui$Routes$source,
-						option(r.db)),
-					a2: A2(
+						option(r.dC)),
+					a9: A2(
 						$elm$core$Maybe$withDefault,
 						false,
 						A3(
@@ -15465,16 +22814,16 @@ var $author$project$View$EnginePage$routesNow = F2(
 							F2(
 								function (v, ap) {
 									return _Utils_cmp(
-										$elm$core$Basics$abs(v.aP),
-										ap.fu / 2) > -1;
+										$elm$core$Basics$abs(v.aV),
+										ap.gr / 2) > -1;
 								}),
-							A2($author$project$Model$shown, r.cy, m),
+							A2($author$project$Model$shown, r.cQ, m),
 							amount)),
-					ax: r,
-					fA: A2(
+					aB: r,
+					dL: A2(
 						$elm$core$Maybe$map,
 						$author$project$Ui$Routes$dest,
-						option(r.cG))
+						option(r.cZ))
 				};
 			},
 			$author$project$Layout$Shared$padRoutes(p));
@@ -15499,7 +22848,7 @@ var $author$project$View$EnginePage$bayEffect = F4(
 					return A2(
 						$elm$core$List$any,
 						function (c) {
-							return _Utils_eq(c.ab, from) && _Utils_eq(c.fA, to);
+							return _Utils_eq(c.c4, from) && _Utils_eq(c.dL, to);
 						},
 						$author$project$Ui$Routes$cables(
 							$author$project$View$EnginePage$partBay(m))) ? _Utils_Tuple2(s, _List_Nil) : _Utils_Tuple2(
@@ -15533,10 +22882,10 @@ var $author$project$View$EnginePage$bayEffect = F4(
 					if (A2(
 						$elm$core$List$any,
 						function (r) {
-							return r.a2 && (_Utils_eq(
-								r.ab,
+							return r.a9 && (_Utils_eq(
+								r.c4,
 								$elm$core$Maybe$Just(from)) && _Utils_eq(
-								r.fA,
+								r.dL,
 								$elm$core$Maybe$Just(to)));
 						},
 						routes)) {
@@ -15548,7 +22897,7 @@ var $author$project$View$EnginePage$bayEffect = F4(
 								A2(
 									$elm$core$Basics$composeR,
 									function ($) {
-										return $.a2;
+										return $.a9;
 									},
 									$elm$core$Basics$not),
 								routes));
@@ -15564,21 +22913,21 @@ var $author$project$View$EnginePage$bayEffect = F4(
 											function (ap) {
 												return A3(
 													$author$project$View$EnginePage$want,
-													ap.cx,
+													ap.cP,
 													$author$project$Ui$Control$Number(
 														A2($author$project$Ui$Control$atNorm, ap, $author$project$View$EnginePage$newCable)),
 													st);
 											},
-											A2($author$project$View$EnginePage$paramOf, m, r.ax.cy)));
+											A2($author$project$View$EnginePage$paramOf, m, r.aB.cQ)));
 								}(
 									A3(
 										$author$project$View$EnginePage$want,
-										r.ax.cG,
+										r.aB.cZ,
 										$author$project$Ui$Control$Option(
 											$author$project$Ui$Routes$destOption(to)),
 										A3(
 											$author$project$View$EnginePage$want,
-											r.ax.db,
+											r.aB.dC,
 											$author$project$Ui$Control$Option(
 												$author$project$Ui$Routes$sourceOption(from)),
 											s))),
@@ -15626,17 +22975,17 @@ var $author$project$View$EnginePage$bayEffect = F4(
 							function (r) {
 								return A2(
 									$author$project$View$EnginePage$want,
-									r.ax.cy,
+									r.aB.cQ,
 									$author$project$Ui$Control$Number(0));
 							},
 							s,
 							A2(
 								$elm$core$List$filter,
 								function (r) {
-									return r.a2 && (_Utils_eq(
-										r.ab,
+									return r.a9 && (_Utils_eq(
+										r.c4,
 										$elm$core$Maybe$Just(from)) && _Utils_eq(
-										r.fA,
+										r.dL,
 										$elm$core$Maybe$Just(to)));
 								},
 								A2($author$project$View$EnginePage$routesNow, m, p))),
@@ -15655,7 +23004,7 @@ var $author$project$View$EnginePage$bayKey = function (id) {
 };
 var $author$project$Ui$PatchBay$Bay = $elm$core$Basics$identity;
 var $author$project$Ui$PatchBay$PatchView = 0;
-var $author$project$Ui$PatchBay$init = {aM: $elm$core$Maybe$Nothing, fE: 0};
+var $author$project$Ui$PatchBay$init = {aS: $elm$core$Maybe$Nothing, gD: 0};
 var $author$project$View$EnginePage$bayOf = F2(
 	function (id, s) {
 		return A2(
@@ -15667,7 +23016,57 @@ var $author$project$View$EnginePage$bayOf = F2(
 				A2(
 					$elm$core$Dict$get,
 					$author$project$View$EnginePage$bayKey(id),
-					s.aV)));
+					s.a$)));
+	});
+var $author$project$Protocol$Name = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$View$EnginePage$defaultWord = $author$project$Protocol$Name('default');
+var $author$project$View$EnginePage$defaultsHeard = F2(
+	function (model, state) {
+		var _v0 = state.H;
+		if (!_v0.$) {
+			var asked = _v0.a;
+			var unsent = function (ask) {
+				return !_Utils_eq(
+					A2($author$project$Ui$Control$wanted, ask.bO.cP, state.af),
+					$elm$core$Maybe$Nothing);
+			};
+			var refusedWord = function (ask) {
+				var _v1 = A2($author$project$Model$refusal, ask.bO.cP, model);
+				if (!_v1.$) {
+					var why = _v1.a;
+					return (!unsent(ask)) && (A2($elm$core$String$startsWith, 'takes ', why) && (!_Utils_eq(
+						$elm$core$Maybe$Just(why),
+						ask.dE)));
+				} else {
+					return false;
+				}
+			};
+			var open = function (ask) {
+				return unsent(ask) || (!_Utils_eq(
+					A2($author$project$Model$pending, ask.bO.cP, model),
+					$elm$core$Maybe$Nothing));
+			};
+			return A2($elm$core$List$any, refusedWord, asked) ? A3(
+				$elm$core$List$foldl,
+				function (ask) {
+					return $author$project$View$EnginePage$described(ask.bO);
+				},
+				_Utils_update(
+					state,
+					{
+						H: $author$project$View$EnginePage$DescribedDefault(model.fG)
+					}),
+				asked) : _Utils_update(
+				state,
+				{
+					H: $author$project$View$EnginePage$UnitDefault(
+						A2($elm$core$List$filter, open, asked))
+				});
+		} else {
+			return state;
+		}
 	});
 var $author$project$Ui$Control$flush = function (_v0) {
 	var d = _v0;
@@ -15678,8 +23077,11 @@ var $author$project$Ui$Control$flush = function (_v0) {
 			A2(
 				$elm$core$List$sortBy,
 				$elm$core$Tuple$first,
-				$elm$core$Dict$values(d.aS))),
+				$elm$core$Dict$values(d.aY))),
 		$author$project$Ui$Control$empty);
+};
+var $author$project$View$EnginePage$mainTakes = function (state) {
+	return _Utils_Tuple3(state, _List_Nil, $elm$core$Maybe$Nothing);
 };
 var $author$project$Ui$Control$Pick = F2(
 	function (a, b) {
@@ -15823,7 +23225,7 @@ var $author$project$Ui$Page$update = F2(
 				return _Utils_Tuple2(
 					_Utils_update(
 						s,
-						{bf: t}),
+						{bk: t}),
 					$author$project$Ui$Page$StoreTheme(t));
 			case 1:
 				var chip = msg.a;
@@ -15831,7 +23233,7 @@ var $author$project$Ui$Page$update = F2(
 					_Utils_update(
 						s,
 						{
-							a_: A2($author$project$Ui$Chip$toggle, chip, s.a_)
+							a5: A2($author$project$Ui$Chip$toggle, chip, s.a5)
 						}),
 					$author$project$Ui$Page$NoEffect);
 			default:
@@ -15840,7 +23242,7 @@ var $author$project$Ui$Page$update = F2(
 					_Utils_update(
 						s,
 						{
-							b6: A2($author$project$Ui$Module$update, m, s.b6)
+							ck: A2($author$project$Ui$Module$update, m, s.ck)
 						}),
 					$author$project$Ui$Page$NoEffect);
 		}
@@ -15865,7 +23267,7 @@ var $author$project$Ui$PatchBay$update = F2(
 				return _Utils_Tuple2(
 					_Utils_update(
 						b,
-						{fE: v}),
+						{gD: v}),
 					_List_Nil);
 			case 1:
 				var s = msg.a;
@@ -15873,7 +23275,7 @@ var $author$project$Ui$PatchBay$update = F2(
 					_Utils_update(
 						b,
 						{
-							aM: $elm$core$Maybe$Just(s)
+							aS: $elm$core$Maybe$Just(s)
 						}),
 					_List_Nil);
 			case 2:
@@ -15881,9 +23283,9 @@ var $author$project$Ui$PatchBay$update = F2(
 				return _Utils_Tuple2(
 					_Utils_update(
 						b,
-						{aM: $elm$core$Maybe$Nothing}),
+						{aS: $elm$core$Maybe$Nothing}),
 					function () {
-						var _v2 = b.aM;
+						var _v2 = b.aS;
 						if (!_v2.$) {
 							var s = _v2.a;
 							return _List_fromArray(
@@ -15898,7 +23300,7 @@ var $author$project$Ui$PatchBay$update = F2(
 				return _Utils_Tuple2(
 					_Utils_update(
 						b,
-						{aM: $elm$core$Maybe$Nothing}),
+						{aS: $elm$core$Maybe$Nothing}),
 					_List_Nil);
 			case 4:
 				var s = msg.a;
@@ -15947,7 +23349,7 @@ var $author$project$View$EnginePage$update = F3(
 				var picked = _v2.b;
 				var shut = _Utils_update(
 					s,
-					{bA: menu});
+					{bG: menu});
 				return function (_v3) {
 					var st = _v3.a;
 					var asks = _v3.b;
@@ -15964,13 +23366,13 @@ var $author$project$View$EnginePage$update = F3(
 							picked)));
 			case 2:
 				var pm = msg.a;
-				var _v4 = A2($author$project$Ui$Page$update, pm, s.bF);
+				var _v4 = A2($author$project$Ui$Page$update, pm, s.bN);
 				var page = _v4.a;
 				var effect = _v4.b;
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
-						{bF: page}),
+						{bN: page}),
 					_List_Nil,
 					function () {
 						if (effect.$ === 1) {
@@ -16009,11 +23411,11 @@ var $author$project$View$EnginePage$update = F3(
 							_Utils_update(
 								s,
 								{
-									aV: A3(
+									a$: A3(
 										$elm$core$Dict$insert,
 										$author$project$View$EnginePage$bayKey(id),
 										_Utils_Tuple2(id, bay),
-										s.aV)
+										s.a$)
 								}),
 							_List_Nil),
 						effects));
@@ -16022,32 +23424,36 @@ var $author$project$View$EnginePage$update = F3(
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
-						{bS: t}),
+						{b$: t}),
 					_List_Nil,
 					$elm$core$Maybe$Nothing);
 			case 5:
-				var _v9 = $author$project$Ui$Control$flush(s.ak);
+				var heard = A2($author$project$View$EnginePage$defaultsHeard, m, s);
+				var _v9 = $author$project$Ui$Control$flush(heard.af);
 				var wants = _v9.a;
 				var rest = _v9.b;
 				return _Utils_Tuple3(
 					_Utils_update(
-						s,
-						{ah: $elm$core$Dict$empty, ak: rest}),
+						heard,
+						{ak: $elm$core$Dict$empty, af: rest}),
 					_Utils_ap(
 						A2(
 							$elm$core$List$map,
 							function (_v10) {
 								var a = _v10.a;
 								var w = _v10.b;
-								if (!w.$) {
-									var v = w.a;
-									return A2(
-										$author$project$Model$Edit,
-										a,
-										$author$project$Protocol$Num(v));
-								} else {
-									var i = w.a;
-									return A2($author$project$Model$Pick, a, i);
+								switch (w.$) {
+									case 0:
+										var v = w.a;
+										return A2(
+											$author$project$Model$Edit,
+											a,
+											$author$project$Protocol$Num(v));
+									case 1:
+										var i = w.a;
+										return A2($author$project$Model$Pick, a, i);
+									default:
+										return A2($author$project$Model$Edit, a, $author$project$View$EnginePage$defaultWord);
 								}
 							},
 							wants),
@@ -16064,7 +23470,7 @@ var $author$project$View$EnginePage$update = F3(
 										$author$project$Protocol$RouteAmount),
 									$author$project$Protocol$amount(n));
 							},
-							$elm$core$Dict$values(s.ah))),
+							$elm$core$Dict$values(s.ak))),
 					$elm$core$Maybe$Nothing);
 			case 6:
 				var um = msg.a;
@@ -16078,7 +23484,7 @@ var $author$project$View$EnginePage$update = F3(
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
-						{aO: v}),
+						{aU: v}),
 					_List_Nil,
 					$elm$core$Maybe$Nothing);
 			case 8:
@@ -16086,92 +23492,213 @@ var $author$project$View$EnginePage$update = F3(
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
-						{aO: 0}),
+						{aU: 0}),
 					_List_fromArray(
 						[
 							$author$project$Model$FollowPart(p)
 						]),
 					$elm$core$Maybe$Nothing);
-			default:
+			case 9:
 				var k = msg.a;
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
 						{
-							bu: $elm$core$Maybe$Just(k)
+							bB: $elm$core$Maybe$Just(k)
 						}),
 					_List_Nil,
 					$elm$core$Maybe$Nothing);
+			case 10:
+				return $author$project$View$EnginePage$mainTakes(s0);
+			case 11:
+				return $author$project$View$EnginePage$mainTakes(s0);
+			default:
+				return $author$project$View$EnginePage$mainTakes(s0);
 		}
 	});
 var $author$project$Main$update = F2(
 	function (msg, app) {
-		if (!msg.$) {
-			var m = msg.a;
-			var _v1 = A2($author$project$Model$update, m, app.ay);
-			var unit = _v1.a;
-			var cmd = _v1.b;
-			return _Utils_Tuple2(
-				_Utils_update(
-					app,
-					{
-						bF: A2($author$project$View$EnginePage$follow, unit, app.bF),
-						ay: unit
-					}),
-				A2($elm$core$Platform$Cmd$map, $author$project$Main$Unit, cmd));
-		} else {
-			var m = msg.a;
-			var _v2 = A3($author$project$View$EnginePage$update, m, app.ay, app.bF);
-			var page = _v2.a;
-			var asks = _v2.b;
-			var store = _v2.c;
-			var _v3 = A2($author$project$Model$updateAll, asks, app.ay);
-			var unit = _v3.a;
-			var cmd = _v3.b;
-			return _Utils_Tuple2(
-				_Utils_update(
-					app,
-					{
-						bF: A2($author$project$View$EnginePage$follow, unit, page),
-						ay: unit
-					}),
-				$elm$core$Platform$Cmd$batch(
-					_List_fromArray(
-						[
-							A2(
-							$elm$core$Maybe$withDefault,
-							$elm$core$Platform$Cmd$none,
-							A2(
-								$elm$core$Maybe$map,
-								A2($elm$core$Basics$composeR, $author$project$Ui$Tokens$name, $author$project$Main$storeTheme),
-								store)),
-							A2($elm$core$Platform$Cmd$map, $author$project$Main$Unit, cmd)
-						])));
+		update:
+		while (true) {
+			switch (msg.$) {
+				case 0:
+					var m = msg.a;
+					var _v1 = A2($author$project$Model$update, m, app.U);
+					var unit = _v1.a;
+					var cmd = _v1.b;
+					var _v2 = A2($author$project$Main$asking, unit, app.R);
+					var offer = _v2.a;
+					var ask = _v2.b;
+					return _Utils_Tuple2(
+						_Utils_update(
+							app,
+							{
+								R: offer,
+								bN: A2($author$project$View$EnginePage$follow, unit, app.bN),
+								U: unit
+							}),
+						$elm$core$Platform$Cmd$batch(
+							_List_fromArray(
+								[
+									A2($elm$core$Platform$Cmd$map, $author$project$Main$Unit, cmd),
+									ask
+								])));
+				case 4:
+					var latest = msg.a;
+					var _v3 = _Utils_Tuple2(app.R, latest);
+					switch (_v3.a.$) {
+						case 1:
+							if (!_v3.b.$) {
+								var have = _v3.a.a;
+								var version = _v3.b.a;
+								return (!A2($author$project$Update$Read$offerFor, have, version)) ? _Utils_Tuple2(
+									_Utils_update(
+										app,
+										{
+											R: $author$project$Main$Offered(
+												{ec: have, em: version})
+										}),
+									$elm$core$Platform$Cmd$none) : _Utils_Tuple2(
+									_Utils_update(
+										app,
+										{R: $author$project$Main$Settled}),
+									$elm$core$Platform$Cmd$none);
+							} else {
+								var _v4 = _v3.b;
+								return _Utils_Tuple2(
+									_Utils_update(
+										app,
+										{R: $author$project$Main$Settled}),
+									$elm$core$Platform$Cmd$none);
+							}
+						case 0:
+							var _v5 = _v3.a;
+							return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+						case 2:
+							return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+						default:
+							var _v6 = _v3.a;
+							return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+					}
+				case 5:
+					return _Utils_Tuple2(
+						_Utils_update(
+							app,
+							{R: $author$project$Main$Settled}),
+						$elm$core$Platform$Cmd$none);
+				case 6:
+					var $temp$msg = $author$project$Main$Page($author$project$View$EnginePage$OpenUpdate),
+						$temp$app = _Utils_update(
+						app,
+						{R: $author$project$Main$Settled});
+					msg = $temp$msg;
+					app = $temp$app;
+					continue update;
+				case 7:
+					return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+				case 1:
+					switch (msg.a.$) {
+						case 10:
+							var _v7 = msg.a;
+							return A2(
+								$author$project$Main$opening,
+								app,
+								A2($elm$core$Tuple$mapFirst, $author$project$Main$UpdatePanel, $author$project$Update$begin));
+						case 12:
+							var _v8 = msg.a;
+							return A2(
+								$author$project$Main$opening,
+								app,
+								A3(
+									$elm$core$Tuple$mapBoth,
+									$author$project$Main$TapePanel,
+									$elm$core$Platform$Cmd$map($author$project$Main$Taping),
+									$author$project$Tape$begin));
+						case 11:
+							var _v9 = msg.a;
+							return A2(
+								$author$project$Main$opening,
+								app,
+								A2($elm$core$Tuple$mapFirst, $author$project$Main$UpdatePanel, $author$project$Update$beginStuck));
+						default:
+							var m = msg.a;
+							var _v10 = A3($author$project$View$EnginePage$update, m, app.U, app.bN);
+							var page = _v10.a;
+							var asks = _v10.b;
+							var store = _v10.c;
+							var _v11 = A2($author$project$Model$updateAll, asks, app.U);
+							var unit = _v11.a;
+							var cmd = _v11.b;
+							return _Utils_Tuple2(
+								_Utils_update(
+									app,
+									{
+										bN: A2($author$project$View$EnginePage$follow, unit, page),
+										U: unit
+									}),
+								$elm$core$Platform$Cmd$batch(
+									_List_fromArray(
+										[
+											A2(
+											$elm$core$Maybe$withDefault,
+											$elm$core$Platform$Cmd$none,
+											A2(
+												$elm$core$Maybe$map,
+												A2($elm$core$Basics$composeR, $author$project$Ui$Tokens$name, $author$project$Main$storeTheme),
+												store)),
+											A2($elm$core$Platform$Cmd$map, $author$project$Main$Unit, cmd)
+										])));
+					}
+				case 2:
+					var um = msg.a;
+					var _v12 = app.ab;
+					switch (_v12.$) {
+						case 1:
+							var updating = _v12.a;
+							var _v13 = A2($author$project$Update$update, um, updating);
+							var next = _v13.a;
+							var cmd = _v13.b;
+							var link = _v13.c;
+							return A4(
+								$author$project$Main$closing,
+								app,
+								$author$project$Main$UpdatePanel(next),
+								A2($elm$core$Platform$Cmd$map, $author$project$Main$Updating, cmd),
+								link);
+						case 2:
+							return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+						default:
+							return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+					}
+				default:
+					var tm = msg.a;
+					var _v14 = app.ab;
+					switch (_v14.$) {
+						case 2:
+							var taping = _v14.a;
+							var _v15 = A2($author$project$Tape$update, tm, taping);
+							var next = _v15.a;
+							var cmd = _v15.b;
+							var link = _v15.c;
+							return A4(
+								$author$project$Main$closing,
+								app,
+								$author$project$Main$TapePanel(next),
+								A2($elm$core$Platform$Cmd$map, $author$project$Main$Taping, cmd),
+								link);
+						case 1:
+							return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+						default:
+							return _Utils_Tuple2(app, $elm$core$Platform$Cmd$none);
+					}
+			}
 		}
 	});
-var $elm$virtual_dom$VirtualDom$map = _VirtualDom_map;
-var $elm$html$Html$map = $elm$virtual_dom$VirtualDom$map;
-var $author$project$Model$Connect = function (a) {
-	return {$: 6, a: a};
-};
+var $author$project$Main$NotNow = {$: 5};
 var $author$project$View$EnginePage$PageMsg = function (a) {
 	return {$: 2, a: a};
 };
-var $author$project$Ui$Chip$Unit = 16;
-var $author$project$View$EnginePage$Unit = function (a) {
-	return {$: 6, a: a};
-};
-var $author$project$Model$ViaSimulator = 1;
-var $author$project$Model$ViaUnit = 0;
-var $elm$html$Html$a = _VirtualDom_node('a');
-var $author$project$Ui$Module$Config = $elm$core$Basics$identity;
-var $author$project$Ui$Module$body = F2(
-	function (b, _v0) {
-		var c = _v0;
-		return _Utils_update(
-			c,
-			{cz: b});
-	});
+var $author$project$Main$UpdateNow = {$: 6};
 var $elm$html$Html$button = _VirtualDom_node('button');
 var $elm$html$Html$Attributes$stringProperty = F2(
 	function (key, string) {
@@ -16182,167 +23709,15 @@ var $elm$html$Html$Attributes$stringProperty = F2(
 	});
 var $elm$html$Html$Attributes$class = $elm$html$Html$Attributes$stringProperty('className');
 var $elm$html$Html$div = _VirtualDom_node('div');
-var $author$project$Model$downloadUrl = 'https://joegiralt.github.io/chimera-releases/install';
-var $author$project$Model$download = function (m) {
-	var _v0 = m.b;
-	_v0$2:
-	while (true) {
-		if (_v0.$ === 5) {
-			switch (_v0.a.$) {
-				case 1:
-					return $elm$core$Maybe$Just($author$project$Model$downloadUrl);
-				case 2:
-					var n = _v0.a.a;
-					return (_Utils_cmp(n, $author$project$Protocol$supported) < 0) ? $elm$core$Maybe$Just($author$project$Model$downloadUrl) : $elm$core$Maybe$Nothing;
-				default:
-					break _v0$2;
-			}
-		} else {
-			break _v0$2;
-		}
-	}
-	return $elm$core$Maybe$Nothing;
-};
-var $elm$html$Html$Attributes$href = function (url) {
+var $elm$virtual_dom$VirtualDom$map = _VirtualDom_map;
+var $elm$html$Html$map = $elm$virtual_dom$VirtualDom$map;
+var $author$project$Main$number = function (version) {
 	return A2(
-		$elm$html$Html$Attributes$stringProperty,
-		'href',
-		_VirtualDom_noJavaScriptUri(url));
-};
-var $author$project$Ui$Page$Config = $elm$core$Basics$identity;
-var $author$project$Ui$Page$meta = F2(
-	function (s, _v0) {
-		var c = _v0;
-		return _Utils_update(
-			c,
-			{cV: s});
-	});
-var $author$project$Ui$Page$modules = F2(
-	function (ms, _v0) {
-		var c = _v0;
-		return _Utils_update(
-			c,
-			{cb: ms});
-	});
-var $author$project$Ui$Module$Half = 0;
-var $author$project$Ui$Module$new = F2(
-	function (c, title) {
-		return {cz: _List_Nil, cC: c, cQ: _List_Nil, cU: _List_Nil, c1: '', dc: 0, dh: _List_Nil, bV: title};
-	});
-var $author$project$Ui$Page$Offline = {$: 0};
-var $author$project$Ui$Page$new = function (title) {
-	return {cz: _List_Nil, aL: $author$project$Ui$Page$Offline, cV: '', cb: _List_Nil, c3: _List_Nil, dg: _List_Nil, bV: title, ct: _List_Nil};
-};
-var $author$project$Ui$Module$note = F2(
-	function (s, _v0) {
-		var c = _v0;
-		return _Utils_update(
-			c,
-			{c1: s});
-	});
-var $author$project$Transport$linkText = function (l) {
-	switch (l) {
-		case 0:
-			return $elm$core$Maybe$Nothing;
-		case 1:
-			return $elm$core$Maybe$Just('THE PORT IS IN USE (CLOSE chimera-usb.py)');
-		case 2:
-			return $elm$core$Maybe$Just('THE SIMULATOR IS NOT RUNNING (just editor-sim)');
-		case 3:
-			return $elm$core$Maybe$Just('THE UNIT WAS DISCONNECTED');
-		default:
-			return $elm$core$Maybe$Just('USE CHROME OR EDGE');
-	}
-};
-var $author$project$Model$needsNewer = 'THIS EDITOR NEEDS CHIMERA 0.4 OR LATER.';
-var $elm$core$String$toUpper = _String_toUpper;
-var $author$project$Model$stageNotice = function (m) {
-	var _v0 = m.b;
-	_v0$3:
-	while (true) {
-		switch (_v0.$) {
-			case 5:
-				switch (_v0.a.$) {
-					case 0:
-						var _v1 = _v0.a;
-						return $elm$core$Maybe$Just('UPDATE THE EDITOR');
-					case 1:
-						switch (_v0.a.a.$) {
-							case 1:
-								var v = _v0.a.a.a;
-								return $elm$core$Maybe$Just(
-									$author$project$Model$needsNewer + (' THIS UNIT IS RUNNING ' + ($elm$core$String$toUpper(v) + '.')));
-							case 0:
-								if (!_v0.a.a.a.$) {
-									var v = _v0.a.a.a.a;
-									return $elm$core$Maybe$Just(
-										$author$project$Model$needsNewer + (' THIS UNIT IS RUNNING ' + ($elm$core$String$toUpper(v) + '.')));
-								} else {
-									break _v0$3;
-								}
-							default:
-								break _v0$3;
-						}
-					case 2:
-						var n = _v0.a.a;
-						return (_Utils_cmp(n, $author$project$Protocol$supported) > 0) ? $elm$core$Maybe$Just(
-							'UPDATE THE EDITOR: THE UNIT SPEAKS PROTOCOL ' + ($elm$core$String$fromInt(n) + (', THIS EDITOR ' + $elm$core$String$fromInt($author$project$Protocol$supported)))) : $elm$core$Maybe$Just($author$project$Model$needsNewer);
-					case 3:
-						var t = _v0.a.a;
-						return $elm$core$Maybe$Just('THE UNIT REFUSED: ' + t);
-					case 4:
-						var _v2 = _v0.a;
-						return $elm$core$Maybe$Just('THE UNIT STOPPED ANSWERING');
-					case 5:
-						var _v3 = _v0.a;
-						return $elm$core$Maybe$Just('THE UNIT\'S ANSWER IS TOO LARGE FOR ONE READ');
-					case 6:
-						if (!_v0.a.b.$) {
-							var _v4 = _v0.a;
-							var s = _v4.a;
-							var l = _v4.b.a;
-							return $elm$core$Maybe$Just(
-								'THE UNIT\'S ' + ($author$project$Protocol$schemaToken(s) + (' SCHEMA HAS A LINE THIS EDITOR CAN\'T READ: ' + l)));
-						} else {
-							var _v5 = _v0.a;
-							var s = _v5.a;
-							var _v6 = _v5.b;
-							var said = _v6.a;
-							var read_ = _v6.b;
-							return $elm$core$Maybe$Just(
-								'THE UNIT\'S ' + ($author$project$Protocol$schemaToken(s) + (' SCHEMA IS NOT THE TEXT ITS HASH NAMES: ' + ($author$project$Hash$toHex(said) + (', READ ' + $author$project$Hash$toHex(read_))))));
-						}
-					default:
-						if (!_v0.a.a.$) {
-							var n = _v0.a.a.a;
-							return $elm$core$Maybe$Just('THE UNIT NAMED PART ' + (n + ': THIS EDITOR KNOWS PARTS 1 TO 6'));
-						} else {
-							var e = _v0.a.a.a;
-							return $elm$core$Maybe$Just('THE UNIT NAMED AN ENGINE THIS EDITOR DOESN\'T KNOW: ' + (e + '. UPDATE THE EDITOR'));
-						}
-				}
-			case 0:
-				return $elm$core$Maybe$Nothing;
-			case 1:
-				return $elm$core$Maybe$Nothing;
-			case 2:
-				return $elm$core$Maybe$Nothing;
-			case 3:
-				return $elm$core$Maybe$Nothing;
-			default:
-				return $elm$core$Maybe$Nothing;
-		}
-	}
-	return $elm$core$Maybe$Just($author$project$Model$needsNewer);
-};
-var $author$project$Model$notice = function (m) {
-	var _v0 = m.aL;
-	if (!_v0.$) {
-		var l = _v0.a;
-		return (!(!l)) ? $author$project$Transport$linkText(l) : $author$project$Model$stageNotice(m);
-	} else {
-		return $elm$core$Maybe$Nothing;
-	}
+		$elm$core$Maybe$withDefault,
+		version,
+		$elm$core$List$head(
+			$elm$core$String$words(
+				A3($elm$core$String$replace, '-', ' ', version))));
 };
 var $elm$virtual_dom$VirtualDom$Normal = function (a) {
 	return {$: 0, a: a};
@@ -16361,232 +23736,1757 @@ var $elm$html$Html$Events$onClick = function (msg) {
 		'click',
 		$elm$json$Json$Decode$succeed(msg));
 };
-var $elm$html$Html$Attributes$rel = _VirtualDom_attribute('rel');
-var $author$project$Model$SeenNotices = {$: 17};
-var $author$project$Ui$Module$Whole = 1;
-var $author$project$Ui$Module$full = function (_v0) {
-	var c = _v0;
-	return _Utils_update(
-		c,
-		{dc: 1});
-};
-var $author$project$Protocol$sketch = function (c) {
-	var value = function (v) {
-		switch (v.$) {
-			case 0:
-				var n = v.a;
-				return $elm$core$String$fromFloat(n);
-			case 1:
-				var n = v.a;
-				return n;
-			default:
-				var i = v.a;
-				return '#' + $elm$core$String$fromInt(i);
-		}
-	};
-	switch (c.$) {
-		case 4:
-			var a = c.a;
-			var v = c.b;
-			return 'ed set ' + ($author$project$Addr$key(a) + (' ' + value(v)));
-		case 3:
-			var a = c.a;
-			return 'ed get ' + $author$project$Addr$key(a);
-		case 13:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed map',
-				$author$project$Protocol$encode(c));
-		case 11:
-			var n = c.a;
-			return 'ed project saveas ' + n;
-		case 0:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed hello',
-				$author$project$Protocol$encode(c));
-		case 1:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed schema',
-				$author$project$Protocol$encode(c));
-		case 2:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed describe',
-				$author$project$Protocol$encode(c));
-		case 5:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed since',
-				$author$project$Protocol$encode(c));
-		case 6:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed part',
-				$author$project$Protocol$encode(c));
-		case 7:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed route',
-				$author$project$Protocol$encode(c));
-		case 8:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed projects',
-				$author$project$Protocol$encode(c));
-		case 9:
-			return 'status';
-		case 10:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed project save',
-				$author$project$Protocol$encode(c));
-		case 12:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed project load',
-				$author$project$Protocol$encode(c));
-		default:
-			return A2(
-				$elm$core$Maybe$withDefault,
-				'ed orbit',
-				$author$project$Protocol$encode(c));
-	}
-};
-var $author$project$Model$noticeText = function (n) {
-	switch (n.$) {
-		case 0:
-			var r = n.a;
-			var _v1 = A2($elm$core$Maybe$andThen, $author$project$Protocol$encode, r.ba);
-			if (!_v1.$) {
-				var sent = _v1.a;
-				return 'THE UNIT REFUSED ' + (sent + (': ' + r.aT));
-			} else {
-				return 'THE UNIT REFUSED: ' + r.aT;
-			}
-		case 1:
-			var raw = n.a;
-			return 'THE UNIT SAID A LINE THIS EDITOR CAN\'T READ: ' + raw;
-		case 2:
-			var c = n.a;
-			return 'THE EDITOR COULD NOT WRITE ' + ($author$project$Protocol$sketch(c) + ' AS A LINE THE UNIT READS: NOT SENT');
-		case 3:
-			var l = n.a;
-			return 'THE LINK DROPPED A LINE: ' + l;
-		case 4:
-			var c = n.a;
-			return 'THE UNIT DID NOT ANSWER ' + ($author$project$Protocol$sketch(c) + ', SENT TWICE: GIVEN UP');
-		case 5:
-			var c = n.a;
-			return 'THE UNIT WAS BUSY FOR ' + ($author$project$Protocol$sketch(c) + (', ASKED ' + ($elm$core$String$fromInt($author$project$Flow$busyTries) + ' TIMES: GIVEN UP')));
-		case 8:
-			var a = n.a;
-			return 'THE TURN OF ' + ($author$project$Addr$key(a) + (' WAS NOT SENT: THE UNIT\'S PAGE HAS NO ' + ($author$project$Addr$key(a) + ' NOW')));
-		case 9:
-			var what = n.a;
-			return 'THE TURN OF ' + (what + ' WAS NOT SENT: THE BOX TOOK ANOTHER PART');
-		case 7:
-			var count = n.a;
-			return (count >= 31) ? 'THE UNIT REFUSED AT LEAST 31 MORE EDITS' : ('THE UNIT REFUSED ' + ($elm$core$String$fromInt(count) + ' MORE EDITS'));
-		case 6:
-			var c = n.a;
-			return A2(
-				$elm$core$String$startsWith,
-				'ed route ',
-				$author$project$Protocol$sketch(c)) ? ('THE UNIT DID NOT TAKE ' + ($author$project$Protocol$sketch(c) + ': THE ROUTE IS AS IT WAS, AND NAMED NO REFUSAL (IT NAMES ONLY ITS NEWEST)')) : ('THE UNIT DID NOT TAKE ' + ($author$project$Protocol$sketch(c) + ': IT KEPT ITS VALUE, AND NAMED NO REFUSAL (IT NAMES ONLY ITS NEWEST)'));
-		default:
-			var why = n.a;
-			return why;
-	}
-};
-var $author$project$Model$notices = function (m) {
-	return m.N;
-};
-var $author$project$Model$noticesLost = function (m) {
-	return m.ar;
-};
+var $elm$html$Html$p = _VirtualDom_node('p');
 var $elm$virtual_dom$VirtualDom$text = _VirtualDom_text;
 var $elm$html$Html$text = $elm$virtual_dom$VirtualDom$text;
-var $author$project$View$EnginePage$saidModule = function (m) {
-	if ($elm$core$List$isEmpty(
-		$author$project$Model$notices(m))) {
-		return _List_Nil;
-	} else {
-		var lost = ($author$project$Model$noticesLost(m) > 0) ? _List_fromArray(
+var $author$project$Tape$Types$Hand = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Ui$Page$Linked = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Ui$Chip$Unit = 16;
+var $author$project$Tape$Types$Choose = {$: 0};
+var $author$project$Tape$Types$Close = {$: 13};
+var $author$project$Tape$View$btn = F2(
+	function (caption, msg) {
+		return A2(
+			$elm$html$Html$button,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('hbtn'),
+					$elm$html$Html$Events$onClick(msg)
+				]),
+			_List_fromArray(
+				[
+					$elm$html$Html$text(caption)
+				]));
+	});
+var $author$project$Tape$View$buttons = $elm$html$Html$div(
+	_List_fromArray(
+		[
+			$elm$html$Html$Attributes$class('connect')
+		]));
+var $author$project$Tape$Types$SetCycle = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Tape$Types$SetEnd = function (a) {
+	return {$: 3, a: a};
+};
+var $author$project$Tape$Types$SetFrames = function (a) {
+	return {$: 7, a: a};
+};
+var $author$project$Tape$Types$SetName = function (a) {
+	return {$: 4, a: a};
+};
+var $author$project$Tape$Types$SetRate = function (a) {
+	return {$: 1, a: a};
+};
+var $author$project$Tape$Types$SetShape = function (a) {
+	return {$: 5, a: a};
+};
+var $author$project$Tape$Types$SetStart = function (a) {
+	return {$: 2, a: a};
+};
+var $author$project$Tape$Types$SetTop = function (a) {
+	return {$: 8, a: a};
+};
+var $author$project$Tape$Settings$Top1024 = 1;
+var $author$project$Tape$Settings$K48 = 0;
+var $author$project$Tape$Settings$K12 = 4;
+var $author$project$Tape$Settings$K16 = 3;
+var $author$project$Tape$Settings$K32 = 1;
+var $author$project$Tape$Settings$K8 = 5;
+var $author$project$Tape$Settings$nextRate = function (rate) {
+	switch (rate) {
+		case 0:
+			return $elm$core$Maybe$Just(1);
+		case 1:
+			return $elm$core$Maybe$Just(2);
+		case 2:
+			return $elm$core$Maybe$Just(3);
+		case 3:
+			return $elm$core$Maybe$Just(4);
+		case 4:
+			return $elm$core$Maybe$Just(5);
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Tape$Settings$allRates = function () {
+	var walk = F2(
+		function (rate, acc) {
+			walk:
+			while (true) {
+				var _v0 = $author$project$Tape$Settings$nextRate(rate);
+				if (!_v0.$) {
+					var next = _v0.a;
+					var $temp$rate = next,
+						$temp$acc = A2($elm$core$List$cons, rate, acc);
+					rate = $temp$rate;
+					acc = $temp$acc;
+					continue walk;
+				} else {
+					return $elm$core$List$reverse(
+						A2($elm$core$List$cons, rate, acc));
+				}
+			}
+		});
+	return A2(walk, 0, _List_Nil);
+}();
+var $elm$virtual_dom$VirtualDom$attribute = F2(
+	function (key, value) {
+		return A2(
+			_VirtualDom_attribute,
+			_VirtualDom_noOnOrFormAction(key),
+			_VirtualDom_noJavaScriptOrHtmlUri(value));
+	});
+var $elm$html$Html$Attributes$attribute = $elm$virtual_dom$VirtualDom$attribute;
+var $elm$html$Html$input = _VirtualDom_node('input');
+var $elm$html$Html$label = _VirtualDom_node('label');
+var $elm$html$Html$Events$alwaysStop = function (x) {
+	return _Utils_Tuple2(x, true);
+};
+var $elm$virtual_dom$VirtualDom$MayStopPropagation = function (a) {
+	return {$: 1, a: a};
+};
+var $elm$html$Html$Events$stopPropagationOn = F2(
+	function (event, decoder) {
+		return A2(
+			$elm$virtual_dom$VirtualDom$on,
+			event,
+			$elm$virtual_dom$VirtualDom$MayStopPropagation(decoder));
+	});
+var $elm$json$Json$Decode$at = F2(
+	function (fields, decoder) {
+		return A3($elm$core$List$foldr, $elm$json$Json$Decode$field, decoder, fields);
+	});
+var $elm$html$Html$Events$targetValue = A2(
+	$elm$json$Json$Decode$at,
+	_List_fromArray(
+		['target', 'value']),
+	$elm$json$Json$Decode$string);
+var $elm$html$Html$Events$onInput = function (tagger) {
+	return A2(
+		$elm$html$Html$Events$stopPropagationOn,
+		'input',
+		A2(
+			$elm$json$Json$Decode$map,
+			$elm$html$Html$Events$alwaysStop,
+			A2($elm$json$Json$Decode$map, tagger, $elm$html$Html$Events$targetValue)));
+};
+var $elm$html$Html$span = _VirtualDom_node('span');
+var $elm$html$Html$Attributes$type_ = $elm$html$Html$Attributes$stringProperty('type');
+var $elm$html$Html$Attributes$value = $elm$html$Html$Attributes$stringProperty('value');
+var $author$project$Tape$View$field = F5(
+	function (key, name, typed, toMsg, extra) {
+		return A2(
+			$elm$html$Html$label,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('uline')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('k')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(key)
+						])),
+					A2(
+					$elm$html$Html$input,
+					_Utils_ap(
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$type_('text'),
+								$elm$html$Html$Attributes$class('tfield'),
+								A2($elm$html$Html$Attributes$attribute, 'data-tape', name),
+								$elm$html$Html$Attributes$value(typed),
+								$elm$html$Html$Events$onInput(toMsg)
+							]),
+						extra),
+					_List_Nil)
+				]));
+	});
+var $elm$html$Html$Attributes$maxlength = function (n) {
+	return A2(
+		_VirtualDom_attribute,
+		'maxlength',
+		$elm$core$String$fromInt(n));
+};
+var $elm$html$Html$option = _VirtualDom_node('option');
+var $author$project$Ui$Control$ariaChecked = function (on) {
+	return A2(
+		$elm$html$Html$Attributes$attribute,
+		'aria-checked',
+		on ? 'true' : 'false');
+};
+var $author$project$Ui$Control$ariaLabel = $elm$html$Html$Attributes$attribute('aria-label');
+var $author$project$Ui$Control$ariaRole = $elm$html$Html$Attributes$attribute('role');
+var $elm$html$Html$Attributes$classList = function (classes) {
+	return $elm$html$Html$Attributes$class(
+		A2(
+			$elm$core$String$join,
+			' ',
+			A2(
+				$elm$core$List$map,
+				$elm$core$Tuple$first,
+				A2($elm$core$List$filter, $elm$core$Tuple$second, classes))));
+};
+var $author$project$Tape$View$picks = F2(
+	function (key, options) {
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('uline')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('k')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(key)
+						])),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('words'),
+							$author$project$Ui$Control$ariaRole('radiogroup'),
+							$author$project$Ui$Control$ariaLabel(key)
+						]),
+					A2(
+						$elm$core$List$map,
+						function (_v0) {
+							var caption = _v0.a;
+							var msg = _v0.b;
+							var chosen = _v0.c;
+							return A2(
+								$elm$html$Html$button,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$classList(
+										_List_fromArray(
+											[
+												_Utils_Tuple2('on', chosen)
+											])),
+										$author$project$Ui$Control$ariaRole('radio'),
+										$author$project$Ui$Control$ariaChecked(chosen),
+										$elm$html$Html$Events$onClick(msg)
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text(caption)
+									]));
+						},
+						options))
+				]));
+	});
+var $author$project$Tape$Settings$rateLabel = function (rate) {
+	return $elm$core$String$fromInt(
+		($author$project$Tape$Settings$rateHz(rate) / 1000) | 0) + ' kHz';
+};
+var $author$project$Tape$View$say = function (line) {
+	return A2(
+		$elm$html$Html$p,
+		_List_Nil,
+		_List_fromArray(
 			[
-				A2(
-				$elm$html$Html$div,
-				_List_Nil,
-				_List_fromArray(
-					[
-						$elm$html$Html$text(
-						'AND ' + ($elm$core$String$fromInt(
-							$author$project$Model$noticesLost(m)) + ' MORE NO LONGER KEPT'))
-					]))
-			]) : _List_Nil;
-		var line = function (k) {
+				$elm$html$Html$text(line)
+			]));
+};
+var $elm$html$Html$select = _VirtualDom_node('select');
+var $elm$html$Html$Attributes$boolProperty = F2(
+	function (key, bool) {
+		return A2(
+			_VirtualDom_property,
+			key,
+			$elm$json$Json$Encode$bool(bool));
+	});
+var $elm$html$Html$Attributes$selected = $elm$html$Html$Attributes$boolProperty('selected');
+var $author$project$Tape$View$choices = function (held) {
+	var settings = held.bV;
+	var shapeIs = function (wanted) {
+		var _v3 = _Utils_Tuple2(settings.fK, wanted);
+		if (!_v3.a.$) {
+			if (!_v3.b) {
+				var _v4 = _v3.a;
+				var _v5 = _v3.b;
+				return true;
+			} else {
+				var _v7 = _v3.a;
+				var _v8 = _v3.b;
+				return false;
+			}
+		} else {
+			if (_v3.b === 1) {
+				var _v6 = _v3.b;
+				return true;
+			} else {
+				var _v9 = _v3.b;
+				return false;
+			}
+		}
+	};
+	var kind = A2(
+		$author$project$Tape$View$picks,
+		'KIND',
+		_List_fromArray(
+			[
+				_Utils_Tuple3(
+				'SAMPLE',
+				$author$project$Tape$Types$SetShape(0),
+				shapeIs(0)),
+				_Utils_Tuple3(
+				'WAVETABLE',
+				$author$project$Tape$Types$SetShape(1),
+				shapeIs(1))
+			]));
+	var issue = function () {
+		var _v2 = A2($author$project$Tape$Settings$args, held.e$, settings);
+		if (!_v2.$) {
+			return _List_Nil;
+		} else {
+			var why = _v2.a;
+			return _List_fromArray(
+				[
+					A2(
+					$elm$html$Html$p,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('tissue')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(why)
+						]))
+				]);
+		}
+	}();
+	var form = function () {
+		var _v1 = settings.fK;
+		if (!_v1.$) {
+			return _List_fromArray(
+				[
+					A2(
+					$author$project$Tape$View$picks,
+					'RATE',
+					A2(
+						$elm$core$List$map,
+						function (rate) {
+							return _Utils_Tuple3(
+								$author$project$Tape$Settings$rateLabel(rate),
+								$author$project$Tape$Types$SetRate(rate),
+								_Utils_eq(rate, settings.eK));
+						},
+						$author$project$Tape$Settings$allRates)),
+					$author$project$Tape$View$say(
+					'At ' + ($author$project$Tape$Settings$rateLabel(settings.eK) + (' a source holds up to about ' + ($elm$core$String$fromInt(
+						$elm$core$Basics$floor(
+							A2($author$project$Tape$Settings$maxSeconds, 1048576, settings.eK))) + ' s: a lower rate holds longer, and sounds darker (S950-style).'))))
+				]);
+		} else {
+			var table = _v1.a;
+			return _List_fromArray(
+				[
+					$author$project$Tape$View$say('A wavetable for the WAVE machine: the WAV cut into single-cycle frames of CYCLE samples each (from across the take when it holds more), each frame band-limited at every octave.'),
+					A5(
+					$author$project$Tape$View$field,
+					'CYCLE',
+					'cycle',
+					table.dZ,
+					$author$project$Tape$Types$SetCycle,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$maxlength(5)
+						])),
+					A2(
+					$elm$html$Html$label,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('uline')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$span,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('k')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('FRAMES')
+								])),
+							A2(
+							$elm$html$Html$select,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('tfield'),
+									A2($elm$html$Html$Attributes$attribute, 'data-tape', 'frames'),
+									$elm$html$Html$Events$onInput($author$project$Tape$Types$SetFrames)
+								]),
+							A2(
+								$elm$core$List$map,
+								function (frames) {
+									return A2(
+										$elm$html$Html$option,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$value(
+												$elm$core$String$fromInt(frames)),
+												$elm$html$Html$Attributes$selected(
+												_Utils_eq(frames, table.d7))
+											]),
+										_List_fromArray(
+											[
+												$elm$html$Html$text(
+												$elm$core$String$fromInt(frames))
+											]));
+								},
+								A2($elm$core$List$range, 1, 32)))
+						])),
+					A2(
+					$author$project$Tape$View$picks,
+					'TOP',
+					_List_fromArray(
+						[
+							_Utils_Tuple3(
+							'512',
+							$author$project$Tape$Types$SetTop(0),
+							!table.gz),
+							_Utils_Tuple3(
+							'1024',
+							$author$project$Tape$Types$SetTop(1),
+							table.gz === 1)
+						]))
+				]);
+		}
+	}();
+	var _v0 = held.gE;
+	switch (_v0.$) {
+		case 4:
+			return _List_Nil;
+		case 0:
 			return A2(
-				$elm$html$Html$div,
-				_List_Nil,
-				_List_fromArray(
-					[
-						$elm$html$Html$text(
-						$author$project$Model$noticeText(k.a1)),
-						$elm$html$Html$text(
-						(k.di > 1) ? (' ×' + $elm$core$String$fromInt(k.di)) : '')
-					]));
-		};
+				$elm$core$List$cons,
+				kind,
+				_Utils_ap(
+					form,
+					_Utils_ap(
+						_List_fromArray(
+							[
+								A5(
+								$author$project$Tape$View$field,
+								'START (S)',
+								'start',
+								settings.dF,
+								$author$project$Tape$Types$SetStart,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'END (S)',
+								'end',
+								settings.c2,
+								$author$project$Tape$Types$SetEnd,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'NAME',
+								'name',
+								settings.a7,
+								$author$project$Tape$Types$SetName,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(16)
+									]))
+							]),
+						issue)));
+		case 1:
+			return A2(
+				$elm$core$List$cons,
+				kind,
+				_Utils_ap(
+					form,
+					_Utils_ap(
+						_List_fromArray(
+							[
+								A5(
+								$author$project$Tape$View$field,
+								'START (S)',
+								'start',
+								settings.dF,
+								$author$project$Tape$Types$SetStart,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'END (S)',
+								'end',
+								settings.c2,
+								$author$project$Tape$Types$SetEnd,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'NAME',
+								'name',
+								settings.a7,
+								$author$project$Tape$Types$SetName,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(16)
+									]))
+							]),
+						issue)));
+		case 2:
+			return A2(
+				$elm$core$List$cons,
+				kind,
+				_Utils_ap(
+					form,
+					_Utils_ap(
+						_List_fromArray(
+							[
+								A5(
+								$author$project$Tape$View$field,
+								'START (S)',
+								'start',
+								settings.dF,
+								$author$project$Tape$Types$SetStart,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'END (S)',
+								'end',
+								settings.c2,
+								$author$project$Tape$Types$SetEnd,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'NAME',
+								'name',
+								settings.a7,
+								$author$project$Tape$Types$SetName,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(16)
+									]))
+							]),
+						issue)));
+		case 3:
+			return A2(
+				$elm$core$List$cons,
+				kind,
+				_Utils_ap(
+					form,
+					_Utils_ap(
+						_List_fromArray(
+							[
+								A5(
+								$author$project$Tape$View$field,
+								'START (S)',
+								'start',
+								settings.dF,
+								$author$project$Tape$Types$SetStart,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'END (S)',
+								'end',
+								settings.c2,
+								$author$project$Tape$Types$SetEnd,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'NAME',
+								'name',
+								settings.a7,
+								$author$project$Tape$Types$SetName,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(16)
+									]))
+							]),
+						issue)));
+		default:
+			return A2(
+				$elm$core$List$cons,
+				kind,
+				_Utils_ap(
+					form,
+					_Utils_ap(
+						_List_fromArray(
+							[
+								A5(
+								$author$project$Tape$View$field,
+								'START (S)',
+								'start',
+								settings.dF,
+								$author$project$Tape$Types$SetStart,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'END (S)',
+								'end',
+								settings.c2,
+								$author$project$Tape$Types$SetEnd,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(10)
+									])),
+								A5(
+								$author$project$Tape$View$field,
+								'NAME',
+								'name',
+								settings.a7,
+								$author$project$Tape$Types$SetName,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$maxlength(16)
+									]))
+							]),
+						issue)));
+	}
+};
+var $author$project$Tape$View$fact = F2(
+	function (key, shown) {
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('uline')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('k')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(key)
+						])),
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('v')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(shown)
+						]))
+				]));
+	});
+var $author$project$Tape$View$problemText = function (refusal) {
+	var said = function () {
+		var _v0 = refusal.gg;
+		switch (_v0.$) {
+			case 0:
+				return 'Not a WAV the editor reads: it takes PCM (8 to 32-bit) or 32-bit float WAVs.';
+			case 1:
+				return 'Its sample rate is outside 1 kHz to 768 kHz: not audio the editor reads.';
+			case 2:
+				return 'Its samples aren\'t audio (NaN, infinite or far past full scale).';
+			case 3:
+				return 'Too big: the editor reads WAVs up to 64 MiB (about 6 minutes of 44.1 kHz stereo).';
+			case 4:
+				return 'Nothing to hear: it is empty or silent.';
+			case 5:
+				return 'Too short to play at this rate: keep more of the take, or a higher rate.';
+			case 6:
+				return 'It can\'t be converted from its rate.';
+			case 7:
+				return 'Not one whole cycle of that length fits in the take: a shorter CYCLE, or more of the take.';
+			case 8:
+				return 'Too big for one copy (the unit takes up to 1 MiB): a lower rate, a shorter piece, or fewer frames.';
+			case 9:
+				return 'The choices weren\'t taken.';
+			case 10:
+				return 'START and END aren\'t inside the take.';
+			case 11:
+				return 'No WAV is held: choose it again.';
+			case 12:
+				return 'The file\'s name or the choices aren\'t text it reads.';
+			case 13:
+				return 'The source didn\'t come out whole.';
+			case 14:
+				return 'A wavetable is cut from a minute of the take at most: a shorter piece (START and END).';
+			case 15:
+				return 'The converter stopped on this file: it is damaged, or not a WAV.';
+			default:
+				var status = _v0.a;
+				return 'The converter said something this editor doesn\'t know (status ' + ($elm$core$String$fromInt(status) + ').');
+		}
+	}();
+	return (refusal.fu === '') ? said : (said + (' (' + (refusal.fu + ')')));
+};
+var $author$project$Tape$View$hz = function (rate) {
+	return (!A2($elm$core$Basics$modBy, 1000, rate)) ? ($elm$core$String$fromInt((rate / 1000) | 0) + ' kHz') : ($elm$core$String$fromFloat(rate / 1000) + ' kHz');
+};
+var $author$project$Tape$View$takeFacts = function (take) {
+	return A2(
+		$elm$html$Html$div,
+		_List_Nil,
+		_List_fromArray(
+			[
+				A2($author$project$Tape$View$fact, 'FILE', take.fF),
+				A2(
+				$author$project$Tape$View$fact,
+				'TAKE',
+				$author$project$Tape$View$hz(take.eK) + (' · ' + (A2($author$project$Tape$Settings$seconds, take.d7, take.eK) + ' s')))
+			]));
+};
+var $author$project$Tape$Types$Make = {$: 9};
+var $author$project$Tape$Types$Play = {$: 10};
+var $author$project$Tape$Types$SendIt = {$: 12};
+var $author$project$Tape$Types$Stop = {$: 11};
+var $elm$html$Html$Attributes$disabled = $elm$html$Html$Attributes$boolProperty('disabled');
+var $author$project$Tape$View$btnIf = F3(
+	function (enabled, caption, msg) {
+		return A2(
+			$elm$html$Html$button,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('hbtn'),
+					$elm$html$Html$Events$onClick(msg),
+					$elm$html$Html$Attributes$disabled(!enabled)
+				]),
+			_List_fromArray(
+				[
+					$elm$html$Html$text(caption)
+				]));
+	});
+var $author$project$Tape$Step$chunks = function (bytes) {
+	return A2($elm$core$Basics$max, 1, (((bytes + $author$project$Tape$Step$chunkBytes) - 1) / $author$project$Tape$Step$chunkBytes) | 0);
+};
+var $elm$virtual_dom$VirtualDom$style = _VirtualDom_style;
+var $elm$html$Html$Attributes$style = $elm$virtual_dom$VirtualDom$style;
+var $author$project$Tape$View$copying = F2(
+	function (source, send) {
+		var words = function () {
+			switch (send.$) {
+				case 0:
+					return 'Asking the unit…';
+				case 1:
+					var index = send.a;
+					return 'Copying part ' + ($elm$core$String$fromInt(index + 1) + (' of ' + ($elm$core$String$fromInt(
+						$author$project$Tape$Step$chunks(source.dU)) + '…')));
+				default:
+					return 'The unit is reading it back and sealing it…';
+			}
+		}();
+		var done = function () {
+			switch (send.$) {
+				case 0:
+					return 0;
+				case 1:
+					var index = send.a;
+					return index * $author$project$Tape$Step$chunkBytes;
+				default:
+					return source.dU;
+			}
+		}();
+		var percent = ((done * 100) / A2($elm$core$Basics$max, 1, source.dU)) | 0;
 		return _List_fromArray(
 			[
+				$author$project$Tape$View$say(words),
 				A2(
-				$author$project$Ui$Module$body,
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('ubar')
+					]),
 				_List_fromArray(
 					[
 						A2(
 						$elm$html$Html$div,
 						_List_fromArray(
 							[
-								$elm$html$Html$Attributes$class('said')
+								A2(
+								$elm$html$Html$Attributes$style,
+								'width',
+								$elm$core$String$fromInt(percent) + '%')
 							]),
-						_Utils_ap(
-							A2(
-								$elm$core$List$map,
-								line,
-								$author$project$Model$notices(m)),
-							_Utils_ap(
-								lost,
+						_List_Nil)
+					]))
+			]);
+	});
+var $author$project$Tape$Reply$sayError = function (error) {
+	switch (error.$) {
+		case 0:
+			return 'the unit takes sources up to 1 MiB';
+		case 1:
+			return 'the unit timed out waiting for the data';
+		case 2:
+			return 'the data stalled on the way (no block for 500 ms)';
+		case 3:
+			return 'the copy was stopped';
+		case 4:
+			return 'a data line arrived damaged';
+		case 5:
+			return 'more data arrived than the file\'s size';
+		case 6:
+			return 'the file arrived damaged (CRC mismatch)';
+		case 7:
+			return 'a sealed copy of this audio on the card is damaged, and the unit never writes over a sealed file; change the rate or the length to send it as a new source';
+		case 8:
+			return 'a chunk arrived damaged';
+		case 9:
+			return 'this firmware can\'t take files over USB';
+		case 10:
+			return 'this firmware doesn\'t take TAPE sources over USB';
+		default:
+			var message = error.a;
+			return message;
+	}
+};
+var $author$project$Tape$View$failureText = function (failure) {
+	switch (failure.$) {
+		case 0:
+			var error = failure.a;
+			return $author$project$Tape$Reply$sayError(error);
+		case 1:
+			return 'the unit was busy with its card; try again in a moment';
+		case 2:
+			return 'the unit didn\'t answer in time';
+		case 3:
+			return 'the link to the unit closed';
+		default:
+			var line = failure.a;
+			return 'the unit said something out of turn (' + (line + ')');
+	}
+};
+var $author$project$Tape$View$kib = function (bytes) {
+	var tenths = $elm$core$Basics$round((bytes * 10) / 1024);
+	return $elm$core$String$fromInt((tenths / 10) | 0) + ('.' + ($elm$core$String$fromInt(
+		A2($elm$core$Basics$modBy, 10, tenths)) + ' KiB'));
+};
+var $author$project$Tape$View$loadRefusalText = function (why) {
+	switch (why) {
+		case 0:
+			return 'and a neutral TAPE Sound plays it a way that needs it in memory.';
+		case 1:
+			return 'and a wavetable doesn\'t stream. Fewer frames, or TOP 512, make it smaller.';
+		case 2:
+			return 'and a zone set doesn\'t stream.';
+		case 3:
+			return 'and too short past START to stream.';
+		default:
+			return 'and streaming needs bank 2 open.';
+	}
+};
+var $author$project$Tape$View$memory = function (source) {
+	var _v0 = source.fH;
+	switch (_v0.$) {
+		case 0:
+			return 'FITS IN MEMORY: ' + ($author$project$Tape$View$kib(source.fq) + (' of the ' + ($author$project$Tape$View$kib(source.fL) + (' a project of NEW leaves · ' + ($author$project$Tape$View$kib(source.fL - source.fq) + ' left')))));
+		case 1:
+			return 'STREAMS FROM THE CARD: ' + ($author$project$Tape$View$kib(source.fq) + (', past the ' + ($author$project$Tape$View$kib(source.fL) + ' a project of NEW leaves in memory. WALK streams it forward, LOOP and TRON too; PING, REVERSE, SCRUB, STRETCH and WAVE need it in memory.')));
+		default:
+			var why = _v0.a;
+			return 'WON\'T LOAD: ' + ($author$project$Tape$View$kib(source.fq) + (', past the ' + ($author$project$Tape$View$kib(source.fL) + (' a project of NEW leaves in memory, ' + $author$project$Tape$View$loadRefusalText(why)))));
+	}
+};
+var $author$project$Tape$View$rootName = function (cents) {
+	var note = ((cents + 50) / 100) | 0;
+	var off = cents - (note * 100);
+	var offText = (off > 0) ? (' +' + $elm$core$String$fromInt(off)) : ((off < 0) ? (' ' + $elm$core$String$fromInt(off)) : '');
+	var names = _List_fromArray(
+		['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']);
+	var letter = A2(
+		$elm$core$Maybe$withDefault,
+		'C',
+		$elm$core$List$head(
+			A2(
+				$elm$core$List$drop,
+				A2($elm$core$Basics$modBy, 12, note),
+				names)));
+	return _Utils_ap(
+		letter,
+		_Utils_ap(
+			$elm$core$String$fromInt(((note / 12) | 0) - 1),
+			offText));
+};
+var $author$project$Tape$View$sourceFacts = function (source) {
+	return _List_fromArray(
+		[
+			A2($author$project$Tape$View$fact, 'NAME', source.a7),
+			A2(
+			$author$project$Tape$View$fact,
+			'FILE',
+			$author$project$Tape$Report$remotePath(source.eV)),
+			A2(
+			$author$project$Tape$View$fact,
+			'SIZE',
+			$author$project$Tape$View$kib(source.dU) + (' of the ' + ($author$project$Tape$View$kib(source.fZ) + ' a copy takes'))),
+			A2(
+			$author$project$Tape$View$fact,
+			'SOURCE',
+			function () {
+				var _v0 = source.go;
+				if (!_v0) {
+					return A2($author$project$Tape$Settings$seconds, source.d7, source.eK) + (' s at ' + ($author$project$Tape$View$hz(source.eK) + ' · 12-BIT'));
+				} else {
+					return $elm$core$String$fromInt(source.cW) + ' FRAMES · WAVETABLE · 12-BIT';
+				}
+			}()),
+			A2(
+			$author$project$Tape$View$fact,
+			'ROOT',
+			function () {
+				var _v1 = _Utils_Tuple2(source.go, source.gf);
+				if (_v1.a === 1) {
+					var _v2 = _v1.a;
+					return 'THE NOTE\'S';
+				} else {
+					if (!_v1.b) {
+						var _v3 = _v1.a;
+						return $author$project$Tape$View$rootName(source.gm) + ' · UNPITCHED';
+					} else {
+						var _v4 = _v1.a;
+						return $author$project$Tape$View$rootName(source.gm);
+					}
+				}
+			}()),
+			A2(
+			$author$project$Tape$View$fact,
+			'MEMORY',
+			$author$project$Tape$View$memory(source))
+		]);
+};
+var $author$project$Tape$View$work = F3(
+	function (link, console, held) {
+		var unlinked = function () {
+			var _v4 = _Utils_Tuple2(link, console);
+			if (_v4.a === 1) {
+				var _v5 = _v4.a;
+				return _List_fromArray(
+					[
+						$author$project$Tape$View$say('Connect a unit to send it: the editor\'s link is closed.')
+					]);
+			} else {
+				switch (_v4.b.$) {
+					case 1:
+						var _v6 = _v4.a;
+						return _List_fromArray(
+							[
+								$author$project$Tape$View$say('Waiting for the unit to finish the stopped copy…')
+							]);
+					case 0:
+						var _v7 = _v4.a;
+						var _v8 = _v4.b;
+						return _List_Nil;
+					case 3:
+						var _v9 = _v4.a;
+						var _v10 = _v4.b;
+						return _List_Nil;
+					case 2:
+						var _v11 = _v4.a;
+						return _List_Nil;
+					case 4:
+						var _v12 = _v4.a;
+						var _v13 = _v4.b;
+						return _List_Nil;
+					default:
+						var _v14 = _v4.a;
+						var _v15 = _v4.b;
+						return _List_fromArray(
+							[
+								$author$project$Tape$View$say('Waiting for the unit to answer…')
+							]);
+				}
+			}
+		}();
+		var sendButton = function (caption) {
+			return A3(
+				$author$project$Tape$View$btnIf,
+				(!link) && _Utils_eq(console, $author$project$Tape$Types$Idle),
+				caption,
+				$author$project$Tape$Types$SendIt);
+		};
+		var canMake = function () {
+			var _v3 = A2($author$project$Tape$Settings$args, held.e$, held.bV);
+			if (!_v3.$) {
+				return true;
+			} else {
+				return false;
+			}
+		}();
+		var another = A2($author$project$Tape$View$btn, 'CHOOSE ANOTHER WAV', $author$project$Tape$Types$Choose);
+		var _v0 = held.gE;
+		switch (_v0.$) {
+			case 0:
+				return _List_fromArray(
+					[
+						$author$project$Tape$View$buttons(
+						_List_fromArray(
+							[
+								A3($author$project$Tape$View$btnIf, canMake, 'MAKE THE SOURCE', $author$project$Tape$Types$Make),
+								another,
+								A2($author$project$Tape$View$btn, 'CLOSE', $author$project$Tape$Types$Close)
+							]))
+					]);
+			case 1:
+				return _List_fromArray(
+					[
+						$author$project$Tape$View$say('Converting…')
+					]);
+			case 3:
+				var refusal = _v0.a;
+				return _List_fromArray(
+					[
+						A2(
+						$elm$html$Html$p,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('tissue')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								$author$project$Tape$View$problemText(refusal))
+							])),
+						$author$project$Tape$View$buttons(
+						_List_fromArray(
+							[
+								A3($author$project$Tape$View$btnIf, canMake, 'MAKE THE SOURCE', $author$project$Tape$Types$Make),
+								another,
+								A2($author$project$Tape$View$btn, 'CLOSE', $author$project$Tape$Types$Close)
+							]))
+					]);
+			case 2:
+				var source = _v0.a;
+				var playback = _v0.b;
+				return _Utils_ap(
+					$author$project$Tape$View$sourceFacts(source),
+					_Utils_ap(
+						unlinked,
+						_List_fromArray(
+							[
+								$author$project$Tape$View$buttons(
 								_List_fromArray(
 									[
-										A2(
-										$elm$html$Html$div,
+										function () {
+										if (!playback) {
+											return A2($author$project$Tape$View$btn, 'PLAY', $author$project$Tape$Types$Play);
+										} else {
+											return A2($author$project$Tape$View$btn, 'STOP', $author$project$Tape$Types$Stop);
+										}
+									}(),
+										sendButton('SEND TO THE UNIT'),
+										another,
+										A2($author$project$Tape$View$btn, 'CLOSE', $author$project$Tape$Types$Close)
+									]))
+							])));
+			case 4:
+				var source = _v0.a;
+				var send = _v0.b;
+				return _Utils_ap(
+					$author$project$Tape$View$sourceFacts(source),
+					A2($author$project$Tape$View$copying, source, send));
+			default:
+				var source = _v0.a;
+				var outcome = _v0.b;
+				return _Utils_ap(
+					$author$project$Tape$View$sourceFacts(source),
+					function () {
+						switch (outcome.$) {
+							case 0:
+								return _List_fromArray(
+									[
+										$author$project$Tape$View$say(
+										'On the card as ' + ($author$project$Tape$Report$remotePath(source.eV) + '. Pick it on TAPE\'s SOURCE.')),
+										$author$project$Tape$View$buttons(
 										_List_fromArray(
 											[
-												$elm$html$Html$Attributes$class('connect')
+												another,
+												A2($author$project$Tape$View$btn, 'CLOSE', $author$project$Tape$Types$Close)
+											]))
+									]);
+							case 1:
+								return _List_fromArray(
+									[
+										$author$project$Tape$View$say(
+										'The same audio was already on the card (' + ($author$project$Tape$Report$remotePath(source.eV) + '): nothing was copied. Pick it on TAPE\'s SOURCE.')),
+										$author$project$Tape$View$buttons(
+										_List_fromArray(
+											[
+												another,
+												A2($author$project$Tape$View$btn, 'CLOSE', $author$project$Tape$Types$Close)
+											]))
+									]);
+							default:
+								var failure = outcome.a;
+								return A2(
+									$elm$core$List$cons,
+									A2(
+										$elm$html$Html$p,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('tissue')
 											]),
 										_List_fromArray(
 											[
-												A2(
-												$elm$html$Html$button,
+												$elm$html$Html$text(
+												'Not copied: ' + ($author$project$Tape$View$failureText(failure) + '. Nothing half-written stays on the card.'))
+											])),
+									_Utils_ap(
+										unlinked,
+										_List_fromArray(
+											[
+												$author$project$Tape$View$buttons(
 												_List_fromArray(
 													[
-														$elm$html$Html$Attributes$class('hbtn'),
-														$elm$html$Html$Events$onClick(
-														$author$project$View$EnginePage$Unit($author$project$Model$SeenNotices))
-													]),
-												_List_fromArray(
-													[
-														$elm$html$Html$text('SEEN')
+														sendButton('SEND AGAIN'),
+														another,
+														A2($author$project$Tape$View$btn, 'CLOSE', $author$project$Tape$Types$Close)
 													]))
-											]))
-									]))))
-					]),
-				$author$project$Ui$Module$full(
-					A2($author$project$Ui$Module$new, 16, 'THE UNIT SAID')))
-			]);
+											])));
+						}
+					}());
+		}
+	});
+var $author$project$Tape$View$body = F3(
+	function (link, console, stage) {
+		switch (stage.$) {
+			case 0:
+				return _List_fromArray(
+					[
+						$author$project$Tape$View$say('Getting ready…')
+					]);
+			case 1:
+				if (!stage.a.$) {
+					var _v1 = stage.a;
+					return _List_fromArray(
+						[
+							$author$project$Tape$View$say('Drop a WAV on this page, or choose one: 16- or 24-bit, mono or stereo (folded to mono), at any common rate. The editor makes it a TAPE source here, with the firmware\'s own converter, and copies it onto the unit\'s card over USB, ready to pick on TAPE\'s SOURCE.'),
+							$author$project$Tape$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Tape$View$btn, 'CHOOSE A WAV', $author$project$Tape$Types$Choose),
+									A2($author$project$Tape$View$btn, 'CLOSE', $author$project$Tape$Types$Close)
+								]))
+						]);
+				} else {
+					var _v2 = stage.a;
+					var file = _v2.a;
+					var refusal = _v2.b;
+					return _List_fromArray(
+						[
+							A2($author$project$Tape$View$fact, 'FILE', file),
+							$author$project$Tape$View$say(
+							$author$project$Tape$View$problemText(refusal)),
+							$author$project$Tape$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Tape$View$btn, 'CHOOSE ANOTHER WAV', $author$project$Tape$Types$Choose),
+									A2($author$project$Tape$View$btn, 'CLOSE', $author$project$Tape$Types$Close)
+								]))
+						]);
+				}
+			case 2:
+				var file = stage.a;
+				return _List_fromArray(
+					[
+						A2($author$project$Tape$View$fact, 'FILE', file),
+						$author$project$Tape$View$say('Reading the WAV…')
+					]);
+			case 3:
+				var held = stage.a;
+				return A2(
+					$elm$core$List$cons,
+					$author$project$Tape$View$takeFacts(held.e$),
+					_Utils_ap(
+						$author$project$Tape$View$choices(held),
+						A3($author$project$Tape$View$work, link, console, held)));
+			default:
+				return _List_fromArray(
+					[
+						$author$project$Tape$View$say('Closing…')
+					]);
+		}
+	});
+var $author$project$Ui$Module$Config = $elm$core$Basics$identity;
+var $author$project$Ui$Module$body = F2(
+	function (b, _v0) {
+		var c = _v0;
+		return _Utils_update(
+			c,
+			{cS: b});
+	});
+var $author$project$Ui$Module$Whole = 1;
+var $author$project$Ui$Module$full = function (_v0) {
+	var c = _v0;
+	return _Utils_update(
+		c,
+		{dD: 1});
+};
+var $elm$html$Html$Attributes$id = $elm$html$Html$Attributes$stringProperty('id');
+var $author$project$Ui$Page$Config = $elm$core$Basics$identity;
+var $author$project$Ui$Page$link = F2(
+	function (l, _v0) {
+		var c = _v0;
+		return _Utils_update(
+			c,
+			{aR: l});
+	});
+var $author$project$Tape$View$meta = function (stage) {
+	switch (stage.$) {
+		case 0:
+			return 'OPENING';
+		case 1:
+			return 'DROP A WAV';
+		case 2:
+			return 'READING';
+		case 3:
+			var held = stage.a;
+			var _v1 = held.gE;
+			switch (_v1.$) {
+				case 0:
+					return 'CHOOSE';
+				case 1:
+					return 'CONVERTING';
+				case 2:
+					return 'READY TO SEND';
+				case 3:
+					return 'CAN\'T MAKE IT';
+				case 4:
+					return 'COPYING';
+				default:
+					switch (_v1.b.$) {
+						case 0:
+							var _v2 = _v1.b;
+							return 'ON THE CARD';
+						case 1:
+							var _v3 = _v1.b;
+							return 'ON THE CARD';
+						default:
+							return 'NOT COPIED';
+					}
+			}
+		default:
+			return 'CLOSING';
 	}
 };
-var $elm$html$Html$Attributes$target = $elm$html$Html$Attributes$stringProperty('target');
+var $author$project$Ui$Page$meta = F2(
+	function (s, _v0) {
+		var c = _v0;
+		return _Utils_update(
+			c,
+			{dh: s});
+	});
+var $author$project$Ui$Page$modules = F2(
+	function (ms, _v0) {
+		var c = _v0;
+		return _Utils_update(
+			c,
+			{cq: ms});
+	});
+var $author$project$Ui$Module$Half = 0;
+var $author$project$Ui$Module$new = F2(
+	function (c, title) {
+		return {cS: _List_Nil, cV: c, db: _List_Nil, dg: _List_Nil, dp: '', dD: 0, dJ: _List_Nil, b2: title};
+	});
+var $author$project$Ui$Page$Offline = {$: 0};
+var $author$project$Ui$Page$new = function (title) {
+	return {cS: _List_Nil, aR: $author$project$Ui$Page$Offline, dh: '', cq: _List_Nil, dr: _List_Nil, dI: _List_Nil, b2: title, cJ: _List_Nil};
+};
+var $author$project$Tape$Card$View$say = function (line) {
+	return A2(
+		$elm$html$Html$p,
+		_List_Nil,
+		_List_fromArray(
+			[
+				$elm$html$Html$text(line)
+			]));
+};
+var $author$project$Tape$Card$View$factoryLine = function (factory) {
+	switch (factory.$) {
+		case 1:
+			return _List_Nil;
+		case 0:
+			return _List_fromArray(
+				[
+					$author$project$Tape$Card$View$say('Reading the factory set\'s list…')
+				]);
+		default:
+			var why = factory.a;
+			return _List_fromArray(
+				[
+					A2(
+					$elm$html$Html$p,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('tissue')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text('The editor couldn\'t read which sources are the factory set\'s (' + (why + '), so it offers none for deletion.'))
+						]))
+				]);
+	}
+};
+var $author$project$Tape$Card$View$listFailureText = function (failure) {
+	switch (failure.$) {
+		case 0:
+			return 'the unit was busy with its card; reopen the panel in a moment';
+		case 1:
+			return 'the unit didn\'t answer in time';
+		case 2:
+			var line = failure.a;
+			return 'the unit said something out of turn (' + (line + ')');
+		default:
+			var why = failure.a;
+			return why;
+	}
+};
+var $author$project$Tape$Card$View$nameOf = F3(
+	function (sent, kind, stem) {
+		switch (kind.$) {
+			case 0:
+				var name = kind.a;
+				return name;
+			case 1:
+				return A2(
+					$elm$core$Maybe$withDefault,
+					$author$project$Tape$Report$stemText(stem),
+					A2(
+						$elm$core$Dict$get,
+						$author$project$Tape$Report$stemText(stem),
+						sent));
+			default:
+				return A2(
+					$elm$core$Maybe$withDefault,
+					$author$project$Tape$Report$stemText(stem),
+					A2(
+						$elm$core$Dict$get,
+						$author$project$Tape$Report$stemText(stem),
+						sent));
+		}
+	});
+var $author$project$Tape$Card$sayKeepReason = function (reason) {
+	switch (reason.$) {
+		case 0:
+			return 'it was busy with its card; try again in a moment';
+		case 1:
+			return 'it didn\'t answer in time';
+		case 2:
+			return 'the open project uses it';
+		case 3:
+			return 'this firmware can\'t delete files over USB';
+		case 4:
+			return 'this firmware doesn\'t delete TAPE sources over USB; update it';
+		default:
+			var why = reason.a;
+			return why;
+	}
+};
+var $author$project$Tape$Card$View$noteLine = F2(
+	function (named, note) {
+		var called = function (stem) {
+			return A2(
+				$elm$core$Maybe$withDefault,
+				$author$project$Tape$Report$stemText(stem),
+				A2(
+					$elm$core$Maybe$map,
+					function (_v2) {
+						var name = _v2.c;
+						return name;
+					},
+					$elm$core$List$head(
+						A2(
+							$elm$core$List$filter,
+							function (_v1) {
+								var entry = _v1.a;
+								return _Utils_eq(entry.eV, stem);
+							},
+							named))));
+		};
+		switch (note.$) {
+			case 0:
+				return _List_Nil;
+			case 1:
+				return _List_Nil;
+			case 2:
+				var stem = note.a;
+				return _List_fromArray(
+					[
+						$author$project$Tape$Card$View$say(
+						'Deleted ' + (called(stem) + ' from the card.'))
+					]);
+			case 3:
+				var stem = note.a;
+				return _List_fromArray(
+					[
+						$author$project$Tape$Card$View$say(
+						called(stem) + ' was already gone from the card.')
+					]);
+			case 4:
+				var stem = note.a;
+				return _List_fromArray(
+					[
+						A2(
+						$elm$html$Html$p,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('tissue')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								'The unit didn\'t answer as expected, so ' + (called(stem) + ' may already be gone from the card.'))
+							]))
+					]);
+			default:
+				var stem = note.a;
+				var reason = note.b;
+				return _List_fromArray(
+					[
+						A2(
+						$elm$html$Html$p,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('tissue')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								'The unit kept ' + (called(stem) + (': ' + ($author$project$Tape$Card$sayKeepReason(reason) + '.'))))
+							]))
+					]);
+		}
+	});
+var $author$project$Tape$Card$View$reading = function (console) {
+	switch (console.$) {
+		case 3:
+			return _List_fromArray(
+				[
+					$author$project$Tape$Card$View$say('Reading the card…')
+				]);
+		case 4:
+			return _List_Nil;
+		case 0:
+			return _List_Nil;
+		case 1:
+			return _List_Nil;
+		case 2:
+			return _List_fromArray(
+				[
+					$author$project$Tape$Card$View$say('Reading the card…')
+				]);
+		default:
+			return _List_fromArray(
+				[
+					$author$project$Tape$Card$View$say('Waiting for the unit to answer. If it doesn\'t, CLOSE and connect it again.')
+				]);
+	}
+};
+var $author$project$Tape$Card$AskDelete = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Tape$Card$ConfirmDelete = {$: 1};
+var $author$project$Tape$Card$KeepIt = {$: 2};
+var $author$project$Tape$Types$OnCard = function (a) {
+	return {$: 14, a: a};
+};
+var $author$project$Tape$Card$View$row = F5(
+	function (kib, console, wire, note, _v0) {
+		var entry = _v0.a;
+		var kind = _v0.b;
+		var name = _v0.c;
+		var size = kib(entry.dU);
+		var removing = function () {
+			switch (console.$) {
+				case 4:
+					var out = console.b;
+					return _Utils_eq(out.eV, entry.eV);
+				case 0:
+					return false;
+				case 1:
+					return false;
+				case 2:
+					return false;
+				case 5:
+					return false;
+				default:
+					return false;
+			}
+		}();
+		var confirming = _Utils_eq(
+			note,
+			$author$project$Tape$Card$Confirm(entry.eV));
+		var hands = function () {
+			var _v1 = _Utils_Tuple3(kind, removing, confirming);
+			switch (_v1.a.$) {
+				case 1:
+					if (_v1.b) {
+						var _v2 = _v1.a;
+						return _List_fromArray(
+							[
+								A2(
+								$elm$html$Html$span,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('k')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text('DELETING…')
+									]))
+							]);
+					} else {
+						if (_v1.c) {
+							var _v3 = _v1.a;
+							return _List_fromArray(
+								[
+									A2(
+									$elm$html$Html$span,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Delete ' + (name + ' from the card? Other projects and Sounds that use it will load with SOURCE MISSING.'))
+										])),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('words')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Events$onClick(
+													$author$project$Tape$Types$OnCard($author$project$Tape$Card$ConfirmDelete)),
+													$elm$html$Html$Attributes$disabled(wire === 1)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('DELETE')
+												])),
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Events$onClick(
+													$author$project$Tape$Types$OnCard($author$project$Tape$Card$KeepIt))
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('KEEP')
+												]))
+										]))
+								]);
+						} else {
+							var _v4 = _v1.a;
+							return _List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('words')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Events$onClick(
+													$author$project$Tape$Types$OnCard(
+														$author$project$Tape$Card$AskDelete(entry.eV))),
+													$elm$html$Html$Attributes$disabled(wire === 1)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('DELETE')
+												]))
+										]))
+								]);
+						}
+					}
+				case 0:
+					return _List_fromArray(
+						[
+							A2(
+							$elm$html$Html$span,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('k')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('FACTORY')
+								]))
+						]);
+				default:
+					var _v5 = _v1.a;
+					return _List_Nil;
+			}
+		}();
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('uline'),
+					A2(
+					$elm$html$Html$Attributes$attribute,
+					'data-stem',
+					$author$project$Tape$Report$stemText(entry.eV))
+				]),
+			A2(
+				$elm$core$List$cons,
+				A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('v')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(name)
+						])),
+				A2(
+					$elm$core$List$cons,
+					A2(
+						$elm$html$Html$span,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('tsize')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(size)
+							])),
+					hands)));
+	});
+var $author$project$Tape$Card$View$view = F2(
+	function (kib, model) {
+		var fields = model;
+		var _v0 = _Utils_Tuple2(fields.aR, fields.fl);
+		if (_v0.a === 1) {
+			var _v1 = _v0.a;
+			return _List_fromArray(
+				[
+					$author$project$Tape$Card$View$say('Connect a unit to see the TAPE sources on its card, and delete the ones you imported.')
+				]);
+		} else {
+			switch (_v0.b.$) {
+				case 0:
+					var _v2 = _v0.a;
+					var _v3 = _v0.b;
+					return _List_fromArray(
+						[
+							$author$project$Tape$Card$View$say('Reading the card…')
+						]);
+				case 2:
+					var _v4 = _v0.a;
+					var failure = _v0.b.a;
+					return _List_fromArray(
+						[
+							A2(
+							$elm$html$Html$p,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('tissue')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(
+									'Couldn\'t read the card\'s sources: ' + ($author$project$Tape$Card$View$listFailureText(failure) + '.'))
+								]))
+						]);
+				default:
+					var _v5 = _v0.a;
+					var _v6 = _v0.b;
+					var entries = _v6.a;
+					var note = _v6.b;
+					var named = function (entry) {
+						var kind = A2($author$project$Tape$Card$kindOf, fields.fD, entry.eV);
+						return _Utils_Tuple3(
+							entry,
+							kind,
+							A3($author$project$Tape$Card$View$nameOf, fields.bh, kind, entry.eV));
+					};
+					var rows = $elm$core$List$isEmpty(entries) ? _List_fromArray(
+						[
+							$author$project$Tape$Card$View$say('No TAPE sources on the card.')
+						]) : A2(
+						$elm$core$List$map,
+						A2(
+							$elm$core$Basics$composeR,
+							named,
+							A4(
+								$author$project$Tape$Card$View$row,
+								kib,
+								fields.fp,
+								$author$project$Tape$Card$Step$wire(model),
+								note)),
+						entries);
+					return _Utils_ap(
+						$author$project$Tape$Card$View$factoryLine(fields.fD),
+						_Utils_ap(
+							$author$project$Tape$Card$View$reading(fields.fp),
+							A2(
+								$elm$core$List$cons,
+								A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('tcard'),
+											$author$project$Ui$Control$ariaLabel('THE CARD\'S TAPE SOURCES')
+										]),
+									rows),
+								A2(
+									$author$project$Tape$Card$View$noteLine,
+									A2($elm$core$List$map, named, entries),
+									note))));
+			}
+		}
+	});
 var $author$project$Ui$Page$ChoseTheme = function (a) {
 	return {$: 0, a: a};
 };
@@ -16602,32 +25502,21 @@ var $author$project$Ui$Module$SetFold = F2(
 var $author$project$Ui$Page$ToggleChip = function (a) {
 	return {$: 1, a: a};
 };
+var $elm$html$Html$a = _VirtualDom_node('a');
 var $author$project$Ui$Page$ariaBool = function (on) {
 	return on ? 'true' : 'false';
 };
-var $elm$virtual_dom$VirtualDom$attribute = F2(
-	function (key, value) {
-		return A2(
-			_VirtualDom_attribute,
-			_VirtualDom_noOnOrFormAction(key),
-			_VirtualDom_noJavaScriptOrHtmlUri(value));
-	});
-var $elm$html$Html$Attributes$attribute = $elm$virtual_dom$VirtualDom$attribute;
 var $author$project$Ui$Module$chipOf = function (_v0) {
 	var c = _v0;
-	return c.cC;
-};
-var $elm$html$Html$Attributes$classList = function (classes) {
-	return $elm$html$Html$Attributes$class(
-		A2(
-			$elm$core$String$join,
-			' ',
-			A2(
-				$elm$core$List$map,
-				$elm$core$Tuple$first,
-				A2($elm$core$List$filter, $elm$core$Tuple$second, classes))));
+	return c.cV;
 };
 var $elm$html$Html$h1 = _VirtualDom_node('h1');
+var $elm$html$Html$Attributes$href = function (url) {
+	return A2(
+		$elm$html$Html$Attributes$stringProperty,
+		'href',
+		_VirtualDom_noJavaScriptUri(url));
+};
 var $elm$html$Html$i = _VirtualDom_node('i');
 var $author$project$Ui$Module$Id = F2(
 	function (a, b) {
@@ -16635,7 +25524,7 @@ var $author$project$Ui$Module$Id = F2(
 	});
 var $author$project$Ui$Module$idOf = function (_v0) {
 	var c = _v0;
-	return A2($author$project$Ui$Module$Id, c.cC, c.bV);
+	return A2($author$project$Ui$Module$Id, c.cV, c.b2);
 };
 var $author$project$Ui$Tokens$label = A2($elm$core$Basics$composeR, $author$project$Ui$Tokens$name, $elm$core$String$toUpper);
 var $elm$html$Html$main_ = _VirtualDom_node('main');
@@ -16659,7 +25548,7 @@ var $author$project$Ui$Row$Whole = function (a) {
 };
 var $author$project$Ui$Module$isFull = function (_v0) {
 	var c = _v0;
-	return c.dc === 1;
+	return c.dD === 1;
 };
 var $author$project$Ui$Row$pairUp = function (modules) {
 	if (!modules.b) {
@@ -16692,7 +25581,6 @@ var $author$project$Ui$Row$pairUp = function (modules) {
 		}
 	}
 };
-var $elm$html$Html$span = _VirtualDom_node('span');
 var $author$project$Ui$Page$Here = 0;
 var $elm$html$Html$b = _VirtualDom_node('b');
 var $author$project$Ui$Page$tab = function (t) {
@@ -16704,9 +25592,9 @@ var $author$project$Ui$Page$tab = function (t) {
 				_List_fromArray(
 					[
 						_Utils_Tuple2('tab', true),
-						_Utils_Tuple2('on', !t.dv)
+						_Utils_Tuple2('on', !t.dY)
 					])),
-				$elm$html$Html$Events$onClick(t.dI)
+				$elm$html$Html$Events$onClick(t.eb)
 			]),
 		_List_fromArray(
 			[
@@ -16715,14 +25603,14 @@ var $author$project$Ui$Page$tab = function (t) {
 				_List_Nil,
 				_List_fromArray(
 					[
-						$elm$html$Html$text(t.dN)
+						$elm$html$Html$text(t.eh)
 					])),
 				A2(
 				$elm$html$Html$span,
 				_List_Nil,
 				_List_fromArray(
 					[
-						$elm$html$Html$text(t.a0)
+						$elm$html$Html$text(t.a7)
 					]))
 			]));
 };
@@ -16865,8 +25753,8 @@ var $elm$html$Html$section = _VirtualDom_node('section');
 var $elm$html$Html$small = _VirtualDom_node('small');
 var $author$project$Ui$Module$view = F2(
 	function (_v0, _v1) {
-		var fold = _v0.eS;
-		var toggle = _v0.fB;
+		var fold = _v0.fJ;
+		var toggle = _v0.gy;
 		var c = _v1;
 		var folded = fold === 1;
 		return A2(
@@ -16915,13 +25803,13 @@ var $author$project$Ui$Module$view = F2(
 									_List_Nil,
 									_List_fromArray(
 										[
-											$elm$html$Html$text(c.bV),
+											$elm$html$Html$text(c.b2),
 											A2(
 											$elm$html$Html$small,
 											_List_Nil,
 											_List_fromArray(
 												[
-													$elm$html$Html$text(c.c1)
+													$elm$html$Html$text(c.dp)
 												]))
 										])),
 									A2(
@@ -16950,7 +25838,7 @@ var $author$project$Ui$Module$view = F2(
 															]))
 													]));
 										},
-										c.dh))
+										c.dJ))
 								])),
 							A2(
 							$elm$html$Html$div,
@@ -16958,7 +25846,7 @@ var $author$project$Ui$Module$view = F2(
 								[
 									$elm$html$Html$Attributes$class('hmenu')
 								]),
-							c.cU)
+							c.dg)
 						])),
 				folded ? _List_Nil : _List_fromArray(
 					[
@@ -16968,8 +25856,8 @@ var $author$project$Ui$Module$view = F2(
 							[
 								$elm$html$Html$Attributes$class('body')
 							]),
-						c.cz),
-						$author$project$Ui$Module$jackRow(c.cQ)
+						c.cS),
+						$author$project$Ui$Module$jackRow(c.db)
 					])));
 	});
 var $author$project$Ui$Row$view = F3(
@@ -16996,7 +25884,7 @@ var $author$project$Ui$Row$view = F3(
 					}
 				}()));
 		var one = $author$project$Ui$Module$view(
-			{eS: fold, fB: toggle});
+			{fJ: fold, gy: toggle});
 		switch (row.$) {
 			case 0:
 				var a = row.a;
@@ -17060,9 +25948,9 @@ var $author$project$Ui$Page$view = F3(
 				return !A2(
 					$author$project$Ui$Chip$member,
 					$author$project$Ui$Module$chipOf(m),
-					s.a_);
+					s.a5);
 			},
-			c.cb);
+			c.cq);
 		var foldAll = function (f) {
 			return toMsg(
 				$author$project$Ui$Page$Folding(
@@ -17086,13 +25974,13 @@ var $author$project$Ui$Page$view = F3(
 							]));
 				}),
 			_List_Nil,
-			c.cb);
+			c.cq);
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
 					$elm$html$Html$Attributes$class('ui page'),
-					$author$project$Ui$Tokens$themed(s.bf)
+					$author$project$Ui$Tokens$themed(s.bk)
 				]),
 			_List_fromArray(
 				[
@@ -17140,9 +26028,9 @@ var $author$project$Ui$Page$view = F3(
 													$elm$html$Html$text('MANUAL')
 												])),
 										_Utils_ap(
-											A2($elm$core$List$map, $author$project$Ui$Page$tab, c.c3),
+											A2($elm$core$List$map, $author$project$Ui$Page$tab, c.dr),
 											_Utils_ap(
-												$elm$core$List$isEmpty(c.ct) ? _List_Nil : A2(
+												$elm$core$List$isEmpty(c.cJ) ? _List_Nil : A2(
 													$elm$core$List$cons,
 													A2(
 														$elm$html$Html$span,
@@ -17151,7 +26039,7 @@ var $author$project$Ui$Page$view = F3(
 																$elm$html$Html$Attributes$class('sep')
 															]),
 														_List_Nil),
-													A2($elm$core$List$map, $author$project$Ui$Page$tab, c.ct)),
+													A2($elm$core$List$map, $author$project$Ui$Page$tab, c.cJ)),
 												_List_fromArray(
 													[
 														A2(
@@ -17172,13 +26060,13 @@ var $author$project$Ui$Page$view = F3(
 																				[
 																					_Utils_Tuple2(
 																					'on',
-																					_Utils_eq(t, s.bf))
+																					_Utils_eq(t, s.bk))
 																				])),
 																			A2(
 																			$elm$html$Html$Attributes$attribute,
 																			'aria-pressed',
 																			$author$project$Ui$Page$ariaBool(
-																				_Utils_eq(t, s.bf))),
+																				_Utils_eq(t, s.bk))),
 																			$elm$html$Html$Events$onClick(
 																			toMsg(
 																				$author$project$Ui$Page$ChoseTheme(t)))
@@ -17197,7 +26085,7 @@ var $author$project$Ui$Page$view = F3(
 																$elm$html$Html$Attributes$class('unit')
 															]),
 														function () {
-															var _v2 = c.aL;
+															var _v2 = c.aR;
 															if (_v2.$ === 1) {
 																var l = _v2.a;
 																return _List_fromArray(
@@ -17252,13 +26140,13 @@ var $author$project$Ui$Page$view = F3(
 																	_Utils_Tuple2('chip', true),
 																	_Utils_Tuple2(
 																	'off',
-																	A2($author$project$Ui$Chip$member, chip, s.a_))
+																	A2($author$project$Ui$Chip$member, chip, s.a5))
 																])),
 															A2(
 															$elm$html$Html$Attributes$attribute,
 															'aria-pressed',
 															$author$project$Ui$Page$ariaBool(
-																!A2($author$project$Ui$Chip$member, chip, s.a_))),
+																!A2($author$project$Ui$Chip$member, chip, s.a5))),
 															$elm$html$Html$Events$onClick(
 															toMsg(
 																$author$project$Ui$Page$ToggleChip(chip)))
@@ -17310,7 +26198,7 @@ var $author$project$Ui$Page$view = F3(
 									_List_fromArray(
 										[x]));
 							},
-							c.dg))),
+							c.dI))),
 					A2(
 					$elm$html$Html$main_,
 					_List_Nil,
@@ -17329,7 +26217,7 @@ var $author$project$Ui$Page$view = F3(
 									_List_Nil,
 									_List_fromArray(
 										[
-											$elm$html$Html$text(c.bV)
+											$elm$html$Html$text(c.b2)
 										])),
 									A2(
 									$elm$html$Html$span,
@@ -17339,11 +26227,11 @@ var $author$project$Ui$Page$view = F3(
 										]),
 									_List_fromArray(
 										[
-											$elm$html$Html$text(c.cV)
+											$elm$html$Html$text(c.dh)
 										]))
 								])),
 						_Utils_ap(
-							($elm$core$List$isEmpty(c.cz) || (!$elm$core$List$isEmpty(shown))) ? _List_fromArray(
+							($elm$core$List$isEmpty(c.cS) || (!$elm$core$List$isEmpty(shown))) ? _List_fromArray(
 								[
 									A2(
 									$elm$html$Html$div,
@@ -17356,10 +26244,10 @@ var $author$project$Ui$Page$view = F3(
 										A2(
 											$author$project$Ui$Row$view,
 											A2($elm$core$Basics$composeR, $author$project$Ui$Page$Folding, toMsg),
-											s.b6),
+											s.ck),
 										$author$project$Ui$Row$pairUp(shown)))
 								]) : _List_Nil,
-							$elm$core$List$isEmpty(c.cz) ? _List_Nil : _List_fromArray(
+							$elm$core$List$isEmpty(c.cS) ? _List_Nil : _List_fromArray(
 								[
 									A2(
 									$elm$html$Html$div,
@@ -17367,10 +26255,1844 @@ var $author$project$Ui$Page$view = F3(
 										[
 											$elm$html$Html$Attributes$class('pbody')
 										]),
-									c.cz)
+									c.cS)
 								]))))
 				]));
 	});
+var $author$project$Tape$View$view = F4(
+	function (pageMsg, toMsg, page, model) {
+		var fields = model;
+		return A3(
+			$author$project$Ui$Page$view,
+			pageMsg,
+			page,
+			A2(
+				$author$project$Ui$Page$modules,
+				_List_fromArray(
+					[
+						A2(
+						$author$project$Ui$Module$body,
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$map,
+								A2($elm$core$Basics$composeR, $author$project$Tape$Types$Hand, toMsg),
+								A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('upd tape'),
+											$elm$html$Html$Attributes$id('tape-drop')
+										]),
+									A3($author$project$Tape$View$body, fields.aR, fields.fp, fields.b)))
+							]),
+						$author$project$Ui$Module$full(
+							A2($author$project$Ui$Module$new, 16, 'IMPORT'))),
+						A2(
+						$author$project$Ui$Module$body,
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$map,
+								A2($elm$core$Basics$composeR, $author$project$Tape$Types$Hand, toMsg),
+								A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('upd tape-card'),
+											$elm$html$Html$Attributes$id('tape-card')
+										]),
+									A2($author$project$Tape$Card$View$view, $author$project$Tape$View$kib, model)))
+							]),
+						$author$project$Ui$Module$full(
+							A2($author$project$Ui$Module$new, 16, 'ON THE CARD')))
+					]),
+				A2(
+					$author$project$Ui$Page$link,
+					$author$project$Ui$Page$Linked('UNIT · TAPE IMPORT'),
+					A2(
+						$author$project$Ui$Page$meta,
+						$author$project$Tape$View$meta(fields.b),
+						$author$project$Ui$Page$new('TAPE IMPORT')))));
+	});
+var $author$project$Update$Types$Close = {$: 13};
+var $author$project$Update$View$btn = F2(
+	function (label, msg) {
+		return A2(
+			$elm$html$Html$button,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('hbtn'),
+					$elm$html$Html$Events$onClick(msg)
+				]),
+			_List_fromArray(
+				[
+					$elm$html$Html$text(label)
+				]));
+	});
+var $author$project$Update$View$buttons = $elm$html$Html$div(
+	_List_fromArray(
+		[
+			$elm$html$Html$Attributes$class('connect')
+		]));
+var $author$project$Update$View$fact = F2(
+	function (key, value) {
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('uline')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('k')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(key)
+						])),
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('v')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(value)
+						]))
+				]));
+	});
+var $author$project$Update$View$showVersion = function (version) {
+	var _v0 = A2(
+		$elm$core$Maybe$map,
+		A2($elm$core$Basics$composeR, $author$project$Update$Read$trimPlus, $elm$core$String$words),
+		version);
+	if (!_v0.$) {
+		if ((_v0.a.b && _v0.a.b.b) && (!_v0.a.b.b.b)) {
+			var _v1 = _v0.a;
+			var number = _v1.a;
+			var _v2 = _v1.b;
+			var hash = _v2.a;
+			return number + (' (' + (hash + ')'));
+		} else {
+			var ws = _v0.a;
+			return A2($elm$core$String$join, ' ', ws);
+		}
+	} else {
+		return 'UNKNOWN';
+	}
+};
+var $author$project$Update$View$change = F2(
+	function (unit, release) {
+		return A2(
+			$author$project$Update$View$fact,
+			'UPDATE',
+			$author$project$Update$View$showVersion(unit.fk) + (' → ' + $author$project$Update$View$showVersion(
+				$elm$core$Maybe$Just(release.b6))));
+	});
+var $author$project$Update$Types$Cancel = {$: 4};
+var $author$project$Update$Types$Go = {$: 3};
+var $author$project$Update$View$say = function (line) {
+	return A2(
+		$elm$html$Html$p,
+		_List_Nil,
+		_List_fromArray(
+			[
+				$elm$html$Html$text(line)
+			]));
+};
+var $author$project$Update$View$confirm = F3(
+	function (fields, unit, release) {
+		return _List_fromArray(
+			[
+				A2($author$project$Update$View$change, unit, release),
+				$author$project$Update$View$say(
+				function () {
+					var _v0 = _Utils_Tuple2(
+						fields.eq,
+						A2($author$project$Update$Read$offer, unit, release));
+					if (_v0.a === 1) {
+						var _v1 = _v0.a;
+						return 'Can\'t tell which version this unit had, so this can\'t say whether it is an update, a reinstall or a downgrade. It writes the firmware to the unit in update mode, then installs bank 2 when it restarts.';
+					} else {
+						switch (_v0.b) {
+							case 2:
+								var _v2 = _v0.a;
+								var _v3 = _v0.b;
+								return 'This reinstalls the version the unit already runs.';
+							case 3:
+								var _v4 = _v0.a;
+								var _v5 = _v0.b;
+								return 'THIS IS A DOWNGRADE: the unit gets an older firmware. Projects and Sounds saved by the newer one may not load the same, or at all.';
+							case 0:
+								var _v6 = _v0.a;
+								var _v7 = _v0.b;
+								return 'This updates the unit\'s firmware.';
+							case 1:
+								var _v8 = _v0.a;
+								var _v9 = _v0.b;
+								return 'This updates the unit\'s firmware.';
+							default:
+								var _v10 = _v0.a;
+								var _v11 = _v0.b;
+								return 'This updates the unit\'s firmware.';
+						}
+					}
+				}()),
+				$author$project$Update$View$say('Don\'t unplug the unit or power it off until this page says DONE. It takes about two minutes.'),
+				$author$project$Update$View$say('If the project has unsaved changes, you\'ll be asked to save or drop them first.'),
+				$author$project$Update$View$say('Your projects and Sounds on the card stay. The bootloader is never touched.'),
+				$author$project$Update$View$buttons(
+				_List_fromArray(
+					[
+						A2(
+						$author$project$Update$View$btn,
+						function () {
+							var _v12 = fields.eq;
+							if (_v12 === 1) {
+								return 'FINISH THE UPDATE';
+							} else {
+								return 'START UPDATE';
+							}
+						}(),
+						$author$project$Update$Types$Go),
+						A2($author$project$Update$View$btn, 'CANCEL', $author$project$Update$Types$Cancel)
+					]))
+			]);
+	});
+var $author$project$Update$Types$CheckAgain = {$: 7};
+var $author$project$Update$Types$ConnectPort = {$: 9};
+var $author$project$Update$Types$TryAgain = {$: 8};
+var $author$project$Update$Types$WriteAgain = {$: 6};
+var $author$project$Links$latestUrl = 'https://github.com/joegiralt/chimera-releases/releases/latest';
+var $elm$html$Html$li = _VirtualDom_node('li');
+var $elm$html$Html$ol = _VirtualDom_node('ol');
+var $elm$html$Html$Attributes$rel = _VirtualDom_attribute('rel');
+var $elm$html$Html$Attributes$target = $elm$html$Html$Attributes$stringProperty('target');
+var $author$project$Update$View$bootloaderSteps = _List_fromArray(
+	[
+		$author$project$Update$View$say('Or finish from the bootloader, which is never touched:'),
+		A2(
+		$elm$html$Html$ol,
+		_List_Nil,
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Over USB: hold MENU while you power the unit on, press button 2 (DFU Mode), then press WRITE AGAIN here (or, on a page without it, FINISH THE UPDATE on the editor\'s connect page).')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('With the SD card: get CHIMERA.BIN and CHIMERA.BK2 from the '),
+						A2(
+						$elm$html$Html$a,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$href($author$project$Links$latestUrl),
+								$elm$html$Html$Attributes$target('_blank'),
+								$elm$html$Html$Attributes$rel('noopener')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text('release page')
+							])),
+						$elm$html$Html$text('; hold MENU while you power the unit on, press button 3 (SD card access), copy both files to the card\'s top folder (choose Replace) and eject it; press MENU, step with − / + until it shows CHIMERA.BIN, and press button 1. Chimera installs CHIMERA.BK2 on its first start: leave it on while the screen says DON\'T POWER OFF.')
+					]))
+			]))
+	]);
+var $author$project$Update$View$sdSteps = _List_fromArray(
+	[
+		$author$project$Update$View$say('Or use the SD card instead:'),
+		A2(
+		$elm$html$Html$ol,
+		_List_Nil,
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Get CHIMERA.BIN and CHIMERA.BK2 from the '),
+						A2(
+						$elm$html$Html$a,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$href($author$project$Links$latestUrl),
+								$elm$html$Html$Attributes$target('_blank'),
+								$elm$html$Html$Attributes$rel('noopener')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text('release page')
+							])),
+						$elm$html$Html$text('.')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Hold MENU while you power the unit on, then press button 3 (SD card access).')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Copy both files to the card\'s top folder (choose Replace), and eject it.')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Press MENU, step with − / + until it shows CHIMERA.BIN, and press button 1.')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Chimera installs CHIMERA.BK2 on its first start. Leave it on while the screen says DON\'T POWER OFF.')
+					]))
+			]))
+	]);
+var $author$project$Update$View$failedAfter = F2(
+	function (self, failure) {
+		switch (failure.$) {
+			case 0:
+				var why = failure.a;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THE FIRMWARE WRITE WAS CUT OFF (' + (why + ').')),
+							$author$project$Update$View$say('The unit can\'t be bricked: its bootloader is never touched. Finish from the bootloader:'),
+							A2(
+							$elm$html$Html$ol,
+							_List_Nil,
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$li,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Over USB: hold MENU while you power the unit on, press button 2 (DFU Mode), then press WRITE AGAIN here.')
+										]))
+								])),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'WRITE AGAIN', $author$project$Update$Types$WriteAgain),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								]))
+						]),
+					$author$project$Update$View$sdSteps);
+			case 1:
+				var why = failure.a;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THE FIRMWARE IS WRITTEN, BUT THE UNIT DIDN\'T RESTART BY ITSELF (' + (why + ').')),
+							$author$project$Update$View$say('Switch the unit off and on (or unplug the USB cable and plug it back in), then press CHECK AGAIN: it starts the new firmware and installs bank 2.'),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'CHECK AGAIN', $author$project$Update$Types$CheckAgain),
+									A2($author$project$Update$View$btn, 'CONNECT UNIT…', $author$project$Update$Types$ConnectPort),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								]))
+						]),
+					$author$project$Update$View$bootloaderSteps);
+			case 2:
+				var cause = failure.a;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THE FIRMWARE IS WRITTEN, BUT THE UNIT HASN\'T ANSWERED (' + (cause + '). What to do depends on its screen:')),
+							A2(
+							$elm$html$Html$ol,
+							_List_Nil,
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$li,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text('DON\'T POWER OFF: it is still installing. Leave it on; when the screen changes, press CHECK AGAIN.')
+										])),
+									A2(
+									$elm$html$Html$li,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Its usual screen: press CHECK AGAIN. If it still doesn\'t answer, switch it off and on (only if the screen does NOT say DON\'T POWER OFF), then CHECK AGAIN.')
+										])),
+									A2(
+									$elm$html$Html$li,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Blank or dark: it is waiting in update mode. Unplug the USB cable, plug it back in, then press CHECK AGAIN.')
+										])),
+									A2(
+									$elm$html$Html$li,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text('If this page never had the unit\'s port (FINISH THE UPDATE from the connect page), press CONNECT UNIT… and pick it.')
+										]))
+								])),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'CHECK AGAIN', $author$project$Update$Types$CheckAgain),
+									A2($author$project$Update$View$btn, 'CONNECT UNIT…', $author$project$Update$Types$ConnectPort),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								]))
+						]),
+					$author$project$Update$View$bootloaderSteps);
+			case 3:
+				var why = failure.a;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say(
+							(self ? 'THE UPDATE ISN\'T FINISHED: ' : 'THE FIRMWARE IS WRITTEN, BUT THE UPDATE ISN\'T FINISHED: ') + (why + '.')),
+							$author$project$Update$View$say('Press TRY AGAIN: the editor asks the unit what it runs now and finishes from there.'),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'TRY AGAIN', $author$project$Update$Types$TryAgain),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								]))
+						]),
+					$author$project$Update$View$sdSteps);
+			case 5:
+				var cause = failure.a;
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say('THE UNIT HASN\'T COME BACK FROM ITS OWN INSTALL (' + (cause + '). It writes its firmware, restarts and installs bank 2: up to three minutes.')),
+						$author$project$Update$View$say('The unit may still be updating itself: don\'t power it off or unplug it while its screen shows it working.'),
+						$author$project$Update$View$say('If its screen says DON\'T POWER OFF, leave it on and press CHECK AGAIN when it changes. Otherwise press CHECK AGAIN.'),
+						$author$project$Update$View$buttons(
+						_List_fromArray(
+							[
+								A2($author$project$Update$View$btn, 'CHECK AGAIN', $author$project$Update$Types$CheckAgain),
+								A2($author$project$Update$View$btn, 'CONNECT UNIT…', $author$project$Update$Types$ConnectPort),
+								A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+							])),
+						$author$project$Update$View$say('If it never comes back, finish from the bootloader, which is never touched: CHIMERA.BIN is already on the card.'),
+						A2(
+						$elm$html$Html$ol,
+						_List_Nil,
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$li,
+								_List_Nil,
+								_List_fromArray(
+									[
+										$elm$html$Html$text('Hold MENU while you power the unit on.')
+									])),
+								A2(
+								$elm$html$Html$li,
+								_List_Nil,
+								_List_fromArray(
+									[
+										$elm$html$Html$text('Under Firmware to flash, step with − / + until it shows CHIMERA.BIN.')
+									])),
+								A2(
+								$elm$html$Html$li,
+								_List_Nil,
+								_List_fromArray(
+									[
+										$elm$html$Html$text('Press button 1 (flash). Chimera installs CHIMERA.BK2 on its first start: leave it on while the screen says DON\'T POWER OFF.')
+									]))
+							]))
+					]);
+			case 6:
+				var id = failure.a;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THE UNIT THAT ANSWERED AFTER THE RESTART IS ANOTHER ONE (unit ' + (id + '), not the one being updated.')),
+							$author$project$Update$View$say('Unplug the other units (or close the programs using them), keep this one connected, then press CHECK AGAIN.'),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'CHECK AGAIN', $author$project$Update$Types$CheckAgain),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								]))
+						]),
+					$author$project$Update$View$bootloaderSteps);
+			default:
+				var why = failure.a;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THE UPDATE STOPPED AFTER THE FIRMWARE WRITE BEGAN: ' + (why + '.')),
+							$author$project$Update$View$say('Press CHECK AGAIN: the editor asks the unit what it runs now and finishes from there.'),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'CHECK AGAIN', $author$project$Update$Types$CheckAgain),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								]))
+						]),
+					$author$project$Update$View$bootloaderSteps);
+		}
+	});
+var $author$project$Update$Types$DiscardAndUpdate = {$: 11};
+var $author$project$Update$Types$Pick = {$: 5};
+var $author$project$Update$Types$SaveAndUpdate = {$: 10};
+var $author$project$Update$View$driverSteps = _List_fromArray(
+	[
+		$author$project$Update$View$say('On Windows, the browser needs a driver for update mode, once:'),
+		A2(
+		$elm$html$Html$ol,
+		_List_Nil,
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Download Zadig from '),
+						A2(
+						$elm$html$Html$a,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$href('https://zadig.akeo.ie/'),
+								$elm$html$Html$Attributes$target('_blank'),
+								$elm$html$Html$Attributes$rel('noopener')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text('zadig.akeo.ie')
+							])),
+						$elm$html$Html$text(' and run it.')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('In Options, tick List All Devices.')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Select STM32 BOOTLOADER.')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Pick WinUSB and press Install Driver (or Replace Driver).')
+					])),
+				A2(
+				$elm$html$Html$li,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Come back here and press WRITE AGAIN.')
+					]))
+			]))
+	]);
+var $author$project$Update$View$leaveUpdateMode = $author$project$Update$View$say('To leave update mode without updating: unplug the USB cable and plug it back in; the unit starts its old firmware as before (CHIMERA.BK2 may already be on the card: that is harmless).');
+var $author$project$Update$Types$UseDfu = {$: 12};
+var $author$project$Update$View$selfWayOut = function (webusb) {
+	return $author$project$Update$View$buttons(
+		A2(
+			$elm$core$List$cons,
+			A2($author$project$Update$View$btn, 'TRY AGAIN', $author$project$Update$Types$TryAgain),
+			_Utils_ap(
+				webusb ? _List_fromArray(
+					[
+						A2($author$project$Update$View$btn, 'USE UPDATE MODE (DFU)', $author$project$Update$Types$UseDfu)
+					]) : _List_Nil,
+				_List_fromArray(
+					[
+						A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+					]))));
+};
+var $author$project$Update$View$wayOut = function (inDfu) {
+	var _v0 = inDfu.c3;
+	if (!_v0) {
+		return A2($elm$core$List$cons, $author$project$Update$View$leaveUpdateMode, $author$project$Update$View$bootloaderSteps);
+	} else {
+		return $author$project$Update$View$bootloaderSteps;
+	}
+};
+var $author$project$Update$View$written = function (inDfu) {
+	var _v0 = inDfu.c3;
+	if (!_v0) {
+		return $author$project$Update$View$say('Nothing has been written.');
+	} else {
+		return $author$project$Update$View$say('THE FIRMWARE AREA IS ONLY PARTLY WRITTEN (an earlier write was cut off, or the unit was left in update mode). Don\'t just unplug it: it won\'t start its old firmware. Finish the write here, or from the bootloader.');
+	}
+};
+var $author$project$Update$View$failedBefore = F4(
+	function (windows, webusb, unit, failure) {
+		switch (failure.$) {
+			case 0:
+				var loaded = failure.a;
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say('THE PROJECT HAS UNSAVED CHANGES. Save them or drop them, and the update goes on; or CANCEL and keep working.'),
+						function () {
+						if (!loaded.$) {
+							return $author$project$Update$View$say('SAVE AND UPDATE saves the project over its own file. DISCARD AND UPDATE reloads it as last saved, dropping the changes.');
+						} else {
+							return $author$project$Update$View$say('This project was never saved: SAVE AND UPDATE saves it as a new project named BEFORE_UPDATE.');
+						}
+					}(),
+						$author$project$Update$View$buttons(
+						A2(
+							$elm$core$List$cons,
+							A2($author$project$Update$View$btn, 'SAVE AND UPDATE', $author$project$Update$Types$SaveAndUpdate),
+							_Utils_ap(
+								function () {
+									if (!loaded.$) {
+										return _List_fromArray(
+											[
+												A2($author$project$Update$View$btn, 'DISCARD AND UPDATE', $author$project$Update$Types$DiscardAndUpdate)
+											]);
+									} else {
+										return _List_Nil;
+									}
+								}(),
+								_List_fromArray(
+									[
+										A2($author$project$Update$View$btn, 'CANCEL', $author$project$Update$Types$Cancel)
+									])))),
+						$author$project$Update$View$say('Nothing has been written.')
+					]);
+			case 1:
+				var why = failure.a;
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say(why + '.'),
+						$author$project$Update$View$say(
+						'Nothing was flashed: the unit still runs ' + ($author$project$Update$View$showVersion(unit.fk) + '. Check the USB cable, then press TRY AGAIN.')),
+						$author$project$Update$View$buttons(
+						_List_fromArray(
+							[
+								A2($author$project$Update$View$btn, 'TRY AGAIN', $author$project$Update$Types$TryAgain),
+								A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+							]))
+					]);
+			case 8:
+				var why = failure.a;
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say('THE UNIT REFUSED TO INSTALL THE FIRMWARE ITSELF: ' + (why + '.')),
+						$author$project$Update$View$say(
+						'Nothing was written: the unit still runs ' + ($author$project$Update$View$showVersion(unit.fk) + '.')),
+						$author$project$Update$View$selfWayOut(webusb)
+					]);
+			case 9:
+				var why = failure.a;
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say('THE UNIT STOPPED ITS OWN INSTALL (' + (why + ') AND STARTED ITS OLD FIRMWARE AGAIN, UNTOUCHED.')),
+						$author$project$Update$View$say(
+						'It still runs ' + ($author$project$Update$View$showVersion(unit.fk) + '.')),
+						$author$project$Update$View$selfWayOut(webusb)
+					]);
+			case 10:
+				var id = failure.a;
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say('THE UNIT THAT ANSWERED IS ANOTHER ONE (unit ' + (id + '), not the one you chose to update.')),
+						$author$project$Update$View$say('Nothing was written. Unplug the other units, connect this one, then press TRY AGAIN.'),
+						$author$project$Update$View$buttons(
+						_List_fromArray(
+							[
+								A2($author$project$Update$View$btn, 'TRY AGAIN', $author$project$Update$Types$TryAgain),
+								A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+							]))
+					]);
+			case 7:
+				var why = failure.a;
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say('THE UPDATE STOPPED: ' + (why + '.')),
+						$author$project$Update$View$say('Nothing was flashed. Press TRY AGAIN, or CLOSE and reload the page.'),
+						$author$project$Update$View$buttons(
+						_List_fromArray(
+							[
+								A2($author$project$Update$View$btn, 'TRY AGAIN', $author$project$Update$Types$TryAgain),
+								A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+							]))
+					]);
+			case 2:
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THE UNIT DIDN\'T ANSWER THE REQUEST FOR UPDATE MODE. It may be in update mode already, its screen dark.'),
+							$author$project$Update$View$say('If the screen is dark: press CHOOSE UPDATE DEVICE and pick STM32 BOOTLOADER to go on. Nothing has been flashed yet.'),
+							$author$project$Update$View$say('If it shows its usual screen: press TRY AGAIN.'),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'CHOOSE UPDATE DEVICE', $author$project$Update$Types$Pick),
+									A2($author$project$Update$View$btn, 'TRY AGAIN', $author$project$Update$Types$TryAgain),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								])),
+							$author$project$Update$View$leaveUpdateMode
+						]),
+					$author$project$Update$View$bootloaderSteps);
+			case 3:
+				var inDfu = failure.a;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('NO UPDATE DEVICE WAS CHOSEN. The unit is waiting in update mode (its screen dark).'),
+							$author$project$Update$View$written(inDfu),
+							$author$project$Update$View$say('Press WRITE AGAIN and pick STM32 BOOTLOADER.')
+						]),
+					_Utils_ap(
+						windows ? $author$project$Update$View$driverSteps : _List_Nil,
+						_Utils_ap(
+							_List_fromArray(
+								[
+									$author$project$Update$View$buttons(
+									_List_fromArray(
+										[
+											A2($author$project$Update$View$btn, 'WRITE AGAIN', $author$project$Update$Types$WriteAgain),
+											A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+										]))
+								]),
+							$author$project$Update$View$wayOut(inDfu))));
+			case 4:
+				var inDfu = failure.a;
+				var why = failure.b;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THAT ISN\'T THE UNIT\'S UPDATE DEVICE. ' + (why + '.')),
+							$author$project$Update$View$written(inDfu),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'WRITE AGAIN', $author$project$Update$Types$WriteAgain),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								]))
+						]),
+					$author$project$Update$View$wayOut(inDfu));
+			case 5:
+				var inDfu = failure.a;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THE BROWSER CAN\'T OPEN THE UNIT\'S UPDATE DEVICE. The bootloader is never touched.'),
+							$author$project$Update$View$written(inDfu),
+							$author$project$Update$View$say('Another program may hold it: on Linux, fwupd takes every new DFU device for a moment (the editor waited 10 seconds for it). Press WRITE AGAIN to try once more.'),
+							$author$project$Update$View$say('Or write it from a terminal with dfu-util, in the folder holding the release\'s CHIMERA.BIN:'),
+							A2(
+							$elm$html$Html$p,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('code')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('dfu-util -a0 -d 0x0483:0xdf11 -s 0x8020000:leave -D CHIMERA.BIN')
+								]))
+						]),
+					_Utils_ap(
+						windows ? $author$project$Update$View$driverSteps : _List_fromArray(
+							[
+								$author$project$Update$View$say('Close any other program using it (dfu-util, STM32CubeProgrammer). On Linux, give your user access to it once:'),
+								A2(
+								$elm$html$Html$p,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('code')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text('echo \'SUBSYSTEM==\"usb\", ATTRS{idVendor}==\"0483\", ATTRS{idProduct}==\"df11\", TAG+=\"uaccess\"\' | sudo tee /etc/udev/rules.d/70-stm32-dfu.rules && sudo udevadm control --reload && sudo udevadm trigger')
+									])),
+								$author$project$Update$View$say('Then press WRITE AGAIN.')
+							]),
+						_Utils_ap(
+							_List_fromArray(
+								[
+									$author$project$Update$View$buttons(
+									_List_fromArray(
+										[
+											A2($author$project$Update$View$btn, 'WRITE AGAIN', $author$project$Update$Types$WriteAgain),
+											A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+										]))
+								]),
+							$author$project$Update$View$wayOut(inDfu))));
+			default:
+				var inDfu = failure.a;
+				var why = failure.b;
+				return _Utils_ap(
+					_List_fromArray(
+						[
+							$author$project$Update$View$say('THE UPDATE STOPPED BEFORE WRITING: ' + (why + '.')),
+							$author$project$Update$View$written(inDfu),
+							$author$project$Update$View$say('Press WRITE AGAIN to pick the device again.'),
+							$author$project$Update$View$buttons(
+							_List_fromArray(
+								[
+									A2($author$project$Update$View$btn, 'WRITE AGAIN', $author$project$Update$Types$WriteAgain),
+									A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+								]))
+						]),
+					$author$project$Update$View$wayOut(inDfu));
+		}
+	});
+var $author$project$Update$Types$Choose = {$: 1};
+var $author$project$Update$Types$Start = {$: 2};
+var $author$project$Update$View$offerButton = F2(
+	function (mode, comparison) {
+		var _v0 = _Utils_Tuple2(mode, comparison);
+		if (_v0.a === 1) {
+			var _v1 = _v0.a;
+			return 'FINISH THE UPDATE…';
+		} else {
+			switch (_v0.b) {
+				case 2:
+					var _v2 = _v0.a;
+					var _v3 = _v0.b;
+					return 'REINSTALL…';
+				case 3:
+					var _v4 = _v0.a;
+					var _v5 = _v0.b;
+					return 'DOWNGRADE…';
+				case 0:
+					var _v6 = _v0.a;
+					var _v7 = _v0.b;
+					return 'UPDATE…';
+				case 1:
+					var _v8 = _v0.a;
+					var _v9 = _v0.b;
+					return 'UPDATE…';
+				default:
+					var _v10 = _v0.a;
+					var _v11 = _v0.b;
+					return 'UPDATE…';
+			}
+		}
+	});
+var $author$project$Update$View$offerText = F2(
+	function (mode, comparison) {
+		var _v0 = _Utils_Tuple2(mode, comparison);
+		if (_v0.a === 1) {
+			var _v1 = _v0.a;
+			return 'For a unit sitting in update mode (its screen dark after a stopped update). Can\'t tell which version this unit had: in update mode it can\'t say. This writes the release\'s firmware to it, then finishes the install once it restarts.';
+		} else {
+			switch (_v0.b) {
+				case 0:
+					var _v2 = _v0.a;
+					var _v3 = _v0.b;
+					return 'An update is ready.';
+				case 1:
+					var _v4 = _v0.a;
+					var _v5 = _v0.b;
+					return 'Another build of the same version is ready.';
+				case 2:
+					var _v6 = _v0.a;
+					var _v7 = _v0.b;
+					return 'This unit already runs this version. You can reinstall it.';
+				case 3:
+					var _v8 = _v0.a;
+					var _v9 = _v0.b;
+					return 'These files are OLDER than what the unit runs. Installing them is a downgrade.';
+				default:
+					var _v10 = _v0.a;
+					var _v11 = _v0.b;
+					return 'The unit didn\'t say its version.';
+			}
+		}
+	});
+var $author$project$Update$View$ready = F3(
+	function (fields, unit, rel) {
+		return A2(
+			$elm$core$List$cons,
+			function () {
+				var _v0 = fields.eq;
+				if (_v0 === 1) {
+					return A2($author$project$Update$View$fact, 'THIS UNIT', 'UNKNOWN (IN UPDATE MODE)');
+				} else {
+					return A2(
+						$author$project$Update$View$fact,
+						'THIS UNIT',
+						$author$project$Update$View$showVersion(unit.fk));
+				}
+			}(),
+			function () {
+				switch (rel.$) {
+					case 0:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Reading the files…')
+							]);
+					case 2:
+						var why = rel.a;
+						return _List_fromArray(
+							[
+								A2($author$project$Update$View$fact, 'LATEST', 'NOT FOUND'),
+								$author$project$Update$View$say(why + '.'),
+								$author$project$Update$View$say('Choose the release\'s files instead: CHIMERA.BIN, CHIMERA.BK2 and SHA256SUMS, all three at once.'),
+								$author$project$Update$View$buttons(
+								_List_fromArray(
+									[
+										A2($author$project$Update$View$btn, 'CHOOSE FILES…', $author$project$Update$Types$Choose),
+										A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+									]))
+							]);
+					default:
+						var release = rel.a;
+						return A2(
+							$elm$core$List$cons,
+							A2(
+								$author$project$Update$View$fact,
+								function () {
+									var _v2 = release.dC;
+									if (!_v2) {
+										return 'LATEST';
+									} else {
+										return 'CHOSEN FILES';
+									}
+								}(),
+								$author$project$Update$View$showVersion(
+									$elm$core$Maybe$Just(release.b6))),
+							(fields.e4 || (!_Utils_eq(unit.dz, $elm$core$Maybe$Nothing))) ? _List_fromArray(
+								[
+									$author$project$Update$View$say(
+									A2(
+										$author$project$Update$View$offerText,
+										fields.eq,
+										A2($author$project$Update$Read$offer, unit, release))),
+									$author$project$Update$View$buttons(
+									_List_fromArray(
+										[
+											A2(
+											$author$project$Update$View$btn,
+											A2(
+												$author$project$Update$View$offerButton,
+												fields.eq,
+												A2($author$project$Update$Read$offer, unit, release)),
+											$author$project$Update$Types$Start),
+											A2($author$project$Update$View$btn, 'CHOOSE FILES…', $author$project$Update$Types$Choose),
+											A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+										]))
+								]) : _List_fromArray(
+								[
+									$author$project$Update$View$say('USE CHROME OR EDGE: this browser can\'t reach the unit\'s update mode (no WebUSB). Firefox and Safari can\'t update the unit.'),
+									$author$project$Update$View$buttons(
+									_List_fromArray(
+										[
+											A2($author$project$Update$View$btn, 'CHOOSE FILES…', $author$project$Update$Types$Choose),
+											A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+										]))
+								]));
+				}
+			}());
+	});
+var $author$project$Update$View$runningText = F2(
+	function (windows, run) {
+		switch (run.$) {
+			case 0:
+				switch (run.a.$) {
+					case 10:
+						return A2(
+							$elm$core$List$cons,
+							$author$project$Update$View$say('The unit is in update mode (its screen goes dark). The browser asks which device to use: press CHOOSE UPDATE DEVICE and pick STM32 BOOTLOADER.'),
+							_Utils_ap(
+								windows ? _List_fromArray(
+									[
+										$author$project$Update$View$say('On Windows, if STM32 BOOTLOADER isn\'t in the list, it needs a driver once: CANCEL shows the steps.')
+									]) : _List_Nil,
+								_List_fromArray(
+									[
+										$author$project$Update$View$buttons(
+										_List_fromArray(
+											[
+												A2($author$project$Update$View$btn, 'CHOOSE UPDATE DEVICE', $author$project$Update$Types$Pick),
+												A2($author$project$Update$View$btn, 'CANCEL', $author$project$Update$Types$Cancel)
+											]))
+									])));
+					case 0:
+						var _v1 = run.a;
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					case 5:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					case 1:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					case 2:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Saving the project…')
+							]);
+					case 3:
+						var _v2 = run.a;
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Reloading the project as last saved…')
+							]);
+					case 4:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Waiting for the unit to finish with the card…')
+							]);
+					case 6:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					case 7:
+						var _v3 = run.a;
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('The unit may be updating itself: don\'t power it off or unplug it.')
+							]);
+					case 8:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					default:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+				}
+			case 1:
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+					]);
+			default:
+				switch (run.b.$) {
+					case 1:
+						var _v4 = run.b;
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('The unit may be updating itself: don\'t power it off or unplug it. It writes its firmware, restarts and installs bank 2, then comes back here by itself (up to three minutes).')
+							]);
+					case 0:
+						var _v5 = run.b;
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					case 2:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					case 3:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					case 4:
+						var _v6 = run.b;
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					default:
+						var _v7 = run.b;
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+				}
+		}
+	});
+var $author$project$Update$View$percent = function (pr) {
+	return (pr.am <= 0) ? 0 : A2($elm$core$Basics$min, 100, ((pr.at * 100) / pr.am) | 0);
+};
+var $author$project$Update$View$stages = F3(
+	function (self, release, run) {
+		var selfAt = function (dfuAt) {
+			return (!self) ? dfuAt : ((!dfuAt) ? 0 : ((dfuAt < 4) ? 1 : 2));
+		};
+		var pct = function () {
+			switch (run.$) {
+				case 1:
+					var progress = run.b;
+					return $elm$core$Maybe$Just(progress);
+				case 0:
+					switch (run.a.$) {
+						case 5:
+							var progress = run.a.a;
+							return $elm$core$Maybe$Just(progress);
+						case 6:
+							var progress = run.a.a;
+							return $elm$core$Maybe$Just(progress);
+						case 1:
+							return $elm$core$Maybe$Nothing;
+						case 2:
+							return $elm$core$Maybe$Nothing;
+						case 3:
+							var _v6 = run.a;
+							return $elm$core$Maybe$Nothing;
+						case 4:
+							return $elm$core$Maybe$Nothing;
+						case 7:
+							var _v7 = run.a;
+							return $elm$core$Maybe$Nothing;
+						case 0:
+							var _v8 = run.a;
+							return $elm$core$Maybe$Nothing;
+						case 8:
+							return $elm$core$Maybe$Nothing;
+						case 9:
+							return $elm$core$Maybe$Nothing;
+						default:
+							return $elm$core$Maybe$Nothing;
+					}
+				default:
+					switch (run.b.$) {
+						case 2:
+							var progress = run.b.a;
+							return $elm$core$Maybe$Just(progress);
+						case 0:
+							var _v9 = run.b;
+							return $elm$core$Maybe$Nothing;
+						case 1:
+							var _v10 = run.b;
+							return $elm$core$Maybe$Nothing;
+						case 3:
+							return $elm$core$Maybe$Nothing;
+						case 4:
+							var _v11 = run.b;
+							return $elm$core$Maybe$Nothing;
+						default:
+							var _v12 = run.b;
+							return $elm$core$Maybe$Nothing;
+					}
+			}
+		}();
+		var names = self ? _List_fromArray(
+			[
+				'CHECKING',
+				'INSTALLING ' + $author$project$Update$View$showVersion(
+				$elm$core$Maybe$Just(release.b6)),
+				'RESTARTING · INSTALLING BANK 2'
+			]) : _List_fromArray(
+			['CHECKING', 'COPYING BANK 2', 'RESTARTING INTO UPDATE MODE', 'WRITING FIRMWARE', 'INSTALLING']);
+		var at = selfAt(
+			function () {
+				switch (run.$) {
+					case 0:
+						switch (run.a.$) {
+							case 0:
+								var _v2 = run.a;
+								return 0;
+							case 1:
+								return 0;
+							case 2:
+								return 0;
+							case 3:
+								var _v3 = run.a;
+								return 0;
+							case 4:
+								return 0;
+							case 5:
+								return 1;
+							case 6:
+								return 1;
+							case 7:
+								var _v4 = run.a;
+								return 1;
+							case 8:
+								return 2;
+							case 9:
+								return 2;
+							default:
+								return 2;
+						}
+					case 1:
+						return 3;
+					default:
+						return 4;
+				}
+			}());
+		return A2(
+			$elm$html$Html$ol,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('ustages')
+				]),
+			A2(
+				$elm$core$List$indexedMap,
+				F2(
+					function (idx, name) {
+						return A2(
+							$elm$html$Html$li,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class(
+									(_Utils_cmp(idx, at) < 0) ? 'done' : (_Utils_eq(idx, at) ? 'now' : 'todo')),
+									A2(
+									$elm$html$Html$Attributes$attribute,
+									'aria-current',
+									_Utils_eq(idx, at) ? 'step' : 'false')
+								]),
+							A2(
+								$elm$core$List$cons,
+								$elm$html$Html$text(name),
+								function () {
+									var _v0 = _Utils_Tuple2(
+										_Utils_eq(idx, at),
+										pct);
+									if (_v0.a && (!_v0.b.$)) {
+										var pr = _v0.b.a;
+										return _List_fromArray(
+											[
+												A2(
+												$elm$html$Html$span,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('pct')
+													]),
+												_List_fromArray(
+													[
+														$elm$html$Html$text(
+														' ' + ($elm$core$String$fromInt(
+															$author$project$Update$View$percent(pr)) + ' %'))
+													])),
+												A2(
+												$elm$html$Html$div,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('ubar')
+													]),
+												_List_fromArray(
+													[
+														A2(
+														$elm$html$Html$div,
+														_List_fromArray(
+															[
+																A2(
+																$elm$html$Html$Attributes$style,
+																'width',
+																$elm$core$String$fromInt(
+																	$author$project$Update$View$percent(pr)) + '%')
+															]),
+														_List_Nil)
+													]))
+											]);
+									} else {
+										return _List_Nil;
+									}
+								}()));
+					}),
+				names));
+	});
+var $author$project$Update$View$body = function (fields) {
+	var _v0 = fields.b;
+	switch (_v0.$) {
+		case 0:
+			return _List_fromArray(
+				[
+					$author$project$Update$View$say('Checking the unit…')
+				]);
+		case 1:
+			return _List_fromArray(
+				[
+					$author$project$Update$View$say('Checking the unit and the latest release…')
+				]);
+		case 9:
+			return _List_fromArray(
+				[
+					$author$project$Update$View$say('The unit isn\'t connected. Connect it, then press UPDATE again.'),
+					$author$project$Update$View$buttons(
+					_List_fromArray(
+						[
+							A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+						]))
+				]);
+		case 10:
+			return _List_fromArray(
+				[
+					$author$project$Update$View$say('Back to the editor…')
+				]);
+		case 3:
+			var unit = _v0.a;
+			return _List_fromArray(
+				[
+					A2(
+					$author$project$Update$View$fact,
+					'THIS UNIT',
+					$author$project$Update$View$showVersion(unit.fk)),
+					$author$project$Update$View$say('Choose CHIMERA.BIN, CHIMERA.BK2 and SHA256SUMS, all three at once…')
+				]);
+		case 2:
+			var unit = _v0.a;
+			var rel = _v0.b;
+			return A3($author$project$Update$View$ready, fields, unit, rel);
+		case 4:
+			var unit = _v0.a;
+			var release = _v0.b;
+			return A3($author$project$Update$View$confirm, fields, unit, release);
+		case 5:
+			var unit = _v0.a;
+			var release = _v0.b;
+			var run = _v0.c;
+			return A2(
+				$elm$core$List$cons,
+				A2($author$project$Update$View$change, unit, release),
+				A2(
+					$elm$core$List$cons,
+					A3(
+						$author$project$Update$View$stages,
+						!_Utils_eq(unit.dz, $elm$core$Maybe$Nothing),
+						release,
+						run),
+					A2($author$project$Update$View$runningText, fields.e7, run)));
+		case 6:
+			var was = _v0.a;
+			var release = _v0.b;
+			var now = _v0.c;
+			return _List_fromArray(
+				[
+					A2(
+					$author$project$Update$View$fact,
+					'UPDATED',
+					$author$project$Update$View$showVersion(was.fk) + (' → ' + $author$project$Update$View$showVersion(now.fk))),
+					$author$project$Update$View$say(
+					'Done. The unit runs ' + ($author$project$Update$View$showVersion(
+						$elm$core$Maybe$Just(release.b6)) + '.')),
+					$author$project$Update$View$buttons(
+					_List_fromArray(
+						[
+							A2($author$project$Update$View$btn, 'BACK TO THE EDITOR', $author$project$Update$Types$Close)
+						]))
+				]);
+		case 7:
+			var unit = _v0.a;
+			var release = _v0.b;
+			var failure = _v0.c;
+			return A2(
+				$elm$core$List$cons,
+				A2($author$project$Update$View$change, unit, release),
+				A4($author$project$Update$View$failedBefore, fields.e7, fields.e4, unit, failure));
+		default:
+			var unit = _v0.a;
+			var release = _v0.b;
+			var failure = _v0.d;
+			return A2(
+				$elm$core$List$cons,
+				A2($author$project$Update$View$change, unit, release),
+				A2(
+					$author$project$Update$View$failedAfter,
+					!_Utils_eq(unit.dz, $elm$core$Maybe$Nothing),
+					failure));
+	}
+};
+var $author$project$Update$View$runTitle = F2(
+	function (release, run) {
+		switch (run.$) {
+			case 0:
+				switch (run.a.$) {
+					case 0:
+						var _v1 = run.a;
+						return 'CHECKING';
+					case 1:
+						return 'CHECKING';
+					case 2:
+						return 'SAVING THE PROJECT';
+					case 3:
+						var _v2 = run.a;
+						return 'DROPPING THE CHANGES';
+					case 4:
+						return 'CHECKING';
+					case 5:
+						return 'COPYING BANK 2';
+					case 6:
+						return 'INSTALLING ' + $author$project$Update$View$showVersion(
+							$elm$core$Maybe$Just(release.b6));
+					case 7:
+						var _v3 = run.a;
+						return 'INSTALLING ' + $author$project$Update$View$showVersion(
+							$elm$core$Maybe$Just(release.b6));
+					case 8:
+						return 'RESTARTING INTO UPDATE MODE';
+					case 9:
+						return 'RESTARTING INTO UPDATE MODE';
+					default:
+						return 'CHOOSE THE UPDATE DEVICE';
+				}
+			case 1:
+				return 'WRITING FIRMWARE';
+			default:
+				switch (run.b.$) {
+					case 2:
+						return 'COPYING BANK 2';
+					case 0:
+						var _v4 = run.b;
+						return 'INSTALLING';
+					case 1:
+						var _v5 = run.b;
+						return 'RESTARTING · INSTALLING BANK 2';
+					case 3:
+						return 'INSTALLING';
+					case 4:
+						var _v6 = run.b;
+						return 'INSTALLING';
+					default:
+						var _v7 = run.b;
+						return 'INSTALLING';
+				}
+		}
+	});
+var $author$project$Update$View$meta = function (stage) {
+	switch (stage.$) {
+		case 0:
+			return 'CHECKING';
+		case 1:
+			return 'CHECKING';
+		case 2:
+			return 'READY';
+		case 3:
+			return 'READY';
+		case 4:
+			return 'READY';
+		case 5:
+			var release = stage.b;
+			var run = stage.c;
+			return A2($author$project$Update$View$runTitle, release, run);
+		case 6:
+			return 'DONE';
+		case 7:
+			return 'STOPPED';
+		case 8:
+			return 'STOPPED';
+		case 9:
+			return 'NOT CONNECTED';
+		default:
+			return 'CLOSING';
+	}
+};
+var $author$project$Update$View$view = F4(
+	function (pageMsg, toMsg, page, _v0) {
+		var fields = _v0;
+		return A3(
+			$author$project$Ui$Page$view,
+			pageMsg,
+			page,
+			A2(
+				$author$project$Ui$Page$modules,
+				_List_fromArray(
+					[
+						A2(
+						$author$project$Ui$Module$body,
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$map,
+								toMsg,
+								A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('upd')
+										]),
+									$author$project$Update$View$body(fields)))
+							]),
+						$author$project$Ui$Module$full(
+							A2($author$project$Ui$Module$new, 16, 'UPDATE')))
+					]),
+				A2(
+					$author$project$Ui$Page$link,
+					$author$project$Ui$Page$Linked('UNIT · UPDATE'),
+					A2(
+						$author$project$Ui$Page$meta,
+						$author$project$Update$View$meta(fields.b),
+						$author$project$Ui$Page$new('UPDATE')))));
+	});
+var $author$project$Model$Connect = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$View$EnginePage$OpenStuck = {$: 11};
+var $author$project$View$EnginePage$Unit = function (a) {
+	return {$: 6, a: a};
+};
+var $author$project$Model$ViaUnit = 0;
+var $author$project$Links$downloadUrl = 'https://joegiralt.github.io/chimera-releases/install';
+var $author$project$Model$download = function (m) {
+	var _v0 = m.b;
+	_v0$2:
+	while (true) {
+		if (_v0.$ === 5) {
+			switch (_v0.a.$) {
+				case 1:
+					return $elm$core$Maybe$Just($author$project$Links$downloadUrl);
+				case 2:
+					var n = _v0.a.a;
+					return (_Utils_cmp(n, $author$project$Protocol$supported) < 0) ? $elm$core$Maybe$Just($author$project$Links$downloadUrl) : $elm$core$Maybe$Nothing;
+				default:
+					break _v0$2;
+			}
+		} else {
+			break _v0$2;
+		}
+	}
+	return $elm$core$Maybe$Nothing;
+};
+var $author$project$Ui$Module$note = F2(
+	function (s, _v0) {
+		var c = _v0;
+		return _Utils_update(
+			c,
+			{dp: s});
+	});
+var $author$project$Transport$linkText = function (l) {
+	switch (l) {
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Just('THE PORT IS IN USE (CLOSE chimera-usb.py)');
+		case 2:
+			return $elm$core$Maybe$Just('THE SIMULATOR IS NOT RUNNING (just editor-sim)');
+		case 3:
+			return $elm$core$Maybe$Just('THE UNIT WAS DISCONNECTED');
+		default:
+			return $elm$core$Maybe$Just('USE CHROME OR EDGE');
+	}
+};
+var $author$project$Model$needsNewer = 'THIS EDITOR NEEDS CHIMERA 0.4 OR LATER.';
+var $author$project$Model$stageNotice = function (m) {
+	var _v0 = m.b;
+	_v0$3:
+	while (true) {
+		switch (_v0.$) {
+			case 5:
+				switch (_v0.a.$) {
+					case 0:
+						var _v1 = _v0.a;
+						return $elm$core$Maybe$Just('UPDATE THE EDITOR');
+					case 1:
+						switch (_v0.a.a.$) {
+							case 1:
+								var v = _v0.a.a.a;
+								return $elm$core$Maybe$Just(
+									$author$project$Model$needsNewer + (' THIS UNIT IS RUNNING ' + ($elm$core$String$toUpper(v) + '.')));
+							case 0:
+								if (!_v0.a.a.a.$) {
+									var v = _v0.a.a.a.a;
+									return $elm$core$Maybe$Just(
+										$author$project$Model$needsNewer + (' THIS UNIT IS RUNNING ' + ($elm$core$String$toUpper(v) + '.')));
+								} else {
+									break _v0$3;
+								}
+							default:
+								break _v0$3;
+						}
+					case 2:
+						var n = _v0.a.a;
+						return (_Utils_cmp(n, $author$project$Protocol$supported) > 0) ? $elm$core$Maybe$Just(
+							'UPDATE THE EDITOR: THE UNIT SPEAKS PROTOCOL ' + ($elm$core$String$fromInt(n) + (', THIS EDITOR ' + $elm$core$String$fromInt($author$project$Protocol$supported)))) : $elm$core$Maybe$Just($author$project$Model$needsNewer);
+					case 3:
+						var t = _v0.a.a;
+						return $elm$core$Maybe$Just('THE UNIT REFUSED: ' + t);
+					case 4:
+						var _v2 = _v0.a;
+						return $elm$core$Maybe$Just('THE UNIT STOPPED ANSWERING');
+					case 5:
+						var _v3 = _v0.a;
+						return $elm$core$Maybe$Just('THE UNIT\'S ANSWER IS TOO LARGE FOR ONE READ');
+					case 6:
+						if (!_v0.a.b.$) {
+							var _v4 = _v0.a;
+							var s = _v4.a;
+							var l = _v4.b.a;
+							return $elm$core$Maybe$Just(
+								'THE UNIT\'S ' + ($author$project$Protocol$schemaToken(s) + (' SCHEMA HAS A LINE THIS EDITOR CAN\'T READ: ' + l)));
+						} else {
+							var _v5 = _v0.a;
+							var s = _v5.a;
+							var _v6 = _v5.b;
+							var said = _v6.a;
+							var read_ = _v6.b;
+							return $elm$core$Maybe$Just(
+								'THE UNIT\'S ' + ($author$project$Protocol$schemaToken(s) + (' SCHEMA IS NOT THE TEXT ITS HASH NAMES: ' + ($author$project$Hash$toHex(said) + (', READ ' + $author$project$Hash$toHex(read_))))));
+						}
+					default:
+						if (!_v0.a.a.$) {
+							var n = _v0.a.a.a;
+							return $elm$core$Maybe$Just('THE UNIT NAMED PART ' + (n + ': THIS EDITOR KNOWS PARTS 1 TO 6'));
+						} else {
+							var e = _v0.a.a.a;
+							return $elm$core$Maybe$Just('THE UNIT NAMED AN ENGINE THIS EDITOR DOESN\'T KNOW: ' + (e + '. UPDATE THE EDITOR'));
+						}
+				}
+			case 0:
+				return $elm$core$Maybe$Nothing;
+			case 1:
+				return $elm$core$Maybe$Nothing;
+			case 2:
+				return $elm$core$Maybe$Nothing;
+			case 3:
+				return $elm$core$Maybe$Nothing;
+			default:
+				return $elm$core$Maybe$Nothing;
+		}
+	}
+	return $elm$core$Maybe$Just($author$project$Model$needsNewer);
+};
+var $author$project$Model$notice = function (m) {
+	var _v0 = m.aR;
+	if (!_v0.$) {
+		var l = _v0.a;
+		return (!(!l)) ? $author$project$Transport$linkText(l) : $author$project$Model$stageNotice(m);
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Model$SeenNotices = {$: 17};
+var $author$project$Protocol$sketch = function (c) {
+	var value = function (v) {
+		switch (v.$) {
+			case 0:
+				var n = v.a;
+				return $elm$core$String$fromFloat(n);
+			case 1:
+				var n = v.a;
+				return n;
+			default:
+				var i = v.a;
+				return '#' + $elm$core$String$fromInt(i);
+		}
+	};
+	switch (c.$) {
+		case 4:
+			var a = c.a;
+			var v = c.b;
+			return 'ed set ' + ($author$project$Addr$key(a) + (' ' + value(v)));
+		case 3:
+			var a = c.a;
+			return 'ed get ' + $author$project$Addr$key(a);
+		case 13:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed map',
+				$author$project$Protocol$encode(c));
+		case 11:
+			var n = c.a;
+			return 'ed project saveas ' + n;
+		case 0:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed hello',
+				$author$project$Protocol$encode(c));
+		case 1:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed schema',
+				$author$project$Protocol$encode(c));
+		case 2:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed describe',
+				$author$project$Protocol$encode(c));
+		case 5:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed since',
+				$author$project$Protocol$encode(c));
+		case 6:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed part',
+				$author$project$Protocol$encode(c));
+		case 7:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed route',
+				$author$project$Protocol$encode(c));
+		case 8:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed projects',
+				$author$project$Protocol$encode(c));
+		case 9:
+			return 'status';
+		case 10:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed project save',
+				$author$project$Protocol$encode(c));
+		case 12:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed project load',
+				$author$project$Protocol$encode(c));
+		default:
+			return A2(
+				$elm$core$Maybe$withDefault,
+				'ed orbit',
+				$author$project$Protocol$encode(c));
+	}
+};
+var $author$project$Model$noticeText = function (n) {
+	switch (n.$) {
+		case 0:
+			var r = n.a;
+			var _v1 = A2($elm$core$Maybe$andThen, $author$project$Protocol$encode, r.bh);
+			if (!_v1.$) {
+				var sent = _v1.a;
+				return 'THE UNIT REFUSED ' + (sent + (': ' + r.aZ));
+			} else {
+				return 'THE UNIT REFUSED: ' + r.aZ;
+			}
+		case 1:
+			var raw = n.a;
+			return 'THE UNIT SAID A LINE THIS EDITOR CAN\'T READ: ' + raw;
+		case 2:
+			var c = n.a;
+			return 'THE EDITOR COULD NOT WRITE ' + ($author$project$Protocol$sketch(c) + ' AS A LINE THE UNIT READS: NOT SENT');
+		case 3:
+			var l = n.a;
+			return 'THE LINK DROPPED A LINE: ' + l;
+		case 4:
+			var c = n.a;
+			return 'THE UNIT DID NOT ANSWER ' + ($author$project$Protocol$sketch(c) + ', SENT TWICE: GIVEN UP');
+		case 5:
+			var c = n.a;
+			return 'THE UNIT WAS BUSY FOR ' + ($author$project$Protocol$sketch(c) + (', ASKED ' + ($elm$core$String$fromInt($author$project$Flow$busyTries) + ' TIMES: GIVEN UP')));
+		case 8:
+			var a = n.a;
+			return 'THE TURN OF ' + ($author$project$Addr$key(a) + (' WAS NOT SENT: THE UNIT\'S PAGE HAS NO ' + ($author$project$Addr$key(a) + ' NOW')));
+		case 9:
+			var what = n.a;
+			return 'THE TURN OF ' + (what + ' WAS NOT SENT: THE BOX TOOK ANOTHER PART');
+		case 7:
+			var count = n.a;
+			return (count >= 31) ? 'THE UNIT REFUSED AT LEAST 31 MORE EDITS' : ('THE UNIT REFUSED ' + ($elm$core$String$fromInt(count) + ' MORE EDITS'));
+		case 6:
+			var c = n.a;
+			return A2(
+				$elm$core$String$startsWith,
+				'ed route ',
+				$author$project$Protocol$sketch(c)) ? ('THE UNIT DID NOT TAKE ' + ($author$project$Protocol$sketch(c) + ': THE ROUTE IS AS IT WAS, AND NAMED NO REFUSAL (IT NAMES ONLY ITS NEWEST)')) : ('THE UNIT DID NOT TAKE ' + ($author$project$Protocol$sketch(c) + ': IT KEPT ITS VALUE, AND NAMED NO REFUSAL (IT NAMES ONLY ITS NEWEST)'));
+		default:
+			var why = n.a;
+			return why;
+	}
+};
+var $author$project$Model$notices = function (m) {
+	return m.P;
+};
+var $author$project$Model$noticesLost = function (m) {
+	return m.av;
+};
+var $author$project$View$EnginePage$saidModule = function (m) {
+	if ($elm$core$List$isEmpty(
+		$author$project$Model$notices(m))) {
+		return _List_Nil;
+	} else {
+		var lost = ($author$project$Model$noticesLost(m) > 0) ? _List_fromArray(
+			[
+				A2(
+				$elm$html$Html$div,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text(
+						'AND ' + ($elm$core$String$fromInt(
+							$author$project$Model$noticesLost(m)) + ' MORE NO LONGER KEPT'))
+					]))
+			]) : _List_Nil;
+		var line = function (k) {
+			return A2(
+				$elm$html$Html$div,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text(
+						$author$project$Model$noticeText(k.a8)),
+						$elm$html$Html$text(
+						(k.dK > 1) ? (' ×' + $elm$core$String$fromInt(k.dK)) : '')
+					]));
+		};
+		return _List_fromArray(
+			[
+				A2(
+				$author$project$Ui$Module$body,
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$div,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('said')
+							]),
+						_Utils_ap(
+							A2(
+								$elm$core$List$map,
+								line,
+								$author$project$Model$notices(m)),
+							_Utils_ap(
+								lost,
+								_List_fromArray(
+									[
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('connect')
+											]),
+										_List_fromArray(
+											[
+												A2(
+												$elm$html$Html$button,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('hbtn'),
+														$elm$html$Html$Events$onClick(
+														$author$project$View$EnginePage$Unit($author$project$Model$SeenNotices))
+													]),
+												_List_fromArray(
+													[
+														$elm$html$Html$text('SEEN')
+													]))
+											]))
+									]))))
+					]),
+				$author$project$Ui$Module$full(
+					A2($author$project$Ui$Module$new, 16, 'THE UNIT SAID')))
+			]);
+	}
+};
 var $author$project$View$EnginePage$connectPage = F2(
 	function (m, s) {
 		var says = function () {
@@ -17380,14 +28102,14 @@ var $author$project$View$EnginePage$connectPage = F2(
 				return n;
 			} else {
 				return _Utils_eq(
-					m.aL,
+					m.aR,
 					$elm$core$Maybe$Just(0)) ? 'READING THE UNIT' : 'NOT CONNECTED';
 			}
 		}();
 		return A3(
 			$author$project$Ui$Page$view,
 			$author$project$View$EnginePage$PageMsg,
-			s.bF,
+			s.bN,
 			A2(
 				$author$project$Ui$Page$modules,
 				_Utils_ap(
@@ -17433,40 +28155,90 @@ var $author$project$View$EnginePage$connectPage = F2(
 													$elm$html$Html$text('CONNECT SIMULATOR')
 												]))
 										])),
-								function () {
-									var _v0 = $author$project$Model$download(m);
-									if (!_v0.$) {
-										var url = _v0.a;
-										return _List_fromArray(
+								A2(
+									$elm$core$List$cons,
+									A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('connect')
+											]),
+										_List_fromArray(
 											[
 												A2(
-												$elm$html$Html$div,
+												$elm$html$Html$button,
 												_List_fromArray(
 													[
-														$elm$html$Html$Attributes$class('download')
+														$elm$html$Html$Attributes$class('hbtn'),
+														$elm$html$Html$Events$onClick($author$project$View$EnginePage$OpenStuck)
 													]),
 												_List_fromArray(
 													[
+														$elm$html$Html$text('UNIT STUCK IN UPDATE MODE? FINISH THE UPDATE')
+													]))
+											])),
+									function () {
+										var _v0 = $author$project$Model$download(m);
+										if (!_v0.$) {
+											var url = _v0.a;
+											return _Utils_ap(
+												(_Utils_eq(
+													m.gC,
+													$elm$core$Maybe$Just(0)) && _Utils_eq(
+													m.aR,
+													$elm$core$Maybe$Just(0))) ? _List_fromArray(
+													[
 														A2(
-														$elm$html$Html$a,
+														$elm$html$Html$div,
 														_List_fromArray(
 															[
-																$elm$html$Html$Attributes$href(url),
-																$elm$html$Html$Attributes$target('_blank'),
-																$elm$html$Html$Attributes$rel('noopener')
+																$elm$html$Html$Attributes$class('connect')
 															]),
 														_List_fromArray(
 															[
-																$elm$html$Html$text('DOWNLOAD CHIMERA 0.4 OR LATER')
-															])),
-														$elm$html$Html$text(
-														' ' + A3($elm$core$String$replace, 'https://', '', url))
-													]))
-											]);
-									} else {
-										return _List_Nil;
-									}
-								}()),
+																A2(
+																$elm$html$Html$button,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$class('hbtn'),
+																		$elm$html$Html$Events$onClick($author$project$View$EnginePage$OpenUpdate)
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('UPDATE THIS UNIT')
+																	]))
+															]))
+													]) : _List_Nil,
+												_List_fromArray(
+													[
+														A2(
+														$elm$html$Html$div,
+														_List_fromArray(
+															[
+																$elm$html$Html$Attributes$class('download')
+															]),
+														_List_fromArray(
+															[
+																A2(
+																$elm$html$Html$a,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$href(url),
+																		$elm$html$Html$Attributes$target('_blank'),
+																		$elm$html$Html$Attributes$rel('noopener')
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('DOWNLOAD CHIMERA 0.4 OR LATER')
+																	])),
+																$elm$html$Html$text(
+																' ' + A3($elm$core$String$replace, 'https://', '', url))
+															]))
+													]));
+										} else {
+											return _List_Nil;
+										}
+									}())),
 							A2(
 								$author$project$Ui$Module$note,
 								says,
@@ -17477,9 +28249,6 @@ var $author$project$View$EnginePage$connectPage = F2(
 					says,
 					$author$project$Ui$Page$new('CHIMERA'))));
 	});
-var $author$project$Ui$Page$Linked = function (a) {
-	return {$: 1, a: a};
-};
 var $author$project$View$EnginePage$PadMsg = function (a) {
 	return {$: 4, a: a};
 };
@@ -17490,17 +28259,17 @@ var $author$project$Protocol$pageLabel = function (_v0) {
 var $author$project$Layout$Shared$labelOf = F3(
 	function (pg, pn, p) {
 		var _v0 = _Utils_Tuple2(
-			pn.es,
-			$elm$core$String$toList(p.dQ));
+			pn.e2,
+			$elm$core$String$toList(p.ek));
 		if (((((((_v0.a.$ === 1) && _v0.b.b) && ('O' === _v0.b.a)) && _v0.b.b.b) && ('P' === _v0.b.b.a)) && _v0.b.b.b.b) && (!_v0.b.b.b.b.b)) {
 			var _v1 = _v0.a;
 			var _v2 = _v0.b;
 			var _v3 = _v2.b;
 			var _v4 = _v3.b;
 			var d = _v4.a;
-			return ((d >= '1') && (d <= '6')) ? $author$project$Protocol$pageLabel(pg.dQ) : p.dQ;
+			return ((d >= '1') && (d <= '6')) ? $author$project$Protocol$pageLabel(pg.ek) : p.ek;
 		} else {
-			return p.dQ;
+			return p.ek;
 		}
 	});
 var $author$project$Layout$Shared$active = F2(
@@ -17512,7 +28281,7 @@ var $author$project$Layout$Shared$active = F2(
 				var item = _v3.b;
 				var order = _v4.a;
 				var best = _v4.b;
-				var k = $author$project$Addr$key(item.bG.cx);
+				var k = $author$project$Addr$key(item.bO.cP);
 				var _v1 = A2($elm$core$Dict$get, k, best);
 				if (_v1.$ === 1) {
 					return _Utils_Tuple2(
@@ -17551,15 +28320,15 @@ var $author$project$Layout$Shared$active = F2(
 								$elm$core$List$map,
 								function (p) {
 									return _Utils_Tuple2(
-										_Utils_eq(pn.es, $elm$core$Maybe$Nothing),
+										_Utils_eq(pn.e2, $elm$core$Maybe$Nothing),
 										{
-											dQ: A3($author$project$Layout$Shared$labelOf, pg, pn, p),
-											bG: p
+											ek: A3($author$project$Layout$Shared$labelOf, pg, pn, p),
+											bO: p
 										});
 								},
-								pn.fl);
+								pn.ge);
 						},
-						A2($elm$core$List$filter, shown, pg.fk));
+						A2($elm$core$List$filter, shown, pg.gd));
 				},
 				$author$project$Schema$pages(sch)));
 		var keys = _v0.a;
@@ -17580,7 +28349,7 @@ var $author$project$Ui$PadStrip$icons = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{cN: f});
+			{c8: f});
 	});
 var $author$project$Layout$Shared$index = function (items) {
 	return $elm$core$Dict$fromList(
@@ -17588,7 +28357,7 @@ var $author$project$Layout$Shared$index = function (items) {
 			$elm$core$List$map,
 			function (i) {
 				return _Utils_Tuple2(
-					$author$project$Addr$key(i.bG.cx),
+					$author$project$Addr$key(i.bO.cP),
 					i);
 			},
 			items));
@@ -17621,26 +28390,26 @@ var $author$project$Layout$Page$EnvPage = function (a) {
 var $author$project$Ui$Chip$Envelopes = 9;
 var $author$project$Layout$Shared$Auto = 0;
 var $author$project$Layout$Shared$auto = function (a) {
-	return {cx: a, ao: 0};
+	return {cP: a, ar: 0};
 };
 var $author$project$Layout$Shared$AsFader = 3;
 var $author$project$Layout$Shared$fader = function (a) {
-	return {cx: a, ao: 3};
+	return {cP: a, ar: 3};
 };
 var $author$project$Layout$Shared$Group = F2(
 	function (title, slots) {
-		return {co: slots, bV: title};
+		return {cE: slots, b2: title};
 	});
 var $author$project$Layout$Shared$group = $author$project$Layout$Shared$Group;
 var $author$project$Layout$Shared$AsKnob = 1;
 var $author$project$Layout$Shared$knob = function (a) {
-	return {cx: a, ao: 1};
+	return {cP: a, ar: 1};
 };
 var $author$project$Layout$Shared$Half = 0;
 var $author$project$Layout$Shared$Module = $elm$core$Basics$identity;
 var $author$project$Layout$Shared$module_ = F2(
 	function (c, t) {
-		return {cC: c, bs: _List_Nil, aG: _List_Nil, b7: _List_Nil, c1: '', cl: $elm$core$Maybe$Nothing, dc: 0, bV: t};
+		return {cV: c, bz: _List_Nil, aM: _List_Nil, cl: _List_Nil, dp: '', cB: $elm$core$Maybe$Nothing, dD: 0, b2: t};
 	});
 var $author$project$Layout$Shared$Band = F2(
 	function (a, b) {
@@ -17653,10 +28422,10 @@ var $author$project$Layout$Shared$ScreenAt = $elm$core$Basics$identity;
 var $author$project$Ui$Screen$Tall = 1;
 var $author$project$Layout$Shared$tall = function (page) {
 	return {
-		aA: A2($author$project$Layout$Shared$Band, 1, $elm$core$Maybe$Nothing),
-		bt: $elm$core$Maybe$Nothing,
-		bF: $author$project$Layout$Page$Drawn(page),
-		a6: _List_Nil
+		aF: A2($author$project$Layout$Shared$Band, 1, $elm$core$Maybe$Nothing),
+		bA: $elm$core$Maybe$Nothing,
+		bN: $author$project$Layout$Page$Drawn(page),
+		bd: _List_Nil
 	};
 };
 var $author$project$Layout$Shared$withGroups = F2(
@@ -17664,14 +28433,14 @@ var $author$project$Layout$Shared$withGroups = F2(
 		var m = _v0;
 		return _Utils_update(
 			m,
-			{aG: gs});
+			{aM: gs});
 	});
 var $author$project$Layout$Shared$withHeader = F2(
 	function (h, _v0) {
 		var m = _v0;
 		return _Utils_update(
 			m,
-			{b7: h});
+			{cl: h});
 	});
 var $author$project$Layout$Shared$withScreen = F2(
 	function (s, _v0) {
@@ -17679,7 +28448,7 @@ var $author$project$Layout$Shared$withScreen = F2(
 		return _Utils_update(
 			m,
 			{
-				cl: $elm$core$Maybe$Just(s)
+				cB: $elm$core$Maybe$Just(s)
 			});
 	});
 var $author$project$Layout$Shared$envelope = function (e) {
@@ -17760,21 +28529,21 @@ var $author$project$Layout$Shared$addGroups = F2(
 		return _Utils_update(
 			m,
 			{
-				aG: _Utils_ap(m.aG, gs)
+				aM: _Utils_ap(m.aM, gs)
 			});
 	});
 var $author$project$Ui$Chip$Filter = 6;
 var $author$project$Layout$Shared$NextSlice = {$: 2};
 var $author$project$Layout$Shared$AsMenu = 5;
 var $author$project$Layout$Shared$menu = function (a) {
-	return {cx: a, ao: 5};
+	return {cP: a, ar: 5};
 };
 var $author$project$Layout$Shared$withExtras = F2(
 	function (xs, _v0) {
 		var m = _v0;
 		return _Utils_update(
 			m,
-			{bs: xs});
+			{bz: xs});
 	});
 var $author$project$Layout$Shared$filterMod = function () {
 	var a = $author$project$Addr$named($author$project$Addr$Filter);
@@ -17832,15 +28601,15 @@ var $author$project$Layout$Page$LfoPage = function (a) {
 var $author$project$Ui$Chip$Lfos = 10;
 var $author$project$Layout$Shared$AsHero = 2;
 var $author$project$Layout$Shared$hero = function (a) {
-	return {cx: a, ao: 2};
+	return {cP: a, ar: 2};
 };
 var $author$project$Ui$Screen$Strip = 0;
 var $author$project$Layout$Shared$strip = function (page) {
 	return {
-		aA: A2($author$project$Layout$Shared$Band, 0, $elm$core$Maybe$Nothing),
-		bt: $elm$core$Maybe$Nothing,
-		bF: $author$project$Layout$Page$Drawn(page),
-		a6: _List_Nil
+		aF: A2($author$project$Layout$Shared$Band, 0, $elm$core$Maybe$Nothing),
+		bA: $elm$core$Maybe$Nothing,
+		bN: $author$project$Layout$Page$Drawn(page),
+		bd: _List_Nil
 	};
 };
 var $author$project$Layout$Shared$lfo = function (l) {
@@ -17909,14 +28678,14 @@ var $author$project$Layout$Shared$whole = function (_v0) {
 	var m = _v0;
 	return _Utils_update(
 		m,
-		{dc: 1});
+		{dD: 1});
 };
 var $author$project$Layout$Shared$withNote = F2(
 	function (n, _v0) {
 		var m = _v0;
 		return _Utils_update(
 			m,
-			{c1: n});
+			{dp: n});
 	});
 var $author$project$Layout$Shared$mod = A2(
 	$author$project$Layout$Shared$withExtras,
@@ -18002,7 +28771,9 @@ var $author$project$Layout$Drum$pads = function (_v0) {
 					_List_fromArray(
 						[
 							$author$project$Layout$Shared$menu(
-							A2($author$project$Addr$named, $author$project$Addr$Kit, 'TONAL'))
+							A2($author$project$Addr$named, $author$project$Addr$Kit, 'TONAL')),
+							$author$project$Layout$Shared$knob(
+							A2($author$project$Addr$named, $author$project$Addr$Kit, 'VARIETY'))
 						]))
 				]) : _List_Nil,
 			A2(
@@ -18169,22 +28940,22 @@ var $author$project$Layout$Shared$GaugeOf = function (a) {
 var $author$project$Layout$Shared$gauge = F2(
 	function (page, f) {
 		return {
-			aA: $author$project$Layout$Shared$GaugeOf(f),
-			bt: $elm$core$Maybe$Nothing,
-			bF: page,
-			a6: _List_Nil
+			aF: $author$project$Layout$Shared$GaugeOf(f),
+			bA: $elm$core$Maybe$Nothing,
+			bN: page,
+			bd: _List_Nil
 		};
 	});
 var $author$project$Layout$Shared$AsHeroFader = 4;
 var $author$project$Layout$Shared$heroFader = function (a) {
-	return {cx: a, ao: 4};
+	return {cP: a, ar: 4};
 };
 var $author$project$Layout$Shared$withChip = F2(
 	function (c, _v0) {
 		var m = _v0;
 		return _Utils_update(
 			m,
-			{cC: c});
+			{cV: c});
 	});
 var $author$project$Layout$Drum$pad = function (p) {
 	var _this = A2(
@@ -18225,7 +28996,9 @@ var $author$project$Layout$Drum$pad = function (p) {
 									$author$project$Layout$Shared$auto(
 									A2(a, $author$project$Addr$Voice, 'CHOKE')),
 									$author$project$Layout$Shared$auto(
-									A2(a, $author$project$Addr$Voice, 'RETRIG'))
+									A2(a, $author$project$Addr$Voice, 'RETRIG')),
+									$author$project$Layout$Shared$knob(
+									A2(a, $author$project$Addr$Voice, 'VARIETY'))
 								]))
 						]),
 					A2(
@@ -18422,19 +29195,19 @@ var $author$project$Layout$Shared$withFallback = F2(
 		return _Utils_update(
 			s,
 			{
-				bt: $elm$core$Maybe$Just(g)
+				bA: $elm$core$Maybe$Just(g)
 			});
 	});
 var $author$project$Layout$Shared$withFocus = F2(
 	function (f, _v0) {
 		var s = _v0;
-		var _v1 = s.aA;
+		var _v1 = s.aF;
 		if (!_v1.$) {
 			var shape = _v1.a;
 			return _Utils_update(
 				s,
 				{
-					aA: A2(
+					aF: A2(
 						$author$project$Layout$Shared$Band,
 						shape,
 						$elm$core$Maybe$Just(f))
@@ -18443,7 +29216,7 @@ var $author$project$Layout$Shared$withFocus = F2(
 			return _Utils_update(
 				s,
 				{
-					aA: $author$project$Layout$Shared$GaugeOf(f)
+					aF: $author$project$Layout$Shared$GaugeOf(f)
 				});
 		}
 	});
@@ -19102,7 +29875,7 @@ var $author$project$Layout$Shared$withReads = F2(
 		var s = _v0;
 		return _Utils_update(
 			s,
-			{a6: rs});
+			{bd: rs});
 	});
 var $author$project$Layout$Va$mode = A2(
 	$author$project$Layout$Shared$withGroups,
@@ -19224,7 +29997,7 @@ var $author$project$Layout$Va$modules = _Utils_ap(
 var $author$project$View$EnginePage$layout = F2(
 	function (e, tab) {
 		var one = function (ms) {
-			return {b4: ms, cn: ms};
+			return {ci: ms, cD: ms};
 		};
 		switch (e) {
 			case 0:
@@ -19237,8 +30010,8 @@ var $author$project$View$EnginePage$layout = F2(
 				return one($author$project$Layout$Tape$modules);
 			default:
 				return {
-					b4: $author$project$Layout$Drum$every,
-					cn: function () {
+					ci: $author$project$Layout$Drum$every,
+					cD: function () {
 						if (!tab.$) {
 							return $author$project$Layout$Drum$kit;
 						} else {
@@ -19249,22 +30022,15 @@ var $author$project$View$EnginePage$layout = F2(
 				};
 		}
 	});
-var $author$project$Ui$Page$link = F2(
-	function (l, _v0) {
-		var c = _v0;
-		return _Utils_update(
-			c,
-			{aL: l});
-	});
 var $author$project$Layout$Shared$chip = function (_v0) {
 	var m = _v0;
-	return m.cC;
+	return m.cV;
 };
 var $author$project$Ui$Selector$Config = $elm$core$Basics$identity;
 var $author$project$Ui$Selector$fromOptions = F2(
 	function (a, opts) {
 		return (($elm$core$List$length(opts) >= 4) && ($elm$core$List$length(opts) <= 8)) ? $elm$core$Maybe$Just(
-			{cx: a, dQ: '', bD: opts}) : $elm$core$Maybe$Nothing;
+			{cP: a, ek: '', bK: opts}) : $elm$core$Maybe$Nothing;
 	});
 var $author$project$Ui$Toggle$Config = $elm$core$Basics$identity;
 var $author$project$Ui$Toggle$Three = F3(
@@ -19274,9 +30040,9 @@ var $author$project$Ui$Toggle$Three = F3(
 var $author$project$Ui$Toggle$three = F4(
 	function (a, x, y, z) {
 		return {
-			cx: a,
-			dQ: '',
-			bJ: A3($author$project$Ui$Toggle$Three, x, y, z)
+			cP: a,
+			ek: '',
+			bR: A3($author$project$Ui$Toggle$Three, x, y, z)
 		};
 	});
 var $author$project$Ui$Toggle$Two = F2(
@@ -19286,9 +30052,9 @@ var $author$project$Ui$Toggle$Two = F2(
 var $author$project$Ui$Toggle$two = F3(
 	function (a, x, y) {
 		return {
-			cx: a,
-			dQ: '',
-			bJ: A2($author$project$Ui$Toggle$Two, x, y)
+			cP: a,
+			ek: '',
+			bR: A2($author$project$Ui$Toggle$Two, x, y)
 		};
 	});
 var $author$project$Ui$Toggle$fromOptions = F2(
@@ -19329,21 +30095,21 @@ var $author$project$Ui$Selector$label = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dQ: l});
+			{ek: l});
 	});
 var $author$project$Ui$Toggle$label = F2(
 	function (l, _v0) {
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dQ: l});
+			{ek: l});
 	});
 var $author$project$View$EnginePage$MenuMsg = function (a) {
 	return {$: 1, a: a};
 };
 var $author$project$Ui$Control$choice = function (_v0) {
 	var c = _v0;
-	return c.bp;
+	return c.bv;
 };
 var $author$project$Ui$Control$choiceText = F2(
 	function (opts, ch) {
@@ -19371,80 +30137,79 @@ var $author$project$Ui$Control$choiceText = F2(
 				return '--';
 		}
 	});
-var $author$project$Ui$Control$Missing = {$: 1};
+var $author$project$Ui$Control$chosenMark = function (_v0) {
+	var c = _v0;
+	return c.Q;
+};
 var $author$project$Ui$Control$Reading = $elm$core$Basics$identity;
-var $author$project$Ui$Control$missing = {S: $author$project$Ui$Control$Missing, ae: $author$project$Ui$Control$Clear};
+var $author$project$Ui$Control$marked = F2(
+	function (given, _v0) {
+		var r = _v0;
+		return _Utils_update(
+			r,
+			{Q: given});
+	});
+var $author$project$Ui$Control$Missing = {$: 1};
+var $author$project$Ui$Control$missing = {K: $author$project$Ui$Control$Missing, Q: $author$project$Ui$Control$Clear};
 var $author$project$Ui$Control$Known = function (a) {
 	return {$: 0, a: a};
 };
 var $author$project$Ui$Control$reading = F2(
 	function (n, t) {
 		return {
-			S: $author$project$Ui$Control$Known(
+			K: $author$project$Ui$Control$Known(
 				{
-					c0: A3($elm$core$Basics$clamp, 0, 1, n),
-					be: t
+					bJ: A3($elm$core$Basics$clamp, 0, 1, n),
+					aC: t
 				}),
-			ae: $author$project$Ui$Control$Clear
+			Q: $author$project$Ui$Control$Clear
 		};
-	});
-var $author$project$Ui$Control$refused = F2(
-	function (why, _v0) {
-		var r = _v0;
-		return _Utils_update(
-			r,
-			{
-				ae: $author$project$Ui$Control$Refused(why)
-			});
 	});
 var $author$project$View$EnginePage$choiceReading = F2(
 	function (m, p) {
 		var ch = A2($author$project$View$EnginePage$chosen, m, p);
 		var r = function () {
-			var _v1 = $author$project$Ui$Control$current(ch);
-			if (!_v1.$) {
-				var i = _v1.a;
+			var _v0 = $author$project$Ui$Control$current(ch);
+			if (!_v0.$) {
+				var i = _v0.a;
 				return A2(
 					$elm$core$Maybe$withDefault,
 					$author$project$Ui$Control$missing,
 					A2(
 						$elm$core$Maybe$map,
-						function (_v4) {
-							var k = _v4.a;
+						function (_v3) {
+							var k = _v3.a;
 							return A2(
 								$author$project$Ui$Control$reading,
 								k / A2(
 									$elm$core$Basics$max,
 									1,
-									$elm$core$List$length(p.bD) - 1),
-								A2($author$project$Ui$Control$choiceText, p.bD, ch));
+									$elm$core$List$length(p.bK) - 1),
+								A2($author$project$Ui$Control$choiceText, p.bK, ch));
 						},
 						$elm$core$List$head(
 							A2(
 								$elm$core$List$filter,
-								function (_v3) {
-									var o = _v3.b;
+								function (_v2) {
+									var o = _v2.b;
 									return _Utils_eq(o, i);
 								},
 								A2(
 									$elm$core$List$indexedMap,
 									F2(
-										function (k, _v2) {
-											var o = _v2.a;
+										function (k, _v1) {
+											var o = _v1.a;
 											return _Utils_Tuple2(k, o);
 										}),
-									p.bD)))));
+									p.bK)))));
 			} else {
 				return $author$project$Ui$Control$missing;
 			}
 		}();
-		var _v0 = A2($author$project$Model$refusal, p.cx, m);
-		if (!_v0.$) {
-			var why = _v0.a;
-			return A2($author$project$Ui$Control$refused, why, r);
-		} else {
-			return r;
-		}
+		return A2(
+			$author$project$Ui$Control$marked,
+			$author$project$Ui$Control$chosenMark(ch),
+			r);
 	});
 var $author$project$Ui$Knob$Big = 1;
 var $author$project$Ui$Knob$Config = $elm$core$Basics$identity;
@@ -19452,26 +30217,26 @@ var $author$project$Ui$Knob$hero = function (_v0) {
 	var c = _v0;
 	return _Utils_update(
 		c,
-		{da: 1});
+		{dB: 1});
 };
 var $author$project$Ui$Knob$label = F2(
 	function (l, _v0) {
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dQ: l});
+			{ek: l});
 	});
 var $author$project$Ui$Knob$Regular = 0;
 var $author$project$Ui$Tokens$Chars = $elm$core$Basics$identity;
 var $author$project$Ui$Tokens$readoutChars = 8;
 var $author$project$Ui$Knob$new = F2(
 	function (a, p) {
-		return {cx: a, b2: $author$project$Ui$Tokens$readoutChars, dQ: '', c4: p, da: 0};
+		return {cP: a, cg: $author$project$Ui$Tokens$readoutChars, ek: '', dt: p, dB: 0};
 	});
 var $author$project$Ui$Control$Bipolar = 1;
 var $author$project$Ui$Control$Unipolar = 0;
 var $author$project$Ui$Control$polarity = function (r) {
-	return ((r.cY < 0) && (r.cT > 0)) ? 1 : 0;
+	return ((r.dk < 0) && (r.df > 0)) ? 1 : 0;
 };
 var $author$project$Ui$Control$Hero = 1;
 var $author$project$Ui$Control$Knob = 0;
@@ -19696,14 +30461,12 @@ var $author$project$Ui$Control$Grab = F3(
 	function (a, b, c) {
 		return {$: 0, a: a, b: b, c: c};
 	});
-var $elm$json$Json$Decode$andThen = _Json_andThen;
 var $author$project$Ui$Control$Down = 1;
 var $author$project$Ui$Control$Step = F2(
 	function (a, b) {
 		return {$: 3, a: a, b: b};
 	});
 var $author$project$Ui$Control$Up = 0;
-var $elm$json$Json$Decode$fail = _Json_fail;
 var $author$project$Ui$Control$arrow = F2(
 	function (a, key) {
 		switch (key) {
@@ -19812,27 +30575,36 @@ var $author$project$Ui$Control$isBipolar = function (p) {
 };
 var $author$project$Ui$Control$mark = function (_v0) {
 	var r = _v0;
-	return r.ae;
+	return r.Q;
 };
 var $author$project$Ui$Control$markAttrs = function (m) {
-	if (!m.$) {
-		return _List_Nil;
-	} else {
-		var why = m.a;
-		return _List_fromArray(
-			[
-				$elm$html$Html$Attributes$class('refused'),
-				$elm$html$Html$Attributes$title('THE UNIT REFUSED: ' + why),
-				A2($elm$html$Html$Attributes$attribute, 'aria-description', 'the unit refused: ' + why)
-			]);
+	switch (m.$) {
+		case 0:
+			return _List_Nil;
+		case 1:
+			var why = m.a;
+			return _List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('refused'),
+					$elm$html$Html$Attributes$title('THE UNIT REFUSED: ' + why),
+					A2($elm$html$Html$Attributes$attribute, 'aria-description', 'the unit refused: ' + why)
+				]);
+		default:
+			var words = m.a;
+			return _List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('dimmed'),
+					$elm$html$Html$Attributes$title('HELD, NOT STORED: ' + words),
+					A2($elm$html$Html$Attributes$attribute, 'aria-description', 'held, not stored: ' + words)
+				]);
 	}
 };
 var $author$project$Ui$Control$norm = function (_v0) {
 	var r = _v0;
-	var _v1 = r.S;
+	var _v1 = r.K;
 	if (!_v1.$) {
 		var k = _v1.a;
-		return $elm$core$Maybe$Just(k.c0);
+		return $elm$core$Maybe$Just(k.bJ);
 	} else {
 		return $elm$core$Maybe$Nothing;
 	}
@@ -19846,14 +30618,12 @@ var $author$project$Ui$Tokens$charsCount = function (_v0) {
 	var n = _v0;
 	return n;
 };
-var $elm$virtual_dom$VirtualDom$style = _VirtualDom_style;
-var $elm$html$Html$Attributes$style = $elm$virtual_dom$VirtualDom$style;
 var $author$project$Ui$Control$text = function (_v0) {
 	var r = _v0;
-	var _v1 = r.S;
+	var _v1 = r.K;
 	if (!_v1.$) {
 		var k = _v1.a;
-		return k.be;
+		return k.aC;
 	} else {
 		return '--';
 	}
@@ -19888,8 +30658,6 @@ var $author$project$Ui$Control$readout = F2(
 					$author$project$Ui$Control$text(r))
 				]));
 	});
-var $author$project$Ui$Control$ariaLabel = $elm$html$Html$Attributes$attribute('aria-label');
-var $author$project$Ui$Control$ariaRole = $elm$html$Html$Attributes$attribute('role');
 var $author$project$Ui$Control$ariaValueText = $elm$html$Html$Attributes$attribute('aria-valuetext');
 var $author$project$Ui$Control$slider = F2(
 	function (label, r) {
@@ -19953,25 +30721,25 @@ var $author$project$Ui$Control$snap16 = function (px) {
 var $author$project$Ui$Control$Width = $elm$core$Basics$identity;
 var $author$project$Ui$Control$width = function (w) {
 	return {
-		b1: $author$project$Ui$Tokens$charsCount(w.b1),
-		a4: A2($elm$core$Basics$max, 0, w.a4)
+		cf: $author$project$Ui$Tokens$charsCount(w.cf),
+		bb: A2($elm$core$Basics$max, 0, w.bb)
 	};
 };
 var $author$project$Ui$Knob$width = function (_v0) {
 	var c = _v0;
 	return $author$project$Ui$Control$width(
 		{
-			b1: $author$project$Ui$Tokens$oneMore(c.b2),
-			a4: $author$project$Ui$Control$snap16(
+			cf: $author$project$Ui$Tokens$oneMore(c.cg),
+			bb: $author$project$Ui$Control$snap16(
 				A2(
 					$elm$core$Basics$max,
-					$author$project$Ui$Knob$diameter(c.da) + 8,
-					$author$project$Ui$Control$labelPx(c.dQ)))
+					$author$project$Ui$Knob$diameter(c.dB) + 8,
+					$author$project$Ui$Control$labelPx(c.ek)))
 		});
 };
 var $author$project$Ui$Control$widthText = function (_v0) {
 	var w = _v0;
-	return 'max(' + ($elm$core$String$fromInt(w.a4) + ('px, ' + ($elm$core$String$fromInt(w.b1) + 'ch)')));
+	return 'max(' + ($elm$core$String$fromInt(w.bb) + ('px, ' + ($elm$core$String$fromInt(w.cf) + 'ch)')));
 };
 var $author$project$Ui$Control$widthStyle = function (w) {
 	return A2(
@@ -19983,7 +30751,7 @@ var $author$project$Ui$Knob$view = F2(
 	function (config, r) {
 		var c = config;
 		var travel = function () {
-			var _v0 = c.da;
+			var _v0 = c.dB;
 			if (!_v0) {
 				return 0;
 			} else {
@@ -19991,7 +30759,7 @@ var $author$project$Ui$Knob$view = F2(
 			}
 		}();
 		var d = $elm$core$String$fromInt(
-			$author$project$Ui$Knob$diameter(c.da)) + 'px';
+			$author$project$Ui$Knob$diameter(c.dB)) + 'px';
 		return A3(
 			$author$project$Ui$Control$cell,
 			_Utils_ap(
@@ -20000,10 +30768,10 @@ var $author$project$Ui$Knob$view = F2(
 						$elm$html$Html$Attributes$classList(
 						_List_fromArray(
 							[
-								_Utils_Tuple2('hero', c.da === 1),
+								_Utils_Tuple2('hero', c.dB === 1),
 								_Utils_Tuple2(
 								'bip',
-								$author$project$Ui$Control$isBipolar(c.c4))
+								$author$project$Ui$Control$isBipolar(c.dt))
 							])),
 						$elm$html$Html$Attributes$classList(
 						_List_fromArray(
@@ -20019,7 +30787,7 @@ var $author$project$Ui$Knob$view = F2(
 					]),
 				$author$project$Ui$Control$markAttrs(
 					$author$project$Ui$Control$mark(r))),
-			c.dQ,
+			c.ek,
 			_List_fromArray(
 				[
 					A2(
@@ -20034,16 +30802,16 @@ var $author$project$Ui$Knob$view = F2(
 								$elm$core$List$cons,
 								A2($elm$html$Html$Attributes$style, 'height', d),
 								_Utils_ap(
-									A2($author$project$Ui$Control$slider, c.dQ, r),
-									A2($author$project$Ui$Control$grab, c.cx, travel))))),
+									A2($author$project$Ui$Control$slider, c.ek, r),
+									A2($author$project$Ui$Control$grab, c.cP, travel))))),
 					_List_fromArray(
 						[
 							A2(
 							$author$project$Ui$Knob$face,
-							$author$project$Ui$Knob$polarityFill(c.c4),
+							$author$project$Ui$Knob$polarityFill(c.dt),
 							$author$project$Ui$Control$norm(r))
 						])),
-					A2($author$project$Ui$Control$readout, c.b2, r)
+					A2($author$project$Ui$Control$readout, c.cg, r)
 				]));
 	});
 var $author$project$View$EnginePage$when = F2(
@@ -20059,7 +30827,7 @@ var $author$project$View$EnginePage$choiceKnob = F3(
 				A2(
 					$author$project$Ui$Knob$view,
 					c,
-					A2($author$project$View$EnginePage$choiceReading, ctx.t, item.bG)));
+					A2($author$project$View$EnginePage$choiceReading, ctx.u, item.bO)));
 		}(
 			A3(
 				$author$project$View$EnginePage$when,
@@ -20067,12 +30835,12 @@ var $author$project$View$EnginePage$choiceKnob = F3(
 				$author$project$Ui$Knob$hero,
 				A2(
 					$author$project$Ui$Knob$label,
-					item.dQ,
+					item.ek,
 					A2(
 						$author$project$Ui$Knob$new,
-						item.bG.cx,
+						item.bO.cP,
 						$author$project$Ui$Control$polarity(
-							{cT: 1, cY: 0})))));
+							{df: 1, dk: 0})))));
 	});
 var $author$project$Ui$Menu$Config = $elm$core$Basics$identity;
 var $author$project$Ui$Menu$InHeader = 1;
@@ -20080,14 +30848,14 @@ var $author$project$Ui$Menu$inHeader = function (_v0) {
 	var c = _v0;
 	return _Utils_update(
 		c,
-		{ce: 1});
+		{cu: 1});
 };
 var $author$project$Ui$Menu$label = F2(
 	function (l, _v0) {
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dQ: l});
+			{ek: l});
 	});
 var $author$project$Ui$Menu$InPanel = 0;
 var $author$project$Ui$Control$optionList = function (_v0) {
@@ -20098,13 +30866,13 @@ var $author$project$Ui$Control$optionList = function (_v0) {
 var $author$project$Ui$Menu$new = F2(
 	function (a, opts) {
 		return {
-			cx: a,
-			cL: function (_v0) {
+			cP: a,
+			c6: function (_v0) {
 				return $elm$core$Maybe$Nothing;
 			},
-			dQ: '',
-			bD: $author$project$Ui$Control$optionList(opts),
-			ce: 0
+			ek: '',
+			bK: $author$project$Ui$Control$optionList(opts),
+			cu: 0
 		};
 	});
 var $author$project$Ui$Control$Options = F2(
@@ -20138,14 +30906,9 @@ var $author$project$Ui$Control$choiceAddr = function (a) {
 		'data-choice',
 		$author$project$Addr$key(a));
 };
-var $author$project$Ui$Control$chosenMark = function (_v0) {
-	var c = _v0;
-	return c.ae;
-};
 var $author$project$Ui$Menu$escape = function (key) {
 	return (key === 'Escape') ? $elm$json$Json$Decode$succeed($author$project$Ui$Menu$Close) : $elm$json$Json$Decode$fail('not escape');
 };
-var $elm$json$Json$Encode$bool = _Json_wrap;
 var $elm$json$Json$Encode$float = _Json_wrap;
 var $author$project$Ui$Screen$focusIndex = function (f) {
 	switch (f) {
@@ -20163,13 +30926,12 @@ var $author$project$Ui$Screen$focusIndex = function (f) {
 			return 5;
 	}
 };
-var $elm$json$Json$Encode$int = _Json_wrap;
 var $author$project$Ui$Screen$regionName = function (r) {
 	switch (r.$) {
 		case 0:
 			return 'screen';
 		case 1:
-			return 'gauge';
+			return 'glyph';
 		default:
 			return 'padicon';
 	}
@@ -20194,11 +30956,11 @@ var $author$project$Ui$Screen$encodeSpec = function (s) {
 					_Utils_Tuple2(
 					'page',
 					$elm$json$Json$Encode$int(
-						$author$project$Protocol$pageNoToInt(s.bF))),
+						$author$project$Protocol$pageNoToInt(s.bN))),
 					_Utils_Tuple2(
 					'region',
 					$elm$json$Json$Encode$string(
-						$author$project$Ui$Screen$regionName(s.Y))),
+						$author$project$Ui$Screen$regionName(s.T))),
 					_Utils_Tuple2(
 					'focus',
 					A2(
@@ -20207,7 +30969,7 @@ var $author$project$Ui$Screen$encodeSpec = function (s) {
 						A2(
 							$elm$core$Maybe$map,
 							A2($elm$core$Basics$composeR, $author$project$Ui$Screen$focusIndex, $elm$json$Json$Encode$int),
-							s.T))),
+							s.X))),
 					_Utils_Tuple2(
 					'pad',
 					A2(
@@ -20216,7 +30978,7 @@ var $author$project$Ui$Screen$encodeSpec = function (s) {
 						A2(
 							$elm$core$Maybe$map,
 							A2($elm$core$Basics$composeR, $author$project$Ui$Pad$number, $elm$json$Json$Encode$int),
-							s.X))),
+							s.aa))),
 					_Utils_Tuple2(
 					'vals',
 					A2(
@@ -20234,58 +30996,61 @@ var $author$project$Ui$Screen$encodeSpec = function (s) {
 										$elm$json$Json$Encode$float(v)
 									]));
 						},
-						s.dj))
+						s.dM))
 				]),
 			_Utils_ap(
-				s.R ? _List_fromArray(
+				s.W ? _List_fromArray(
 					[
 						_Utils_Tuple2(
 						'animate',
 						$elm$json$Json$Encode$bool(true))
 					]) : _List_Nil,
-				A2(
-					$elm$core$Maybe$withDefault,
-					_List_Nil,
-					A2(
-						$elm$core$Maybe$map,
-						function (b) {
+				function () {
+					var _v1 = s.T;
+					switch (_v1.$) {
+						case 1:
+							var frame = _v1.a;
 							return _List_fromArray(
 								[
 									_Utils_Tuple2(
-									'crop',
+									'frame',
 									A2(
 										$elm$json$Json$Encode$list,
 										$elm$json$Json$Encode$int,
 										_List_fromArray(
-											[b.dm, b.dn, b.dk, b.cM])))
+											[frame.dN, frame.c7])))
 								]);
-						},
-						s.K)))));
+						case 0:
+							return _List_Nil;
+						default:
+							return _List_Nil;
+					}
+				}())));
 };
 var $elm$html$Html$Attributes$alt = $elm$html$Html$Attributes$stringProperty('alt');
 var $author$project$Ui$Screen$crop = function (g) {
 	switch (g.$) {
 		case 0:
-			return {eQ: 'algo_chart', cM: 112, dk: 176};
+			return {fF: 'algo_chart', c7: 112, dN: 176};
 		case 1:
-			return {eQ: 'op_wave', cM: 53, dk: 162};
+			return {fF: 'op_wave', c7: 53, dN: 162};
 		case 2:
-			return {eQ: 'env_a', cM: 89, dk: 128};
+			return {fF: 'env_a', c7: 89, dN: 128};
 		case 3:
-			return {eQ: 'env_b', cM: 89, dk: 128};
+			return {fF: 'env_b', c7: 89, dN: 128};
 		case 4:
-			return {eQ: 'lfo_classic', cM: 53, dk: 162};
+			return {fF: 'lfo_classic', c7: 53, dN: 162};
 		case 5:
-			return {eQ: 'flt_clean', cM: 89, dk: 128};
+			return {fF: 'flt_clean', c7: 89, dN: 128};
 		case 6:
-			return {eQ: 'va_scope', cM: 53, dk: 162};
+			return {fF: 'va_scope', c7: 53, dN: 162};
 		default:
 			var p = g.a;
 			return {
-				eQ: 'pad' + $elm$core$String$fromInt(
+				fF: 'pad' + $elm$core$String$fromInt(
 					$author$project$Ui$Pad$number(p)),
-				cM: 51,
-				dk: 56
+				c7: 51,
+				dN: 56
 			};
 	}
 };
@@ -20303,7 +31068,7 @@ var $author$project$Ui$Screen$image = F2(
 			_List_fromArray(
 				[
 					$elm$html$Html$Attributes$src(
-					'glyphs/' + ($author$project$Ui$Screen$crop(g).eQ + '.png')),
+					'glyphs/' + ($author$project$Ui$Screen$crop(g).fF + '.png')),
 					$elm$html$Html$Attributes$alt(what)
 				]),
 			_List_Nil);
@@ -20320,19 +31085,19 @@ var $author$project$Ui$Screen$size = function (art) {
 	if (!art.$) {
 		var g = art.a;
 		return _Utils_Tuple2(
-			$author$project$Ui$Screen$crop(g).dk,
-			$author$project$Ui$Screen$crop(g).cM);
+			$author$project$Ui$Screen$crop(g).dN,
+			$author$project$Ui$Screen$crop(g).c7);
 	} else {
 		var d = art.a;
-		var _v1 = _Utils_Tuple2(d.Y, d.bb);
+		var _v1 = _Utils_Tuple2(d.T, d.go);
 		switch (_v1.a.$) {
 			case 2:
 				var p = _v1.a.a;
 				return _Utils_Tuple2(
 					$author$project$Ui$Screen$crop(
-						$author$project$Ui$Screen$PadIcon(p)).dk,
+						$author$project$Ui$Screen$PadIcon(p)).dN,
 					$author$project$Ui$Screen$crop(
-						$author$project$Ui$Screen$PadIcon(p)).cM);
+						$author$project$Ui$Screen$PadIcon(p)).c7);
 			case 0:
 				if (!_v1.b) {
 					var _v2 = _v1.a;
@@ -20344,49 +31109,36 @@ var $author$project$Ui$Screen$size = function (art) {
 					return _Utils_Tuple2(240, 158);
 				}
 			default:
-				var _v6 = _v1.a;
-				return _Utils_Tuple2(120, 90);
+				var frame = _v1.a.a;
+				return _Utils_Tuple2(frame.dN, frame.c7);
 		}
 	}
 };
-var $author$project$Ui$Screen$shown = function (_v0) {
-	var c = _v0;
-	return A2(
-		$elm$core$Maybe$withDefault,
-		$author$project$Ui$Screen$size(c.aA),
-		A2(
-			$elm$core$Maybe$map,
-			function (b) {
-				return _Utils_Tuple2(b.dk, b.cM);
-			},
-			c.K));
-};
 var $author$project$Ui$Screen$spec = function (_v0) {
 	var c = _v0;
-	var _v1 = c.aA;
+	var _v1 = c.aF;
 	if (_v1.$ === 1) {
 		var d = _v1.a;
 		return $elm$core$Maybe$Just(
-			{R: c.R, K: c.K, o: c.o, T: d.T, X: d.X, bF: d.bF, Y: d.Y, dj: c.P});
+			{W: c.W, o: c.o, X: d.X, aa: d.aa, bN: d.bN, T: d.T, dM: c.G});
 	} else {
 		return $elm$core$Maybe$Nothing;
 	}
 };
-var $author$project$Ui$Screen$Config = $elm$core$Basics$identity;
 var $author$project$Ui$Control$pxWidth = function (px) {
 	return {
-		b1: 0,
-		a4: A2($elm$core$Basics$max, 0, px)
+		cf: 0,
+		bb: A2($elm$core$Basics$max, 0, px)
 	};
 };
 var $author$project$Ui$Screen$width = function (_v0) {
 	var c = _v0;
 	return $author$project$Ui$Control$pxWidth(
-		$author$project$Ui$Screen$shown(c).a * c.aU);
+		$author$project$Ui$Screen$size(c.aF).a * c.a_);
 };
 var $author$project$Ui$Screen$view = function (config) {
 	var c = config;
-	var _v0 = $author$project$Ui$Screen$shown(config);
+	var _v0 = $author$project$Ui$Screen$size(c.aF);
 	var w = _v0.a;
 	var h = _v0.b;
 	return A2(
@@ -20427,20 +31179,20 @@ var $author$project$Ui$Screen$view = function (config) {
 								$elm$core$Maybe$map,
 								A2(
 									$elm$core$Basics$composeR,
-									$author$project$Ui$Screen$image(c.I),
+									$author$project$Ui$Screen$image(c.L),
 									$elm$core$List$singleton),
-								c.bt)));
+								c.bA)));
 				} else {
-					var _v2 = c.aA;
+					var _v2 = c.aF;
 					if (!_v2.$) {
 						var g = _v2.a;
-						return A2($author$project$Ui$Screen$image, c.I, g);
+						return A2($author$project$Ui$Screen$image, c.L, g);
 					} else {
 						return $elm$html$Html$text('');
 					}
 				}
 			}(),
-				(c.I === '') ? $elm$html$Html$text('') : A2(
+				(c.L === '') ? $elm$html$Html$text('') : A2(
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
@@ -20448,7 +31200,7 @@ var $author$project$Ui$Screen$view = function (config) {
 					]),
 				_List_fromArray(
 					[
-						$elm$html$Html$text(c.I)
+						$elm$html$Html$text(c.L)
 					]))
 			]));
 };
@@ -20484,28 +31236,28 @@ var $author$project$Ui$Menu$widest = function (opts) {
 var $author$project$Ui$Tokens$HeaderValueFace = 4;
 var $author$project$Ui$Menu$width = function (_v0) {
 	var c = _v0;
-	var _v1 = c.ce;
+	var _v1 = c.cu;
 	if (!_v1) {
 		return $author$project$Ui$Control$width(
 			{
-				b1: $author$project$Ui$Tokens$oneMore(
+				cf: $author$project$Ui$Tokens$oneMore(
 					$author$project$Ui$Tokens$oneMore(
-						$author$project$Ui$Menu$widest(c.bD))),
-				a4: $author$project$Ui$Control$snap16(
+						$author$project$Ui$Menu$widest(c.bK))),
+				bb: $author$project$Ui$Control$snap16(
 					A2(
 						$elm$core$Basics$max,
 						56,
-						$author$project$Ui$Control$labelPx(c.dQ)))
+						$author$project$Ui$Control$labelPx(c.ek)))
 			});
 	} else {
 		return $author$project$Ui$Control$pxWidth(
-			($author$project$Ui$Control$labelPx(c.dQ) + 34) + A2(
+			($author$project$Ui$Control$labelPx(c.ek) + 34) + A2(
 				$author$project$Ui$Tokens$textPx,
 				4,
 				A2(
 					$elm$core$String$repeat,
 					$author$project$Ui$Tokens$charsCount(
-						$author$project$Ui$Menu$widest(c.bD)),
+						$author$project$Ui$Menu$widest(c.bK)),
 					'M')));
 	}
 };
@@ -20514,14 +31266,14 @@ var $author$project$Ui$Menu$view = F3(
 		var c = config;
 		var open = _Utils_eq(
 			state,
-			$author$project$Ui$Menu$Showing(c.cx));
+			$author$project$Ui$Menu$Showing(c.cP));
 		var popup = open ? A2(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
 					$elm$html$Html$Attributes$class('pop'),
 					$author$project$Ui$Control$ariaRole('listbox'),
-					$author$project$Ui$Control$ariaLabel(c.dQ)
+					$author$project$Ui$Control$ariaLabel(c.ek)
 				]),
 			A2(
 				$elm$core$List$map,
@@ -20550,10 +31302,10 @@ var $author$project$Ui$Menu$view = F3(
 										$elm$core$Maybe$Just(i),
 										$author$project$Ui$Control$current(ch)))),
 								$elm$html$Html$Events$onClick(
-								A2($author$project$Ui$Menu$Choose, c.cx, i))
+								A2($author$project$Ui$Menu$Choose, c.cP, i))
 							]),
 						function () {
-							var _v2 = c.cL(i);
+							var _v2 = c.c6(i);
 							if (!_v2.$) {
 								var g = _v2.a;
 								return _List_fromArray(
@@ -20569,9 +31321,9 @@ var $author$project$Ui$Menu$view = F3(
 							}
 						}());
 				},
-				c.bD)) : $elm$html$Html$text('');
+				c.bK)) : $elm$html$Html$text('');
 		var toggle = $elm$html$Html$Events$onClick(
-			open ? $author$project$Ui$Menu$Close : $author$project$Ui$Menu$Open(c.cx));
+			open ? $author$project$Ui$Menu$Close : $author$project$Ui$Menu$Open(c.cP));
 		var popupAttrs = _List_fromArray(
 			[
 				A2($elm$html$Html$Attributes$attribute, 'aria-haspopup', 'listbox'),
@@ -20588,8 +31340,8 @@ var $author$project$Ui$Menu$view = F3(
 				$elm$json$Json$Decode$andThen,
 				$author$project$Ui$Menu$escape,
 				A2($elm$json$Json$Decode$field, 'key', $elm$json$Json$Decode$string))) : $elm$html$Html$Attributes$class('');
-		var name = A2($author$project$Ui$Control$choiceText, c.bD, ch);
-		var _v0 = c.ce;
+		var name = A2($author$project$Ui$Control$choiceText, c.bK, ch);
+		var _v0 = c.cu;
 		if (!_v0) {
 			return A3(
 				$author$project$Ui$Control$cell,
@@ -20598,7 +31350,7 @@ var $author$project$Ui$Menu$view = F3(
 					$elm$html$Html$Attributes$class('mnc'),
 					A2(
 						$elm$core$List$cons,
-						$author$project$Ui$Control$choiceAddr(c.cx),
+						$author$project$Ui$Control$choiceAddr(c.cP),
 						A2(
 							$elm$core$List$cons,
 							onEscape,
@@ -20608,7 +31360,7 @@ var $author$project$Ui$Menu$view = F3(
 									$author$project$Ui$Menu$width(config)),
 								$author$project$Ui$Control$markAttrs(
 									$author$project$Ui$Control$chosenMark(ch)))))),
-				c.dQ,
+				c.ek,
 				_List_fromArray(
 					[
 						A2(
@@ -20631,7 +31383,7 @@ var $author$project$Ui$Menu$view = F3(
 					$elm$html$Html$Attributes$class('hmn'),
 					A2(
 						$elm$core$List$cons,
-						$author$project$Ui$Control$choiceAddr(c.cx),
+						$author$project$Ui$Control$choiceAddr(c.cP),
 						A2(
 							$elm$core$List$cons,
 							onEscape,
@@ -20656,7 +31408,7 @@ var $author$project$Ui$Menu$view = F3(
 								_List_Nil,
 								_List_fromArray(
 									[
-										$elm$html$Html$text(c.dQ)
+										$elm$html$Html$text(c.ek)
 									])),
 								A2(
 								$elm$html$Html$span,
@@ -20667,7 +31419,7 @@ var $author$project$Ui$Menu$view = F3(
 										'width',
 										$elm$core$String$fromInt(
 											$author$project$Ui$Tokens$charsCount(
-												$author$project$Ui$Menu$widest(c.bD))) + 'ch')
+												$author$project$Ui$Menu$widest(c.bK))) + 'ch')
 									]),
 								_List_fromArray(
 									[
@@ -20680,7 +31432,7 @@ var $author$project$Ui$Menu$view = F3(
 	});
 var $author$project$View$EnginePage$menuOf = F3(
 	function (ctx, header, item) {
-		var _v0 = $author$project$Ui$Control$options(item.bG.bD);
+		var _v0 = $author$project$Ui$Control$options(item.bO.bK);
 		if (!_v0.$) {
 			var opts = _v0.a;
 			return A2(
@@ -20694,20 +31446,14 @@ var $author$project$View$EnginePage$menuOf = F3(
 						$author$project$Ui$Menu$inHeader,
 						A2(
 							$author$project$Ui$Menu$label,
-							item.dQ,
-							A2($author$project$Ui$Menu$new, item.bG.cx, opts))),
-					ctx.a9.bA,
-					A2($author$project$View$EnginePage$chosen, ctx.t, item.bG)));
+							item.ek,
+							A2($author$project$Ui$Menu$new, item.bO.cP, opts))),
+					ctx.bg.bG,
+					A2($author$project$View$EnginePage$chosen, ctx.u, item.bO)));
 		} else {
 			return A3($author$project$View$EnginePage$choiceKnob, ctx, item, false);
 		}
 	});
-var $author$project$Ui$Control$ariaChecked = function (on) {
-	return A2(
-		$elm$html$Html$Attributes$attribute,
-		'aria-checked',
-		on ? 'true' : 'false');
-};
 var $author$project$Ui$Tokens$SelectorFace = 3;
 var $author$project$Ui$Selector$geometry = function (opts) {
 	var widest = A2(
@@ -20724,10 +31470,10 @@ var $author$project$Ui$Selector$geometry = function (opts) {
 	var n = $elm$core$List$length(opts);
 	var radius = (n > 5) ? 50 : 40;
 	return {
-		cM: (2 * radius) + 18,
-		bK: radius,
-		dc: (n > 5) ? 270 : A2($elm$core$Basics$min, 240, 60 * (n - 1)),
-		dk: (2 * (radius + ((widest + 8) / 2))) + 4
+		c7: (2 * radius) + 18,
+		bS: radius,
+		dD: (n > 5) ? 270 : A2($elm$core$Basics$min, 240, 60 * (n - 1)),
+		dN: (2 * (radius + ((widest + 8) / 2))) + 4
 	};
 };
 var $author$project$Ui$Selector$width = function (_v0) {
@@ -20736,9 +31482,9 @@ var $author$project$Ui$Selector$width = function (_v0) {
 		$author$project$Ui$Control$snap16(
 			A2(
 				$elm$core$Basics$max,
-				$author$project$Ui$Control$labelPx(c.dQ),
+				$author$project$Ui$Control$labelPx(c.ek),
 				$elm$core$Basics$ceiling(
-					$author$project$Ui$Selector$geometry(c.bD).dk))));
+					$author$project$Ui$Selector$geometry(c.bK).dN))));
 };
 var $author$project$Ui$Selector$view = F2(
 	function (config, ch) {
@@ -20746,7 +31492,7 @@ var $author$project$Ui$Selector$view = F2(
 		var px = function (v) {
 			return $elm$core$String$fromFloat(v) + 'px';
 		};
-		var n = $elm$core$List$length(c.bD);
+		var n = $elm$core$List$length(c.bK);
 		var here = A2(
 			$elm$core$Maybe$map,
 			$elm$core$Tuple$first,
@@ -20760,12 +31506,12 @@ var $author$project$Ui$Selector$view = F2(
 							$elm$core$Maybe$Just(i),
 							$author$project$Ui$Control$current(ch));
 					},
-					A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, c.bD))));
-		var g = $author$project$Ui$Selector$geometry(c.bD);
-		var cy = g.bK + 12;
-		var cx = g.dk / 2;
+					A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, c.bK))));
+		var g = $author$project$Ui$Selector$geometry(c.bK);
+		var cy = g.bS + 12;
+		var cx = g.dN / 2;
 		var angle = function (i) {
-			return ((-g.dc) / 2) + ((g.dc * i) / A2($elm$core$Basics$max, 1, n - 1));
+			return ((-g.dD) / 2) + ((g.dD * i) / A2($elm$core$Basics$max, 1, n - 1));
 		};
 		return A3(
 			$author$project$Ui$Control$cell,
@@ -20788,14 +31534,14 @@ var $author$project$Ui$Selector$view = F2(
 						])),
 				A2(
 					$elm$core$List$cons,
-					$author$project$Ui$Control$choiceAddr(c.cx),
+					$author$project$Ui$Control$choiceAddr(c.cP),
 					A2(
 						$elm$core$List$cons,
 						$author$project$Ui$Control$widthStyle(
 							$author$project$Ui$Selector$width(config)),
 						$author$project$Ui$Control$markAttrs(
 							$author$project$Ui$Control$chosenMark(ch))))),
-			c.dQ,
+			c.ek,
 			_List_fromArray(
 				[
 					A2(
@@ -20806,13 +31552,13 @@ var $author$project$Ui$Selector$view = F2(
 							A2(
 							$elm$html$Html$Attributes$style,
 							'width',
-							px(g.dk)),
+							px(g.dN)),
 							A2(
 							$elm$html$Html$Attributes$style,
 							'height',
-							px(g.cM)),
+							px(g.c7)),
 							$author$project$Ui$Control$ariaRole('radiogroup'),
-							$author$project$Ui$Control$ariaLabel(c.dQ)
+							$author$project$Ui$Control$ariaLabel(c.ek)
 						]),
 					A2(
 						$elm$core$List$cons,
@@ -20833,7 +31579,7 @@ var $author$project$Ui$Selector$view = F2(
 										'top',
 										px(cy - 17))
 									]),
-								A2($author$project$Ui$Control$grab, c.cx, 0)),
+								A2($author$project$Ui$Control$grab, c.cP, 0)),
 							_List_fromArray(
 								[
 									A2(
@@ -20874,25 +31620,25 @@ var $author$project$Ui$Selector$view = F2(
 												$elm$html$Html$Attributes$style,
 												'left',
 												px(
-													cx + ((g.bK + 4) * $elm$core$Basics$sin(
+													cx + ((g.bS + 4) * $elm$core$Basics$sin(
 														$elm$core$Basics$degrees(
 															angle(k)))))),
 												A2(
 												$elm$html$Html$Attributes$style,
 												'top',
 												px(
-													cy - ((g.bK - 4) * $elm$core$Basics$cos(
+													cy - ((g.bS - 4) * $elm$core$Basics$cos(
 														$elm$core$Basics$degrees(
 															angle(k)))))),
 												$elm$html$Html$Events$onClick(
-												A2($author$project$Ui$Control$Pick, c.cx, i))
+												A2($author$project$Ui$Control$Pick, c.cP, i))
 											]),
 										_List_fromArray(
 											[
 												$elm$html$Html$text(w)
 											]));
 								}),
-							c.bD)))
+							c.bK)))
 				]));
 	});
 var $author$project$Ui$Toggle$options = function (p) {
@@ -20922,18 +31668,18 @@ var $author$project$Ui$Toggle$width = function (_v0) {
 			A2(
 				$elm$core$List$map,
 				A2($elm$core$Basics$composeR, $elm$core$Tuple$second, $author$project$Ui$Toggle$wordPx),
-				$author$project$Ui$Toggle$options(c.bJ))));
+				$author$project$Ui$Toggle$options(c.bR))));
 	return $author$project$Ui$Control$pxWidth(
 		$author$project$Ui$Control$snap16(
 			A2(
 				$elm$core$Basics$max,
-				$author$project$Ui$Control$labelPx(c.dQ),
+				$author$project$Ui$Control$labelPx(c.ek),
 				(14 + 6) + widest)));
 };
 var $author$project$Ui$Toggle$view = F2(
 	function (config, ch) {
 		var c = config;
-		var opts = $author$project$Ui$Toggle$options(c.bJ);
+		var opts = $author$project$Ui$Toggle$options(c.bR);
 		var n = $elm$core$List$length(opts);
 		var here = A2(
 			$elm$core$Maybe$map,
@@ -20962,7 +31708,7 @@ var $author$project$Ui$Toggle$view = F2(
 			}
 		}();
 		var ball = function () {
-			var _v3 = _Utils_Tuple2(c.bJ, here);
+			var _v3 = _Utils_Tuple2(c.bR, here);
 			_v3$2:
 			while (true) {
 				if (_v3.b.$ === 1) {
@@ -20999,14 +31745,14 @@ var $author$project$Ui$Toggle$view = F2(
 				$elm$html$Html$Attributes$class('tgc'),
 				A2(
 					$elm$core$List$cons,
-					$author$project$Ui$Control$choiceAddr(c.cx),
+					$author$project$Ui$Control$choiceAddr(c.cP),
 					A2(
 						$elm$core$List$cons,
 						$author$project$Ui$Control$widthStyle(
 							$author$project$Ui$Toggle$width(config)),
 						$author$project$Ui$Control$markAttrs(
 							$author$project$Ui$Control$chosenMark(ch))))),
-			c.dQ,
+			c.ek,
 			_List_fromArray(
 				[
 					A2(
@@ -21020,7 +31766,7 @@ var $author$project$Ui$Toggle$view = F2(
 									_Utils_Tuple2('n3', n === 3)
 								])),
 							$author$project$Ui$Control$ariaRole('radiogroup'),
-							$author$project$Ui$Control$ariaLabel(c.dQ)
+							$author$project$Ui$Control$ariaLabel(c.ek)
 						]),
 					_List_fromArray(
 						[
@@ -21031,7 +31777,7 @@ var $author$project$Ui$Toggle$view = F2(
 									[
 										$elm$html$Html$Attributes$class('lv'),
 										A2($elm$html$Html$Attributes$attribute, 'data-p', ball),
-										$author$project$Ui$Control$ariaLabel(c.dQ + ': next')
+										$author$project$Ui$Control$ariaLabel(c.ek + ': next')
 									]),
 								function () {
 									if (!next.$) {
@@ -21040,7 +31786,7 @@ var $author$project$Ui$Toggle$view = F2(
 										return _List_fromArray(
 											[
 												$elm$html$Html$Events$onClick(
-												A2($author$project$Ui$Control$Pick, c.cx, i))
+												A2($author$project$Ui$Control$Pick, c.cP, i))
 											]);
 									} else {
 										return _List_Nil;
@@ -21082,7 +31828,7 @@ var $author$project$Ui$Toggle$view = F2(
 												$elm$core$String$fromInt(
 													$author$project$Ui$Toggle$wordPx(w)) + 'px'),
 												$elm$html$Html$Events$onClick(
-												A2($author$project$Ui$Control$Pick, c.cx, i))
+												A2($author$project$Ui$Control$Pick, c.cP, i))
 											]),
 										_List_fromArray(
 											[
@@ -21095,11 +31841,11 @@ var $author$project$Ui$Toggle$view = F2(
 	});
 var $author$project$View$EnginePage$autoChoice = F2(
 	function (ctx, item) {
-		var p = item.bG;
-		var now = A2($author$project$View$EnginePage$chosen, ctx.t, p);
+		var p = item.bO;
+		var now = A2($author$project$View$EnginePage$chosen, ctx.u, p);
 		var _v0 = _Utils_Tuple2(
-			A2($author$project$Ui$Toggle$fromOptions, p.cx, p.bD),
-			A2($author$project$Ui$Selector$fromOptions, p.cx, p.bD));
+			A2($author$project$Ui$Toggle$fromOptions, p.cP, p.bK),
+			A2($author$project$Ui$Selector$fromOptions, p.cP, p.bK));
 		if (!_v0.a.$) {
 			var t = _v0.a.a;
 			return A2(
@@ -21107,7 +31853,7 @@ var $author$project$View$EnginePage$autoChoice = F2(
 				$author$project$View$EnginePage$Hand,
 				A2(
 					$author$project$Ui$Toggle$view,
-					A2($author$project$Ui$Toggle$label, item.dQ, t),
+					A2($author$project$Ui$Toggle$label, item.ek, t),
 					now));
 		} else {
 			if (!_v0.b.$) {
@@ -21118,7 +31864,7 @@ var $author$project$View$EnginePage$autoChoice = F2(
 					$author$project$View$EnginePage$Hand,
 					A2(
 						$author$project$Ui$Selector$view,
-						A2($author$project$Ui$Selector$label, item.dQ, sl),
+						A2($author$project$Ui$Selector$label, item.ek, sl),
 						now));
 			} else {
 				var _v2 = _v0.a;
@@ -21133,32 +31879,41 @@ var $author$project$Ui$Fader$hero = function (_v0) {
 	var c = _v0;
 	return _Utils_update(
 		c,
-		{da: 1});
+		{dB: 1});
 };
 var $author$project$Ui$Fader$label = F2(
 	function (l, _v0) {
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dQ: l});
+			{ek: l});
 	});
 var $author$project$Ui$Fader$Regular = 0;
 var $author$project$Ui$Fader$new = F2(
 	function (a, p) {
-		return {cx: a, b2: $author$project$Ui$Tokens$readoutChars, dQ: '', c4: p, da: 0};
+		return {cP: a, cg: $author$project$Ui$Tokens$readoutChars, ek: '', dt: p, dB: 0};
+	});
+var $author$project$Ui$Control$refused = F2(
+	function (why, _v0) {
+		var r = _v0;
+		return _Utils_update(
+			r,
+			{
+				Q: $author$project$Ui$Control$Refused(why)
+			});
 	});
 var $author$project$View$EnginePage$reading = F2(
 	function (m, p) {
 		var r = function () {
-			var _v1 = A2($author$project$Model$shown, p.cx, m);
+			var _v1 = A2($author$project$Model$shown, p.cP, m);
 			if (!_v1.$) {
 				var v = _v1.a;
-				return A2($author$project$Ui$Control$reading, v.c0, v.be);
+				return A2($author$project$Ui$Control$reading, v.bJ, v.aC);
 			} else {
 				return $author$project$Ui$Control$missing;
 			}
 		}();
-		var _v0 = A2($author$project$Model$refusal, p.cx, m);
+		var _v0 = A2($author$project$Model$refusal, p.cP, m);
 		if (!_v0.$) {
 			var why = _v0.a;
 			return A2($author$project$Ui$Control$refused, why, r);
@@ -21171,12 +31926,12 @@ var $author$project$Ui$Fader$width = function (_v0) {
 	var c = _v0;
 	return $author$project$Ui$Control$width(
 		{
-			b1: $author$project$Ui$Tokens$oneMore(c.b2),
-			a4: $author$project$Ui$Control$snap16(
+			cf: $author$project$Ui$Tokens$oneMore(c.cg),
+			bb: $author$project$Ui$Control$snap16(
 				A2(
 					$elm$core$Basics$max,
 					44,
-					$author$project$Ui$Control$labelPx(c.dQ)))
+					$author$project$Ui$Control$labelPx(c.ek)))
 		});
 };
 var $author$project$Ui$Fader$view = F2(
@@ -21193,10 +31948,10 @@ var $author$project$Ui$Fader$view = F2(
 						$elm$html$Html$Attributes$classList(
 						_List_fromArray(
 							[
-								_Utils_Tuple2('hero', c.da === 1),
+								_Utils_Tuple2('hero', c.dB === 1),
 								_Utils_Tuple2(
 								'bip',
-								$author$project$Ui$Control$isBipolar(c.c4))
+								$author$project$Ui$Control$isBipolar(c.dt))
 							])),
 						$elm$html$Html$Attributes$classList(
 						_List_fromArray(
@@ -21212,7 +31967,7 @@ var $author$project$Ui$Fader$view = F2(
 					]),
 				$author$project$Ui$Control$markAttrs(
 					$author$project$Ui$Control$mark(r))),
-			c.dQ,
+			c.ek,
 			_List_fromArray(
 				[
 					A2(
@@ -21221,8 +31976,8 @@ var $author$project$Ui$Fader$view = F2(
 						$elm$core$List$cons,
 						$elm$html$Html$Attributes$class('fd'),
 						_Utils_ap(
-							A2($author$project$Ui$Control$slider, c.dQ, r),
-							A2($author$project$Ui$Control$grab, c.cx, 2))),
+							A2($author$project$Ui$Control$slider, c.ek, r),
+							A2($author$project$Ui$Control$grab, c.cP, 2))),
 					A2(
 						$elm$core$List$cons,
 						A2(
@@ -21237,7 +31992,7 @@ var $author$project$Ui$Fader$view = F2(
 							if (!_v0.$) {
 								var t = _v0.a;
 								return _Utils_ap(
-									$author$project$Ui$Control$isBipolar(c.c4) ? _List_fromArray(
+									$author$project$Ui$Control$isBipolar(c.dt) ? _List_fromArray(
 										[
 											A2(
 											$elm$html$Html$i,
@@ -21275,7 +32030,7 @@ var $author$project$Ui$Fader$view = F2(
 								return _List_Nil;
 							}
 						}())),
-					A2($author$project$Ui$Control$readout, c.b2, r)
+					A2($author$project$Ui$Control$readout, c.cg, r)
 				]));
 	});
 var $author$project$View$EnginePage$contFader = F3(
@@ -21287,7 +32042,7 @@ var $author$project$View$EnginePage$contFader = F3(
 				A2(
 					$author$project$Ui$Fader$view,
 					c,
-					A2($author$project$View$EnginePage$reading, ctx.t, item.bG)));
+					A2($author$project$View$EnginePage$reading, ctx.u, item.bO)));
 		}(
 			A3(
 				$author$project$View$EnginePage$when,
@@ -21295,11 +32050,11 @@ var $author$project$View$EnginePage$contFader = F3(
 				$author$project$Ui$Fader$hero,
 				A2(
 					$author$project$Ui$Fader$label,
-					item.dQ,
+					item.ek,
 					A2(
 						$author$project$Ui$Fader$new,
-						item.bG.cx,
-						$author$project$Ui$Control$polarity(item.bG)))));
+						item.bO.cP,
+						$author$project$Ui$Control$polarity(item.bO)))));
 	});
 var $author$project$View$EnginePage$contKnob = F3(
 	function (ctx, item, big) {
@@ -21310,7 +32065,7 @@ var $author$project$View$EnginePage$contKnob = F3(
 				A2(
 					$author$project$Ui$Knob$view,
 					c,
-					A2($author$project$View$EnginePage$reading, ctx.t, item.bG)));
+					A2($author$project$View$EnginePage$reading, ctx.u, item.bO)));
 		}(
 			A3(
 				$author$project$View$EnginePage$when,
@@ -21318,17 +32073,17 @@ var $author$project$View$EnginePage$contKnob = F3(
 				$author$project$Ui$Knob$hero,
 				A2(
 					$author$project$Ui$Knob$label,
-					item.dQ,
+					item.ek,
 					A2(
 						$author$project$Ui$Knob$new,
-						item.bG.cx,
-						$author$project$Ui$Control$polarity(item.bG)))));
+						item.bO.cP,
+						$author$project$Ui$Control$polarity(item.bO)))));
 	});
 var $author$project$View$EnginePage$control = F2(
 	function (ctx, _v0) {
 		var item = _v0.a;
 		var as_ = _v0.b;
-		var p = item.bG;
+		var p = item.bO;
 		if ($author$project$View$EnginePage$isChoice(p)) {
 			switch (as_) {
 				case 1:
@@ -21357,7 +32112,7 @@ var $author$project$View$EnginePage$control = F2(
 				case 5:
 					return A3($author$project$View$EnginePage$contKnob, ctx, item, false);
 				default:
-					var _v3 = p.ck;
+					var _v3 = p.cA;
 					if (_v3 === 1) {
 						return A3($author$project$View$EnginePage$contKnob, ctx, item, false);
 					} else {
@@ -21392,7 +32147,6 @@ var $author$project$Ui$Module$group = F2(
 						])),
 				items));
 	});
-var $elm$html$Html$p = _VirtualDom_node('p');
 var $author$project$View$EnginePage$padBay = F2(
 	function (m, p) {
 		var routes = A2($author$project$View$EnginePage$routesNow, m, p);
@@ -21403,7 +32157,7 @@ var $author$project$View$EnginePage$padBay = F2(
 				A2(
 					$elm$core$Maybe$map,
 					function ($) {
-						return $.bD;
+						return $.bK;
 					},
 					A2(
 						$elm$core$Maybe$andThen,
@@ -21411,7 +32165,7 @@ var $author$project$View$EnginePage$padBay = F2(
 							return A2(
 								$author$project$View$EnginePage$paramOf,
 								m,
-								f(r.ax));
+								f(r.aB));
 						},
 						$elm$core$List$head(routes))));
 		};
@@ -21425,27 +32179,27 @@ var $author$project$View$EnginePage$padBay = F2(
 					$author$project$Ui$Routes$source,
 					options(
 						function ($) {
-							return $.db;
+							return $.dC;
 						})),
 				A2(
 					$elm$core$List$map,
 					$author$project$Ui$Routes$dest,
 					options(
 						function ($) {
-							return $.cG;
+							return $.cZ;
 						}))),
 			A2(
 				$elm$core$List$filterMap,
 				function (r) {
 					var _v0 = _Utils_Tuple3(
-						r.a2,
-						_Utils_Tuple2(r.ab, r.fA),
+						r.a9,
+						_Utils_Tuple2(r.c4, r.dL),
 						A2(
 							$elm$core$Maybe$andThen,
 							function (ap) {
-								return A2($author$project$Model$shown, ap.cx, m);
+								return A2($author$project$Model$shown, ap.cP, m);
 							},
-							r.cy));
+							r.cQ));
 					if (((_v0.a && (!_v0.b.a.$)) && (!_v0.b.b.$)) && (!_v0.c.$)) {
 						var _v1 = _v0.b;
 						var from = _v1.a.a;
@@ -21453,10 +32207,10 @@ var $author$project$View$EnginePage$padBay = F2(
 						var v = _v0.c.a;
 						return $elm$core$Maybe$Just(
 							{
-								cx: r.ax.cy,
-								cy: $author$project$Ui$Routes$amountFromNorm(v.c0),
-								ab: from,
-								fA: to
+								cP: r.aB.cQ,
+								cQ: $author$project$Ui$Routes$amountFromNorm(v.bJ),
+								c4: from,
+								dL: to
 							});
 					} else {
 						return $elm$core$Maybe$Nothing;
@@ -21502,7 +32256,7 @@ var $author$project$Ui$Routes$amountText = function (_v0) {
 };
 var $author$project$Ui$PatchBay$attenuverterChars = $author$project$Ui$Tokens$oneMore($author$project$Ui$Tokens$readoutChars);
 var $author$project$Ui$PatchBay$attenuverterWidth = $author$project$Ui$Control$width(
-	{b1: $author$project$Ui$PatchBay$attenuverterChars, a4: 78});
+	{cf: $author$project$Ui$PatchBay$attenuverterChars, bb: 78});
 var $elm$svg$Svg$Attributes$class = _VirtualDom_attribute('class');
 var $author$project$Ui$PatchBay$destName = $author$project$Ui$Routes$destName;
 var $elm$svg$Svg$Attributes$height = _VirtualDom_attribute('height');
@@ -21515,7 +32269,7 @@ var $author$project$Ui$Routes$sign = function (_v0) {
 	return (a < 0) ? 1 : 0;
 };
 var $author$project$Ui$PatchBay$signClass = function (c) {
-	var _v0 = $author$project$Ui$Routes$sign(c.cy);
+	var _v0 = $author$project$Ui$Routes$sign(c.cQ);
 	if (!_v0) {
 		return 'adds';
 	} else {
@@ -21531,9 +32285,9 @@ var $author$project$Ui$PatchBay$attenuverter = function (_v0) {
 	var x = _v1.a;
 	var y = _v1.b;
 	var ring = (2 * $elm$core$Basics$pi) * 7;
-	var c = w.aC;
+	var c = w.aI;
 	var f = $elm$core$Basics$abs(
-		$author$project$Ui$Routes$amountValue(c.cy)) / 100;
+		$author$project$Ui$Routes$amountValue(c.cQ)) / 100;
 	return A2(
 		$elm$html$Html$div,
 		_Utils_ap(
@@ -21552,16 +32306,16 @@ var $author$project$Ui$PatchBay$attenuverter = function (_v0) {
 					$elm$core$String$fromFloat(y) + 'px'),
 					$author$project$Ui$Control$ariaRole('slider'),
 					$author$project$Ui$Control$ariaLabel(
-					$author$project$Ui$PatchBay$sourceName(c.ab) + (' to ' + $author$project$Ui$PatchBay$destName(c.fA))),
+					$author$project$Ui$PatchBay$sourceName(c.c4) + (' to ' + $author$project$Ui$PatchBay$destName(c.dL))),
 					$author$project$Ui$Control$ariaValueText(
-					$author$project$Ui$Routes$amountText(c.cy)),
+					$author$project$Ui$Routes$amountText(c.cQ)),
 					$elm$html$Html$Events$onDoubleClick(
-					A2($author$project$Ui$PatchBay$Unpatch, c.ab, c.fA))
+					A2($author$project$Ui$PatchBay$Unpatch, c.c4, c.dL))
 				]),
 			A2(
 				$elm$core$List$map,
 				$elm$html$Html$Attributes$map($author$project$Ui$PatchBay$Hand),
-				A2($author$project$Ui$Control$drag, c.cx, 3))),
+				A2($author$project$Ui$Control$drag, c.cP, 3))),
 		_List_fromArray(
 			[
 				A2(
@@ -21612,26 +32366,26 @@ var $author$project$Ui$PatchBay$attenuverter = function (_v0) {
 				_List_fromArray(
 					[
 						$elm$html$Html$text(
-						$author$project$Ui$Routes$amountText(c.cy))
+						$author$project$Ui$Routes$amountText(c.cQ))
 					]))
 			]));
 };
 var $author$project$Ui$PatchBay$curve = function (w) {
-	var sag = 18 + ($elm$core$Basics$abs(w.am - w.al) * 0.12);
-	return {bZ: 38, b_: w.al + sag, b$: 62, b0: w.am + sag, cv: 0, cw: 100, al: w.al, am: w.am};
+	var sag = 18 + ($elm$core$Basics$abs(w.ap - w.ao) * 0.12);
+	return {ca: 38, cb: w.ao + sag, cc: 62, cd: w.ap + sag, cN: 0, cO: 100, ao: w.ao, ap: w.ap};
 };
 var $elm$svg$Svg$g = $elm$svg$Svg$trustedNode('g');
 var $elm$svg$Svg$Attributes$strokeOpacity = _VirtualDom_attribute('stroke-opacity');
 var $author$project$Ui$PatchBay$cable = function (w) {
 	var n = $elm$core$String$fromFloat;
 	var c = $author$project$Ui$PatchBay$curve(w);
-	var d = 'M' + (n(c.cv) + (' ' + (n(c.al) + ('C' + (n(c.bZ) + (' ' + (n(c.b_) + (' ' + (n(c.b$) + (' ' + (n(c.b0) + (' ' + (n(c.cw) + (' ' + n(c.am)))))))))))))));
+	var d = 'M' + (n(c.cN) + (' ' + (n(c.ao) + ('C' + (n(c.ca) + (' ' + (n(c.cb) + (' ' + (n(c.cc) + (' ' + (n(c.cd) + (' ' + (n(c.cO) + (' ' + n(c.ap)))))))))))))));
 	return A2(
 		$elm$svg$Svg$g,
 		_List_fromArray(
 			[
 				$elm$svg$Svg$Attributes$class(
-				'cable ' + $author$project$Ui$PatchBay$signClass(w.aC))
+				'cable ' + $author$project$Ui$PatchBay$signClass(w.aI))
 			]),
 		_List_fromArray(
 			[
@@ -21652,25 +32406,25 @@ var $author$project$Ui$PatchBay$cable = function (w) {
 						$elm$svg$Svg$Attributes$strokeOpacity(
 						n(
 							0.45 + ((0.55 * $elm$core$Basics$abs(
-								$author$project$Ui$Routes$amountValue(w.aC.cy))) / 100)))
+								$author$project$Ui$Routes$amountValue(w.aI.cQ))) / 100)))
 					]),
 				_List_Nil)
 			]));
 };
 var $author$project$Ui$Routes$dests = function (_v0) {
 	var r = _v0;
-	return r.cH;
+	return r.c_;
 };
 var $author$project$Ui$PatchBay$midpoint = function (w) {
-	var u = 1 - w.ai;
+	var u = 1 - w.al;
 	var c = $author$project$Ui$PatchBay$curve(w);
 	var bez = F4(
 		function (p0, p1, p2, p3) {
-			return (((((u * u) * u) * p0) + ((((3 * u) * u) * w.ai) * p1)) + ((((3 * u) * w.ai) * w.ai) * p2)) + (((w.ai * w.ai) * w.ai) * p3);
+			return (((((u * u) * u) * p0) + ((((3 * u) * u) * w.al) * p1)) + ((((3 * u) * w.al) * w.al) * p2)) + (((w.al * w.al) * w.al) * p3);
 		});
 	return _Utils_Tuple2(
-		A4(bez, c.cv, c.bZ, c.b$, c.cw),
-		A4(bez, c.al, c.b_, c.b0, c.am));
+		A4(bez, c.cN, c.ca, c.cc, c.cO),
+		A4(bez, c.ao, c.cb, c.cd, c.ap));
 };
 var $elm$html$Html$Events$onMouseUp = function (msg) {
 	return A2(
@@ -21682,7 +32436,7 @@ var $author$project$Ui$PatchBay$pitch = 32;
 var $elm$svg$Svg$Attributes$preserveAspectRatio = _VirtualDom_attribute('preserveAspectRatio');
 var $author$project$Ui$Routes$sources = function (_v0) {
 	var r = _v0;
-	return r.cq;
+	return r.cG;
 };
 var $author$project$Ui$PatchBay$spread = F2(
 	function (n, k) {
@@ -21760,11 +32514,11 @@ var $author$project$Ui$PatchBay$patch = F2(
 					A2(
 						$elm$core$Maybe$withDefault,
 						0,
-						A2(rowOf, c.fA, dsts)),
+						A2(rowOf, c.dL, dsts)),
 					A2(
 						$elm$core$Maybe$withDefault,
 						0,
-						A2(rowOf, c.ab, srcs)));
+						A2(rowOf, c.c4, srcs)));
 			},
 			$author$project$Ui$Routes$cables(routes));
 		var n = $elm$core$List$length(ordered);
@@ -21780,14 +32534,14 @@ var $author$project$Ui$PatchBay$patch = F2(
 							F2(
 								function (y1, y2) {
 									return {
-										aC: c,
-										ai: A2($author$project$Ui$PatchBay$spread, n, k),
-										al: y1,
-										am: y2
+										aI: c,
+										al: A2($author$project$Ui$PatchBay$spread, n, k),
+										ao: y1,
+										ap: y2
 									};
 								}),
-							A2(rowOf, c.ab, srcs),
-							A2(rowOf, c.fA, dsts));
+							A2(rowOf, c.c4, srcs),
+							A2(rowOf, c.dL, dsts));
 					}),
 				ordered));
 		var lit = A2(
@@ -21795,10 +32549,10 @@ var $author$project$Ui$PatchBay$patch = F2(
 			A2(
 				$elm$core$Basics$composeR,
 				function ($) {
-					return $.aC;
+					return $.aI;
 				},
 				function ($) {
-					return $.ab;
+					return $.c4;
 				}),
 			wires);
 		var litDst = A2(
@@ -21806,10 +32560,10 @@ var $author$project$Ui$PatchBay$patch = F2(
 			A2(
 				$elm$core$Basics$composeR,
 				function ($) {
-					return $.aC;
+					return $.aI;
 				},
 				function ($) {
-					return $.fA;
+					return $.dL;
 				}),
 			wires);
 		return A2(
@@ -21959,9 +32713,9 @@ var $elm$html$Html$td = _VirtualDom_node('td');
 var $author$project$Ui$MatrixGrid$patched = F2(
 	function (hand, c) {
 		var a = $elm$core$Basics$abs(
-			$author$project$Ui$Routes$amountValue(c.cy));
+			$author$project$Ui$Routes$amountValue(c.cQ));
 		var _v0 = function () {
-			var _v1 = $author$project$Ui$Routes$sign(c.cy);
+			var _v1 = $author$project$Ui$Routes$sign(c.cQ);
 			if (!_v1) {
 				return _Utils_Tuple2('adds', 'var(--mod)');
 			} else {
@@ -21989,11 +32743,11 @@ var $author$project$Ui$MatrixGrid$patched = F2(
 				A2(
 					$elm$core$List$map,
 					$elm$html$Html$Attributes$map(hand),
-					A2($author$project$Ui$Control$drag, c.cx, 3))),
+					A2($author$project$Ui$Control$drag, c.cP, 3))),
 			_List_fromArray(
 				[
 					$elm$html$Html$text(
-					$author$project$Ui$Routes$amountText(c.cy))
+					$author$project$Ui$Routes$amountText(c.cQ))
 				]));
 	});
 var $author$project$Ui$MatrixGrid$cell = F5(
@@ -22001,7 +32755,7 @@ var $author$project$Ui$MatrixGrid$cell = F5(
 		var _v0 = A2(
 			$elm$core$List$filter,
 			function (c) {
-				return _Utils_eq(c.ab, src) && _Utils_eq(c.fA, dst);
+				return _Utils_eq(c.c4, src) && _Utils_eq(c.dL, dst);
 			},
 			$author$project$Ui$Routes$cables(routes));
 		if (_v0.b) {
@@ -22028,8 +32782,8 @@ var $elm$html$Html$th = _VirtualDom_node('th');
 var $elm$html$Html$tr = _VirtualDom_node('tr');
 var $author$project$Ui$MatrixGrid$view = F2(
 	function (_v0, routes) {
-		var connect = _v0.eF;
-		var hand = _v0.eV;
+		var connect = _v0.fo;
+		var hand = _v0.fN;
 		return A2(
 			$elm$html$Html$table,
 			_List_fromArray(
@@ -22132,13 +32886,13 @@ var $author$project$Ui$PatchBay$view = F2(
 													[
 														_Utils_Tuple2(
 														'on',
-														_Utils_eq(v, bay.fE))
+														_Utils_eq(v, bay.gD))
 													])),
 												A2(
 												$elm$html$Html$Attributes$attribute,
 												'aria-pressed',
 												$author$project$Ui$PatchBay$ariaBool(
-													_Utils_eq(v, bay.fE))),
+													_Utils_eq(v, bay.gD))),
 												$elm$html$Html$Events$onClick(
 												$author$project$Ui$PatchBay$ShowAs(v))
 											]),
@@ -22154,13 +32908,13 @@ var $author$project$Ui$PatchBay$view = F2(
 									])))
 						])),
 					function () {
-					var _v2 = bay.fE;
+					var _v2 = bay.gD;
 					if (!_v2) {
-						return A2($author$project$Ui$PatchBay$patch, bay.aM, routes);
+						return A2($author$project$Ui$PatchBay$patch, bay.aS, routes);
 					} else {
 						return A2(
 							$author$project$Ui$MatrixGrid$view,
-							{eF: $author$project$Ui$PatchBay$Connect, eV: $author$project$Ui$PatchBay$Hand},
+							{fo: $author$project$Ui$PatchBay$Connect, fN: $author$project$Ui$PatchBay$Hand},
 							routes);
 					}
 				}(),
@@ -22211,23 +32965,23 @@ var $author$project$View$EnginePage$extra = F2(
 						A2(
 							$elm$core$Basics$composeR,
 							function ($) {
-								return $.fk;
+								return $.gd;
 							},
 							A2(
 								$elm$core$Basics$composeR,
 								$elm$core$List$filter(
-									$author$project$Schema$panelShown(ctx.t.Q)),
+									$author$project$Schema$panelShown(ctx.u.V)),
 								$elm$core$List$concatMap(
 									A2(
 										$elm$core$Basics$composeR,
 										function ($) {
-											return $.Z;
+											return $.ac;
 										},
 										$elm$core$List$map(
 											function ($) {
-												return $.dQ;
+												return $.ek;
 											}))))),
-						$author$project$Schema$pages(ctx.t.m)));
+						$author$project$Schema$pages(ctx.u.m)));
 				return $elm$core$List$isEmpty(named) ? $elm$html$Html$text('') : A2(
 					$elm$html$Html$p,
 					_List_fromArray(
@@ -22261,7 +33015,7 @@ var $author$project$View$EnginePage$extra = F2(
 											$author$project$Ui$Control$readout,
 											$author$project$View$EnginePage$sourceChars,
 											function () {
-												var _v1 = ctx.t.db;
+												var _v1 = ctx.u.dC;
 												if (!_v1.$) {
 													var t = _v1.a;
 													return A2($author$project$Ui$Control$reading, 0, t);
@@ -22295,8 +33049,8 @@ var $author$project$View$EnginePage$extra = F2(
 						A2(
 							$author$project$View$EnginePage$bayOf,
 							$author$project$View$EnginePage$PadBay(pad),
-							ctx.a9),
-						A2($author$project$View$EnginePage$padBay, ctx.t, pad)));
+							ctx.bg),
+						A2($author$project$View$EnginePage$padBay, ctx.u, pad)));
 			default:
 				return A2(
 					$elm$html$Html$div,
@@ -22308,14 +33062,14 @@ var $author$project$View$EnginePage$extra = F2(
 							$author$project$View$EnginePage$BayMsg($author$project$View$EnginePage$PartBay),
 							A2(
 								$author$project$Ui$PatchBay$view,
-								A2($author$project$View$EnginePage$bayOf, $author$project$View$EnginePage$PartBay, ctx.a9),
-								$author$project$View$EnginePage$partBay(ctx.t)))
+								A2($author$project$View$EnginePage$bayOf, $author$project$View$EnginePage$PartBay, ctx.bg),
+								$author$project$View$EnginePage$partBay(ctx.u)))
 						]));
 		}
 	});
 var $author$project$Layout$Shared$extras = function (_v0) {
 	var m = _v0;
-	return m.bs;
+	return m.bz;
 };
 var $author$project$Layout$Shared$fill = F2(
 	function (items, _v0) {
@@ -22330,14 +33084,14 @@ var $author$project$Layout$Shared$fill = F2(
 				$elm$core$List$map,
 				function (g) {
 					return _Utils_Tuple2(
-						g.bV,
+						g.b2,
 						A2(
 							$elm$core$List$filterMap,
 							function (s) {
 								return A2(
 									$elm$core$Maybe$map,
 									function (i) {
-										return _Utils_Tuple2(i, s.ao);
+										return _Utils_Tuple2(i, s.ar);
 									},
 									A2(
 										$elm$core$Maybe$andThen,
@@ -22347,34 +33101,34 @@ var $author$project$Layout$Shared$fill = F2(
 												$author$project$Addr$key(a),
 												items);
 										},
-										$elm$core$Result$toMaybe(s.cx)));
+										$elm$core$Result$toMaybe(s.cP)));
 							},
-							g.co));
+							g.cE));
 				},
-				m.aG));
+				m.aM));
 	});
 var $author$project$Layout$Shared$header = function (_v0) {
 	var m = _v0;
-	return A2($elm$core$List$filterMap, $elm$core$Result$toMaybe, m.b7);
+	return A2($elm$core$List$filterMap, $elm$core$Result$toMaybe, m.cl);
 };
 var $author$project$Layout$Shared$isWhole = function (_v0) {
 	var m = _v0;
-	return m.dc === 1;
+	return m.dD === 1;
 };
 var $author$project$Ui$Module$menus = F2(
 	function (ms, _v0) {
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{cU: ms});
+			{dg: ms});
 	});
 var $author$project$Layout$Shared$note = function (_v0) {
 	var m = _v0;
-	return m.c1;
+	return m.dp;
 };
 var $author$project$Layout$Shared$screen = function (_v0) {
 	var m = _v0;
-	return m.cl;
+	return m.cB;
 };
 var $author$project$Layout$Page$padLabel = function (n) {
 	return 'PAD' + $elm$core$String$fromInt(
@@ -22474,22 +33228,23 @@ var $author$project$Schema$pageNumber = F2(
 		return A2(
 			$elm$core$Maybe$map,
 			function ($) {
-				return $.e8;
+				return $.f1;
 			},
 			$elm$core$List$head(
 				A2(
 					$elm$core$List$filter,
 					function (pg) {
 						return _Utils_eq(
-							$author$project$Protocol$pageLabel(pg.dQ),
+							$author$project$Protocol$pageLabel(pg.ek),
 							label);
 					},
-					s.ag)));
+					s.aj)));
 	});
 var $author$project$Layout$Page$resolve = function (p) {
 	return $author$project$Schema$pageNumber(
 		$author$project$Layout$Page$label(p));
 };
+var $author$project$Ui$Screen$Config = $elm$core$Basics$identity;
 var $author$project$Ui$Screen$Drawn = function (a) {
 	return {$: 1, a: a};
 };
@@ -22500,15 +33255,14 @@ var $author$project$Ui$Screen$ScreenArt = {$: 0};
 var $author$project$Ui$Screen$drawn = F3(
 	function (e, n, s) {
 		return {
-			R: false,
-			aA: $author$project$Ui$Screen$Drawn(
-				{T: $elm$core$Maybe$Nothing, X: $elm$core$Maybe$Nothing, bF: n, Y: $author$project$Ui$Screen$ScreenArt, bb: s}),
-			I: '',
-			K: $elm$core$Maybe$Nothing,
+			W: false,
+			aF: $author$project$Ui$Screen$Drawn(
+				{X: $elm$core$Maybe$Nothing, aa: $elm$core$Maybe$Nothing, bN: n, T: $author$project$Ui$Screen$ScreenArt, go: s}),
+			L: '',
 			o: $author$project$Ui$Screen$OnEngine(e),
-			bt: $elm$core$Maybe$Nothing,
-			P: _List_Nil,
-			aU: 1
+			bA: $elm$core$Maybe$Nothing,
+			G: _List_Nil,
+			a_: 1
 		};
 	});
 var $author$project$Ui$Screen$fallback = F2(
@@ -22517,64 +33271,66 @@ var $author$project$Ui$Screen$fallback = F2(
 		return _Utils_update(
 			c,
 			{
-				bt: $elm$core$Maybe$Just(g)
+				bA: $elm$core$Maybe$Just(g)
 			});
 	});
 var $author$project$Ui$Screen$focus = F2(
 	function (f, _v0) {
 		var c = _v0;
-		var _v1 = c.aA;
+		var _v1 = c.aF;
 		if (_v1.$ === 1) {
 			var d = _v1.a;
 			return _Utils_update(
 				c,
 				{
-					aA: $author$project$Ui$Screen$Drawn(
+					aF: $author$project$Ui$Screen$Drawn(
 						_Utils_update(
 							d,
 							{
-								T: $elm$core$Maybe$Just(f)
+								X: $elm$core$Maybe$Just(f)
 							}))
 				});
 		} else {
 			return c;
 		}
 	});
-var $author$project$Ui$Screen$Gauge = {$: 1};
+var $author$project$Ui$Screen$Glyph = function (a) {
+	return {$: 1, a: a};
+};
 var $author$project$Ui$Screen$gauge = F3(
 	function (e, n, f) {
 		return {
-			R: false,
-			aA: $author$project$Ui$Screen$Drawn(
+			W: false,
+			aF: $author$project$Ui$Screen$Drawn(
 				{
-					T: $elm$core$Maybe$Just(f),
-					X: $elm$core$Maybe$Nothing,
-					bF: n,
-					Y: $author$project$Ui$Screen$Gauge,
-					bb: 0
+					X: $elm$core$Maybe$Just(f),
+					aa: $elm$core$Maybe$Nothing,
+					bN: n,
+					T: $author$project$Ui$Screen$Glyph(
+						{c7: 90, dN: 120}),
+					go: 0
 				}),
-			I: '',
-			K: $elm$core$Maybe$Nothing,
+			L: '',
 			o: $author$project$Ui$Screen$OnEngine(e),
-			bt: $elm$core$Maybe$Nothing,
-			P: _List_Nil,
-			aU: 1
+			bA: $elm$core$Maybe$Nothing,
+			G: _List_Nil,
+			a_: 1
 		};
 	});
 var $author$project$Ui$Screen$onPad = F2(
 	function (p, _v0) {
 		var c = _v0;
-		var _v1 = c.aA;
+		var _v1 = c.aF;
 		if (_v1.$ === 1) {
 			var d = _v1.a;
 			return _Utils_update(
 				c,
 				{
-					aA: $author$project$Ui$Screen$Drawn(
+					aF: $author$project$Ui$Screen$Drawn(
 						_Utils_update(
 							d,
 							{
-								X: $elm$core$Maybe$Just(p)
+								aa: $elm$core$Maybe$Just(p)
 							}))
 				});
 		} else {
@@ -22654,14 +33410,14 @@ var $author$project$Layout$Shared$screenConfig = F3(
 			A2(
 				$elm$core$Maybe$map,
 				$author$project$Ui$Screen$onPad,
-				$author$project$Layout$Page$pad(s.bF)),
+				$author$project$Layout$Page$pad(s.bN)),
 			$elm$core$Maybe$withDefault($elm$core$Basics$identity),
 			A3(
 				$elm$core$Basics$apR,
-				A2($elm$core$Maybe$map, $author$project$Ui$Screen$fallback, s.bt),
+				A2($elm$core$Maybe$map, $author$project$Ui$Screen$fallback, s.bA),
 				$elm$core$Maybe$withDefault($elm$core$Basics$identity),
 				function () {
-					var _v1 = s.aA;
+					var _v1 = s.aF;
 					if (!_v1.$) {
 						var shape = _v1.a;
 						var f = _v1.b;
@@ -22678,16 +33434,35 @@ var $author$project$Layout$Shared$screenConfig = F3(
 	});
 var $author$project$Layout$Shared$screenPage = function (_v0) {
 	var s = _v0;
-	return s.bF;
+	return s.bN;
 };
 var $author$project$Layout$Shared$screenReads = function (_v0) {
 	var s = _v0;
-	return A2($elm$core$List$filterMap, $elm$core$Result$toMaybe, s.a6);
+	return A2($elm$core$List$filterMap, $elm$core$Result$toMaybe, s.bd);
 };
 var $author$project$Schema$addresses = function (_v0) {
 	var s = _v0;
-	return $elm$core$List$reverse(s.a3);
+	return $elm$core$List$reverse(s.ba);
 };
+var $author$project$View$EnginePage$drawn = F3(
+	function (inSchema, at, told) {
+		var _v0 = _Utils_Tuple2(
+			told.c$,
+			A2($author$project$Schema$param, at, inSchema));
+		if (!_v0.a.$) {
+			if (!_v0.b.$) {
+				var dim = _v0.a.a;
+				var param = _v0.b.a;
+				return A2($author$project$Ui$Control$atNorm, param, dim.bJ);
+			} else {
+				var _v1 = _v0.b;
+				return told.aV;
+			}
+		} else {
+			var _v2 = _v0.a;
+			return told.aV;
+		}
+	});
 var $author$project$Schema$pageAddresses = F2(
 	function (n, _v0) {
 		var s = _v0;
@@ -22708,24 +33483,24 @@ var $author$project$Schema$pageAddresses = F2(
 					A2(
 						$elm$core$Basics$composeR,
 						function ($) {
-							return $.fk;
+							return $.gd;
 						},
 						$elm$core$List$concatMap(
 							A2(
 								$elm$core$Basics$composeR,
 								function ($) {
-									return $.fl;
+									return $.ge;
 								},
 								$elm$core$List$map(
 									function ($) {
-										return $.cx;
+										return $.cP;
 									})))),
 					A2(
 						$elm$core$List$filter,
 						function (pg) {
-							return _Utils_eq(pg.e8, n);
+							return _Utils_eq(pg.f1, n);
 						},
-						s.ag))).b);
+						s.aj))).b);
 	});
 var $author$project$Layout$Page$variantSelector = function (name) {
 	var padOf = function (suffix) {
@@ -22839,23 +33614,23 @@ var $author$project$View$EnginePage$pageVals = F4(
 			A2(
 				$elm$core$Basics$composeR,
 				function ($) {
-					return $.a0;
+					return $.a7;
 				},
 				$author$project$Layout$Page$variantSelector),
 			A2(
 				$elm$core$List$filter,
 				function (pn) {
-					return !_Utils_eq(pn.es, $elm$core$Maybe$Nothing);
+					return !_Utils_eq(pn.e2, $elm$core$Maybe$Nothing);
 				},
 				A2(
 					$elm$core$List$concatMap,
 					function ($) {
-						return $.fk;
+						return $.gd;
 					},
 					A2(
 						$elm$core$List$filter,
 						function (pg) {
-							return _Utils_eq(pg.e8, n);
+							return _Utils_eq(pg.f1, n);
 						},
 						$author$project$Schema$pages(sch)))));
 		var own = A2($author$project$Schema$pageAddresses, n, sch);
@@ -22872,7 +33647,9 @@ var $author$project$View$EnginePage$pageVals = F4(
 				return A2(
 					$elm$core$Maybe$map,
 					function (v) {
-						return _Utils_Tuple2(a, v.aP);
+						return _Utils_Tuple2(
+							a,
+							A3($author$project$View$EnginePage$drawn, sch, a, v));
 					},
 					A2($author$project$Model$shown, a, m));
 			},
@@ -22894,7 +33671,7 @@ var $author$project$Ui$Screen$values = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{P: vs});
+			{G: vs});
 	});
 var $author$project$View$EnginePage$screenSpec = F3(
 	function (m, e, sc) {
@@ -22920,21 +33697,21 @@ var $author$project$Ui$Module$summary = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dh: s});
+			{dJ: s});
 	});
 var $author$project$View$EnginePage$summaryOf = F2(
 	function (ctx, i) {
 		return _Utils_Tuple2(
-			i.dQ,
-			$author$project$View$EnginePage$isChoice(i.bG) ? A2(
+			i.ek,
+			$author$project$View$EnginePage$isChoice(i.bO) ? A2(
 				$author$project$Ui$Control$choiceText,
-				i.bG.bD,
-				A2($author$project$View$EnginePage$chosen, ctx.t, i.bG)) : $author$project$Ui$Control$text(
-				A2($author$project$View$EnginePage$reading, ctx.t, i.bG)));
+				i.bO.bK,
+				A2($author$project$View$EnginePage$chosen, ctx.u, i.bO)) : $author$project$Ui$Control$text(
+				A2($author$project$View$EnginePage$reading, ctx.u, i.bO)));
 	});
 var $author$project$Layout$Shared$title = function (_v0) {
 	var m = _v0;
-	return m.bV;
+	return m.b2;
 };
 var $author$project$View$EnginePage$moduleOf = F2(
 	function (ctx, md) {
@@ -22957,7 +33734,7 @@ var $author$project$View$EnginePage$moduleOf = F2(
 				},
 				A2(
 					$elm$core$Maybe$andThen,
-					A2($author$project$View$EnginePage$screenSpec, ctx.t, ctx.o),
+					A2($author$project$View$EnginePage$screenSpec, ctx.u, ctx.o),
 					$author$project$Layout$Shared$screen(md))));
 		var headers = A2(
 			$elm$core$List$filterMap,
@@ -22965,10 +33742,10 @@ var $author$project$View$EnginePage$moduleOf = F2(
 				return A2(
 					$elm$core$Dict$get,
 					$author$project$Addr$key(a),
-					ctx.aK);
+					ctx.aQ);
 			},
 			$author$project$Layout$Shared$header(md));
-		var groups = A2($author$project$Layout$Shared$fill, ctx.aK, md);
+		var groups = A2($author$project$Layout$Shared$fill, ctx.aQ, md);
 		var nothing = ($elm$core$List$isEmpty(groups) && $elm$core$List$isEmpty(
 			$author$project$Layout$Shared$extras(md))) ? _List_fromArray(
 			[
@@ -23052,27 +33829,26 @@ var $author$project$Ui$Screen$Crop = function (a) {
 var $author$project$Ui$Screen$new = F2(
 	function (e, g) {
 		return {
-			R: false,
-			aA: $author$project$Ui$Screen$Crop(g),
-			I: '',
-			K: $elm$core$Maybe$Nothing,
+			W: false,
+			aF: $author$project$Ui$Screen$Crop(g),
+			L: '',
 			o: $author$project$Ui$Screen$OnEngine(e),
-			bt: $elm$core$Maybe$Nothing,
-			P: _List_Nil,
-			aU: 1
+			bA: $elm$core$Maybe$Nothing,
+			G: _List_Nil,
+			a_: 1
 		};
 	});
 var $author$project$Ui$PadStrip$new = F2(
 	function (kit, name) {
 		return {
-			cN: function (p) {
+			c8: function (p) {
 				return A2(
 					$author$project$Ui$Screen$new,
 					4,
 					$author$project$Ui$Screen$PadIcon(p));
 			},
-			dP: kit,
-			a0: name
+			ej: kit,
+			a7: name
 		};
 	});
 var $author$project$Layout$Shared$Placed = function (a) {
@@ -23089,16 +33865,16 @@ var $author$project$Layout$Shared$addresses = function (_v0) {
 				A2(
 					$elm$core$Basics$composeR,
 					function ($) {
-						return $.co;
+						return $.cE;
 					},
 					$elm$core$List$filterMap(
 						A2(
 							$elm$core$Basics$composeR,
 							function ($) {
-								return $.cx;
+								return $.cP;
 							},
 							$elm$core$Result$toMaybe))),
-				m.aG),
+				m.aM),
 			A2(
 				$elm$core$List$concatMap,
 				function (x) {
@@ -23109,7 +33885,7 @@ var $author$project$Layout$Shared$addresses = function (_v0) {
 								$elm$core$List$concatMap,
 								function (r) {
 									return _List_fromArray(
-										[r.db, r.cG, r.cy]);
+										[r.dC, r.cZ, r.cQ]);
 								},
 								$author$project$Layout$Shared$padRoutes(p));
 						case 0:
@@ -23122,7 +33898,7 @@ var $author$project$Layout$Shared$addresses = function (_v0) {
 							return _List_Nil;
 					}
 				},
-				m.bs)));
+				m.bz)));
 };
 var $author$project$Layout$Shared$place = function (every) {
 	var holder = A3(
@@ -23145,7 +33921,7 @@ var $author$project$Layout$Shared$place = function (every) {
 	return function (item) {
 		var _v0 = A2(
 			$elm$core$Dict$get,
-			$author$project$Addr$key(item.bG.cx),
+			$author$project$Addr$key(item.bO.cP),
 			holder);
 		if (!_v0.$) {
 			var m = _v0.a;
@@ -23211,22 +33987,21 @@ var $author$project$Ui$Screen$PadIconOf = function (a) {
 var $author$project$Ui$Screen$padIcon = F2(
 	function (n, p) {
 		return {
-			R: false,
-			aA: $author$project$Ui$Screen$Drawn(
+			W: false,
+			aF: $author$project$Ui$Screen$Drawn(
 				{
-					T: $elm$core$Maybe$Nothing,
-					X: $elm$core$Maybe$Just(p),
-					bF: n,
-					Y: $author$project$Ui$Screen$PadIconOf(p),
-					bb: 0
+					X: $elm$core$Maybe$Nothing,
+					aa: $elm$core$Maybe$Just(p),
+					bN: n,
+					T: $author$project$Ui$Screen$PadIconOf(p),
+					go: 0
 				}),
-			I: '',
-			K: $elm$core$Maybe$Nothing,
+			L: '',
 			o: $author$project$Ui$Screen$OnEngine(4),
-			bt: $elm$core$Maybe$Just(
+			bA: $elm$core$Maybe$Just(
 				$author$project$Ui$Screen$PadIcon(p)),
-			P: _List_Nil,
-			aU: 1
+			G: _List_Nil,
+			a_: 1
 		};
 	});
 var $author$project$View$EnginePage$padIcon = F2(
@@ -23252,7 +34027,7 @@ var $author$project$View$EnginePage$padIcon = F2(
 								function (v) {
 									return _List_fromArray(
 										[
-											_Utils_Tuple2(machine, v.aP)
+											_Utils_Tuple2(machine, v.aV)
 										]);
 								},
 								A2($author$project$Model$shown, machine, m))),
@@ -23277,7 +34052,7 @@ var $author$project$View$EnginePage$padName = F2(
 			A2(
 				$elm$core$Maybe$map,
 				function ($) {
-					return $.be;
+					return $.aC;
 				},
 				A2(
 					$elm$core$Maybe$andThen,
@@ -23296,7 +34071,7 @@ var $author$project$View$EnginePage$partName = F2(
 		var _v0 = A2(
 			$elm$core$Dict$get,
 			$author$project$Unit$partNumber(pt),
-			m.av);
+			m.az);
 		if (!_v0.$) {
 			var e = _v0.a;
 			return $author$project$Unit$engineName(e);
@@ -23307,12 +34082,12 @@ var $author$project$View$EnginePage$partName = F2(
 				A2(
 					$elm$core$Maybe$map,
 					function ($) {
-						return $.a0;
+						return $.a7;
 					},
 					A2(
 						$elm$core$Dict$get,
 						$author$project$Unit$partNumber(pt),
-						m.bO)));
+						m.bX)));
 		}
 	});
 var $author$project$View$EnginePage$partTabs = F2(
@@ -23321,13 +34096,13 @@ var $author$project$View$EnginePage$partTabs = F2(
 			$elm$core$List$map,
 			function (pt) {
 				return {
-					dv: (_Utils_eq(
-						m.d0,
-						$elm$core$Maybe$Just(pt)) && (!s.aO)) ? 0 : 1,
-					dI: $author$project$View$EnginePage$GoPart(pt),
-					dN: 'P' + $elm$core$String$fromInt(
+					dY: (_Utils_eq(
+						m.ez,
+						$elm$core$Maybe$Just(pt)) && (!s.aU)) ? 0 : 1,
+					eb: $author$project$View$EnginePage$GoPart(pt),
+					eh: 'P' + $elm$core$String$fromInt(
 						$author$project$Unit$partNumber(pt)),
-					a0: A2($author$project$View$EnginePage$partName, m, pt)
+					a7: A2($author$project$View$EnginePage$partName, m, pt)
 				};
 			},
 			$author$project$Unit$allParts);
@@ -23337,7 +34112,7 @@ var $author$project$Ui$Page$parts = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{c3: ts});
+			{dr: ts});
 	});
 var $author$project$Ui$Page$strip = F2(
 	function (s, _v0) {
@@ -23345,33 +34120,46 @@ var $author$project$Ui$Page$strip = F2(
 		return _Utils_update(
 			c,
 			{
-				dg: _List_fromArray(
+				dI: _List_fromArray(
 					[s])
 			});
 	});
 var $author$project$View$EnginePage$MixerScreen = 1;
+var $author$project$View$EnginePage$OpenTape = {$: 12};
 var $author$project$View$EnginePage$Show = function (a) {
 	return {$: 7, a: a};
 };
 var $author$project$View$EnginePage$unitTabs = F2(
 	function (m, s) {
-		return $elm$core$List$isEmpty(
-			$author$project$Schema$pages(m.au)) ? _List_Nil : _List_fromArray(
-			[
-				{
-				dv: (s.aO === 1) ? 0 : 1,
-				dI: $author$project$View$EnginePage$Show(1),
-				dN: 'UNIT',
-				a0: 'MIXER'
-			}
-			]);
+		return _Utils_ap(
+			$elm$core$List$isEmpty(
+				$author$project$Schema$pages(m.ay)) ? _List_Nil : _List_fromArray(
+				[
+					{
+					dY: (s.aU === 1) ? 0 : 1,
+					eb: $author$project$View$EnginePage$Show(1),
+					eh: 'UNIT',
+					a7: 'MIXER'
+				}
+				]),
+			_Utils_ap(
+				_Utils_eq(
+					m.gC,
+					$elm$core$Maybe$Just(0)) ? _List_fromArray(
+					[
+						{dY: 1, eb: $author$project$View$EnginePage$OpenUpdate, eh: 'FIRMWARE', a7: 'UPDATE'}
+					]) : _List_Nil,
+				_List_fromArray(
+					[
+						{dY: 1, eb: $author$project$View$EnginePage$OpenTape, eh: 'TAPE', a7: 'IMPORT'}
+					])));
 	});
 var $author$project$Ui$Page$units = F2(
 	function (ts, _v0) {
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{ct: ts});
+			{cJ: ts});
 	});
 var $author$project$Ui$PadStrip$PadTab = function (a) {
 	return {$: 1, a: a};
@@ -23433,7 +34221,7 @@ var $author$project$Ui$PadStrip$view = F2(
 							_List_Nil,
 							_List_fromArray(
 								[
-									$elm$html$Html$text(c.dP)
+									$elm$html$Html$text(c.ej)
 								]))
 						])),
 				A2(
@@ -23449,7 +34237,7 @@ var $author$project$Ui$PadStrip$view = F2(
 							_List_fromArray(
 								[
 									$author$project$Ui$Screen$view(
-									c.cN(p)),
+									c.c8(p)),
 									A2(
 									$elm$html$Html$span,
 									_List_Nil,
@@ -23464,7 +34252,7 @@ var $author$project$Ui$PadStrip$view = F2(
 													$author$project$Ui$Pad$label(p))
 												])),
 											$elm$html$Html$text(
-											c.a0(p))
+											c.a7(p))
 										]))
 								]));
 					},
@@ -23482,21 +34270,21 @@ var $author$project$View$EnginePage$engineOwn = F4(
 						return 'PART ' + ($elm$core$String$fromInt(
 							$author$project$Unit$partNumber(pt)) + ' · ');
 					},
-					m.d0)),
+					m.ez)),
 			$author$project$Unit$engineName(e));
-		var lay = A2($author$project$View$EnginePage$layout, e, s.bS);
-		var items = A2($author$project$Layout$Shared$active, m.m, m.Q);
-		var rest = A2($author$project$View$EnginePage$other, items, lay.b4);
+		var lay = A2($author$project$View$EnginePage$layout, e, s.b$);
+		var items = A2($author$project$Layout$Shared$active, m.m, m.V);
+		var rest = A2($author$project$View$EnginePage$other, items, lay.ci);
 		var ctx = {
 			o: e,
-			aK: $author$project$Layout$Shared$index(items),
-			t: m,
-			a9: s
+			aQ: $author$project$Layout$Shared$index(items),
+			u: m,
+			bg: s
 		};
 		return A3(
 			$author$project$Ui$Page$view,
 			$author$project$View$EnginePage$PageMsg,
-			s.bF,
+			s.bN,
 			A2(
 				$author$project$Ui$Page$modules,
 				_Utils_ap(
@@ -23505,7 +34293,7 @@ var $author$project$View$EnginePage$engineOwn = F4(
 						A2(
 							$elm$core$List$map,
 							$author$project$View$EnginePage$moduleOf(ctx),
-							lay.cn),
+							lay.cD),
 						$elm$core$List$isEmpty(rest) ? _List_Nil : _List_fromArray(
 							[
 								A2($author$project$View$EnginePage$otherModule, ctx, rest)
@@ -23526,7 +34314,7 @@ var $author$project$View$EnginePage$engineOwn = F4(
 												$author$project$Ui$PadStrip$new,
 												'DRUM',
 												$author$project$View$EnginePage$padName(m))),
-										s.bS)));
+										s.b$)));
 						case 0:
 							return $elm$core$Basics$identity;
 						case 2:
@@ -23556,7 +34344,7 @@ var $author$project$Ui$Page$body = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{cz: b});
+			{cS: b});
 	});
 var $author$project$View$EnginePage$cells = F2(
 	function (ctx, as_) {
@@ -23573,7 +34361,7 @@ var $author$project$View$EnginePage$cells = F2(
 					A2(
 						$elm$core$Dict$get,
 						$author$project$Addr$key(a),
-						ctx.aK));
+						ctx.aQ));
 			});
 	});
 var $author$project$Layout$Mixer$blockOf = function (a) {
@@ -23597,7 +34385,7 @@ var $author$project$Layout$Mixer$gather = F2(
 					return (A2(
 						$elm$core$List$member,
 						$author$project$Addr$key(a),
-						seen.bH) || A2(
+						seen.bP) || A2(
 						$elm$core$List$any,
 						function (_v3) {
 							var b = _v3.a;
@@ -23616,17 +34404,17 @@ var $author$project$Layout$Mixer$gather = F2(
 				A2(
 					$elm$core$Basics$composeR,
 					function ($) {
-						return $.fl;
+						return $.ge;
 					},
 					$elm$core$List$map(
 						function (p) {
-							return _Utils_Tuple2(p.cx, p.dQ);
+							return _Utils_Tuple2(p.cP, p.ek);
 						})),
-				pg.fk));
+				pg.gd));
 		if ($elm$core$List$isEmpty(cells)) {
 			return seen;
 		} else {
-			var label = $author$project$Protocol$pageLabel(pg.dQ);
+			var label = $author$project$Protocol$pageLabel(pg.ek);
 			var _v0 = function () {
 				var _v1 = $elm$core$List$head(
 					A2($elm$core$String$indexes, '_', label));
@@ -23653,14 +34441,14 @@ var $author$project$Layout$Mixer$gather = F2(
 			var strip = _v0.b;
 			var sub = _v0.c;
 			return {
-				ag: _Utils_ap(
-					seen.ag,
+				aj: _Utils_ap(
+					seen.aj,
 					_List_fromArray(
 						[
-							{bo: cells, dM: key, dg: strip, bR: sub}
+							{bu: cells, eg: key, dI: strip, b_: sub}
 						])),
-				bH: _Utils_ap(
-					seen.bH,
+				bP: _Utils_ap(
+					seen.bP,
 					A2(
 						$elm$core$List$map,
 						A2($elm$core$Basics$composeR, $elm$core$Tuple$first, $author$project$Addr$key),
@@ -23691,21 +34479,21 @@ var $author$project$Layout$Mixer$pictures = _List_fromArray(
 			$author$project$Layout$Mixer$GaugeOn,
 			'CHR',
 			0,
-			{cM: 60, dk: 80, dm: 28, dn: 18})),
+			{c7: 60, dN: 80})),
 		_Utils_Tuple2(
 		'DLY',
 		A3(
 			$author$project$Layout$Mixer$GaugeOn,
 			'DLY',
 			2,
-			{cM: 60, dk: 60, dm: 48, dn: 18})),
+			{c7: 60, dN: 60})),
 		_Utils_Tuple2(
 		'REV',
 		A3(
 			$author$project$Layout$Mixer$GaugeOn,
 			'REV',
 			5,
-			{cM: 60, dk: 64, dm: 44, dn: 18})),
+			{c7: 60, dN: 64})),
 		_Utils_Tuple2(
 		'MST',
 		$author$project$Layout$Mixer$ArtOn('MST'))
@@ -23745,67 +34533,67 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 	var seen = A3(
 		$elm$core$List$foldl,
 		$author$project$Layout$Mixer$gather,
-		{ag: _List_Nil, bH: _List_Nil},
+		{aj: _List_Nil, bP: _List_Nil},
 		$author$project$Schema$pages(sch));
 	var pagesOf = function (k) {
 		return A2(
 			$elm$core$List$filter,
 			function (p) {
-				return _Utils_eq(p.dM, k);
+				return _Utils_eq(p.eg, k);
 			},
-			seen.ag);
+			seen.aj);
 	};
 	var masterPage = $elm$core$List$head(
 		A2(
 			$elm$core$List$filter,
 			function (p) {
-				return (!p.dg) && A2(
+				return (!p.dI) && A2(
 					$elm$core$List$any,
 					function (_v3) {
 						var l = _v3.b;
 						return $author$project$Layout$Mixer$isLevel(l);
 					},
-					p.bo);
+					p.bu);
 			},
-			seen.ag));
+			seen.aj));
 	var keys = function (keep) {
 		return A3(
 			$elm$core$List$foldl,
 			F2(
 				function (p, acc) {
-					return (keep(p.dg) && (!A2($elm$core$List$member, p.dM, acc))) ? _Utils_ap(
+					return (keep(p.dI) && (!A2($elm$core$List$member, p.eg, acc))) ? _Utils_ap(
 						acc,
 						_List_fromArray(
-							[p.dM])) : acc;
+							[p.eg])) : acc;
 				}),
 			_List_Nil,
-			seen.ag);
+			seen.aj);
 	};
 	var effects = A2(
 		$elm$core$List$map,
 		function (k) {
 			return {
-				dM: k,
-				ag: A2(
+				eg: k,
+				aj: A2(
 					$elm$core$List$map,
 					function (p) {
 						return _Utils_Tuple2(
-							p.bR,
-							A2($elm$core$List$map, $elm$core$Tuple$first, p.bo));
+							p.b_,
+							A2($elm$core$List$map, $elm$core$Tuple$first, p.bu));
 					},
 					pagesOf(k)),
-				d2: $author$project$Layout$Mixer$pictureOf(
+				eB: $author$project$Layout$Mixer$pictureOf(
 					A2(
 						$elm$core$List$map,
 						function (p) {
-							return _Utils_Tuple2(p.bR, _List_Nil);
+							return _Utils_Tuple2(p.b_, _List_Nil);
 						},
 						pagesOf(k))),
-				bV: _Utils_eq(
+				b2: _Utils_eq(
 					A2(
 						$elm$core$Maybe$map,
 						function ($) {
-							return $.dM;
+							return $.eg;
 						},
 						masterPage),
 					$elm$core$Maybe$Just(k)) ? 'OUT' : k
@@ -23816,13 +34604,13 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 		return A2(
 			$elm$core$Maybe$map,
 			function ($) {
-				return $.dM;
+				return $.eg;
 			},
 			$elm$core$List$head(
 				A2(
 					$elm$core$List$filter,
 					function (e) {
-						return _Utils_eq(e.dM, label) || _Utils_eq(e.bV, label);
+						return _Utils_eq(e.eg, label) || _Utils_eq(e.b2, label);
 					},
 					effects)));
 	};
@@ -23864,15 +34652,15 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 			var pan = labelled(
 				$elm$core$Basics$eq('PAN'));
 			return {
-				dC: A2(
+				d3: A2(
 					$elm$core$List$map,
 					$elm$core$Tuple$first,
 					on('EQ')),
-				dM: k,
-				dS: level,
-				d$: pan,
-				d0: $author$project$Layout$Mixer$partOf(k),
-				ed: A2(
+				eg: k,
+				en: level,
+				ey: pan,
+				ez: $author$project$Layout$Mixer$partOf(k),
+				eN: A2(
 					$elm$core$List$filter,
 					function (a) {
 						return (!_Utils_eq(
@@ -23882,23 +34670,23 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 							pan));
 					},
 					A2($elm$core$List$map, $elm$core$Tuple$first, main_)),
-				ei: A2(
+				eS: A2(
 					$elm$core$List$map,
 					function (_v0) {
 						var a = _v0.a;
 						var l = _v0.b;
 						return {
-							cx: a,
-							dz: effectOf(l)
+							cP: a,
+							d1: effectOf(l)
 						};
 					},
 					on('SND')),
-				bV: $author$project$Layout$Mixer$shortTitle(k)
+				b2: $author$project$Layout$Mixer$shortTitle(k)
 			};
 		});
 	return {
-		dA: effects,
-		dU: A2(
+		d2: effects,
+		ep: A2(
 			$elm$core$Maybe$map,
 			function (p) {
 				return A2(
@@ -23906,11 +34694,11 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 					'OUT',
 					_List_fromArray(
 						[
-							_Utils_Tuple2(p.bR, p.bo)
+							_Utils_Tuple2(p.b_, p.bu)
 						]));
 			},
 			masterPage),
-		em: A2(
+		eX: A2(
 			$elm$core$List$map,
 			function (k) {
 				return A2(
@@ -23919,7 +34707,7 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 					A2(
 						$elm$core$List$map,
 						function (p) {
-							return _Utils_Tuple2(p.bR, p.bo);
+							return _Utils_Tuple2(p.b_, p.bu);
 						},
 						pagesOf(k)));
 			},
@@ -23957,61 +34745,59 @@ var $author$project$View$EnginePage$fxTab = F3(
 							$elm$core$Maybe$Just(fx),
 							picked))),
 					$elm$html$Html$Events$onClick(
-					$author$project$View$EnginePage$MixFx(fx.dM))
+					$author$project$View$EnginePage$MixFx(fx.eg))
 				]),
 			_List_fromArray(
 				[
 					$elm$html$Html$text(
 					_Utils_ap(
 						(!i) ? '' : '→ ',
-						fx.bV))
+						fx.b2))
 				]));
 	});
 var $author$project$Ui$Screen$OnMixer = {$: 1};
 var $author$project$Ui$Screen$mixerArt = F2(
 	function (n, sh) {
 		return {
-			R: true,
-			aA: $author$project$Ui$Screen$Drawn(
-				{T: $elm$core$Maybe$Nothing, X: $elm$core$Maybe$Nothing, bF: n, Y: $author$project$Ui$Screen$ScreenArt, bb: sh}),
-			I: '',
-			K: $elm$core$Maybe$Nothing,
+			W: true,
+			aF: $author$project$Ui$Screen$Drawn(
+				{X: $elm$core$Maybe$Nothing, aa: $elm$core$Maybe$Nothing, bN: n, T: $author$project$Ui$Screen$ScreenArt, go: sh}),
+			L: '',
 			o: $author$project$Ui$Screen$OnMixer,
-			bt: $elm$core$Maybe$Nothing,
-			P: _List_Nil,
-			aU: 1
+			bA: $elm$core$Maybe$Nothing,
+			G: _List_Nil,
+			a_: 1
 		};
 	});
 var $author$project$Ui$Screen$mixerGauge = F3(
-	function (n, f, box) {
+	function (pageNo, cell, frame) {
 		return {
-			R: true,
-			aA: $author$project$Ui$Screen$Drawn(
+			W: true,
+			aF: $author$project$Ui$Screen$Drawn(
 				{
-					T: $elm$core$Maybe$Just(f),
-					X: $elm$core$Maybe$Nothing,
-					bF: n,
-					Y: $author$project$Ui$Screen$Gauge,
-					bb: 0
+					X: $elm$core$Maybe$Just(cell),
+					aa: $elm$core$Maybe$Nothing,
+					bN: pageNo,
+					T: $author$project$Ui$Screen$Glyph(frame),
+					go: 0
 				}),
-			I: '',
-			K: $elm$core$Maybe$Just(box),
+			L: '',
 			o: $author$project$Ui$Screen$OnMixer,
-			bt: $elm$core$Maybe$Nothing,
-			P: _List_Nil,
-			aU: 4
+			bA: $elm$core$Maybe$Nothing,
+			G: _List_Nil,
+			a_: 4
 		};
 	});
 var $author$project$View$EnginePage$mixerGlyph = F2(
 	function (m, s) {
-		var effects = $author$project$Layout$Mixer$desk(m.au).dA;
+		var effects = $author$project$Layout$Mixer$desk(m.ay).d2;
 		var picked = function () {
 			var _v1 = A2(
 				$elm$core$List$filter,
 				function (fx) {
 					return _Utils_eq(
-						$elm$core$Maybe$Just(fx.dM),
-						s.bu);
+						$elm$core$Maybe$Just(fx.eg),
+						s.bB);
 				},
 				effects);
 			if (_v1.b) {
@@ -24028,10 +34814,10 @@ var $author$project$View$EnginePage$mixerGlyph = F2(
 					function (n) {
 						return A2(
 							$author$project$Ui$Screen$values,
-							A4($author$project$View$EnginePage$pageVals, m.au, m, n, _List_Nil),
+							A4($author$project$View$EnginePage$pageVals, m.ay, m, n, _List_Nil),
 							make(n));
 					},
-					A2($author$project$Schema$pageNumber, label, m.au));
+					A2($author$project$Schema$pageNumber, label, m.ay));
 			});
 		return A2(
 			$elm$core$Maybe$andThen,
@@ -24059,7 +34845,7 @@ var $author$project$View$EnginePage$mixerGlyph = F2(
 			A2(
 				$elm$core$Maybe$andThen,
 				function ($) {
-					return $.d2;
+					return $.eB;
 				},
 				picked));
 	});
@@ -24068,9 +34854,9 @@ var $author$project$View$EnginePage$stripView = F2(
 		var sound = A2(
 			$elm$core$Maybe$andThen,
 			function (n) {
-				return A2($elm$core$Dict$get, n, ctx.t.bO);
+				return A2($elm$core$Dict$get, n, ctx.u.bX);
 			},
-			st.d0);
+			st.ez);
 		var setup = function (xs) {
 			return $elm$core$List$isEmpty(xs) ? _List_Nil : _List_fromArray(
 				[
@@ -24116,7 +34902,7 @@ var $author$project$View$EnginePage$stripView = F2(
 												$author$project$View$EnginePage$MixFx(k))
 											]);
 									},
-									snd.dz))),
+									snd.d1))),
 						_List_fromArray(
 							[
 								A2(
@@ -24127,8 +34913,8 @@ var $author$project$View$EnginePage$stripView = F2(
 				},
 				A2(
 					$elm$core$Dict$get,
-					$author$project$Addr$key(snd.cx),
-					ctx.aK));
+					$author$project$Addr$key(snd.cP),
+					ctx.aQ));
 		};
 		var section = F2(
 			function (title, xs) {
@@ -24148,9 +34934,9 @@ var $author$project$View$EnginePage$stripView = F2(
 							_Utils_Tuple2('strip', true),
 							_Utils_Tuple2(
 							'dim',
-							(!_Utils_eq(st.d0, $elm$core$Maybe$Nothing)) && _Utils_eq(sound, $elm$core$Maybe$Nothing))
+							(!_Utils_eq(st.ez, $elm$core$Maybe$Nothing)) && _Utils_eq(sound, $elm$core$Maybe$Nothing))
 						])),
-					A2($elm$html$Html$Attributes$attribute, 'data-strip', st.dM)
+					A2($elm$html$Html$Attributes$attribute, 'data-strip', st.eg)
 				]),
 			_List_fromArray(
 				[
@@ -24164,7 +34950,7 @@ var $author$project$View$EnginePage$stripView = F2(
 							_List_Nil,
 							_List_fromArray(
 								[
-									$elm$html$Html$text(st.bV),
+									$elm$html$Html$text(st.b2),
 									A2(
 									$elm$html$Html$small,
 									_List_Nil,
@@ -24177,7 +34963,7 @@ var $author$project$View$EnginePage$stripView = F2(
 												A2(
 													$elm$core$Maybe$map,
 													function ($) {
-														return $.a0;
+														return $.a7;
 													},
 													sound)))
 										]))
@@ -24193,12 +34979,12 @@ var $author$project$View$EnginePage$stripView = F2(
 						A2(
 							section,
 							'EQ',
-							A3($author$project$View$EnginePage$cells, ctx, 1, st.dC)),
+							A3($author$project$View$EnginePage$cells, ctx, 1, st.d3)),
 						_Utils_ap(
 							A2(
 								section,
 								'SENDS',
-								A2($elm$core$List$filterMap, send, st.ei)),
+								A2($elm$core$List$filterMap, send, st.eS)),
 							_Utils_ap(
 								A2(
 									section,
@@ -24211,7 +34997,7 @@ var $author$project$View$EnginePage$stripView = F2(
 											$elm$core$List$filterMap,
 											$elm$core$Basics$identity,
 											_List_fromArray(
-												[st.d$])))),
+												[st.ey])))),
 								_Utils_ap(
 									A2(
 										section,
@@ -24224,41 +35010,41 @@ var $author$project$View$EnginePage$stripView = F2(
 												$elm$core$List$filterMap,
 												$elm$core$Basics$identity,
 												_List_fromArray(
-													[st.dS])))),
+													[st.en])))),
 									setup(
-										A3($author$project$View$EnginePage$cells, ctx, 0, st.ed)))))))
+										A3($author$project$View$EnginePage$cells, ctx, 0, st.eN)))))))
 				]));
 	});
 var $author$project$View$EnginePage$mixerPage = F4(
 	function (m, s, status, e) {
-		var d = $author$project$Layout$Mixer$desk(m.au);
+		var d = $author$project$Layout$Mixer$desk(m.ay);
 		var picked = function () {
 			var _v2 = A2(
 				$elm$core$List$filter,
 				function (fx) {
 					return _Utils_eq(
-						$elm$core$Maybe$Just(fx.dM),
-						s.bu);
+						$elm$core$Maybe$Just(fx.eg),
+						s.bB);
 				},
-				d.dA);
+				d.d2);
 			if (_v2.b) {
 				var fx = _v2.a;
 				return $elm$core$Maybe$Just(fx);
 			} else {
-				return $elm$core$List$head(d.dA);
+				return $elm$core$List$head(d.d2);
 			}
 		}();
 		var ctx = {
 			o: e,
-			aK: $author$project$Layout$Shared$index(
-				A2($author$project$Layout$Shared$active, m.au, m.Q)),
-			t: m,
-			a9: s
+			aQ: $author$project$Layout$Shared$index(
+				A2($author$project$Layout$Shared$active, m.ay, m.V)),
+			u: m,
+			bg: s
 		};
 		return A3(
 			$author$project$Ui$Page$view,
 			$author$project$View$EnginePage$PageMsg,
-			s.bF,
+			s.bN,
 			A2(
 				$author$project$Ui$Page$body,
 				_List_fromArray(
@@ -24281,7 +35067,7 @@ var $author$project$View$EnginePage$mixerPage = F4(
 									A2(
 										$elm$core$List$map,
 										$author$project$View$EnginePage$stripView(ctx),
-										d.em),
+										d.eX),
 									A2(
 										$elm$core$Maybe$withDefault,
 										_List_Nil,
@@ -24291,7 +35077,7 @@ var $author$project$View$EnginePage$mixerPage = F4(
 												$elm$core$Basics$composeR,
 												$author$project$View$EnginePage$stripView(ctx),
 												$elm$core$List$singleton),
-											d.dU)))),
+											d.ep)))),
 								A2(
 								$elm$html$Html$div,
 								_List_fromArray(
@@ -24323,7 +35109,7 @@ var $author$project$View$EnginePage$mixerPage = F4(
 														A2(
 															$elm$core$List$indexedMap,
 															$author$project$View$EnginePage$fxTab(picked),
-															d.dA))
+															d.d2))
 													])),
 												A2(
 												$elm$html$Html$div,
@@ -24351,7 +35137,7 @@ var $author$project$View$EnginePage$mixerPage = F4(
 																					(!i) ? '' : title,
 																					A3($author$project$View$EnginePage$cells, ctx, 0, addrs));
 																			}),
-																		fx.ag);
+																		fx.aj);
 																},
 																picked)))
 													]))
@@ -24381,7 +35167,7 @@ var $author$project$View$EnginePage$mixerPage = F4(
 																	A2(
 																		$elm$core$Maybe$map,
 																		function ($) {
-																			return $.bV;
+																			return $.b2;
 																		},
 																		picked)))
 															]))
@@ -24439,42 +35225,19 @@ var $author$project$View$EnginePage$mixerPage = F4(
 	});
 var $author$project$View$EnginePage$enginePage = F4(
 	function (m, s, status, e) {
-		var _v0 = s.aO;
+		var _v0 = s.aU;
 		if (_v0 === 1) {
 			return A4($author$project$View$EnginePage$mixerPage, m, s, status, e);
 		} else {
 			return A4($author$project$View$EnginePage$engineOwn, m, s, status, e);
 		}
 	});
-var $author$project$Model$status = function (m) {
-	return (_Utils_eq(
-		m.aL,
-		$elm$core$Maybe$Just(0)) && (_Utils_eq(m.b, $author$project$Model$Following) && (_Utils_eq(m.aD, m.o) && (!$author$project$Model$unchecked(m))))) ? A3(
-		$elm$core$Maybe$map2,
-		F2(
-			function (p, e) {
-				return A2(
-					$elm$core$String$join,
-					' · ',
-					_List_fromArray(
-						[
-							_Utils_eq(
-							m.bh,
-							$elm$core$Maybe$Just(1)) ? 'SIMULATOR' : 'UNIT',
-							'PART ' + $elm$core$String$fromInt(
-							$author$project$Unit$partNumber(p)),
-							$author$project$Unit$engineName(e)
-						]));
-			}),
-		m.d0,
-		m.o) : $elm$core$Maybe$Nothing;
-};
 var $author$project$View$EnginePage$view = F2(
 	function (m, s) {
 		var _v0 = _Utils_Tuple3(
 			$author$project$Model$notice(m),
-			m.aD,
-			m.aL);
+			m.aJ,
+			m.aR);
 		if ((((_v0.a.$ === 1) && (!_v0.b.$)) && (!_v0.c.$)) && (!_v0.c.a)) {
 			var _v1 = _v0.a;
 			var e = _v0.b.a;
@@ -24493,26 +35256,95 @@ var $author$project$View$EnginePage$view = F2(
 		}
 	});
 var $author$project$Main$view = function (app) {
-	return A2(
-		$elm$html$Html$map,
-		$author$project$Main$Page,
-		A2($author$project$View$EnginePage$view, app.ay, app.bF));
+	var _v0 = _Utils_Tuple2(app.ab, app.R);
+	switch (_v0.a.$) {
+		case 1:
+			var updating = _v0.a.a;
+			return A4(
+				$author$project$Update$View$view,
+				A2($elm$core$Basics$composeR, $author$project$View$EnginePage$PageMsg, $author$project$Main$Page),
+				$author$project$Main$Updating,
+				app.bN.bN,
+				updating);
+		case 2:
+			var taping = _v0.a.a;
+			return A4(
+				$author$project$Tape$View$view,
+				A2($elm$core$Basics$composeR, $author$project$View$EnginePage$PageMsg, $author$project$Main$Page),
+				$author$project$Main$Taping,
+				app.bN.bN,
+				taping);
+		default:
+			if (_v0.b.$ === 2) {
+				var _v1 = _v0.a;
+				var offered = _v0.b.a;
+				return A2(
+					$elm$html$Html$div,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('ui offerbar')
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$p,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text(
+											'Chimera ' + ($author$project$Main$number(offered.em) + (' is available. You\'re running ' + ($author$project$Main$number(offered.ec) + '. Update now?'))))
+										])),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('connect')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('hbtn'),
+													$elm$html$Html$Events$onClick($author$project$Main$UpdateNow)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('UPDATE')
+												])),
+											A2(
+											$elm$html$Html$button,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('hbtn'),
+													$elm$html$Html$Events$onClick($author$project$Main$NotNow)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('NOT NOW')
+												]))
+										]))
+								])),
+							A2(
+							$elm$html$Html$map,
+							$author$project$Main$Page,
+							A2($author$project$View$EnginePage$view, app.U, app.bN))
+						]));
+			} else {
+				var _v2 = _v0.a;
+				return A2(
+					$elm$html$Html$map,
+					$author$project$Main$Page,
+					A2($author$project$View$EnginePage$view, app.U, app.bN));
+			}
+	}
 };
 var $author$project$Main$main = $elm$browser$Browser$element(
-	{
-		e$: $author$project$Main$init,
-		fv: function (app) {
-			return $elm$core$Platform$Sub$batch(
-				_List_fromArray(
-					[
-						A2($elm$core$Platform$Sub$map, $author$project$Main$Unit, $author$project$Model$subscriptions),
-						A2(
-						$elm$core$Platform$Sub$map,
-						$author$project$Main$Page,
-						$author$project$View$EnginePage$subscriptions(app.bF))
-					]));
-		},
-		fD: $author$project$Main$update,
-		fE: $author$project$Main$view
-	});
+	{fT: $author$project$Main$init, gs: $author$project$Main$subscriptions, gB: $author$project$Main$update, gD: $author$project$Main$view});
 _Platform_export({'Main':{'init':$author$project$Main$main($elm$json$Json$Decode$value)(0)}});}(this));

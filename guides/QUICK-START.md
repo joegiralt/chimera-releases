@@ -172,10 +172,10 @@ AMP is the voice's VCA. LPG, DECAY and STRIKE turn it into a low-pass gate, in t
 2. **LPG:** the darkening follows the level: the quieter the note, the darker it is.
 3. **DECAY:** how slowly the gate closes: fast while bright, slower as it dims, like a vactrol.
 4. **STRIKE:** each note-on strikes the gate, as hard as the note is played, and it rings out through DECAY. It adds to the envelope routed into VCA as an accent, and a held note falls back to the envelope. With nothing routed into VCA, the strike alone plays the note.
-5. AMP's sub-page, SENDS.
+5. AMP's sub-pages, STEREO and SENDS.
 6. The touched knob's arc.
 
-LPG, DECAY and STRIKE can be modulated in the MOD matrix and learned to a MIDI CC.
+**BASE**, beside STRIKE, is where the routes into the VCA start; it is dimmed until there is one. LPG, DECAY, STRIKE and BASE can be modulated in the MOD matrix and learned to a MIDI CC.
 
 ![AMP's SENDS sub-page, annotated](docs/img/amp-sends.png)
 
@@ -396,7 +396,9 @@ Press B*n* twice, or MIX + B*n*. It opens on SND, or on the effect page you last
 4. CH (MIDI channel), MODE (MONO or POLY), OUT (output pair P1, P2 or P3).
 5. LEVEL, PAN, and BEND (pitch-bend range in semitones).
 6. The mixer's chain. EDIT from PRT or SND goes down to the Sound browser.
-7. **The hint:** `MIX + B1-6 PART` jumps to that Part's mixer and keeps the page you are on. `MIX + SEQ LEARN` starts MIDI learn for the touched cell.
+7. **The hint:** hold SEQ and turn for fine steps (`SEQ+TURN FINE`). `MIX + SEQ LEARN` starts MIDI learn for the touched cell.
+
+MIX + B*n* jumps to that Part's mixer and keeps the page you are on. PRT's sub-pages are VOICES and EQ.
 
 SND holds the Part's CHORUS, DELAY and REVERB sends, the same page as AMP › SENDS. PLUS walks on to the shared effects:
 
@@ -404,8 +406,8 @@ SND holds the Part's CHORUS, DELAY and REVERB sends, the same page as AMP › SE
 |---|---|---|
 | CHR (chorus) | TYPE (OFF, I, II, I+II, FLANGER, PHASER), RATE, DEPTH, MIX | |
 | DLY (delay) | TYPE (TAPE, GRAIN), TIME, FDBK, TONE, REV (delay into the reverb), MIX | CHARACTER, GRAIN |
-| REV (reverb) | TYPE (QUAD, ROOM, HALL, BLOOM, GATE, REVERSE), SIZE, TIME, DAMP, SMEAR, MIX | MORE, MORE 2: extra controls for the TYPE |
-| MST (master) | Compressor: THRESH, RATIO, ATK, REL, MAKEUP, MIX | LVL: VOL and PAN of the whole synth |
+| REV (reverb) | TYPE (QUAD, ROOM, HALL, BLOOM, GATE, REVERSE), SIZE, TIME, DAMP, SMEAR, MIX | MORE, MORE 2: extra controls for the TYPE. DUCK: the tail ducks under its input |
+| MST (master) | Compressor: THRESH, RATIO, ATK, REL, KEY, MIX | LEVEL: VOL, PAN and MAKEUP of the whole synth, and SMART EQ |
 
 ### The delay
 
@@ -433,6 +435,8 @@ SND holds the Part's CHORUS, DELAY and REVERB sends, the same page as AMP › SE
 4. **TEXTURE:** scatters where and when the grains start.
 5. The sub-page row, on GRAIN.
 
+**SYNC**, on both pages, sets TIME free or in notes of the tempo.
+
 CHARACTER is heard under TAPE and GRAIN under GRAIN; under the other TYPE their cells are dimmed, and the focus band says TAPE TYPE ONLY or GRAIN TYPE ONLY.
 
 ## 14. The Sound browser
@@ -441,16 +445,16 @@ EDIT + B*n*, or EDIT from the mixer. It opens on the PROJECT tab, on the row of 
 
 ![The Sound browser, annotated](docs/img/sound-browser.png)
 
-1. **Tabs.** PROJECT lists the project's own Sounds; LIBRARY lists Sounds saved on the card; FACTORY lists the factory Sounds from the card. A long list comes in pages of 48: `NEXT ›` at the bottom turns to the next page, `‹ PREVIOUS` at the top goes back (LIBRARY says `OLDER ›` and `‹ NEWER`). The 128 factory Sounds fill three pages.
-2. `B ◂▸`: turn **encoder 2** to switch tab.
-3. The Part you are loading into.
-4. **INIT rows:** a clean Sound per engine (ALGO, MODAL, VA, TAPE), above the project's Sounds.
-5. DRUM reads COMING SOON and doesn't load yet.
-6. The slot number. Turn **encoder 1** to move.
+1. **Tabs.** PROJECT lists the project's own Sounds; LIBRARY lists Sounds saved on the card; FACTORY lists the factory Sounds from the card. A long list comes in pages of 48: `NEXT ›` at the bottom turns to the next page, `‹ PREVIOUS` at the top goes back (LIBRARY says `OLDER ›` and `‹ NEWER`). The 140 factory Sounds fill three pages. `B ◂▸` by the hints: turn **encoder 2** to switch tab.
+2. The Part you are loading into.
+3. **INIT rows:** a clean Sound per engine (ALGO, MODAL, VA, TAPE, DRUM), above the project's Sounds.
+4. The row's engine.
+5. The slot number. Turn **encoder 1** to move.
+6. What the Sound costs in the project's Sound memory.
 7. The selected row.
-8. What the Sound costs in the project's Sound memory.
-9. Its engine.
-10. **Hints:** EDIT loads, MIX + EDIT saves the Part's Sound, MIX + MINUS clears the slot, each with the memory it takes or frees.
+8. **EDIT** loads.
+9. **MIX + EDIT** saves the Part's Sound here, with the memory it takes.
+10. **MIX + MINUS** clears the slot, with the memory it frees.
 11. How full the project's Sound memory is.
 
 ## 15. SETTINGS
@@ -462,7 +466,7 @@ MENU opens it. EDIT opens a row (or runs it), SEQ or MENU goes back. MINUS / PLU
 1. **Breadcrumb:** where you are in SETTINGS (`SETTINGS › PROJECT`, and so on).
 2. The bar: the selected row.
 3. A chevron: this row opens a list.
-4. LATER: not built yet. Dimmed rows are skipped.
+4. LATER: not built yet. The bar stops on the dimmed row, but EDIT does nothing there.
 5. The loaded project's name, then its state (`SAVED`, `* MODIFIED`).
 6. What the keys do here.
 
@@ -516,10 +520,11 @@ SETTINGS › PART › RANDOMIZE rolls a new Sound on the Part you are on. Each r
 
 1. **Breadcrumb:** the Part being rolled.
 2. **The focused cell's value.**
-3. **The hint:** `TURN ROLLS THE SOUND`. Every cell on this page rolls when you turn it.
+3. **The hint:** `TURN ROLLS THE SOUND`. Every cell but TARGET rolls when you turn it.
 4. **The amounts:** OSC (the oscillators or operators), ENV (the envelopes), TONE (brightness and depth) and MOD (movement). `OFF` leaves that part of the Sound as it is.
 5. **SEED**, 0 to 255. Each detent rolls a new Sound. Turn back to a seed and its Sound comes back.
-6. **The project reads `* MODIFIED`.** The Part's row in SETTINGS › PART reads `* EDITED`.
+6. **TARGET**, PAD or KIT: on a DRUM Part, whether a roll changes the selected pad or every pad. Dimmed on other engines.
+7. **The project reads `* MODIFIED`.** The Part's row in SETTINGS › PART reads `* EDITED`.
 
 | Cell | Values | What it rolls |
 |---|---|---|
@@ -527,6 +532,7 @@ SETTINGS › PART › RANDOMIZE rolls a new Sound on the Part you are on. Each r
 | ENV | `OFF` `PLUCK` `PAD` `ANY` | The amp envelope's family: `PLUCK` strikes and decays, `PAD` swells and holds, `ANY` can be either or between. ALGO: every operator's envelope. VA and TAPE: ENV 1. MODAL: DAMP, how long it rings |
 | TONE | `OFF` `SOFT` `BRIGHT` `WILD` | The filter's cutoff and resonance (its TYPE and MODE stay). ALGO: the modulators' depth, FEEDBACK and VEL. MODAL: BRIGHT, BODY, COLOR and BURST |
 | MOD | `OFF` `SUBTLE` `MOVING` `WILD` | LFO 2 and LFO 3's rate and shape, ENV 2, and how far ENV 2 and LFO 2 move the cutoff and LFO 3 the resonance. MODAL: the ensemble too |
+| TARGET | `PAD` `KIT` | DRUM only: on DRUM the amounts roll pads, never the Sound. See [SETTINGS](manual/preenfm3/0.4/13-settings.md#part-randomize-on-a-drum-part) |
 
 Each amount draws on its own, so changing one leaves what the others rolled. A roll never touches the Part's LEVEL, PITCH or sends, LFO 1 (the mod wheel's vibrato), or a TAPE Sound's source, MODEL and place.
 

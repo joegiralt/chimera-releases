@@ -60,7 +60,7 @@ When nothing else needs the right of the header, it shows the audio load, `CPU 2
 
 ### Panel: the boot screen
 
-At power-on the screen shows the Yellow Sign on yellow with the firmware's version; while the second half of the firmware installs, it says DON'T POWER OFF ([Updating and recovery](19-updating-and-recovery.md)). Then Chimera opens on Part 1's home page.
+At power-on the screen shows the Yellow Sign on yellow with the firmware's version; while the second half of the firmware installs, it says DON'T POWER OFF ([Updating and recovery](19-updating-and-recovery.md)). While Chimera checks the card, the splash adds [CHECKING CARD](16-card-sounds-library.md#card-checking-card-at-power-on). Then Chimera opens on Part 1's home page.
 
 ![The boot splash](img/boot_splash.png)
 
@@ -72,7 +72,7 @@ The strip under the header reads the cell you last touched, with no timer, until
 
 - **the label and value**, large, with its unit;
 - **a glyph**: an arc for most knobs (from 12 o'clock when bipolar), a crossfader for blends (MORPH, BLEND), a level bar, a scope for waves, a spirit level for STABILITY, a loop for FEEDBACK; word choices (MODEL, MODE, STEAL) show as words;
-- **a note** where it helps: a route's source (`FREQ MOD LFO1`), an operator's ratio, the reserves booked (`RESERVES 3/8`);
+- **a note** where it helps: a route's source (`FREQ MOD LFO1`), an operator's ratio, the reserves booked (`RESERVES 3/12`);
 - **the reason** a cell is dimmed or a choice refused, in place of the hint (`GRAIN TYPE ONLY`, `OVER BUDGET`, `REVERSE NEEDS RAM`);
 - **the hint line** ([Hints](#panel-hints-in-the-focus-band)).
 
@@ -173,7 +173,7 @@ In the [Sound browser](16-card-sounds-library.md), encoder 1 moves the bar, enco
 
 ### Panel: SETTINGS moves
 
-In a SETTINGS list, MINUS / PLUS or any encoder move the bar, **EDIT** opens or runs the row, **SEQ** or **MENU** go back a level. On the top list SEQ does nothing and MENU closes SETTINGS. A LATER row isn't built and is skipped. On a page with cells (CHANNELS, THEME, CHAIN MAP, AUDIO LOAD) the encoders turn the cells (`A-F EDIT`). See [SETTINGS](13-settings.md).
+In a SETTINGS list, MINUS / PLUS or any encoder move the bar, **EDIT** opens or runs the row, **SEQ** or **MENU** go back a level. On the top list SEQ does nothing and MENU closes SETTINGS. A LATER row isn't built: the bar stops on it, but EDIT does nothing. On a page with cells (CHANNELS, THEME, CHAIN MAP, AUDIO LOAD) the encoders turn the cells (`A-F EDIT`). See [SETTINGS](13-settings.md).
 
 ![CHANNELS page, annotated](img/settings_midi_channels.png)
 
@@ -268,7 +268,7 @@ SETTINGS, the Sound browser, project lists, MIDI MAP and dialogs are lists with 
 1. Breadcrumb: where you are in SETTINGS.
 2. The bar: the selected row.
 3. A chevron: this row opens a list.
-4. LATER: not built yet; dimmed rows are skipped.
+4. LATER: not built yet; the bar stops on the dimmed row, but EDIT does nothing.
 5. The project's name and state (`SAVED`, `* MODIFIED`).
 6. What the keys do here.
 
@@ -335,4 +335,4 @@ SETTINGS › PERSONALIZE › TEXT SIZE › **SIZE**: NORMAL (default) or LARGE. 
 
 ![An ALGO page with TEXT SIZE LARGE](img/large_engine_algo.png)
 
-The rest of PERSONALIZE (THEME's colours and HINTS, PAD FOLLOW, ALGO PAGES) is in [SETTINGS](13-settings.md).
+The rest of PERSONALIZE (THEME's colours and HINTS, PAD FOLLOW, ALGO PAGES, CAMERA) is in [SETTINGS](13-settings.md).

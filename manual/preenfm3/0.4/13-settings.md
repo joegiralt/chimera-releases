@@ -20,7 +20,7 @@ SETTINGS has its own look: whole-width lists with a highlight bar, a growing bre
 1. Breadcrumb: `SETTINGS`, growing as you go in (`SETTINGS › PROJECT`).
 2. The bar.
 3. A chevron: the row opens a list or page.
-4. `LATER`: not built yet; dimmed and skipped.
+4. `LATER`: not built yet; dimmed. The bar stops on it, but EDIT does nothing.
 5. The project's name and state: `SAVED`, `* MODIFIED` (warning colour; any turn or RANDOMIZE roll counts), or the name alone for an unsaved `NEW PROJECT`.
 6. The keys: `EDIT OPEN · MENU CLOSE`, `EDIT RUN · MENU BACK`, `A-F EDIT · MENU BACK`, `EDIT OK · MENU BACK`.
 
@@ -176,7 +176,8 @@ Two keys snapping to one note share a voice. RE-SNAP works from the key held, so
 3. Hint: `TURN ROLLS THE SOUND`.
 4. The amounts: OSC, ENV, TONE, MOD (`OFF` leaves that part alone).
 5. **SEED**: each detent a new Sound; turn back and it returns.
-6. The project reads `* MODIFIED`.
+6. **TARGET**: dimmed here, on an ALGO Part; it acts on DRUM only.
+7. The project reads `* MODIFIED`.
 
 | Cell | Values | Default | What it rolls |
 |---|---|---|---|
@@ -185,12 +186,32 @@ Two keys snapping to one note share a voice. RE-SNAP works from the key held, so
 | **TONE** | OFF, SOFT, BRIGHT, WILD | BRIGHT | CUTOFF and RESO. ALGO: modulator depth, FEEDBACK, VEL. MODAL: BRIGHT, BODY, COLOR, BURST |
 | **MOD** | OFF, SUBTLE, MOVING, WILD | SUBTLE | LFO 2 and 3, ENV 2 and their depths to CUTOFF and RESO; MODAL's ensemble |
 | **SEED** | 0 to 255 | 0 | Which roll |
+| **TARGET** | PAD, KIT | PAD | DRUM only: roll the selected pad or every pad ([below](#part-randomize-on-a-drum-part)) |
 
-Each amount draws on its own stream. A roll never touches LEVEL, PITCH, sends, LFO 1, ENV 1's VCA route, the filter TYPE and MODE, or a TAPE source. ENV 2 only opens the filter. The five cells are not stored. To undo, **RELOAD FROM PROJ**. After an incomplete update they read `NEEDS UPDATE`.
+Each amount draws on its own stream. A roll never touches LEVEL, PITCH, sends, LFO 1, ENV 1's VCA route, the filter TYPE and MODE, or a TAPE source. ENV 2 only opens the filter. The six cells are not stored. To undo, **RELOAD FROM PROJ**. After an incomplete update they read `NEEDS UPDATE`.
 
 Starting points: plucks, ENV PLUCK, MOD OFF, turn SEED. Pads, ENV PAD, MOD MOVING. New envelopes on the same oscillators, OSC OFF.
 
 > **Design note:** the four amounts come from the stock PreenFM3 randomizer (OPER, ENV, IM, MODL), renamed for what they do. Behind them is a pure function, the Sound and five numbers in, a Sound out. ALGO carriers drop a little for each extra, so a six-carrier stack sums like one. A dice cup that never lands on a dead patch, which is more than most dice manage.
+
+#### PART: RANDOMIZE on a DRUM Part
+
+On DRUM the amounts roll pads, never the Part's Sound. **TARGET** picks which: PAD rolls the selected pad, KIT every pad but a NONE one. Turning TARGET rolls nothing; its hint reads `TURN PICKS PAD OR KIT`, and the other cells' `TURN ROLLS PAD OR KIT`.
+
+![RANDOMIZE on a DRUM Part, TARGET on KIT](img/randomize_kit.png)
+
+| Amount | What it rolls on a pad |
+|---|---|
+| **OSC** | The machine's structure knobs: SWEEP, SPREAD, SHAKE, JINGLES, GRAINS, RING, SHIMMER, TOP, HEAD, START, HARMONICS, BALANCE, BEND, RES, Q (not NIMBLE BELL's SPREAD or RES) |
+| **ENV** | The machine's times (DECAY, SWEEP TIME, SNAP DECAY, GRAIN LENGTH, CLICK DECAY, BURST, STRIKE) and a shaped AMP's attack, hold and decay |
+| **TONE** | TONE, CLICK, CLICK TONE, SNAP, SNAPPY, NOISE, DRIVE, DAMP, HARDNESS, ROOM TONE, NIMBLE SD's LOW PASS, NIMBLE BELL's RES, and the pad filter's CUTOFF (down from open: half an octave, one, two) and RESO |
+| **MOD** | The pad's mod envelope, its LFO's speed and depth, and its routes' amounts. A CUTOFF route only opens; a VOLUME route never ducks past half |
+
+Each window is centred on the machine's default for that knob, not the pad's current setting, and widens with the amount's position: the first value after OFF (OSC PURE, ENV PLUCK, TONE SOFT, MOD SUBTLE) ±16 steps, the second (RICH, PAD, BRIGHT, MOVING) ±40, the third (WILD, ANY, WILD, WILD) ±64. NOISE and HIGH PASS on METAL HAT and NIMBLE HAT, BODY SHAKER's HARDNESS and NIMBLE BELL's TAIL roll with TONE but always in the first window: further out they drown or silence the pad. A pad rolls the same alone or with its kit, at the same seed.
+
+A roll never touches a pad's MACHINE, its tuning (PITCH, INTERVAL, TOP TUNE, NIMBLE BELL's SPREAD), LEVEL, PAN, CHOKE, RETRIG, VARIETY or AMP MODE and VEL, the kit's TONAL and KIT VARIETY, CLAPS, the claps' TAIL, TONE SNARE's BUMP, TONE TOM's DRIVE TYPE, METAL HAT's LOW PASS, or a cell that would make a hit cost more (TONE COWBELL's BUMP, PLAIN IMPULSE's SWEEP, SWEEP TIME and WIDTH).
+
+Every roll starts from the kit as it was when the rolls began. All four amounts back at OFF bring back the selected pad as it was (with KIT, the whole kit), and SEED browses rolls of the same kit. An edit to the kit starts again from the kit as it then is.
 
 ## SETTINGS: ORBIT
 
@@ -270,6 +291,7 @@ Unit settings, kept in the SYSTEM file on the card across projects. Every page h
 | **TEXT SIZE** | TXT | SIZE |
 | **PAD FOLLOW** | FOL | FOLLOW |
 | **ALGO PAGES** | ALG | FIRST |
+| **CAMERA** | CAM | CAMERA |
 
 ![PERSONALIZE](img/settings_personal.png)
 
@@ -372,6 +394,29 @@ In light mode accents darken only as far as they must. The boot splash keeps its
 
 **FIRST** orders ALGO's OSC sub-pages: PARAMS (default; one parameter across six operators first) or OPS (OPERATOR 1 to 6 first). No page is ever skipped, even a silent operator's, since LEVEL 0 is exactly the page you open to turn it up ([ALGO](03-algo.md)).
 
+### PERSONALIZE: CAMERA
+
+**CAMERA** sets how often the screen refreshes, to cut the flicker in a video of it.
+
+![CAMERA page, turned to 60 HZ, annotated](img/settings_personal_camera.png)
+
+1. Breadcrumb.
+2. Focused cell.
+3. Waveform (flat here: nothing is playing).
+4. **CAMERA**.
+5. Footer: project and state.
+6. Footer: keys.
+
+| Option | Refresh (nominal) | For |
+|---|---|---|
+| **OFF** (default) | 79 Hz | Everyday use |
+| **60 HZ** | 119 Hz | 30 or 60 fps, shutter at 1/60 or 1/120 s |
+| **50 HZ** | 100 Hz | 25 or 50 fps, shutter at 1/50 or 1/100 s |
+
+Pick the one your camera's anti-flicker setting names, then set its shutter to match. It takes effect at once, with no restart.
+
+**Why:** the screen's light ripples once a refresh. When each frame of video spans a whole number of refreshes, every frame catches the same light; at 79 Hz a 1/60 s shutter catches one and a third, and the leftover rolls through the picture as a band.
+
 ## SETTINGS: SYSTEM
 
 ![SYSTEM](img/settings_system.png)
@@ -395,7 +440,7 @@ In light mode accents darken only as far as they must. The boot splash keeps its
 1. Breadcrumb.
 2. LOAD, large, in %.
 3. Its arc.
-4. Chip revision, clock, last reset, and load against its 75 % budget.
+4. Chip revision, clock, last reset, and load against its 80 % budget.
 5. **LOAD**: share of each audio block's time used.
 6. **PEAK**.
 7. **OVER**: blocks that ran over.
@@ -429,8 +474,8 @@ Read-only; reads nothing new from the card.
 
 1. Breadcrumb.
 2. The name, large.
-3. `FIRMWARE 0.4.0 RELEASE`: version and build type.
-4. The build's identity: version and commit (`0.4.0 b42f427c`).
+3. `FIRMWARE 0.4.1 RELEASE`: version and build type.
+4. The build's identity: version and commit (`0.4.1 008231c6`).
 5. **VERSION**.
 6. **BUILD**.
 7. **CHIP**: revision and board package.
@@ -456,7 +501,7 @@ A question is a panel: the question, what will happen, the answers. Any encoder 
 | `CLEAR P1 TO INIT?` | PART › CLEAR on an edited Part | **SAVE PART FIRST**; **REPLACE** clears |
 | `REPLACE P1 SOUND?` | Browser load into an edited Part | **SAVE PART FIRST**; **REPLACE** loads |
 | `LOAD INTO P1?` | Library load into an edited Part | **SAVE PART FIRST**; **REPLACE** loads |
-| `LOAD INTO P1?` (`KIT NOT IN LIBRARY`) | Loading over an unsaved DRUM kit | **REPLACE** loads |
+| `LOAD INTO P1?` (`KIT NOT IN LIBRARY`) | A DRUM Sound loaded from the library over an unsaved kit, or from a slot onto a Part of another engine that holds one | **REPLACE** loads |
 | `RELOAD P1 FROM SLOT 03?` | PART › RELOAD FROM PROJ | **SAVE PART FIRST**; **RELOAD** drops edits |
 | `P4 ALSO USES SLOT 03` (`IT KEEPS THE OLD SOUND`) | Saving over a slot other Parts play | **UPDATE P4** / **UPDATE ALL** move them to the new Sound; **LEAVE** keeps the old until they reload (no CANCEL) |
 | `CLEAR SLOT 03?` (`NO PART USES IT`) | MIX + MINUS in the Sound browser ([the SD card](16-card-sounds-library.md)) | **CLEAR** empties the slot |

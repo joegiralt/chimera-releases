@@ -8,7 +8,7 @@ It runs on the original PreenFM3 hardware. You don't need to modify your synth o
 
 And if you decide Chimera isn't for you, you can always switch back to the stock PreenFM3 firmware: your card, your bootloader and your stock patches are never touched.
 
-**Current version: 0.4.0 (alpha)**
+**Current version: 0.4.1 (alpha)**
 
 Chimera is still in development. Some features aren't finished, and you may run into bugs.
 
@@ -22,9 +22,9 @@ Chimera is still in development. Some features aren't finished, and you may run 
 
 ---
 
-## Coming from 0.3?
+## Coming from an earlier version?
 
-Read [Upgrading from 0.3](../../releases/tag/v0.4.0) in the release notes first (what 0.4 does with your projects, Sounds and MIDI maps, and how to go back). Before you update, **copy the card's CHIMERA folder to your computer**: hold MENU while powering on, press button 3 (SD card access), and drag the whole **CHIMERA** folder across. It is the only way back to exactly what you had.
+Read [Upgrading from 0.4.0](../../releases/tag/v0.4.1) in the release notes first (what 0.4.1 does with your projects, Sounds and MIDI maps, and how to go back). Coming from 0.3, read [Upgrading from 0.3](../../releases/tag/v0.4.0) as well. Before you update, **copy the card's CHIMERA folder to your computer**: hold MENU while powering on, press button 3 (SD card access), and drag the whole **CHIMERA** folder across. It is the only way back to exactly what you had.
 
 ## Installing Chimera
 
@@ -64,7 +64,7 @@ See [Troubleshooting](#troubleshooting).
 ### Step 2: Download Chimera
 
 1. Open the [Chimera Releases page](../../releases).
-2. The release has five files. You need three: `CHIMERA.BIN`, `CHIMERA.BK2` and `factory-v1.zip`. `CHIMERA.BIN` and `CHIMERA.BK2` are the firmware: Chimera needs both, and both from the same release. `factory-v1.zip` holds the factory Sounds, the sources the TAPE Sounds play, four demo projects and five factory controller maps (ALGO, MODAL, VA, TAPE and DRUM). The other two are optional: `NRPN.json` is the NRPN chart as a file for scripts and controller templates, and `SHA256SUMS` lets you check your downloads. The update tool, `chimera-usb.py`, is described in the manual's [updating chapter](manual/preenfm3/0.4/19-updating-and-recovery.md).
+2. The release has six files. You need three: `CHIMERA.BIN`, `CHIMERA.BK2` and `factory-v1.zip`. `CHIMERA.BIN` and `CHIMERA.BK2` are the firmware: Chimera needs both, and both from the same release. `factory-v1.zip` holds the factory Sounds, the sources the TAPE Sounds play, four demo projects and five factory controller maps (ALGO, MODAL, VA, TAPE and DRUM). The other three are optional: `NRPN.json` is the NRPN chart as a file for scripts and controller templates, `SHA256SUMS` lets you check your downloads, and `chimera-usb.py` is the update tool, described in the manual's [updating chapter](manual/preenfm3/0.4/19-updating-and-recovery.md).
 3. Save them somewhere easy to find, like your Downloads folder, and unzip `factory-v1.zip`. It unzips to a folder called **CHIMERA**.
 
 **Keep the names exactly as they are.** If your browser saved a second copy as `CHIMERA (1).BIN` (or `CHIMERA (1).BK2`), rename it back to `CHIMERA.BIN` in Finder or Explorer. Rename it; don't delete it. The version number is in the release title, not in the file name.
@@ -217,7 +217,7 @@ We recommend starting here:
 
 **[MIDI control](MIDI.md)** covers controllers, MPE, sequencers and USB, and **[Tuning](TUNING.md)** the tunings each Part can play in.
 
-`factory-v1.zip` holds 128 factory Sounds across ALGO, MODAL, VA and TAPE, the sources the TAPE Sounds play, four demo projects and the five factory controller maps. For drums, press **EDIT + B1** and pick **INIT DRUM**. If you skipped it, copy it onto the card as in [Step 3](#step-3-copy-the-files-to-the-card) at any time.
+`factory-v1.zip` holds 140 factory Sounds across ALGO, MODAL, VA, TAPE and DRUM, the sources the TAPE Sounds play, four demo projects and the five factory controller maps. For drums, load a factory kit or press **EDIT + B1** and pick **INIT DRUM**. If you skipped it, copy it onto the card as in [Step 3](#step-3-copy-the-files-to-the-card) at any time.
 
 ---
 
@@ -315,23 +315,23 @@ If possible, include a photo, screenshot, or short recording.
 - **MODAL**, struck, plucked and bowed resonators: STRING, BANK, BOWED and SYMP.
 - **VA**, two variable-wave oscillators combined by MODE (MIX, SYNC, SOFT SYNC, RING, AM, FM, PHASE, LOOPFM, MAX, XOR, BITS), with a SUB, a NOISE source and STABILITY drift.
 - **TAPE**, which plays sound sources from the card through four machines: WALK (one-shots, loops, ping-pong and Mellotron-style tapes), STRETCH, SCRUB and WAVE.
-- **DRUM**, a drum engine with twelve pads per kit, each with its own machine. Start from **INIT DRUM**.
+- **DRUM**, a drum engine with twelve pads per kit, each with its own machine, including the light NIMBLE line, and VARIETY to make each hit differ. Start from a factory kit or **INIT DRUM**.
 - **A filter for every voice**: CLEAN, 2040, DIRTY, LADDER and SEM, with an FX slot (SOFT drive, FUZZ or FOLD) before or after it, and FEEDBACK.
 - **A low-pass gate** in every voice's VCA: LPG, DECAY and STRIKE on AMP.
 - **Per-Part EQ and SMART EQ**, to carve room for each Part in the mix.
-- **VOICES and RESERVE** per Part, to say how many of the eight shared voices a Part may use and how many it keeps for itself.
+- **VOICES and RESERVE** per Part, to say how many of the twelve shared voices a Part may use and how many it keeps for itself.
 - **Deep MIDI control**, per Part: the General MIDI CCs (volume, pan, expression, cutoff, resonance, attack, release, sends) with no setup; learn any knob, fader, endless encoder, button, 14-bit control, NRPN, pressure or SysEx programmer; flat controller maps of up to 90 rows kept on the card for every project, with a factory map for each engine; MPE; program change and bank select; channels for the mixer, ORBIT and the Part you are on; values sent back to your controller. See [MIDI control](MIDI.md).
 - **USB MIDI and audio**, with no driver: one MIDI port, the main out as an audio input for your DAW, and an audio output that plays your computer through Chimera.
 - **A browser editor** for every engine, the mixer, the effects, SETTINGS, MIDI MAP, ORBIT and DRUM's pads, over the USB cable. Open the [editor](https://joegiralt.github.io/chimera-releases/editor/); it needs Chimera 0.4 or later on the unit.
 - **Tunings per Part**: just, Pythagorean, meantone, Werckmeister III, Scala files from the card and MIDI Tuning Standard. See [Tuning](TUNING.md).
-- **RANDOMIZE**, which rolls a musical new Sound from a seed.
+- **RANDOMIZE**, which rolls a musical new Sound from a seed, or new pads for a DRUM kit.
 - **ORBIT**, a ring sequencer that plays Chimera by itself: a chord progression round five rhythm rings.
-- **128 factory Sounds** in `factory-v1.zip`, with the TAPE sources they play, four demo projects and five factory MIDI maps.
+- **140 factory Sounds**, twelve of them DRUM kits, in `factory-v1.zip`, with the TAPE sources they play, four demo projects and five factory MIDI maps.
 
 Watch this repository for new releases.
 
 ## Source code and licence
 
-Chimera is free software, under the GNU General Public License, version 3 or later. The source is at [github.com/joegiralt/chimera](https://github.com/joegiralt/chimera), and this release's source is tagged `preenfm3-v0.4.0` there. The browser editor and this website are GPLv3 too. See [LICENSE.md](LICENSE.md).
+Chimera is free software, under the GNU General Public License, version 3 or later. The source is at [github.com/joegiralt/chimera](https://github.com/joegiralt/chimera), and this release's source is tagged `preenfm3-v0.4.1` there. The browser editor and this website are GPLv3 too. See [LICENSE.md](LICENSE.md).
 
 This repository holds the firmware releases, the manual, the editor, the website and the issue tracker.

@@ -4,27 +4,37 @@ This chapter covers the instrument's ceilings and what happens at each: voices a
 
 ## Limits: the voice pool
 
-Chimera has **eight voices**, shared by all six Parts. A voice plays one note or one DRUM hit; any Part can use any free voice, and a MONO Part uses one at a time. Eight is the most that ever sound; how many a Sound gets depends on its cost ([the voice budget](#limits-the-voice-budget-why-rich-sounds-get-fewer-voices)).
+Chimera has **twelve voices**, shared by all six Parts. A voice plays one note or one DRUM hit; any Part can use any free voice, and a MONO Part uses one at a time. Twelve is the most that ever sound; how many a Sound gets depends on its cost ([the voice budget](#limits-the-voice-budget-why-rich-sounds-get-fewer-voices)).
 
-**Why eight:** each voice keeps its state in the chip's fastest memory, and a MODAL voice needs a delay line long enough for a bass guitar's low G. Eight of those are what that memory holds.
+**Why twelve:** each voice keeps its state in the chip's fastest memory, and a MODAL voice needs a delay line long enough for a bass guitar's low G. Twelve of those are what that memory holds beside everything else.
+
+A TAPE source streamed from the card plays at most eight notes at once, one for each of the card's streams. Any TAPE Part with a source and a cap over 8 (AUTO included) shows `STREAMED NOTES MAX 8` on its VOICES band, whether its source streams or sits in memory; a source in memory isn't held to eight. A DRUM kit has at most eight [voice groups](07-drum.md#drum-choke-groups-and-voice-groups).
 
 ## Limits: the voice budget, why rich Sounds get fewer voices
 
-Each 64-sample block (1.33 ms) must be computed before the next is due. About three quarters of the chip's time goes to audio; the rest runs the screen, controls, MIDI and card.
+Each 64-sample block (1.33 ms) must be computed before the next is due. About 80 % of the chip's time goes to audio; the rest runs the screen, controls, MIDI and card.
 
-Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Before a note starts, Chimera checks that it fits beside the voices sounding, the shared effects and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
+Each Sound has a **cost**, measured on the unit: more ALGO operators and links, a moving filter, FUZZ or FOLD, the low-pass gate, many routes or a costly filter TYPE all add to it. Each sounding Part also costs a little on its own. CHORUS, the delay's TAPE type and the QUAD reverb cost only while a send feeds them; the GRAIN delay, every other reverb TYPE and a reverb with DUCK above 0 cost whenever they are selected. Before a note starts, Chimera checks that it fits beside the voices sounding, the Parts, the effects in use and ORBIT; if not, a voice is [stolen](#limits-voice-stealing). So a Part beside a heavy Sound gets fewer notes than alone.
+
+One Part alone on a revision V unit, with 12 keys held and every send at 0:
 
 | Sound | Voices |
 |---|---|
-| Simple (a one-oscillator VA, a light ALGO patch) | All eight |
-| Rich (two morphing six-operator algorithms, a modelled filter, a fuzz) | About six |
-| The costliest ALGO Sound | At least four; three with a formant operator |
+| INIT MODAL | 12 |
+| ALGO with one operator sounding | 12 |
+| INIT ALGO, four operators | 10 |
+| TX EPIANO, six operators | 10 |
+| INIT VA | 10 |
+| INIT VA with an LFO and an envelope into CUTOFF | 8 |
+| A TAPE one-shot | 8 |
+
+Effects in use and other Parts leave room for fewer. Two morphing six-operator algorithms, formants, a modelled filter or FUZZ cost the most.
 
 ALGO's formant (FRMT) and noise (NOIS) operators are the one place a choice is refused for cost: a WAVE or ALG that would go under that floor shows dimmed with `OVER BUDGET` (or `BUDGET FULL · OTHER FORMANTS`), and nothing changes ([ALGO](03-algo.md)).
 
-The chip revision matters too: revision V runs at 480 MHz, revision Y at 400 MHz, so a Y unit gets a voice or so fewer. AUDIO LOAD shows yours (`REV V  480 MHZ`).
+The chip revision matters too: revision V runs at 480 MHz, revision Y at 400 MHz, so a Y unit gets fewer voices. AUDIO LOAD shows yours (`REV V  480 MHZ`).
 
-**Why:** each Chimera note runs its own engine, filter model, FX slot, amp, gate, stereo and modulation. Chimera spends the chip on rich voices and accepts six to eight of a typical patch; billing each Sound by what it uses gives light Sounds every voice there is.
+**Why:** each Chimera note runs its own engine, filter model, FX slot, amp, gate, stereo and modulation. Chimera spends the chip on rich voices and accepts fewer of them; billing each Sound by what it uses gives light Sounds every voice there is.
 
 > **Design note:** every cost in Chimera was measured on a real PreenFM3 with a cycle counter, worst block first, then rounded up. When a reading came back higher than its bill, the bill went up. When it came back lower, it stayed put until a second reading agreed. Accountants would approve; synth players mostly just notice that nothing glitches.
 
@@ -52,20 +62,20 @@ Two voice limits sit on the Part's mixer VOICES page (MIXER › PRT, then SEQ: P
 3. The hint: `MIX + B1-6 PART` opens another Part's VOICES.
 4. The picture: all six Parts' levels, the current one (1) in accent.
 5. **MODE** (encoder 1): MONO or POLY.
-6. **VOICES** (encoder 2): the cap, AUTO or 1–8.
-7. **RESERVE** (encoder 3): voices guarded, 0–8.
+6. **VOICES** (encoder 2): the cap, AUTO or 1–12.
+7. **RESERVE** (encoder 3): voices guarded, 0–12.
 8. The chain map: PRT lit.
 9. The sub-page row: PART, VOICES (underlined), EQ.
 
 | Cell | Range | Default | What it does |
 |---|---|---|---|
 | **MODE** | MONO, POLY | POLY | One voice at a time, or one a note |
-| **VOICES** | AUTO, 1–8 | AUTO | The most voices the Part sounds, tails included; at the cap a new note takes the Part's own oldest tail, else oldest held note |
-| **RESERVE** | 0–8 | 0 | Held notes up to this many can't be stolen by other Parts |
+| **VOICES** | AUTO, 1–12 | AUTO | The most voices the Part sounds, tails included; at the cap a new note takes the Part's own oldest tail, else oldest held note |
+| **RESERVE** | 0–12 | 0 | Held notes up to this many can't be stolen by other Parts |
 
-**VOICES** stops a long-release pad eating the pool; **RESERVE** keeps a bass or lead intact under busy chords. A reserve guards held notes (and DRUM hits until they end), never tails, and never holds free voices back. RESERVE's focus band shows the total booked, `RESERVES 3/8`.
+**VOICES** stops a long-release pad eating the pool; **RESERVE** keeps a bass or lead intact under busy chords. A reserve guards held notes (and DRUM hits until they end), never tails, and never holds free voices back. RESERVE's focus band shows the total booked, `RESERVES 3/12`.
 
-A Part's RESERVE can't exceed its VOICES, and all reserves together can't exceed eight. A turn past that is held dimmed with its reason (`RESERVE 3 · VOICES 2`, `RESERVES 9 · POOL HOLDS 8`); a CC or the editor asking the same gets the message as a toast.
+A Part's RESERVE can't exceed its VOICES, and all reserves together can't exceed twelve. A turn past that is held dimmed with its reason (`RESERVE 3 · VOICES 2`, `RESERVES 13 · POOL HOLDS 12`); a CC or the editor asking the same gets the message as a toast.
 
 **Why:** with one shared pool, the busiest Part would otherwise always win. The cap stops one Part taking everything; the reserve promises another what it needs. Both are off by default.
 
@@ -90,7 +100,7 @@ SETTINGS › SYSTEM › DIAGNOSTICS › AUDIO LOAD (AUD LOAD).
 1. Header: where you are in SETTINGS (`..` › DIAG › AUD LOAD).
 2. The focused cell, LOAD (23 %).
 3. Its glyph, an arc of the load.
-4. The picture: chip revision and clock (`REV V  480 MHZ`), last restart cause (`RST WDOG` for the watchdog), and a load bar with the 75 % mark.
+4. The picture: chip revision and clock (`REV V  480 MHZ`), last restart cause (`RST WDOG` for the watchdog), and a load bar with the 80 % mark.
 5. **LOAD** (encoder 1): average load, % of block time.
 6. **PEAK** (encoder 2): the worst block since power-on.
 7. **OVER** (encoder 3): blocks that missed their deadline, each a glitch; should stay 0.
@@ -102,7 +112,13 @@ SETTINGS › SYSTEM › DIAGNOSTICS › AUDIO LOAD (AUD LOAD).
 
 The numbers are read-only. If OVER or DROPS climb in normal playing, note what was playing and [report it](19-updating-and-recovery.md#recovery-reporting-a-bug).
 
-**Timing.** Notes land on block edges, every 1.33 ms. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
+**Timing.** Notes land on block edges, every 1.33 ms. Many notes arriving at once, a big chord or a burst of drum hits, start over a few blocks as the CPU allows rather than overload one. A chord or a whole kit struck at once is spread over a few milliseconds and plays as one beat. A synth note waits until there is room, and at least one starts every block, so every key of a chord plays; when ten or more keys land at once on a full pool, the last can start up to about 17 ms late (calculated). A drum hit waits at most four blocks (about 5 ms); one that still has no room is dropped and never plays, the newest first. A hit that chokes or takes a voice from a ringing hit starts when that hit has faded, a block or two later. So with drums only a pile-up, two or more kits struck whole in the same instant, is heard as late or thinned: its last hits land up to about 8 ms late, and some don't sound. While ORBIT plays, part of the budget is kept for it and for up to five notes starting in one block, leaving a little less room for voices.
+
+### Limits: a frozen screen restarts the unit
+
+If the screen and controls stop for 15 seconds, Chimera restarts itself, even if notes are still sounding. Changes you hadn't saved are lost. AUDIO LOAD then shows `RST WDOG`, and SETTINGS › SYSTEM › ABOUT reads **WDOG** under RESET. Long card work, such as an install or a large copy, doesn't set it off. If it happens, [report it](19-updating-and-recovery.md#recovery-reporting-a-bug).
+
+**Why:** the audio runs apart from the screen, so a frozen panel could otherwise play a held note until you pulled the power.
 
 ## Limits: the sound pool, the project's memory
 

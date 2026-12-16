@@ -519,11 +519,11 @@ function _Debug_crash_UNUSED(identifier, fact1, fact2, fact3, fact4)
 
 function _Debug_regionToString(region)
 {
-	if (region.k.at === region.h.at)
+	if (region.k.au === region.h.au)
 	{
-		return 'on line ' + region.k.at;
+		return 'on line ' + region.k.au;
 	}
-	return 'on lines ' + region.k.at + ' through ' + region.h.at;
+	return 'on lines ' + region.k.au + ' through ' + region.h.au;
 }
 
 
@@ -1857,7 +1857,7 @@ var _Platform_worker = F4(function(impl, flagDecoder, debugMetadata, args)
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.c4,
+		impl.c5,
 		impl.dT,
 		impl.dM,
 		function() { return function() {} }
@@ -2720,8 +2720,8 @@ var _VirtualDom_mapEventRecord = F2(function(func, record)
 {
 	return {
 		S: func(record.S),
-		bi: record.bi,
-		bc: record.bc
+		bj: record.bj,
+		bd: record.bd
 	}
 });
 
@@ -2990,10 +2990,10 @@ function _VirtualDom_makeCallback(eventNode, initialHandler)
 
 		var value = result.a;
 		var message = !tag ? value : tag < 3 ? value.a : value.S;
-		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.bi;
+		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.bj;
 		var currentEventNode = (
 			stopPropagation && event.stopPropagation(),
-			(tag == 2 ? value.b : tag == 3 && value.bc) && event.preventDefault(),
+			(tag == 2 ? value.b : tag == 3 && value.bd) && event.preventDefault(),
 			eventNode
 		);
 		var tagger;
@@ -3943,7 +3943,7 @@ var _Browser_element = _Debugger_element || F4(function(impl, flagDecoder, debug
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.c4,
+		impl.c5,
 		impl.dT,
 		impl.dM,
 		function(sendToApp, initialModel) {
@@ -3979,11 +3979,11 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.c4,
+		impl.c5,
 		impl.dT,
 		impl.dM,
 		function(sendToApp, initialModel) {
-			var divertHrefToApp = impl.bg && impl.bg(sendToApp)
+			var divertHrefToApp = impl.bh && impl.bh(sendToApp)
 			var view = impl.dV;
 			var title = _VirtualDom_doc.title;
 			var bodyNode = _VirtualDom_doc.body;
@@ -3992,7 +3992,7 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 			{
 				_VirtualDom_divertHrefToApp = divertHrefToApp;
 				var doc = view(model);
-				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.cK);
+				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.cL);
 				var patches = _VirtualDom_diff(currNode, nextNode);
 				bodyNode = _VirtualDom_applyPatches(bodyNode, currNode, patches, sendToApp);
 				currNode = nextNode;
@@ -4053,12 +4053,12 @@ function _Browser_makeAnimator(model, draw)
 
 function _Browser_application(impl)
 {
-	var onUrlChange = impl.dr;
-	var onUrlRequest = impl.ds;
+	var onUrlChange = impl.ds;
+	var onUrlRequest = impl.dt;
 	var key = function() { key.a(onUrlChange(_Browser_getUrl())); };
 
 	return _Browser_document({
-		bg: function(sendToApp)
+		bh: function(sendToApp)
 		{
 			key.a = sendToApp;
 			_Browser_window.addEventListener('popstate', key);
@@ -4074,9 +4074,9 @@ function _Browser_application(impl)
 					var next = $elm$url$Url$fromString(href).a;
 					sendToApp(onUrlRequest(
 						(next
-							&& curr.cb === next.cb
-							&& curr.bR === next.bR
-							&& curr.b8.a === next.b8.a
+							&& curr.cc === next.cc
+							&& curr.bS === next.bS
+							&& curr.b9.a === next.b9.a
 						)
 							? $elm$browser$Browser$Internal(next)
 							: $elm$browser$Browser$External(href)
@@ -4084,9 +4084,9 @@ function _Browser_application(impl)
 				}
 			});
 		},
-		c4: function(flags)
+		c5: function(flags)
 		{
-			return A3(impl.c4, flags, _Browser_getUrl(), key);
+			return A3(impl.c5, flags, _Browser_getUrl(), key);
 		},
 		dV: impl.dV,
 		dT: impl.dT,
@@ -4156,17 +4156,17 @@ var _Browser_decodeEvent = F2(function(decoder, event)
 function _Browser_visibilityInfo()
 {
 	return (typeof _VirtualDom_doc.hidden !== 'undefined')
-		? { c0: 'hidden', cO: 'visibilitychange' }
+		? { c1: 'hidden', cP: 'visibilitychange' }
 		:
 	(typeof _VirtualDom_doc.mozHidden !== 'undefined')
-		? { c0: 'mozHidden', cO: 'mozvisibilitychange' }
+		? { c1: 'mozHidden', cP: 'mozvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.msHidden !== 'undefined')
-		? { c0: 'msHidden', cO: 'msvisibilitychange' }
+		? { c1: 'msHidden', cP: 'msvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.webkitHidden !== 'undefined')
-		? { c0: 'webkitHidden', cO: 'webkitvisibilitychange' }
-		: { c0: 'hidden', cO: 'visibilitychange' };
+		? { c1: 'webkitHidden', cP: 'webkitvisibilitychange' }
+		: { c1: 'hidden', cP: 'visibilitychange' };
 }
 
 
@@ -4247,12 +4247,12 @@ var _Browser_call = F2(function(functionName, id)
 function _Browser_getViewport()
 {
 	return {
-		ck: _Browser_getScene(),
-		cy: {
-			cB: _Browser_window.pageXOffset,
+		cl: _Browser_getScene(),
+		cz: {
+			cC: _Browser_window.pageXOffset,
 			dX: _Browser_window.pageYOffset,
-			cA: _Browser_doc.documentElement.clientWidth,
-			bP: _Browser_doc.documentElement.clientHeight
+			cB: _Browser_doc.documentElement.clientWidth,
+			bQ: _Browser_doc.documentElement.clientHeight
 		}
 	};
 }
@@ -4262,8 +4262,8 @@ function _Browser_getScene()
 	var body = _Browser_doc.body;
 	var elem = _Browser_doc.documentElement;
 	return {
-		cA: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
-		bP: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
+		cB: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
+		bQ: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
 	};
 }
 
@@ -4286,15 +4286,15 @@ function _Browser_getViewportOf(id)
 	return _Browser_withNode(id, function(node)
 	{
 		return {
-			ck: {
-				cA: node.scrollWidth,
-				bP: node.scrollHeight
+			cl: {
+				cB: node.scrollWidth,
+				bQ: node.scrollHeight
 			},
-			cy: {
-				cB: node.scrollLeft,
+			cz: {
+				cC: node.scrollLeft,
 				dX: node.scrollTop,
-				cA: node.clientWidth,
-				bP: node.clientHeight
+				cB: node.clientWidth,
+				bQ: node.clientHeight
 			}
 		};
 	});
@@ -4324,18 +4324,18 @@ function _Browser_getElement(id)
 		var x = _Browser_window.pageXOffset;
 		var y = _Browser_window.pageYOffset;
 		return {
-			ck: _Browser_getScene(),
-			cy: {
-				cB: x,
+			cl: _Browser_getScene(),
+			cz: {
+				cC: x,
 				dX: y,
-				cA: _Browser_doc.documentElement.clientWidth,
-				bP: _Browser_doc.documentElement.clientHeight
+				cB: _Browser_doc.documentElement.clientWidth,
+				bQ: _Browser_doc.documentElement.clientHeight
 			},
-			cV: {
-				cB: x + rect.left,
+			cW: {
+				cC: x + rect.left,
 				dX: y + rect.top,
-				cA: rect.width,
-				bP: rect.height
+				cB: rect.width,
+				bQ: rect.height
 			}
 		};
 	});
@@ -4380,25 +4380,25 @@ var _Http_toTask = F3(function(router, toTask, request)
 	return _Scheduler_binding(function(callback)
 	{
 		function done(response) {
-			callback(toTask(request.bI.a(response)));
+			callback(toTask(request.bJ.a(response)));
 		}
 
 		var xhr = new XMLHttpRequest();
 		xhr.addEventListener('error', function() { done($elm$http$Http$NetworkError_); });
 		xhr.addEventListener('timeout', function() { done($elm$http$Http$Timeout_); });
-		xhr.addEventListener('load', function() { done(_Http_toResponse(request.bI.b, xhr)); });
-		$elm$core$Maybe$isJust(request.cv) && _Http_track(router, xhr, request.cv.a);
+		xhr.addEventListener('load', function() { done(_Http_toResponse(request.bJ.b, xhr)); });
+		$elm$core$Maybe$isJust(request.cw) && _Http_track(router, xhr, request.cw.a);
 
 		try {
-			xhr.open(request.de, request.bu, true);
+			xhr.open(request.df, request.bv, true);
 		} catch (e) {
-			return done($elm$http$Http$BadUrl_(request.bu));
+			return done($elm$http$Http$BadUrl_(request.bv));
 		}
 
 		_Http_configureRequest(xhr, request);
 
-		request.cK.a && xhr.setRequestHeader('Content-Type', request.cK.a);
-		xhr.send(request.cK.b);
+		request.cL.a && xhr.setRequestHeader('Content-Type', request.cL.a);
+		xhr.send(request.cL.b);
 
 		return function() { xhr.c = true; xhr.abort(); };
 	});
@@ -4409,13 +4409,13 @@ var _Http_toTask = F3(function(router, toTask, request)
 
 function _Http_configureRequest(xhr, request)
 {
-	for (var headers = request.bO; headers.b; headers = headers.b) // WHILE_CONS
+	for (var headers = request.bP; headers.b; headers = headers.b) // WHILE_CONS
 	{
 		xhr.setRequestHeader(headers.a.a, headers.a.b);
 	}
 	xhr.timeout = request.dR.a || 0;
-	xhr.responseType = request.bI.d;
-	xhr.withCredentials = request.cE;
+	xhr.responseType = request.bJ.d;
+	xhr.withCredentials = request.cF;
 }
 
 
@@ -4436,10 +4436,10 @@ function _Http_toResponse(toBody, xhr)
 function _Http_toMetadata(xhr)
 {
 	return {
-		bu: xhr.responseURL,
+		bv: xhr.responseURL,
 		dK: xhr.status,
 		dL: xhr.statusText,
-		bO: _Http_parseHeaders(xhr.getAllResponseHeaders())
+		bP: _Http_parseHeaders(xhr.getAllResponseHeaders())
 	};
 }
 
@@ -4684,8 +4684,8 @@ var _Regex_never = /.^/;
 var _Regex_fromStringWith = F2(function(options, string)
 {
 	var flags = 'g';
-	if (options.dh) { flags += 'm'; }
-	if (options.cN) { flags += 'i'; }
+	if (options.di) { flags += 'm'; }
+	if (options.cO) { flags += 'i'; }
 
 	try
 	{
@@ -5341,7 +5341,7 @@ var $elm$url$Url$Http = 0;
 var $elm$url$Url$Https = 1;
 var $elm$url$Url$Url = F6(
 	function (protocol, host, port_, path, query, fragment) {
-		return {ai: fragment, bR: host, dw: path, b8: port_, cb: protocol, cc: query};
+		return {ai: fragment, bS: host, ak: path, b9: port_, cc: protocol, cd: query};
 	});
 var $elm$core$String$contains = _String_contains;
 var $elm$core$String$length = _String_length;
@@ -6395,7 +6395,7 @@ var $elm$http$Http$Request = function (a) {
 };
 var $elm$http$Http$State = F2(
 	function (reqs, subs) {
-		return {cf: reqs, cs: subs};
+		return {cg: reqs, ct: subs};
 	});
 var $elm$http$Http$init = $elm$core$Task$succeed(
 	A2($elm$http$Http$State, $elm$core$Dict$empty, _List_Nil));
@@ -6439,7 +6439,7 @@ var $elm$http$Http$updateReqs = F3(
 					return A2(
 						$elm$core$Task$andThen,
 						function (pid) {
-							var _v4 = req.cv;
+							var _v4 = req.cw;
 							if (_v4.$ === 1) {
 								return A3($elm$http$Http$updateReqs, router, otherCmds, reqs);
 							} else {
@@ -6469,7 +6469,7 @@ var $elm$http$Http$onEffects = F4(
 				return $elm$core$Task$succeed(
 					A2($elm$http$Http$State, reqs, subs));
 			},
-			A3($elm$http$Http$updateReqs, router, cmds, state.cf));
+			A3($elm$http$Http$updateReqs, router, cmds, state.cg));
 	});
 var $elm$core$List$maybeCons = F3(
 	function (f, mx, xs) {
@@ -6512,7 +6512,7 @@ var $elm$http$Http$onSelfMsg = F3(
 				A2(
 					$elm$core$List$filterMap,
 					A3($elm$http$Http$maybeSend, router, tracker, progress),
-					state.cs)));
+					state.ct)));
 	});
 var $elm$http$Http$Cancel = function (a) {
 	return {$: 0, a: a};
@@ -6526,14 +6526,14 @@ var $elm$http$Http$cmdMap = F2(
 			var r = cmd.a;
 			return $elm$http$Http$Request(
 				{
-					cE: r.cE,
-					cK: r.cK,
-					bI: A2(_Http_mapExpect, func, r.bI),
-					bO: r.bO,
-					de: r.de,
+					cF: r.cF,
+					cL: r.cL,
+					bJ: A2(_Http_mapExpect, func, r.bJ),
+					bP: r.bP,
+					df: r.df,
 					dR: r.dR,
-					cv: r.cv,
-					bu: r.bu
+					cw: r.cw,
+					bv: r.bv
 				});
 		}
 	});
@@ -6556,11 +6556,11 @@ var $elm$http$Http$subscription = _Platform_leaf('Http');
 var $elm$http$Http$request = function (r) {
 	return $elm$http$Http$command(
 		$elm$http$Http$Request(
-			{cE: false, cK: r.cK, bI: r.bI, bO: r.bO, de: r.de, dR: r.dR, cv: r.cv, bu: r.bu}));
+			{cF: false, cL: r.cL, bJ: r.bJ, bP: r.bP, df: r.df, dR: r.dR, cw: r.cw, bv: r.bv}));
 };
 var $elm$http$Http$get = function (r) {
 	return $elm$http$Http$request(
-		{cK: $elm$http$Http$emptyBody, bI: r.bI, bO: _List_Nil, de: 'GET', dR: $elm$core$Maybe$Nothing, cv: $elm$core$Maybe$Nothing, bu: r.bu});
+		{cL: $elm$http$Http$emptyBody, bJ: r.bJ, bP: _List_Nil, df: 'GET', dR: $elm$core$Maybe$Nothing, cw: $elm$core$Maybe$Nothing, bv: r.bv});
 };
 var $elm$core$Maybe$andThen = F2(
 	function (callback, maybeValue) {
@@ -6576,36 +6576,36 @@ var $author$project$Docs$get = F2(
 		var d = _v0;
 		switch (doc.$) {
 			case 0:
-				return d.bf;
+				return d.bg;
 			case 1:
 				switch (doc.a) {
 					case 0:
 						var _v2 = doc.a;
-						return d.aY;
+						return d.aZ;
 					case 1:
 						var _v3 = doc.a;
-						return d.be;
+						return d.bf;
 					case 2:
 						var _v4 = doc.a;
-						return d.aW;
+						return d.aX;
 					case 3:
 						var _v5 = doc.a;
-						return d.a5;
+						return d.a6;
 					case 4:
 						var _v6 = doc.a;
-						return d.a8;
+						return d.a9;
 					case 5:
 						var _v7 = doc.a;
-						return d.br;
+						return d.bs;
 					case 6:
 						var _v8 = doc.a;
-						return d.a$;
+						return d.a0;
 					case 7:
 						var _v9 = doc.a;
-						return d.a2;
+						return d.a3;
 					default:
 						var _v10 = doc.a;
-						return d.a3;
+						return d.a4;
 				}
 			case 2:
 				return A2(
@@ -6649,54 +6649,54 @@ var $author$project$Docs$set = F3(
 			case 0:
 				return _Utils_update(
 					d,
-					{bf: slot});
+					{bg: slot});
 			case 1:
 				switch (doc.a) {
 					case 0:
 						var _v2 = doc.a;
 						return _Utils_update(
 							d,
-							{aY: slot});
+							{aZ: slot});
 					case 1:
 						var _v3 = doc.a;
 						return _Utils_update(
 							d,
-							{be: slot});
+							{bf: slot});
 					case 2:
 						var _v4 = doc.a;
 						return _Utils_update(
 							d,
-							{aW: slot});
+							{aX: slot});
 					case 3:
 						var _v5 = doc.a;
 						return _Utils_update(
 							d,
-							{a5: slot});
+							{a6: slot});
 					case 4:
 						var _v6 = doc.a;
 						return _Utils_update(
 							d,
-							{a8: slot});
+							{a9: slot});
 					case 5:
 						var _v7 = doc.a;
 						return _Utils_update(
 							d,
-							{br: slot});
+							{bs: slot});
 					case 6:
 						var _v8 = doc.a;
 						return _Utils_update(
 							d,
-							{a$: slot});
+							{a0: slot});
 					case 7:
 						var _v9 = doc.a;
 						return _Utils_update(
 							d,
-							{a2: slot});
+							{a3: slot});
 					default:
 						var _v10 = doc.a;
 						return _Utils_update(
 							d,
-							{a3: slot});
+							{a4: slot});
 				}
 			case 2:
 				return _Utils_update(
@@ -6731,9 +6731,9 @@ var $author$project$Main$fetchDoc = F3(
 				docs),
 			$elm$http$Http$get(
 				{
-					bI: $elm$http$Http$expectString(
+					bJ: $elm$http$Http$expectString(
 						$author$project$Main$GotDoc(doc)),
-					bu: $author$project$Href$toString(
+					bv: $author$project$Href$toString(
 						A2(
 							$author$project$Route$asset,
 							base,
@@ -7120,7 +7120,7 @@ var $elm$core$List$take = F2(
 var $author$project$Route$parse = F2(
 	function (_v0, url) {
 		var root = _v0;
-		var path = $author$project$Route$segments(url.dw);
+		var path = $author$project$Route$segments(url.ak);
 		return _Utils_eq(
 			A2(
 				$elm$core$List$take,
@@ -7142,7 +7142,7 @@ var $author$project$Main$scrollTask = function (id) {
 	return A2(
 		$elm$core$Task$andThen,
 		function (e) {
-			return A2($elm$browser$Browser$Dom$setViewport, 0, e.cV.dX - 16);
+			return A2($elm$browser$Browser$Dom$setViewport, 0, e.cW.dX - 16);
 		},
 		$elm$browser$Browser$Dom$getElement(
 			$author$project$Anchor$toString(id)));
@@ -7225,7 +7225,7 @@ var $author$project$Route$Base = $elm$core$Basics$identity;
 var $author$project$Route$base = function (path) {
 	return $author$project$Route$segments(path);
 };
-var $author$project$Docs$empty = {aW: $elm$core$Maybe$Nothing, aY: $elm$core$Maybe$Nothing, a$: $elm$core$Maybe$Nothing, a2: $elm$core$Maybe$Nothing, a3: $elm$core$Maybe$Nothing, Z: $elm$core$Dict$empty, a5: $elm$core$Maybe$Nothing, a8: $elm$core$Maybe$Nothing, be: $elm$core$Maybe$Nothing, bf: $elm$core$Maybe$Nothing, br: $elm$core$Maybe$Nothing};
+var $author$project$Docs$empty = {aX: $elm$core$Maybe$Nothing, aZ: $elm$core$Maybe$Nothing, a0: $elm$core$Maybe$Nothing, a3: $elm$core$Maybe$Nothing, a4: $elm$core$Maybe$Nothing, Z: $elm$core$Dict$empty, a6: $elm$core$Maybe$Nothing, a9: $elm$core$Maybe$Nothing, bf: $elm$core$Maybe$Nothing, bg: $elm$core$Maybe$Nothing, bs: $elm$core$Maybe$Nothing};
 var $elm$json$Json$Decode$decodeString = _Json_runOnString;
 var $elm$http$Http$expectJson = F2(
 	function (toMsg, decoder) {
@@ -7243,7 +7243,7 @@ var $elm$http$Http$expectJson = F2(
 var $elm$json$Json$Decode$decodeValue = _Json_run;
 var $author$project$Release$Asset = F4(
 	function (name, kind, url, size) {
-		return {c7: kind, a6: name, dH: size, bu: url};
+		return {c8: kind, a7: name, dH: size, bv: url};
 	});
 var $elm$json$Json$Decode$fail = _Json_fail;
 var $author$project$ByteSize$ByteSize = $elm$core$Basics$identity;
@@ -7433,7 +7433,7 @@ var $rtfeldman$elm_iso8601_date_strings$DeadEnds$problemToString = function (p) 
 	}
 };
 var $rtfeldman$elm_iso8601_date_strings$DeadEnds$deadEndToString = function (deadend) {
-	return $rtfeldman$elm_iso8601_date_strings$DeadEnds$problemToString(deadend.dx) + (' at row ' + ($elm$core$String$fromInt(deadend.dF) + (', col ' + $elm$core$String$fromInt(deadend.bC))));
+	return $rtfeldman$elm_iso8601_date_strings$DeadEnds$problemToString(deadend.dx) + (' at row ' + ($elm$core$String$fromInt(deadend.dF) + (', col ' + $elm$core$String$fromInt(deadend.bD))));
 };
 var $elm$core$List$intersperse = F2(
 	function (sep, xs) {
@@ -7506,7 +7506,7 @@ var $elm$parser$Parser$Advanced$AddRight = F2(
 	});
 var $elm$parser$Parser$Advanced$DeadEnd = F4(
 	function (row, col, problem, contextStack) {
-		return {bC: col, cQ: contextStack, dx: problem, dF: row};
+		return {bD: col, cR: contextStack, dx: problem, dF: row};
 	});
 var $elm$parser$Parser$Advanced$Empty = {$: 0};
 var $elm$parser$Parser$Advanced$fromState = F2(
@@ -7514,7 +7514,7 @@ var $elm$parser$Parser$Advanced$fromState = F2(
 		return A2(
 			$elm$parser$Parser$Advanced$AddRight,
 			$elm$parser$Parser$Advanced$Empty,
-			A4($elm$parser$Parser$Advanced$DeadEnd, s.dF, s.bC, x, s.g));
+			A4($elm$parser$Parser$Advanced$DeadEnd, s.dF, s.bD, x, s.g));
 	});
 var $elm$parser$Parser$Advanced$end = function (x) {
 	return function (s) {
@@ -7538,7 +7538,7 @@ var $elm$parser$Parser$Advanced$chompWhileHelp = F5(
 					$elm$parser$Parser$Advanced$Good,
 					_Utils_cmp(s0.d, offset) < 0,
 					0,
-					{bC: col, g: s0.g, i: s0.i, d: offset, dF: row, dI: s0.dI});
+					{bD: col, g: s0.g, i: s0.i, d: offset, dF: row, dI: s0.dI});
 			} else {
 				if (_Utils_eq(newOffset, -2)) {
 					var $temp$isGood = isGood,
@@ -7570,7 +7570,7 @@ var $elm$parser$Parser$Advanced$chompWhileHelp = F5(
 	});
 var $elm$parser$Parser$Advanced$chompWhile = function (isGood) {
 	return function (s) {
-		return A5($elm$parser$Parser$Advanced$chompWhileHelp, isGood, s.d, s.dF, s.bC, s);
+		return A5($elm$parser$Parser$Advanced$chompWhileHelp, isGood, s.d, s.dF, s.bD, s);
 	};
 };
 var $elm$parser$Parser$chompWhile = $elm$parser$Parser$Advanced$chompWhile;
@@ -7758,11 +7758,11 @@ var $elm$parser$Parser$Advanced$chompIf = F2(
 				$elm$parser$Parser$Advanced$Good,
 				true,
 				0,
-				{bC: 1, g: s.g, i: s.i, d: s.d + 1, dF: s.dF + 1, dI: s.dI}) : A3(
+				{bD: 1, g: s.g, i: s.i, d: s.d + 1, dF: s.dF + 1, dI: s.dI}) : A3(
 				$elm$parser$Parser$Advanced$Good,
 				true,
 				0,
-				{bC: s.bC + 1, g: s.g, i: s.i, d: newOffset, dF: s.dF, dI: s.dI}));
+				{bD: s.bD + 1, g: s.g, i: s.i, d: newOffset, dF: s.dF, dI: s.dI}));
 		};
 	});
 var $elm$parser$Parser$chompIf = function (isGood) {
@@ -7897,7 +7897,7 @@ var $elm$parser$Parser$Advanced$token = function (_v0) {
 	var expecting = _v0.b;
 	var progress = !$elm$core$String$isEmpty(str);
 	return function (s) {
-		var _v1 = A5($elm$parser$Parser$Advanced$isSubString, str, s.d, s.dF, s.bC, s.dI);
+		var _v1 = A5($elm$parser$Parser$Advanced$isSubString, str, s.d, s.dF, s.bD, s.dI);
 		var newOffset = _v1.a;
 		var newRow = _v1.b;
 		var newCol = _v1.c;
@@ -7908,7 +7908,7 @@ var $elm$parser$Parser$Advanced$token = function (_v0) {
 			$elm$parser$Parser$Advanced$Good,
 			progress,
 			0,
-			{bC: newCol, g: s.g, i: s.i, d: newOffset, dF: newRow, dI: s.dI});
+			{bD: newCol, g: s.g, i: s.i, d: newOffset, dF: newRow, dI: s.dI});
 	};
 };
 var $elm$parser$Parser$Advanced$symbol = $elm$parser$Parser$Advanced$token;
@@ -8147,10 +8147,10 @@ var $rtfeldman$elm_iso8601_date_strings$Iso8601$iso8601 = A2(
 	$rtfeldman$elm_iso8601_date_strings$Iso8601$monthYearDayInMs);
 var $elm$parser$Parser$DeadEnd = F3(
 	function (row, col, problem) {
-		return {bC: col, dx: problem, dF: row};
+		return {bD: col, dx: problem, dF: row};
 	});
 var $elm$parser$Parser$problemToDeadEnd = function (p) {
-	return A3($elm$parser$Parser$DeadEnd, p.dF, p.bC, p.dx);
+	return A3($elm$parser$Parser$DeadEnd, p.dF, p.bD, p.dx);
 };
 var $elm$parser$Parser$Advanced$bagToList = F2(
 	function (bag, list) {
@@ -8182,7 +8182,7 @@ var $elm$parser$Parser$Advanced$run = F2(
 	function (_v0, src) {
 		var parse = _v0;
 		var _v1 = parse(
-			{bC: 1, g: _List_Nil, i: 1, d: 0, dF: 1, dI: src});
+			{bD: 1, g: _List_Nil, i: 1, d: 0, dF: 1, dI: src});
 		if (!_v1.$) {
 			var value = _v1.b;
 			return $elm$core$Result$Ok(value);
@@ -8259,7 +8259,7 @@ var $author$project$Release$decoder = A8(
 		function (v, name, st, published, notes, _v0, page) {
 			var files = _v0.a;
 			var unreadable = _v0.b;
-			return {bx: files, a6: name, b4: notes, b6: page, bd: published, dJ: st, bt: unreadable, ae: v};
+			return {by: files, a7: name, b5: notes, b7: page, be: published, dJ: st, bu: unreadable, ae: v};
 		}),
 	A2($elm$json$Json$Decode$field, 'tag_name', $author$project$Release$version),
 	A2(
@@ -8279,7 +8279,7 @@ var $author$project$Release$decoder = A8(
 	A2($elm$json$Json$Decode$field, 'html_url', $author$project$Release$webHref));
 var $author$project$Release$skipped = function (value) {
 	return {
-		bd: $elm$core$Result$toMaybe(
+		be: $elm$core$Result$toMaybe(
 			A2(
 				$elm$json$Json$Decode$decodeValue,
 				A2($elm$json$Json$Decode$field, 'published_at', $rtfeldman$elm_iso8601_date_strings$Iso8601$decoder),
@@ -8309,14 +8309,14 @@ var $author$project$Release$listDecoder = A2(
 					return _Utils_update(
 						acc,
 						{
-							bh: A2(
+							bi: A2(
 								$elm$core$List$cons,
 								$author$project$Release$skipped(value),
-								acc.bh)
+								acc.bi)
 						});
 				}
 			}),
-		{ac: _List_Nil, bh: _List_Nil}),
+		{ac: _List_Nil, bi: _List_Nil}),
 	$elm$json$Json$Decode$list($elm$json$Json$Decode$value));
 var $author$project$Main$init = F3(
 	function (flags, url, key) {
@@ -8328,7 +8328,7 @@ var $author$project$Main$init = F3(
 				j: $author$project$Route$base(flags.j),
 				E: $author$project$Docs$empty,
 				ai: $elm$core$Maybe$Nothing,
-				a_: key,
+				a$: key,
 				ac: $author$project$Remote$Loading,
 				K: $author$project$Route$NotFound
 			});
@@ -8342,8 +8342,8 @@ var $author$project$Main$init = F3(
 						cmd,
 						$elm$http$Http$get(
 						{
-							bI: A2($elm$http$Http$expectJson, $author$project$Main$GotReleases, $author$project$Release$listDecoder),
-							bu: 'https://api.github.com/repos/joegiralt/chimera-releases/releases'
+							bJ: A2($elm$http$Http$expectJson, $author$project$Main$GotReleases, $author$project$Release$listDecoder),
+							bv: 'https://api.github.com/repos/joegiralt/chimera-releases/releases'
 						})
 					])));
 	});
@@ -8379,7 +8379,7 @@ var $elm$core$Result$map = F2(
 	});
 var $elm$core$String$lines = _String_lines;
 var $author$project$Guide$close = function (match) {
-	var _v0 = match.cr;
+	var _v0 = match.cs;
 	if (((_v0.b && (!_v0.a.$)) && _v0.b.b) && (!_v0.b.b.b)) {
 		var name = _v0.a.a;
 		var _v1 = _v0.b;
@@ -8390,7 +8390,7 @@ var $author$project$Guide$close = function (match) {
 	}
 };
 var $author$project$Guide$quote = function (match) {
-	var _v0 = match.cr;
+	var _v0 = match.cs;
 	if ((((_v0.b && (!_v0.a.$)) && _v0.b.b) && (!_v0.b.a.$)) && (!_v0.b.b.b)) {
 		var name = _v0.a.a;
 		var _v1 = _v0.b;
@@ -8402,7 +8402,7 @@ var $author$project$Guide$quote = function (match) {
 };
 var $elm$regex$Regex$Match = F4(
 	function (match, index, number, submatches) {
-		return {aF: index, _: match, dq: number, cr: submatches};
+		return {aG: index, _: match, dr: number, cs: submatches};
 	});
 var $elm$regex$Regex$replace = _Regex_replaceAtMost(_Regex_infinity);
 var $elm$regex$Regex$fromStringWith = _Regex_fromStringWith;
@@ -8413,7 +8413,7 @@ var $author$project$Guide$regex = function (pattern) {
 		$elm$regex$Regex$never,
 		A2(
 			$elm$regex$Regex$fromStringWith,
-			{cN: true, dh: false},
+			{cO: true, di: false},
 			pattern));
 };
 var $author$project$Guide$backticks = $author$project$Guide$regex('`+');
@@ -8459,19 +8459,19 @@ var $author$project$Guide$spans = function (line) {
 							$elm$core$List$cons,
 							_Utils_Tuple2(
 								false,
-								A3($elm$core$String$slice, from, opening.aF, line)),
+								A3($elm$core$String$slice, from, opening.aG, line)),
 							A2(
 								$elm$core$List$cons,
 								_Utils_Tuple2(
 									true,
 									A3(
 										$elm$core$String$slice,
-										opening.aF,
-										closing.aF + $elm$core$String$length(closing._),
+										opening.aG,
+										closing.aG + $elm$core$String$length(closing._),
 										line)),
 								A2(
 									go,
-									closing.aF + $elm$core$String$length(closing._),
+									closing.aG + $elm$core$String$length(closing._),
 									after)));
 					} else {
 						var $temp$from = from,
@@ -8577,11 +8577,11 @@ var $author$project$Guide$step = F2(
 			return _Utils_update(
 				s,
 				{
-					aq: blank,
+					ar: blank,
 					W: A2($elm$core$List$cons, line, s.W)
 				});
 		};
-		var _v0 = scan.as;
+		var _v0 = scan.at;
 		if (!_v0.$) {
 			var _v1 = _v0.a;
 			var c = _v1.a;
@@ -8596,26 +8596,26 @@ var $author$project$Guide$step = F2(
 						trimmed))))) ? kept(
 				_Utils_update(
 					scan,
-					{as: $elm$core$Maybe$Nothing})) : kept(scan);
+					{at: $elm$core$Maybe$Nothing})) : kept(scan);
 		} else {
 			return ((indent < 4) && ((A2($author$project$Guide$run, '`', trimmed) >= 3) || (A2($author$project$Guide$run, '~', trimmed) >= 3))) ? kept(
 				_Utils_update(
 					scan,
 					{
-						as: $elm$core$Maybe$Just(
+						at: $elm$core$Maybe$Just(
 							(A2($author$project$Guide$run, '`', trimmed) >= 3) ? _Utils_Tuple2(
 								'`',
 								A2($author$project$Guide$run, '`', trimmed)) : _Utils_Tuple2(
 								'~',
 								A2($author$project$Guide$run, '~', trimmed))),
 						aj: false
-					})) : (blank ? kept(scan) : (((indent >= 4) && (scan.aq || scan.aj)) ? kept(
+					})) : (blank ? kept(scan) : (((indent >= 4) && (scan.ar || scan.aj)) ? kept(
 				_Utils_update(
 					scan,
 					{aj: true})) : _Utils_update(
 				scan,
 				{
-					aq: blank,
+					ar: blank,
 					W: A2(
 						$elm$core$List$cons,
 						$author$project$Guide$closeInLine(line),
@@ -8632,7 +8632,7 @@ var $author$project$Guide$closeVoidTags = function (markdown) {
 			A3(
 				$elm$core$List$foldl,
 				$author$project$Guide$step,
-				{aq: true, W: _List_Nil, as: $elm$core$Maybe$Nothing, aj: false},
+				{ar: true, W: _List_Nil, at: $elm$core$Maybe$Nothing, aj: false},
 				$elm$core$String$lines(markdown)).W));
 };
 var $dillonkearns$elm_markdown$Markdown$Parser$problemToString = function (problem) {
@@ -8750,7 +8750,7 @@ var $author$project$Guide$keep = F4(
 				function (a) {
 					return A2(
 						$elm$core$List$member,
-						$elm$core$String$toLower(a.a6),
+						$elm$core$String$toLower(a.a7),
 						_List_fromArray(
 							['src', 'alt']));
 				},
@@ -8761,7 +8761,7 @@ var $author$project$Guide$keep = F4(
 			A2(
 				$elm$core$List$filter,
 				function (a) {
-					return $elm$core$String$toLower(a.a6) === 'href';
+					return $elm$core$String$toLower(a.a7) === 'href';
 				},
 				attributes),
 			kept) : (A2($elm$core$List$member, tag, $author$project$Guide$plain) ? A3($dillonkearns$elm_markdown$Markdown$Block$HtmlElement, tag, _List_Nil, kept) : A3($dillonkearns$elm_markdown$Markdown$Block$HtmlElement, wrapper, _List_Nil, kept)));
@@ -8835,7 +8835,7 @@ var $author$project$Guide$normalize = function (block) {
 							return _Utils_update(
 								h,
 								{
-									a0: A2($elm$core$List$filterMap, $author$project$Guide$normalizeInline, h.a0)
+									a1: A2($elm$core$List$filterMap, $author$project$Guide$normalizeInline, h.a1)
 								});
 						},
 						header),
@@ -9694,14 +9694,14 @@ var $dillonkearns$elm_markdown$HtmlParser$attributes = A2(
 			function (key, value, accum) {
 				return A2(
 					$elm$core$List$cons,
-					{a6: key, dU: value},
+					{a7: key, dU: value},
 					accum);
 			}),
 		_List_Nil),
 	A2($elm$parser$Parser$Advanced$loop, $elm$core$Dict$empty, $dillonkearns$elm_markdown$HtmlParser$attributesStep));
 var $elm$parser$Parser$Advanced$chompUntilEndOr = function (str) {
 	return function (s) {
-		var _v0 = A5(_Parser_findSubString, str, s.d, s.dF, s.bC, s.dI);
+		var _v0 = A5(_Parser_findSubString, str, s.d, s.dF, s.bD, s.dI);
 		var newOffset = _v0.a;
 		var newRow = _v0.b;
 		var newCol = _v0.c;
@@ -9710,7 +9710,7 @@ var $elm$parser$Parser$Advanced$chompUntilEndOr = function (str) {
 			$elm$parser$Parser$Advanced$Good,
 			_Utils_cmp(s.d, adjustedOffset) < 0,
 			0,
-			{bC: newCol, g: s.g, i: s.i, d: adjustedOffset, dF: newRow, dI: s.dI});
+			{bD: newCol, g: s.g, i: s.i, d: adjustedOffset, dF: newRow, dI: s.dI});
 	};
 };
 var $dillonkearns$elm_markdown$HtmlParser$cdata = A2(
@@ -10055,10 +10055,10 @@ var $dillonkearns$elm_markdown$Markdown$Parser$innerParagraphParser = A2(
 var $dillonkearns$elm_markdown$Markdown$Parser$openBlockOrParagraphParser = A2($elm$parser$Parser$Advanced$ignorer, $dillonkearns$elm_markdown$Markdown$Parser$innerParagraphParser, $dillonkearns$elm_markdown$Helpers$lineEndOrEnd);
 var $dillonkearns$elm_markdown$Markdown$OrderedList$ListItem = F4(
 	function (order, intended, marker, body) {
-		return {cK: body, c5: intended, dd: marker, dv: order};
+		return {cL: body, c6: intended, de: marker, dw: order};
 	});
 var $elm$parser$Parser$Advanced$getCol = function (s) {
-	return A3($elm$parser$Parser$Advanced$Good, false, s.bC, s);
+	return A3($elm$parser$Parser$Advanced$Good, false, s.bD, s);
 };
 var $dillonkearns$elm_markdown$Markdown$OrderedList$orderedListEmptyItemParser = A2(
 	$elm$parser$Parser$Advanced$keeper,
@@ -10260,7 +10260,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$orderedListBlock = function (prev
 	return A2(
 		$elm$parser$Parser$Advanced$map,
 		function (item) {
-			return A6($dillonkearns$elm_markdown$Markdown$RawBlock$OrderedListBlock, true, item.c5, item.dd, item.dv, _List_Nil, item.cK);
+			return A6($dillonkearns$elm_markdown$Markdown$RawBlock$OrderedListBlock, true, item.c6, item.de, item.dw, _List_Nil, item.cL);
 		},
 		$dillonkearns$elm_markdown$Markdown$OrderedList$parser(previousWasBody));
 };
@@ -10444,7 +10444,7 @@ var $dillonkearns$elm_markdown$Markdown$Helpers$containsAmpersand = function (st
 var $elm$regex$Regex$fromString = function (string) {
 	return A2(
 		$elm$regex$Regex$fromStringWith,
-		{cN: false, dh: false},
+		{cO: false, di: false},
 		string);
 };
 var $dillonkearns$elm_markdown$Markdown$Entity$decimalRegex = A2(
@@ -10465,7 +10465,7 @@ var $dillonkearns$elm_markdown$Markdown$Entity$validUnicode = function (_int) {
 		$elm$core$Char$fromCode(65533));
 };
 var $dillonkearns$elm_markdown$Markdown$Entity$replaceDecimal = function (match) {
-	var _v0 = match.cr;
+	var _v0 = match.cs;
 	if (_v0.b && (!_v0.a.$)) {
 		var first = _v0.a.a;
 		var _v1 = $elm$core$String$toInt(first);
@@ -10742,7 +10742,7 @@ var $dillonkearns$elm_markdown$Markdown$Entity$entities = $elm$core$Dict$fromLis
 			_Utils_Tuple2('diams', 9830)
 		]));
 var $dillonkearns$elm_markdown$Markdown$Entity$replaceEntity = function (match) {
-	var _v0 = match.cr;
+	var _v0 = match.cs;
 	if (_v0.b && (!_v0.a.$)) {
 		var first = _v0.a.a;
 		var _v1 = A2($elm$core$Dict$get, first, $dillonkearns$elm_markdown$Markdown$Entity$entities);
@@ -10766,7 +10766,7 @@ var $dillonkearns$elm_markdown$Markdown$Helpers$replaceEscapable = A2(
 	$elm$regex$Regex$replace,
 	$dillonkearns$elm_markdown$Markdown$Helpers$escapableRegex,
 	function (regexMatch) {
-		var _v0 = regexMatch.cr;
+		var _v0 = regexMatch.cs;
 		if (((_v0.b && (!_v0.a.$)) && _v0.b.b) && (!_v0.b.a.$)) {
 			var backslashes = _v0.a.a;
 			var _v1 = _v0.b;
@@ -10801,7 +10801,7 @@ var $dillonkearns$elm_markdown$Markdown$Entity$hexToInt = function (string) {
 		$elm$core$String$toLower(string));
 };
 var $dillonkearns$elm_markdown$Markdown$Entity$replaceHexadecimal = function (match) {
-	var _v0 = match.cr;
+	var _v0 = match.cs;
 	if (_v0.b && (!_v0.a.$)) {
 		var first = _v0.a.a;
 		return $dillonkearns$elm_markdown$Markdown$Entity$validUnicode(
@@ -10933,7 +10933,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$cleanAngleBracketTokens = F
 				} else {
 					var hd = tokensL.a;
 					var rest = tokensL.b;
-					if (_Utils_cmp(hd.aF, hd1.aF) < 0) {
+					if (_Utils_cmp(hd.aG, hd1.aG) < 0) {
 						if (!countL) {
 							return A2(
 								$elm$core$List$cons,
@@ -10984,7 +10984,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$angleBracketLTokenRegex = A
 	$elm$regex$Regex$fromString('(\\\\*)(\\<)'));
 var $dillonkearns$elm_markdown$Markdown$InlineParser$AngleBracketOpen = {$: 4};
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToAngleBracketLToken = function (regMatch) {
-	var _v0 = regMatch.cr;
+	var _v0 = regMatch.cs;
 	if ((_v0.b && _v0.b.b) && (!_v0.b.a.$)) {
 		var maybeBackslashes = _v0.a;
 		var _v1 = _v0.b;
@@ -10993,7 +10993,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToAngleBracketLToke
 			0,
 			A2($elm$core$Maybe$map, $elm$core$String$length, maybeBackslashes));
 		return $dillonkearns$elm_markdown$Markdown$Helpers$isEven(backslashesLength) ? $elm$core$Maybe$Just(
-			{aF: regMatch.aF + backslashesLength, a1: 1, e: $dillonkearns$elm_markdown$Markdown$InlineParser$AngleBracketOpen}) : $elm$core$Maybe$Nothing;
+			{aG: regMatch.aG + backslashesLength, a2: 1, e: $dillonkearns$elm_markdown$Markdown$InlineParser$AngleBracketOpen}) : $elm$core$Maybe$Nothing;
 	} else {
 		return $elm$core$Maybe$Nothing;
 	}
@@ -11014,7 +11014,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$AngleBracketClose = functio
 var $dillonkearns$elm_markdown$Markdown$InlineParser$Escaped = 0;
 var $dillonkearns$elm_markdown$Markdown$InlineParser$NotEscaped = 1;
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToAngleBracketRToken = function (regMatch) {
-	var _v0 = regMatch.cr;
+	var _v0 = regMatch.cs;
 	if ((_v0.b && _v0.b.b) && (!_v0.b.a.$)) {
 		var maybeBackslashes = _v0.a;
 		var _v1 = _v0.b;
@@ -11024,8 +11024,8 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToAngleBracketRToke
 			A2($elm$core$Maybe$map, $elm$core$String$length, maybeBackslashes));
 		return $elm$core$Maybe$Just(
 			{
-				aF: regMatch.aF + backslashesLength,
-				a1: 1,
+				aG: regMatch.aG + backslashesLength,
+				a2: 1,
 				e: $dillonkearns$elm_markdown$Markdown$Helpers$isEven(backslashesLength) ? $dillonkearns$elm_markdown$Markdown$InlineParser$AngleBracketClose(1) : $dillonkearns$elm_markdown$Markdown$InlineParser$AngleBracketClose(0)
 			});
 	} else {
@@ -11146,7 +11146,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$getFringeRank = function (m
 };
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToEmphasisToken = F3(
 	function (_char, rawText, regMatch) {
-		var _v0 = regMatch.cr;
+		var _v0 = regMatch.cs;
 		if ((((_v0.b && _v0.b.b) && _v0.b.b.b) && (!_v0.b.b.a.$)) && _v0.b.b.b.b) {
 			var maybeBackslashes = _v0.a;
 			var _v1 = _v0.b;
@@ -11164,8 +11164,8 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToEmphasisToken = F
 					return 0;
 				}
 			}();
-			var mLeftFringe = ((!(!regMatch.aF)) && (!leftFringeLength)) ? $elm$core$Maybe$Just(
-				A3($elm$core$String$slice, regMatch.aF - 1, regMatch.aF, rawText)) : maybeLeftFringe;
+			var mLeftFringe = ((!(!regMatch.aG)) && (!leftFringeLength)) ? $elm$core$Maybe$Just(
+				A3($elm$core$String$slice, regMatch.aG - 1, regMatch.aG, rawText)) : maybeLeftFringe;
 			var backslashesLength = function () {
 				if (!maybeBackslashes.$) {
 					var backslashes = maybeBackslashes.a;
@@ -11186,15 +11186,15 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToEmphasisToken = F
 			if ((delimiterLength <= 0) || ((_char === '_') && ((lFringeRank === 2) && (rFringeRank === 2)))) {
 				return $elm$core$Maybe$Nothing;
 			} else {
-				var index = ((regMatch.aF + backslashesLength) + leftFringeLength) + (isEscaped ? 1 : 0);
+				var index = ((regMatch.aG + backslashesLength) + leftFringeLength) + (isEscaped ? 1 : 0);
 				return $elm$core$Maybe$Just(
 					{
-						aF: index,
-						a1: delimiterLength,
+						aG: index,
+						a2: delimiterLength,
 						e: A2(
 							$dillonkearns$elm_markdown$Markdown$InlineParser$EmphasisToken,
 							_char,
-							{aG: lFringeRank, aJ: rFringeRank})
+							{aH: lFringeRank, aK: rFringeRank})
 					});
 			}
 		} else {
@@ -11215,7 +11215,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$CodeToken = function (a) {
 	return {$: 0, a: a};
 };
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToCodeToken = function (regMatch) {
-	var _v0 = regMatch.cr;
+	var _v0 = regMatch.cs;
 	if ((_v0.b && _v0.b.b) && (!_v0.b.a.$)) {
 		var maybeBackslashes = _v0.a;
 		var _v1 = _v0.b;
@@ -11226,8 +11226,8 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToCodeToken = funct
 			A2($elm$core$Maybe$map, $elm$core$String$length, maybeBackslashes));
 		return $elm$core$Maybe$Just(
 			{
-				aF: regMatch.aF + backslashesLength,
-				a1: $elm$core$String$length(backtick),
+				aG: regMatch.aG + backslashesLength,
+				a2: $elm$core$String$length(backtick),
 				e: $dillonkearns$elm_markdown$Markdown$Helpers$isEven(backslashesLength) ? $dillonkearns$elm_markdown$Markdown$InlineParser$CodeToken(1) : $dillonkearns$elm_markdown$Markdown$InlineParser$CodeToken(0)
 			});
 	} else {
@@ -11246,7 +11246,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$hardBreakTokenRegex = A2(
 	$elm$regex$Regex$fromString('(?:(\\\\+)|( {2,}))\\n'));
 var $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken = {$: 8};
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToHardBreakToken = function (regMatch) {
-	var _v0 = regMatch.cr;
+	var _v0 = regMatch.cs;
 	_v0$2:
 	while (true) {
 		if (_v0.b) {
@@ -11254,14 +11254,14 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToHardBreakToken = 
 				var backslashes = _v0.a.a;
 				var backslashesLength = $elm$core$String$length(backslashes);
 				return (!$dillonkearns$elm_markdown$Markdown$Helpers$isEven(backslashesLength)) ? $elm$core$Maybe$Just(
-					{aF: (regMatch.aF + backslashesLength) - 1, a1: 2, e: $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken}) : $elm$core$Maybe$Nothing;
+					{aG: (regMatch.aG + backslashesLength) - 1, a2: 2, e: $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken}) : $elm$core$Maybe$Nothing;
 			} else {
 				if (_v0.b.b && (!_v0.b.a.$)) {
 					var _v1 = _v0.b;
 					return $elm$core$Maybe$Just(
 						{
-							aF: regMatch.aF,
-							a1: $elm$core$String$length(regMatch._),
+							aG: regMatch.aG,
+							a2: $elm$core$String$length(regMatch._),
 							e: $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken
 						});
 				} else {
@@ -11275,7 +11275,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToHardBreakToken = 
 	return $elm$core$Maybe$Nothing;
 };
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToSoftHardBreakToken = function (regMatch) {
-	var _v0 = regMatch.cr;
+	var _v0 = regMatch.cs;
 	_v0$2:
 	while (true) {
 		if (_v0.b) {
@@ -11283,15 +11283,15 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToSoftHardBreakToke
 				var backslashes = _v0.a.a;
 				var backslashesLength = $elm$core$String$length(backslashes);
 				return $dillonkearns$elm_markdown$Markdown$Helpers$isEven(backslashesLength) ? $elm$core$Maybe$Just(
-					{aF: regMatch.aF + backslashesLength, a1: 1, e: $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken}) : $elm$core$Maybe$Just(
-					{aF: (regMatch.aF + backslashesLength) - 1, a1: 2, e: $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken});
+					{aG: regMatch.aG + backslashesLength, a2: 1, e: $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken}) : $elm$core$Maybe$Just(
+					{aG: (regMatch.aG + backslashesLength) - 1, a2: 2, e: $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken});
 			} else {
 				if (_v0.b.b) {
 					var _v1 = _v0.b;
 					return $elm$core$Maybe$Just(
 						{
-							aF: regMatch.aF,
-							a1: $elm$core$String$length(regMatch._),
+							aG: regMatch.aG,
+							a2: $elm$core$String$length(regMatch._),
 							e: $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakToken
 						});
 				} else {
@@ -11324,7 +11324,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$linkImageCloseTokenRegex = 
 	$elm$regex$Regex$fromString('(\\\\*)(\\])'));
 var $dillonkearns$elm_markdown$Markdown$InlineParser$SquareBracketClose = {$: 3};
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToLinkImageCloseToken = function (regMatch) {
-	var _v0 = regMatch.cr;
+	var _v0 = regMatch.cs;
 	if ((_v0.b && _v0.b.b) && (!_v0.b.a.$)) {
 		var maybeBackslashes = _v0.a;
 		var _v1 = _v0.b;
@@ -11333,7 +11333,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToLinkImageCloseTok
 			0,
 			A2($elm$core$Maybe$map, $elm$core$String$length, maybeBackslashes));
 		return $dillonkearns$elm_markdown$Markdown$Helpers$isEven(backslashesLength) ? $elm$core$Maybe$Just(
-			{aF: regMatch.aF + backslashesLength, a1: 1, e: $dillonkearns$elm_markdown$Markdown$InlineParser$SquareBracketClose}) : $elm$core$Maybe$Nothing;
+			{aG: regMatch.aG + backslashesLength, a2: 1, e: $dillonkearns$elm_markdown$Markdown$InlineParser$SquareBracketClose}) : $elm$core$Maybe$Nothing;
 	} else {
 		return $elm$core$Maybe$Nothing;
 	}
@@ -11354,7 +11354,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$LinkOpenToken = function (a
 	return {$: 1, a: a};
 };
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToLinkImageOpenToken = function (regMatch) {
-	var _v0 = regMatch.cr;
+	var _v0 = regMatch.cs;
 	if (((_v0.b && _v0.b.b) && _v0.b.b.b) && (!_v0.b.b.a.$)) {
 		var maybeBackslashes = _v0.a;
 		var _v1 = _v0.b;
@@ -11365,13 +11365,13 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToLinkImageOpenToke
 			0,
 			A2($elm$core$Maybe$map, $elm$core$String$length, maybeBackslashes));
 		var isEscaped = !$dillonkearns$elm_markdown$Markdown$Helpers$isEven(backslashesLength);
-		var index = isEscaped ? ((regMatch.aF + backslashesLength) + 1) : (regMatch.aF + backslashesLength);
+		var index = isEscaped ? ((regMatch.aG + backslashesLength) + 1) : (regMatch.aG + backslashesLength);
 		if (isEscaped) {
 			if (!maybeImageOpen.$) {
 				return $elm$core$Maybe$Just(
 					{
-						aF: index,
-						a1: 1,
+						aG: index,
+						a2: 1,
 						e: $dillonkearns$elm_markdown$Markdown$InlineParser$LinkOpenToken(0)
 					});
 			} else {
@@ -11380,12 +11380,12 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToLinkImageOpenToke
 		} else {
 			if (!maybeImageOpen.$) {
 				return $elm$core$Maybe$Just(
-					{aF: index, a1: 2, e: $dillonkearns$elm_markdown$Markdown$InlineParser$ImageOpenToken});
+					{aG: index, a2: 2, e: $dillonkearns$elm_markdown$Markdown$InlineParser$ImageOpenToken});
 			} else {
 				return $elm$core$Maybe$Just(
 					{
-						aF: index,
-						a1: 1,
+						aG: index,
+						a2: 1,
 						e: $dillonkearns$elm_markdown$Markdown$InlineParser$LinkOpenToken(0)
 					});
 			}
@@ -11404,7 +11404,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$StrikethroughToken = functi
 	return {$: 9, a: a};
 };
 var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToStrikethroughToken = function (regMatch) {
-	var _v0 = regMatch.cr;
+	var _v0 = regMatch.cs;
 	if ((_v0.b && _v0.b.b) && (!_v0.b.a.$)) {
 		var maybeBackslashes = _v0.a;
 		var _v1 = _v0.b;
@@ -11421,7 +11421,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$regMatchToStrikethroughToke
 		var length = _v2.a;
 		var meaning = _v2.b;
 		return $elm$core$Maybe$Just(
-			{aF: regMatch.aF + backslashesLength, a1: length, e: meaning});
+			{aG: regMatch.aG + backslashesLength, a2: length, e: meaning});
 	} else {
 		return $elm$core$Maybe$Nothing;
 	}
@@ -11454,7 +11454,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$mergeByIndex = F2(
 			if (right.b) {
 				var rfirst = right.a;
 				var rrest = right.b;
-				return (_Utils_cmp(lfirst.aF, rfirst.aF) < 0) ? A2(
+				return (_Utils_cmp(lfirst.aG, rfirst.aG) < 0) ? A2(
 					$elm$core$List$cons,
 					lfirst,
 					A2($dillonkearns$elm_markdown$Markdown$InlineParser$mergeByIndex, lrest, right)) : A2(
@@ -11476,13 +11476,13 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$tokenize = function (rawTex
 			A2(
 				$elm$core$List$sortBy,
 				function ($) {
-					return $.aF;
+					return $.aG;
 				},
 				$dillonkearns$elm_markdown$Markdown$InlineParser$findAngleBracketLTokens(rawText)),
 			A2(
 				$elm$core$List$sortBy,
 				function ($) {
-					return $.aF;
+					return $.aG;
 				},
 				$dillonkearns$elm_markdown$Markdown$InlineParser$findAngleBracketRTokens(rawText)),
 			0),
@@ -11592,7 +11592,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$refRegexToMatch = F3(
 						A2(
 							$elm$core$Basics$composeR,
 							function ($) {
-								return $.cr;
+								return $.cs;
 							},
 							$elm$core$List$head),
 						maybeRegexMatch))));
@@ -11662,7 +11662,7 @@ var $dillonkearns$elm_markdown$Markdown$Helpers$returnFirstJust = function (mayb
 };
 var $dillonkearns$elm_markdown$Markdown$InlineParser$inlineLinkTypeOrImageTypeRegexToMatch = F2(
 	function (matchModel, regexMatch) {
-		var _v0 = regexMatch.cr;
+		var _v0 = regexMatch.cs;
 		if ((((_v0.b && _v0.b.b) && _v0.b.b.b) && _v0.b.b.b.b) && _v0.b.b.b.b.b) {
 			var maybeRawUrlAngleBrackets = _v0.a;
 			var _v1 = _v0.b;
@@ -11805,7 +11805,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$htmlToToken = F2(
 					$elm$parser$Parser$Advanced$succeed(
 						F3(
 							function (startOffset, htmlTag, endOffset) {
-								return {bS: htmlTag, a1: endOffset - startOffset};
+								return {bT: htmlTag, a2: endOffset - startOffset};
 							})),
 					$elm$parser$Parser$Advanced$getOffset),
 				$dillonkearns$elm_markdown$HtmlParser$html),
@@ -11815,11 +11815,11 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$htmlToToken = F2(
 			consumedCharacters,
 			A2($elm$core$String$dropLeft, match.k, rawText));
 		if (!parsed.$) {
-			var htmlTag = parsed.a.bS;
-			var length = parsed.a.a1;
+			var htmlTag = parsed.a.bT;
+			var length = parsed.a.a2;
 			var htmlToken = A2($dillonkearns$elm_markdown$Markdown$InlineParser$HtmlToken, 0, htmlTag);
 			return $elm$core$Maybe$Just(
-				{aF: match.k, a1: length, e: htmlToken});
+				{aG: match.k, a2: length, e: htmlToken});
 		} else {
 			return $elm$core$Maybe$Nothing;
 		}
@@ -11839,10 +11839,10 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$isCodeTokenPair = F2(
 		if (!_v0.$) {
 			if (!_v0.a) {
 				var _v1 = _v0.a;
-				return _Utils_eq(openToken.a1 - 1, closeToken.a1);
+				return _Utils_eq(openToken.a2 - 1, closeToken.a2);
 			} else {
 				var _v2 = _v0.a;
-				return _Utils_eq(openToken.a1, closeToken.a1);
+				return _Utils_eq(openToken.a2, closeToken.a2);
 			}
 		} else {
 			return false;
@@ -11869,7 +11869,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$isOpenEmphasisToken = F2(
 			if (_v1.$ === 7) {
 				var closeChar = _v1.a;
 				var close = _v1.b;
-				return _Utils_eq(openChar, closeChar) ? ((_Utils_eq(open.aG, open.aJ) || _Utils_eq(close.aG, close.aJ)) ? ((!(!A2($elm$core$Basics$modBy, 3, closeToken.a1 + openToken.a1))) || ((!A2($elm$core$Basics$modBy, 3, closeToken.a1)) && (!A2($elm$core$Basics$modBy, 3, openToken.a1)))) : true) : false;
+				return _Utils_eq(openChar, closeChar) ? ((_Utils_eq(open.aH, open.aK) || _Utils_eq(close.aH, close.aK)) ? ((!(!A2($elm$core$Basics$modBy, 3, closeToken.a2 + openToken.a2))) || ((!A2($elm$core$Basics$modBy, 3, closeToken.a2)) && (!A2($elm$core$Basics$modBy, 3, openToken.a2)))) : true) : false;
 			} else {
 				return false;
 			}
@@ -11884,10 +11884,10 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$isStrikethroughTokenPair = 
 			if (_v1.$ === 9) {
 				if (!_v1.a) {
 					var _v2 = _v1.a;
-					return _Utils_Tuple2(true, openToken.a1 - 1);
+					return _Utils_Tuple2(true, openToken.a2 - 1);
 				} else {
 					var _v3 = _v1.a;
-					return _Utils_Tuple2(true, openToken.a1);
+					return _Utils_Tuple2(true, openToken.a2);
 				}
 			} else {
 				return _Utils_Tuple2(false, 0);
@@ -11900,10 +11900,10 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$isStrikethroughTokenPair = 
 			if (_v5.$ === 9) {
 				if (!_v5.a) {
 					var _v6 = _v5.a;
-					return _Utils_Tuple2(true, closeToken.a1 - 1);
+					return _Utils_Tuple2(true, closeToken.a2 - 1);
 				} else {
 					var _v7 = _v5.a;
-					return _Utils_Tuple2(true, closeToken.a1);
+					return _Utils_Tuple2(true, closeToken.a2);
 				}
 			} else {
 				return _Utils_Tuple2(false, 0);
@@ -11916,7 +11916,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$isStrikethroughTokenPair = 
 var $dillonkearns$elm_markdown$Markdown$InlineParser$HardLineBreakType = {$: 1};
 var $dillonkearns$elm_markdown$Markdown$InlineParser$tokenToMatch = F2(
 	function (token, type_) {
-		return {h: token.aF + token.a1, t: _List_Nil, k: token.aF, dQ: '', D: 0, v: 0, n: type_};
+		return {h: token.aG + token.a2, t: _List_Nil, k: token.aG, dQ: '', D: 0, v: 0, n: type_};
 	});
 var $dillonkearns$elm_markdown$Markdown$InlineParser$lineBreakTTM = F2(
 	function (remaining, matches) {
@@ -11953,7 +11953,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$removeParsedAheadTokens = F
 		return A2(
 			$elm$core$List$filter,
 			function (token) {
-				return _Utils_cmp(token.aF, match.h) > -1;
+				return _Utils_cmp(token.aG, match.h) > -1;
 			},
 			tokensTail);
 	});
@@ -12141,7 +12141,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$codeToMatch = F5(
 				var _v34 = _v33.a;
 				return _Utils_update(
 					openToken,
-					{aF: openToken.aF + 1, a1: openToken.a1 - 1});
+					{aG: openToken.aG + 1, a2: openToken.a2 - 1});
 			} else {
 				return openToken;
 			}
@@ -12169,8 +12169,8 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$emphasisTTM = F5(
 				var _v27 = token.e;
 				if (_v27.$ === 7) {
 					var _char = _v27.a;
-					var leftFringeRank = _v27.b.aG;
-					var rightFringeRank = _v27.b.aJ;
+					var leftFringeRank = _v27.b.aH;
+					var rightFringeRank = _v27.b.aK;
 					if (_Utils_eq(leftFringeRank, rightFringeRank)) {
 						if ((!(!rightFringeRank)) && ((_char !== '_') || (rightFringeRank === 1))) {
 							var _v28 = A2(
@@ -12291,30 +12291,30 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$emphasisToMatch = F5(
 		var openToken = _v25.a;
 		var innerTokens = _v25.b;
 		var remainTokens = _v25.c;
-		var remainLength = openToken.a1 - closeToken.a1;
-		var updt = (!remainLength) ? {aD: closeToken, av: openToken, aI: remainTokens, aQ: tokensTail} : ((remainLength > 0) ? {
-			aD: closeToken,
-			av: _Utils_update(
+		var remainLength = openToken.a2 - closeToken.a2;
+		var updt = (!remainLength) ? {aE: closeToken, aw: openToken, aJ: remainTokens, aR: tokensTail} : ((remainLength > 0) ? {
+			aE: closeToken,
+			aw: _Utils_update(
 				openToken,
-				{aF: openToken.aF + remainLength, a1: closeToken.a1}),
-			aI: A2(
+				{aG: openToken.aG + remainLength, a2: closeToken.a2}),
+			aJ: A2(
 				$elm$core$List$cons,
 				_Utils_update(
 					openToken,
-					{a1: remainLength}),
+					{a2: remainLength}),
 				remainTokens),
-			aQ: tokensTail
+			aR: tokensTail
 		} : {
-			aD: _Utils_update(
+			aE: _Utils_update(
 				closeToken,
-				{a1: openToken.a1}),
-			av: openToken,
-			aI: remainTokens,
-			aQ: A2(
+				{a2: openToken.a2}),
+			aw: openToken,
+			aJ: remainTokens,
+			aR: A2(
 				$elm$core$List$cons,
 				_Utils_update(
 					closeToken,
-					{aF: closeToken.aF + openToken.a1, a1: -remainLength}),
+					{aG: closeToken.aG + openToken.a2, a2: -remainLength}),
 				tokensTail)
 		});
 		var match = A7(
@@ -12324,11 +12324,11 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$emphasisToMatch = F5(
 			function (s) {
 				return s;
 			},
-			$dillonkearns$elm_markdown$Markdown$InlineParser$EmphasisType(updt.av.a1),
-			updt.av,
-			updt.aD,
+			$dillonkearns$elm_markdown$Markdown$InlineParser$EmphasisType(updt.aw.a2),
+			updt.aw,
+			updt.aE,
 			$elm$core$List$reverse(innerTokens));
-		return _Utils_Tuple3(updt.aQ, match, updt.aI);
+		return _Utils_Tuple3(updt.aR, match, updt.aJ);
 	});
 var $dillonkearns$elm_markdown$Markdown$InlineParser$htmlElementTTM = F5(
 	function (remaining, tokens, matches, references, rawText) {
@@ -12470,7 +12470,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$linkOrImageTypeToMatch = F6
 			tokensTail,
 			oldMatches,
 			_Utils_ap(innerTokens, remainTokens));
-		var remainText = A2($elm$core$String$dropLeft, closeToken.aF + 1, rawText);
+		var remainText = A2($elm$core$String$dropLeft, closeToken.aG + 1, rawText);
 		var inactivateLinkOpenToken = function (token) {
 			var _v16 = token.e;
 			if (_v16.$ === 1) {
@@ -12621,7 +12621,7 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$strikethroughToMatch = F5(
 				var _v3 = _v2.a;
 				return _Utils_update(
 					openToken,
-					{aF: openToken.aF + 1, a1: openToken.a1 - 1});
+					{aG: openToken.aG + 1, a2: openToken.a2 - 1});
 			} else {
 				return openToken;
 			}
@@ -12633,12 +12633,12 @@ var $dillonkearns$elm_markdown$Markdown$InlineParser$strikethroughToMatch = F5(
 	});
 var $dillonkearns$elm_markdown$Markdown$InlineParser$tokenPairToMatch = F7(
 	function (references, rawText, processText, type_, openToken, closeToken, innerTokens) {
-		var textStart = openToken.aF + openToken.a1;
-		var textEnd = closeToken.aF;
+		var textStart = openToken.aG + openToken.a2;
+		var textEnd = closeToken.aG;
 		var text = processText(
 			A3($elm$core$String$slice, textStart, textEnd, rawText));
-		var start = openToken.aF;
-		var end = closeToken.aF + closeToken.a1;
+		var start = openToken.aG;
+		var end = closeToken.aG + closeToken.a2;
 		var match = {h: end, t: _List_Nil, k: start, dQ: text, D: textEnd, v: textStart, n: type_};
 		var matches = A2(
 			$elm$core$List$map,
@@ -12880,7 +12880,7 @@ var $dillonkearns$elm_markdown$Markdown$TableParser$parseHeader = F2(
 				$elm$core$List$map2,
 				F2(
 					function (headerCell, alignment) {
-						return {aA: alignment, a0: headerCell};
+						return {aB: alignment, a1: headerCell};
 					}),
 				headers,
 				columnAlignments);
@@ -12904,7 +12904,7 @@ var $dillonkearns$elm_markdown$Markdown$TableParser$parseHeader = F2(
 	});
 var $dillonkearns$elm_markdown$Markdown$CodeBlock$CodeBlock = F2(
 	function (language, body) {
-		return {cK: body, c8: language};
+		return {cL: body, c9: language};
 	});
 var $dillonkearns$elm_markdown$Markdown$CodeBlock$infoString = function (fenceCharacter) {
 	var toInfoString = F2(
@@ -12917,7 +12917,7 @@ var $dillonkearns$elm_markdown$Markdown$CodeBlock$infoString = function (fenceCh
 				return $elm$core$Maybe$Just(trimmed);
 			}
 		});
-	var _v0 = fenceCharacter.c7;
+	var _v0 = fenceCharacter.c8;
 	if (!_v0) {
 		return A2(
 			$elm$parser$Parser$Advanced$mapChompedString,
@@ -12939,7 +12939,7 @@ var $dillonkearns$elm_markdown$Parser$Token$backtick = A2(
 	$elm$parser$Parser$Advanced$Token,
 	'`',
 	$elm$parser$Parser$Expecting('a \'`\''));
-var $dillonkearns$elm_markdown$Markdown$CodeBlock$backtick = {aB: '`', c7: 0, aP: $dillonkearns$elm_markdown$Parser$Token$backtick};
+var $dillonkearns$elm_markdown$Markdown$CodeBlock$backtick = {aC: '`', c8: 0, aQ: $dillonkearns$elm_markdown$Parser$Token$backtick};
 var $dillonkearns$elm_markdown$Markdown$CodeBlock$colToIndentation = function (_int) {
 	switch (_int) {
 		case 1:
@@ -12967,7 +12967,7 @@ var $dillonkearns$elm_markdown$Markdown$CodeBlock$fenceOfAtLeast = F2(
 			A2(
 				$elm$core$List$repeat,
 				minLength,
-				$elm$parser$Parser$Advanced$token(fenceCharacter.aP)));
+				$elm$parser$Parser$Advanced$token(fenceCharacter.aQ)));
 		return A2(
 			$elm$parser$Parser$Advanced$mapChompedString,
 			F2(
@@ -12980,14 +12980,14 @@ var $dillonkearns$elm_markdown$Markdown$CodeBlock$fenceOfAtLeast = F2(
 				$elm$parser$Parser$Advanced$ignorer,
 				builtTokens,
 				$elm$parser$Parser$Advanced$chompWhile(
-					$elm$core$Basics$eq(fenceCharacter.aB))));
+					$elm$core$Basics$eq(fenceCharacter.aC))));
 	});
 var $dillonkearns$elm_markdown$Markdown$CodeBlock$Tilde = 1;
 var $dillonkearns$elm_markdown$Parser$Token$tilde = A2(
 	$elm$parser$Parser$Advanced$Token,
 	'~',
 	$elm$parser$Parser$Expecting('a `~`'));
-var $dillonkearns$elm_markdown$Markdown$CodeBlock$tilde = {aB: '~', c7: 1, aP: $dillonkearns$elm_markdown$Parser$Token$tilde};
+var $dillonkearns$elm_markdown$Markdown$CodeBlock$tilde = {aC: '~', c8: 1, aQ: $dillonkearns$elm_markdown$Parser$Token$tilde};
 var $dillonkearns$elm_markdown$Whitespace$upToThreeSpaces = $elm$parser$Parser$Advanced$oneOf(
 	_List_fromArray(
 		[
@@ -13021,7 +13021,7 @@ var $dillonkearns$elm_markdown$Markdown$CodeBlock$openingFence = A2(
 					function (indent, _v0) {
 						var character = _v0.a;
 						var length = _v0.b;
-						return {aC: character, aj: indent, a1: length};
+						return {aD: character, aj: indent, a2: length};
 					})),
 			$dillonkearns$elm_markdown$Whitespace$upToThreeSpaces),
 		A2($elm$parser$Parser$Advanced$andThen, $dillonkearns$elm_markdown$Markdown$CodeBlock$colToIndentation, $elm$parser$Parser$Advanced$getCol)),
@@ -13089,7 +13089,7 @@ var $dillonkearns$elm_markdown$Markdown$CodeBlock$remainingBlockHelp = function 
 					$elm$parser$Parser$Advanced$ignorer,
 					$elm$parser$Parser$Advanced$succeed(
 						$elm$parser$Parser$Advanced$Done(body)),
-					A2($dillonkearns$elm_markdown$Markdown$CodeBlock$closingFence, fence.a1, fence.aC))),
+					A2($dillonkearns$elm_markdown$Markdown$CodeBlock$closingFence, fence.a2, fence.aD))),
 				A2(
 				$elm$parser$Parser$Advanced$keeper,
 				A2(
@@ -13127,7 +13127,7 @@ var $dillonkearns$elm_markdown$Markdown$CodeBlock$parser = A2(
 				$elm$parser$Parser$Advanced$succeed($dillonkearns$elm_markdown$Markdown$CodeBlock$CodeBlock),
 				A2(
 					$elm$parser$Parser$Advanced$ignorer,
-					$dillonkearns$elm_markdown$Markdown$CodeBlock$infoString(fence.aC),
+					$dillonkearns$elm_markdown$Markdown$CodeBlock$infoString(fence.aD),
 					$dillonkearns$elm_markdown$Helpers$lineEndOrEnd)),
 			$dillonkearns$elm_markdown$Markdown$CodeBlock$remainingBlock(fence));
 	},
@@ -13234,7 +13234,7 @@ var $elm$parser$Parser$Advanced$chompUntil = function (_v0) {
 	var str = _v0.a;
 	var expecting = _v0.b;
 	return function (s) {
-		var _v1 = A5($elm$parser$Parser$Advanced$findSubString, str, s.d, s.dF, s.bC, s.dI);
+		var _v1 = A5($elm$parser$Parser$Advanced$findSubString, str, s.d, s.dF, s.bD, s.dI);
 		var newOffset = _v1.a;
 		var newRow = _v1.b;
 		var newCol = _v1.c;
@@ -13245,7 +13245,7 @@ var $elm$parser$Parser$Advanced$chompUntil = function (_v0) {
 			$elm$parser$Parser$Advanced$Good,
 			_Utils_cmp(s.d, newOffset) < 0,
 			0,
-			{bC: newCol, g: s.g, i: s.i, d: newOffset, dF: newRow, dI: s.dI});
+			{bD: newCol, g: s.g, i: s.i, d: newOffset, dF: newRow, dI: s.dI});
 	};
 };
 var $dillonkearns$elm_markdown$Parser$Token$greaterThan = A2(
@@ -13254,11 +13254,11 @@ var $dillonkearns$elm_markdown$Parser$Token$greaterThan = A2(
 	$elm$parser$Parser$Expecting('a `>`'));
 var $elm$parser$Parser$Advanced$Located = F3(
 	function (row, col, context) {
-		return {bC: col, g: context, dF: row};
+		return {bD: col, g: context, dF: row};
 	});
 var $elm$parser$Parser$Advanced$changeContext = F2(
 	function (newContext, s) {
-		return {bC: s.bC, g: newContext, i: s.i, d: s.d, dF: s.dF, dI: s.dI};
+		return {bD: s.bD, g: newContext, i: s.i, d: s.d, dF: s.dF, dI: s.dI};
 	});
 var $elm$parser$Parser$Advanced$inContext = F2(
 	function (context, _v0) {
@@ -13269,7 +13269,7 @@ var $elm$parser$Parser$Advanced$inContext = F2(
 					$elm$parser$Parser$Advanced$changeContext,
 					A2(
 						$elm$core$List$cons,
-						A3($elm$parser$Parser$Advanced$Located, s0.dF, s0.bC, context),
+						A3($elm$parser$Parser$Advanced$Located, s0.dF, s0.bD, context),
 						s0.g),
 					s0));
 			if (!_v1.$) {
@@ -13456,7 +13456,7 @@ var $dillonkearns$elm_markdown$Markdown$LinkReferenceDefinition$parser = A2(
 							function (label, destination, title) {
 								return _Utils_Tuple2(
 									label,
-									{cS: destination, dS: title});
+									{cT: destination, dS: title});
 							})),
 					$dillonkearns$elm_markdown$Whitespace$upToThreeSpaces),
 				A2(
@@ -13712,7 +13712,7 @@ var $dillonkearns$elm_markdown$Markdown$TableParser$delimiterToAlignment = funct
 var $dillonkearns$elm_markdown$Markdown$TableParser$delimiterRowParser = A2(
 	$elm$parser$Parser$Advanced$andThen,
 	function (delimiterRow) {
-		var trimmed = delimiterRow.a.cx;
+		var trimmed = delimiterRow.a.cy;
 		var headers = delimiterRow.b;
 		return $elm$core$List$isEmpty(headers) ? $elm$parser$Parser$Advanced$problem(
 			$elm$parser$Parser$Expecting('Must have at least one column in delimiter row.')) : ((($elm$core$List$length(headers) === 1) && (!(A2($elm$core$String$startsWith, '|', trimmed) && A2($elm$core$String$endsWith, '|', trimmed)))) ? $elm$parser$Parser$Advanced$problem(
@@ -13725,8 +13725,8 @@ var $dillonkearns$elm_markdown$Markdown$TableParser$delimiterRowParser = A2(
 				return A2(
 					$dillonkearns$elm_markdown$Markdown$Table$TableDelimiterRow,
 					{
-						cd: delimiterText,
-						cx: $elm$core$String$trim(delimiterText)
+						ce: delimiterText,
+						cy: $elm$core$String$trim(delimiterText)
 					},
 					A2(
 						$elm$core$List$map,
@@ -13979,8 +13979,8 @@ var $dillonkearns$elm_markdown$Markdown$Parser$unorderedListBlock = function (pr
 					var completion = unparsedListItem.a;
 					var body = unparsedListItem.b;
 					return {
-						cK: body,
-						dd: listmarker,
+						cL: body,
+						de: listmarker,
 						o: $elm$core$Maybe$Just(
 							function () {
 								if (completion === 1) {
@@ -13992,9 +13992,9 @@ var $dillonkearns$elm_markdown$Markdown$Parser$unorderedListBlock = function (pr
 					};
 				case 1:
 					var body = unparsedListItem.a;
-					return {cK: body, dd: listmarker, o: $elm$core$Maybe$Nothing};
+					return {cL: body, de: listmarker, o: $elm$core$Maybe$Nothing};
 				default:
-					return {cK: '', dd: listmarker, o: $elm$core$Maybe$Nothing};
+					return {cL: '', de: listmarker, o: $elm$core$Maybe$Nothing};
 			}
 		});
 	return A2(
@@ -14131,7 +14131,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeBlocks = function (state)
 					var _v94 = A2(
 						$elm$parser$Parser$Advanced$run,
 						$dillonkearns$elm_markdown$Markdown$Parser$cyclic$rawBlockParser(),
-						openListItem.cK);
+						openListItem.cL);
 					if (!_v94.$) {
 						var value = _v94.a;
 						var tight2 = A2($elm$core$List$member, $dillonkearns$elm_markdown$Markdown$RawBlock$BlankLine, value.b) ? false : tight;
@@ -14146,7 +14146,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeBlocks = function (state)
 										intended,
 										A2(
 											$elm$core$List$cons,
-											{cK: value.b, o: openListItem.o},
+											{cL: value.b, o: openListItem.o},
 											closeListItems),
 										openListItem),
 									rest)
@@ -14209,7 +14209,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeBlocks = function (state)
 								var _v98 = A2(
 									$elm$parser$Parser$Advanced$run,
 									$dillonkearns$elm_markdown$Markdown$Parser$cyclic$rawBlockParser(),
-									openListItem.cK);
+									openListItem.cL);
 								if (!_v98.$) {
 									var value = _v98.a;
 									var tight2 = A2($elm$core$List$member, $dillonkearns$elm_markdown$Markdown$RawBlock$BlankLine, value.b) ? false : tight;
@@ -14224,7 +14224,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeBlocks = function (state)
 													intended,
 													A2(
 														$elm$core$List$cons,
-														{cK: value.b, o: openListItem.o},
+														{cL: value.b, o: openListItem.o},
 														closeListItems),
 													openListItem),
 												rest)
@@ -14309,8 +14309,8 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 										$elm$core$List$cons,
 										$dillonkearns$elm_markdown$Markdown$RawBlock$CodeBlock(
 											{
-												cK: A2($dillonkearns$elm_markdown$Markdown$Parser$joinStringsPreserveAll, block2.cK, block1.cK),
-												c8: $elm$core$Maybe$Nothing
+												cL: A2($dillonkearns$elm_markdown$Markdown$Parser$joinStringsPreserveAll, block2.cL, block1.cL),
+												c9: $elm$core$Maybe$Nothing
 											}),
 										rest)
 								});
@@ -14530,11 +14530,11 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 							case 3:
 								var intended2 = newRawBlock.b;
 								var openListItem1 = newRawBlock.d;
-								if (_Utils_eq(openListItem2.dd, openListItem1.dd)) {
+								if (_Utils_eq(openListItem2.de, openListItem1.de)) {
 									var _v59 = A2(
 										$elm$parser$Parser$Advanced$run,
 										$dillonkearns$elm_markdown$Markdown$Parser$cyclic$rawBlockParser(),
-										openListItem2.cK);
+										openListItem2.cL);
 									if (!_v59.$) {
 										var value = _v59.a;
 										return A2($elm$core$List$member, $dillonkearns$elm_markdown$Markdown$RawBlock$BlankLine, value.b) ? $elm$parser$Parser$Advanced$succeed(
@@ -14548,7 +14548,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 														intended2,
 														A2(
 															$elm$core$List$cons,
-															{cK: value.b, o: openListItem2.o},
+															{cL: value.b, o: openListItem2.o},
 															closeListItems2),
 														openListItem1),
 													rest)
@@ -14563,7 +14563,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 														intended2,
 														A2(
 															$elm$core$List$cons,
-															{cK: value.b, o: openListItem2.o},
+															{cL: value.b, o: openListItem2.o},
 															closeListItems2),
 														openListItem1),
 													rest)
@@ -14578,7 +14578,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 									var _v60 = A2(
 										$elm$parser$Parser$Advanced$run,
 										$dillonkearns$elm_markdown$Markdown$Parser$cyclic$rawBlockParser(),
-										openListItem2.cK);
+										openListItem2.cL);
 									if (!_v60.$) {
 										var value = _v60.a;
 										var tight2 = A2($elm$core$List$member, $dillonkearns$elm_markdown$Markdown$RawBlock$BlankLine, value.b) ? false : tight;
@@ -14596,7 +14596,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 															intended1,
 															A2(
 																$elm$core$List$cons,
-																{cK: value.b, o: openListItem2.o},
+																{cL: value.b, o: openListItem2.o},
 																closeListItems2),
 															openListItem1),
 														rest))
@@ -14623,7 +14623,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 												_Utils_update(
 													openListItem2,
 													{
-														cK: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '\n', openListItem2.cK, body1)
+														cL: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '\n', openListItem2.cL, body1)
 													})),
 											rest)
 									});
@@ -14631,7 +14631,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 								var _v61 = A2(
 									$elm$parser$Parser$Advanced$run,
 									$dillonkearns$elm_markdown$Markdown$Parser$cyclic$rawBlockParser(),
-									openListItem2.cK);
+									openListItem2.cL);
 								if (!_v61.$) {
 									var value = _v61.a;
 									var tight2 = A2($elm$core$List$member, $dillonkearns$elm_markdown$Markdown$RawBlock$BlankLine, value.b) ? false : tight;
@@ -14649,7 +14649,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 														intended1,
 														A2(
 															$elm$core$List$cons,
-															{cK: value.b, o: openListItem2.o},
+															{cL: value.b, o: openListItem2.o},
 															closeListItems2),
 														openListItem2),
 													rest))
@@ -14856,7 +14856,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 											b: A2(
 												$elm$core$List$cons,
 												$dillonkearns$elm_markdown$Markdown$RawBlock$OpenBlockOrParagraph(
-													A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '\n', rawHeaders, text.cd)),
+													A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '\n', rawHeaders, text.ce)),
 												rest)
 										});
 								}
@@ -14960,7 +14960,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 									var _v89 = A2(
 										$elm$parser$Parser$Advanced$run,
 										$dillonkearns$elm_markdown$Markdown$Parser$cyclic$rawBlockParser(),
-										openListItem2.cK);
+										openListItem2.cL);
 									if (!_v89.$) {
 										var value = _v89.a;
 										if (newRawBlock.$ === 3) {
@@ -14976,7 +14976,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 															intended1,
 															A2(
 																$elm$core$List$cons,
-																{cK: value.b, o: openListItem2.o},
+																{cL: value.b, o: openListItem2.o},
 																closeListItems2),
 															openListItem),
 														rest)
@@ -14999,7 +14999,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$completeOrMergeBlocks = F2(
 																	intended1,
 																	A2(
 																		$elm$core$List$cons,
-																		{cK: value.b, o: openListItem2.o},
+																		{cL: value.b, o: openListItem2.o},
 																		closeListItems2),
 																	openListItem2),
 																rest)))
@@ -15038,7 +15038,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$inlineParseHelper = F2(
 				$elm$core$List$map,
 				$elm$core$Tuple$mapSecond(
 					function (_v37) {
-						var destination = _v37.cS;
+						var destination = _v37.cT;
 						var title = _v37.dS;
 						return _Utils_Tuple2(destination, title);
 					}),
@@ -15254,13 +15254,13 @@ var $dillonkearns$elm_markdown$Markdown$Parser$parseHeaderInlines = F2(
 		return A2(
 			$elm$core$List$map,
 			function (_v24) {
-				var label = _v24.a0;
-				var alignment = _v24.aA;
+				var label = _v24.a1;
+				var alignment = _v24.aB;
 				return A3(
 					$dillonkearns$elm_markdown$Markdown$Parser$parseRawInline,
 					linkReferences,
 					function (parsedHeaderLabel) {
-						return {aA: alignment, a0: parsedHeaderLabel};
+						return {aB: alignment, a1: parsedHeaderLabel};
 					},
 					label);
 			},
@@ -15329,7 +15329,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$parseInlines = F2(
 							A2(
 								$elm$core$List$map,
 								function (item) {
-									return A2(parseItem, item.o, item.cK);
+									return A2(parseItem, item.o, item.cL);
 								},
 								unparsedItems))));
 			case 4:
@@ -15379,7 +15379,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$parseInlines = F2(
 				var codeBlockBody = rawBlock.a;
 				return $dillonkearns$elm_markdown$Markdown$Parser$ParsedBlock(
 					$dillonkearns$elm_markdown$Markdown$Block$CodeBlock(
-						{cK: codeBlockBody, c8: $elm$core$Maybe$Nothing}));
+						{cL: codeBlockBody, c9: $elm$core$Maybe$Nothing}));
 			case 8:
 				var _v22 = rawBlock.a;
 				var header = _v22.a;
@@ -15394,7 +15394,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$parseInlines = F2(
 				var text = _v23.a;
 				return $dillonkearns$elm_markdown$Markdown$Parser$ParsedBlock(
 					$dillonkearns$elm_markdown$Markdown$Block$Paragraph(
-						A2($dillonkearns$elm_markdown$Markdown$Parser$inlineParseHelper, linkReferences, text.cd)));
+						A2($dillonkearns$elm_markdown$Markdown$Parser$inlineParseHelper, linkReferences, text.ce)));
 			default:
 				var raw = rawBlock.b;
 				return $dillonkearns$elm_markdown$Markdown$Parser$ParsedBlock(
@@ -15495,7 +15495,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$stepRawBlock = function (revStmts
 															_Utils_update(
 																openListItem,
 																{
-																	cK: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '', openListItem.cK, newString)
+																	cL: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '', openListItem.cL, newString)
 																})),
 														rest))
 											});
@@ -15515,7 +15515,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$stepRawBlock = function (revStmts
 														_Utils_update(
 															openListItem,
 															{
-																cK: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '\n', openListItem.cK, newString)
+																cL: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '\n', openListItem.cL, newString)
 															})),
 													rest)
 											});
@@ -15676,7 +15676,7 @@ var $dillonkearns$elm_markdown$Markdown$Parser$stepRawBlock = function (revStmts
 																		_Utils_update(
 																			openListItem,
 																			{
-																				cK: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '', openListItem.cK, newString)
+																				cL: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '', openListItem.cL, newString)
 																			})),
 																	rest))
 														});
@@ -15696,12 +15696,12 @@ var $dillonkearns$elm_markdown$Markdown$Parser$stepRawBlock = function (revStmts
 																	_Utils_update(
 																		openListItem,
 																		{
-																			cK: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '\n', openListItem.cK, newString)
+																			cL: A3($dillonkearns$elm_markdown$Markdown$Parser$joinRawStringsWith, '\n', openListItem.cL, newString)
 																		})),
 																rest)
 														});
 												});
-											return ($elm$core$String$trim(openListItem.cK) === '') ? A2(
+											return ($elm$core$String$trim(openListItem.cL) === '') ? A2(
 												$elm$parser$Parser$Advanced$map,
 												function (block) {
 													return $elm$parser$Parser$Advanced$Loop(block);
@@ -16259,11 +16259,11 @@ var $dillonkearns$elm_markdown$Markdown$Block$walkInlinesHelp = F2(
 					A2(
 						$elm$core$List$map,
 						function (_v2) {
-							var alignment = _v2.aA;
-							var label = _v2.a0;
+							var alignment = _v2.aB;
+							var label = _v2.a1;
 							return {
-								aA: alignment,
-								a0: A2($elm$core$List$map, _function, label)
+								aB: alignment,
+								a1: A2($elm$core$List$map, _function, label)
 							};
 						},
 						header),
@@ -16381,7 +16381,7 @@ var $elm$url$Url$addPrefixed = F3(
 	});
 var $elm$url$Url$toString = function (url) {
 	var http = function () {
-		var _v0 = url.cb;
+		var _v0 = url.cc;
 		if (!_v0) {
 			return 'http://';
 		} else {
@@ -16395,13 +16395,13 @@ var $elm$url$Url$toString = function (url) {
 		A3(
 			$elm$url$Url$addPrefixed,
 			'?',
-			url.cc,
+			url.cd,
 			_Utils_ap(
 				A2(
 					$elm$url$Url$addPort,
-					url.b8,
-					_Utils_ap(http, url.bR)),
-				url.dw)));
+					url.b9,
+					_Utils_ap(http, url.bS)),
+				url.ak)));
 };
 var $author$project$Main$update = F2(
 	function (msg, model) {
@@ -16418,7 +16418,7 @@ var $author$project$Main$update = F2(
 						model,
 						A2(
 							$elm$browser$Browser$Navigation$pushUrl,
-							model.a_,
+							model.a$,
 							$elm$url$Url$toString(url)));
 				} else {
 					var address = msg.a.a;
@@ -16630,16 +16630,16 @@ var $author$project$Menu$doors = function (editor) {
 	return _Utils_ap(
 		_List_fromArray(
 			[
-				{a0: 'INSTALL & UPDATE', K: $author$project$Route$Install, dQ: 'The latest release to download, and the steps to put it on the unit. The same steps update an earlier version.'},
-				{a0: 'GUIDES', K: $author$project$Route$Guides, dQ: 'Getting started, a tour of every page, the FAQ, MIDI control, tuning and the known issues.'},
-				{a0: 'MANUAL', K: $author$project$Route$Manual, dQ: 'The complete reference for Chimera 0.4: every page, cell and gesture, and why the instrument works as it does.'},
-				{a0: 'RELEASES', K: $author$project$Route$Releases, dQ: 'Every release, its notes and its files.'}
+				{a1: 'INSTALL & UPDATE', K: $author$project$Route$Install, dQ: 'The latest release to download, and the steps to put it on the unit. The same steps update an earlier version.'},
+				{a1: 'GUIDES', K: $author$project$Route$Guides, dQ: 'Getting started, a tour of every page, the FAQ, MIDI control, tuning and the known issues.'},
+				{a1: 'MANUAL', K: $author$project$Route$Manual, dQ: 'The complete reference for Chimera 0.4: every page, cell and gesture, and why the instrument works as it does.'},
+				{a1: 'RELEASES', K: $author$project$Route$Releases, dQ: 'Every release, its notes and its files.'}
 			]),
 		function () {
 			if (editor === 1) {
 				return _List_fromArray(
 					[
-						{a0: 'EDITOR', K: $author$project$Route$Editor, dQ: 'A sound editor in the browser that talks to the unit over USB.'}
+						{a1: 'EDITOR', K: $author$project$Route$Editor, dQ: 'A sound editor in the browser that talks to the unit over USB.'}
 					]);
 			} else {
 				return _List_Nil;
@@ -16650,7 +16650,7 @@ var $author$project$Menu$nav = function (editor) {
 	return A2(
 		$elm$core$List$map,
 		function (d) {
-			return {a0: d.a0, K: d.K};
+			return {a1: d.a1, K: d.K};
 		},
 		$author$project$Menu$doors(editor));
 };
@@ -16693,7 +16693,7 @@ var $author$project$Main$section = function (route) {
 var $author$project$Main$navLink = F2(
 	function (model, _v0) {
 		var route = _v0.K;
-		var label = _v0.a0;
+		var label = _v0.a1;
 		return A2(
 			$elm$html$Html$a,
 			_List_fromArray(
@@ -17286,7 +17286,7 @@ var $dillonkearns$elm_markdown$Markdown$Block$extractInlineBlockText = function 
 							A2(
 								$elm$core$List$map,
 								function ($) {
-									return $.a0;
+									return $.a1;
 								},
 								header)),
 							$elm$core$List$concat(
@@ -17296,7 +17296,7 @@ var $dillonkearns$elm_markdown$Markdown$Block$extractInlineBlockText = function 
 								rows))
 						])));
 		case 7:
-			var body = block.a.cK;
+			var body = block.a.cL;
 			return body;
 		default:
 			return '';
@@ -17406,10 +17406,10 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 					A2(
 						$elm$core$Result$map,
 						function (children) {
-							return renderer.c$(
+							return renderer.c0(
 								{
-									cP: children,
-									db: level,
+									cQ: children,
+									dc: level,
 									dy: $dillonkearns$elm_markdown$Markdown$Block$extractInlineText(content)
 								});
 						},
@@ -17419,7 +17419,7 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 				return $elm$core$Maybe$Just(
 					A2(
 						$elm$core$Result$map,
-						renderer.bb,
+						renderer.bc,
 						A2($dillonkearns$elm_markdown$Markdown$Renderer$renderStyled, renderer, content)));
 			case 0:
 				var html = block.a;
@@ -17439,7 +17439,7 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 					A2(
 						$elm$core$Result$map,
 						function (listItems) {
-							return renderer.bs(
+							return renderer.bt(
 								A2(
 									$elm$core$List$map,
 									function (_v7) {
@@ -17492,7 +17492,7 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 						$elm$core$Result$map,
 						function (listItems) {
 							return A2(
-								renderer.ba,
+								renderer.bb,
 								startingIndex,
 								A2(
 									$elm$core$List$map,
@@ -17531,16 +17531,16 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 				var codeBlock = block.a;
 				return $elm$core$Maybe$Just(
 					$elm$core$Result$Ok(
-						renderer.aS(codeBlock)));
+						renderer.aT(codeBlock)));
 			case 8:
 				return $elm$core$Maybe$Just(
-					$elm$core$Result$Ok(renderer.bq));
+					$elm$core$Result$Ok(renderer.br));
 			case 3:
 				var nestedBlocks = block.a;
 				return $elm$core$Maybe$Just(
 					A2(
 						$elm$core$Result$map,
-						renderer.cJ,
+						renderer.cK,
 						$dillonkearns$elm_markdown$Markdown$Renderer$combineResults(
 							A2($dillonkearns$elm_markdown$Markdown$Renderer$renderHelper, renderer, nestedBlocks))));
 			default:
@@ -17550,8 +17550,8 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 					A2(
 						$elm$core$List$map,
 						function (_v11) {
-							var label = _v11.a0;
-							var alignment = _v11.aA;
+							var label = _v11.a1;
+							var alignment = _v11.aB;
 							return A2(
 								$elm$core$Result$map,
 								$elm$core$Tuple$pair(alignment),
@@ -17561,15 +17561,15 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 				var renderedHeader = A2(
 					$elm$core$Result$map,
 					function (listListView) {
-						return renderer.bn(
+						return renderer.bo(
 							$elm$core$List$singleton(
-								renderer.aN(
+								renderer.aO(
 									A2(
 										$elm$core$List$map,
 										function (_v10) {
 											var maybeAlignment = _v10.a;
 											var item = _v10.b;
-											return A2(renderer.bo, maybeAlignment, item);
+											return A2(renderer.bp, maybeAlignment, item);
 										},
 										listListView))));
 					},
@@ -17577,14 +17577,14 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 				var renderedBody = function (r) {
 					return $elm$core$List$isEmpty(r) ? _List_Nil : _List_fromArray(
 						[
-							renderer.bl(r)
+							renderer.bm(r)
 						]);
 				};
 				var alignmentForColumn = function (columnIndex) {
 					return A2(
 						$elm$core$Maybe$andThen,
 						function ($) {
-							return $.aA;
+							return $.aB;
 						},
 						$elm$core$List$head(
 							A2($elm$core$List$drop, columnIndex, header)));
@@ -17592,14 +17592,14 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHelperSingle = function (
 				var renderRow = function (cells) {
 					return A2(
 						$elm$core$Result$map,
-						renderer.aN,
+						renderer.aO,
 						A2(
 							$elm$core$Result$map,
 							$elm$core$List$indexedMap(
 								F2(
 									function (index, cell) {
 										return A2(
-											renderer.bm,
+											renderer.bn,
 											alignmentForColumn(index),
 											cell);
 									})),
@@ -17634,7 +17634,7 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderHtmlNode = F4(
 			tag,
 			attributes,
 			children,
-			renderer.c1,
+			renderer.c2,
 			A2($dillonkearns$elm_markdown$Markdown$Renderer$renderHelper, renderer, children));
 	});
 var $dillonkearns$elm_markdown$Markdown$Renderer$renderSingleInline = F2(
@@ -17645,21 +17645,21 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderSingleInline = F2(
 				return $elm$core$Maybe$Just(
 					A2(
 						$elm$core$Result$map,
-						renderer.bk,
+						renderer.bl,
 						A2($dillonkearns$elm_markdown$Markdown$Renderer$renderStyled, renderer, innerInlines)));
 			case 3:
 				var innerInlines = inline.a;
 				return $elm$core$Maybe$Just(
 					A2(
 						$elm$core$Result$map,
-						renderer.aV,
+						renderer.aW,
 						A2($dillonkearns$elm_markdown$Markdown$Renderer$renderStyled, renderer, innerInlines)));
 			case 5:
 				var innerInlines = inline.a;
 				return $elm$core$Maybe$Just(
 					A2(
 						$elm$core$Result$map,
-						renderer.bj,
+						renderer.bk,
 						A2($dillonkearns$elm_markdown$Markdown$Renderer$renderStyled, renderer, innerInlines)));
 			case 2:
 				var src = inline.a;
@@ -17667,9 +17667,9 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderSingleInline = F2(
 				var children = inline.c;
 				return $elm$core$Maybe$Just(
 					$elm$core$Result$Ok(
-						renderer.c2(
+						renderer.c3(
 							{
-								cF: $dillonkearns$elm_markdown$Markdown$Block$extractInlineText(children),
+								cG: $dillonkearns$elm_markdown$Markdown$Block$extractInlineText(children),
 								dI: src,
 								dS: title
 							})));
@@ -17682,7 +17682,7 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderSingleInline = F2(
 				var string = inline.a;
 				return $elm$core$Maybe$Just(
 					$elm$core$Result$Ok(
-						renderer.aT(string)));
+						renderer.aU(string)));
 			case 1:
 				var destination = inline.a;
 				var title = inline.b;
@@ -17693,14 +17693,14 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$renderSingleInline = F2(
 						function (children) {
 							return $elm$core$Result$Ok(
 								A2(
-									renderer.dc,
-									{cS: destination, dS: title},
+									renderer.dd,
+									{cT: destination, dS: title},
 									children));
 						},
 						A2($dillonkearns$elm_markdown$Markdown$Renderer$renderStyled, renderer, inlines)));
 			case 8:
 				return $elm$core$Maybe$Just(
-					$elm$core$Result$Ok(renderer.aZ));
+					$elm$core$Result$Ok(renderer.a_));
 			default:
 				var html = inline.a;
 				if (!html.$) {
@@ -17791,7 +17791,7 @@ var $dillonkearns$elm_markdown$Markdown$Html$attributesToString = function (attr
 		A2(
 			$elm$core$List$map,
 			function (_v0) {
-				var name = _v0.a6;
+				var name = _v0.a7;
 				var value = _v0.dU;
 				return name + ('=\"' + (value + '\"'));
 			},
@@ -17881,10 +17881,10 @@ var $elm$html$Html$Attributes$type_ = $elm$html$Html$Attributes$stringProperty('
 var $elm$html$Html$ul = _VirtualDom_node('ul');
 var $elm$core$String$words = _String_words;
 var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
-	cJ: $elm$html$Html$blockquote(_List_Nil),
-	aS: function (_v0) {
-		var body = _v0.cK;
-		var language = _v0.c8;
+	cK: $elm$html$Html$blockquote(_List_Nil),
+	aT: function (_v0) {
+		var body = _v0.cL;
+		var language = _v0.c9;
 		var classes = function () {
 			var _v1 = A2($elm$core$Maybe$map, $elm$core$String$words, language);
 			if ((!_v1.$) && _v1.a.b) {
@@ -17912,7 +17912,7 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 						]))
 				]));
 	},
-	aT: function (content) {
+	aU: function (content) {
 		return A2(
 			$elm$html$Html$code,
 			_List_Nil,
@@ -17921,13 +17921,13 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 					$elm$html$Html$text(content)
 				]));
 	},
-	aV: function (children) {
+	aW: function (children) {
 		return A2($elm$html$Html$em, _List_Nil, children);
 	},
-	aZ: A2($elm$html$Html$br, _List_Nil, _List_Nil),
-	c$: function (_v3) {
-		var level = _v3.db;
-		var children = _v3.cP;
+	a_: A2($elm$html$Html$br, _List_Nil, _List_Nil),
+	c0: function (_v3) {
+		var level = _v3.dc;
+		var children = _v3.cQ;
 		switch (level) {
 			case 0:
 				return A2($elm$html$Html$h1, _List_Nil, children);
@@ -17943,8 +17943,8 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 				return A2($elm$html$Html$h6, _List_Nil, children);
 		}
 	},
-	c1: $dillonkearns$elm_markdown$Markdown$Html$oneOf(_List_Nil),
-	c2: function (imageInfo) {
+	c2: $dillonkearns$elm_markdown$Markdown$Html$oneOf(_List_Nil),
+	c3: function (imageInfo) {
 		var _v5 = imageInfo.dS;
 		if (!_v5.$) {
 			var title = _v5.a;
@@ -17953,7 +17953,7 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 				_List_fromArray(
 					[
 						$elm$html$Html$Attributes$src(imageInfo.dI),
-						$elm$html$Html$Attributes$alt(imageInfo.cF),
+						$elm$html$Html$Attributes$alt(imageInfo.cG),
 						$elm$html$Html$Attributes$title(title)
 					]),
 				_List_Nil);
@@ -17963,12 +17963,12 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 				_List_fromArray(
 					[
 						$elm$html$Html$Attributes$src(imageInfo.dI),
-						$elm$html$Html$Attributes$alt(imageInfo.cF)
+						$elm$html$Html$Attributes$alt(imageInfo.cG)
 					]),
 				_List_Nil);
 		}
 	},
-	dc: F2(
+	dd: F2(
 		function (link, content) {
 			var _v6 = link.dS;
 			if (!_v6.$) {
@@ -17977,7 +17977,7 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 					$elm$html$Html$a,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$href(link.cS),
+							$elm$html$Html$Attributes$href(link.cT),
 							$elm$html$Html$Attributes$title(title)
 						]),
 					content);
@@ -17986,12 +17986,12 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 					$elm$html$Html$a,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$href(link.cS)
+							$elm$html$Html$Attributes$href(link.cT)
 						]),
 					content);
 			}
 		}),
-	ba: F2(
+	bb: F2(
 		function (startingIndex, items) {
 			return A2(
 				$elm$html$Html$ol,
@@ -18012,16 +18012,16 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 					},
 					items));
 		}),
-	bb: $elm$html$Html$p(_List_Nil),
-	bj: function (children) {
+	bc: $elm$html$Html$p(_List_Nil),
+	bk: function (children) {
 		return A2($elm$html$Html$del, _List_Nil, children);
 	},
-	bk: function (children) {
+	bl: function (children) {
 		return A2($elm$html$Html$strong, _List_Nil, children);
 	},
 	dN: $elm$html$Html$table(_List_Nil),
-	bl: $elm$html$Html$tbody(_List_Nil),
-	bm: function (maybeAlignment) {
+	bm: $elm$html$Html$tbody(_List_Nil),
+	bn: function (maybeAlignment) {
 		var attrs = A2(
 			$elm$core$Maybe$withDefault,
 			_List_Nil,
@@ -18046,8 +18046,8 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 						maybeAlignment))));
 		return $elm$html$Html$td(attrs);
 	},
-	bn: $elm$html$Html$thead(_List_Nil),
-	bo: function (maybeAlignment) {
+	bo: $elm$html$Html$thead(_List_Nil),
+	bp: function (maybeAlignment) {
 		var attrs = A2(
 			$elm$core$Maybe$withDefault,
 			_List_Nil,
@@ -18072,10 +18072,10 @@ var $dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer = {
 						maybeAlignment))));
 		return $elm$html$Html$th(attrs);
 	},
-	aN: $elm$html$Html$tr(_List_Nil),
+	aO: $elm$html$Html$tr(_List_Nil),
 	dQ: $elm$html$Html$text,
-	bq: A2($elm$html$Html$hr, _List_Nil, _List_Nil),
-	bs: function (items) {
+	br: A2($elm$html$Html$hr, _List_Nil, _List_Nil),
+	bt: function (items) {
 		return A2(
 			$elm$html$Html$ul,
 			_List_Nil,
@@ -18550,7 +18550,7 @@ var $dillonkearns$elm_markdown$Markdown$Html$withAttribute = F2(
 					var _v1 = A2(
 						$dillonkearns$elm_markdown$List$Helpers$find,
 						function (_v2) {
-							var name = _v2.a6;
+							var name = _v2.a7;
 							return _Utils_eq(name, attributeName);
 						},
 						attributes);
@@ -18576,7 +18576,7 @@ var $dillonkearns$elm_markdown$Markdown$Html$withOptionalAttribute = F2(
 					var _v1 = A2(
 						$dillonkearns$elm_markdown$List$Helpers$find,
 						function (_v2) {
-							var name = _v2.a6;
+							var name = _v2.a7;
 							return _Utils_eq(name, attributeName);
 						},
 						attributes);
@@ -18595,12 +18595,12 @@ var $dillonkearns$elm_markdown$Markdown$Html$withOptionalAttribute = F2(
 	});
 var $author$project$Guide$renderer = F2(
 	function (base, _v0) {
-		var id = _v0.bT;
-		var note = _v0.b3;
+		var id = _v0.bU;
+		var note = _v0.b4;
 		return _Utils_update(
 			$dillonkearns$elm_markdown$Markdown$Renderer$defaultHtmlRenderer,
 			{
-				cJ: $elm$html$Html$blockquote(
+				cK: $elm$html$Html$blockquote(
 					_List_fromArray(
 						[
 							$elm$html$Html$Attributes$classList(
@@ -18609,10 +18609,10 @@ var $author$project$Guide$renderer = F2(
 									_Utils_Tuple2('design-note', note)
 								]))
 						])),
-				c$: function (_v1) {
-					var level = _v1.db;
+				c0: function (_v1) {
+					var level = _v1.dc;
 					var rawText = _v1.dy;
-					var children = _v1.cP;
+					var children = _v1.cQ;
 					var tag = function () {
 						switch (level) {
 							case 0:
@@ -18642,7 +18642,7 @@ var $author$project$Guide$renderer = F2(
 							]),
 						children);
 				},
-				c1: $dillonkearns$elm_markdown$Markdown$Html$oneOf(
+				c2: $dillonkearns$elm_markdown$Markdown$Html$oneOf(
 					_Utils_ap(
 						A2(
 							$elm$core$List$map,
@@ -18695,13 +18695,13 @@ var $author$project$Guide$renderer = F2(
 													src);
 											}))))
 							]))),
-				c2: function (_v5) {
-					var alt = _v5.cF;
+				c3: function (_v5) {
+					var alt = _v5.cG;
 					var src = _v5.dI;
 					return A3($author$project$Guide$image, base, alt, src);
 				},
-				dc: function (_v6) {
-					var destination = _v6.cS;
+				dd: function (_v6) {
+					var destination = _v6.cT;
 					return A2(
 						$author$project$Guide$link,
 						base,
@@ -18838,8 +18838,8 @@ var $author$project$Guide$render = F2(
 					return _Utils_Tuple2(
 						block,
 						{
-							bT: id,
-							b3: $author$project$Guide$isDesignNote(block)
+							bU: id,
+							b4: $author$project$Guide$isDesignNote(block)
 						});
 				},
 				$author$project$Guide$withIds(blocks)));
@@ -19229,12 +19229,12 @@ var $elm$time$Time$posixToMillis = function (_v0) {
 };
 var $author$project$Release$newer = F2(
 	function (r, s) {
-		var _v0 = s.bd;
+		var _v0 = s.be;
 		if (!_v0.$) {
 			var t = _v0.a;
 			return _Utils_cmp(
 				$elm$time$Time$posixToMillis(t),
-				$elm$time$Time$posixToMillis(r.bd)) > 0;
+				$elm$time$Time$posixToMillis(r.be)) > 0;
 		} else {
 			return true;
 		}
@@ -19253,9 +19253,9 @@ var $author$project$Release$current = function (list) {
 			function (s) {
 				return maybeStable(s) && A2($author$project$Release$newer, r, s);
 			},
-			list.bh) ? $author$project$Release$NewerSkipped(r) : $author$project$Release$Current(r);
+			list.bi) ? $author$project$Release$NewerSkipped(r) : $author$project$Release$Current(r);
 	} else {
-		return A2($elm$core$List$any, maybeStable, list.bh) ? $author$project$Release$NoneReadable : $author$project$Release$NoRelease;
+		return A2($elm$core$List$any, maybeStable, list.bi) ? $author$project$Release$NoneReadable : $author$project$Release$NoRelease;
 	}
 };
 var $author$project$Main$month = function (m) {
@@ -19336,15 +19336,15 @@ var $elm$time$Time$toCivil = function (minutes) {
 	var month = mp + ((mp < 10) ? 3 : (-9));
 	var year = yearOfEra + (era * 400);
 	return {
-		bE: (dayOfYear - ((((153 * mp) + 2) / 5) | 0)) + 1,
-		b_: month,
-		cC: year + ((month <= 2) ? 1 : 0)
+		bF: (dayOfYear - ((((153 * mp) + 2) / 5) | 0)) + 1,
+		b$: month,
+		cD: year + ((month <= 2) ? 1 : 0)
 	};
 };
 var $elm$time$Time$toDay = F2(
 	function (zone, time) {
 		return $elm$time$Time$toCivil(
-			A2($elm$time$Time$toAdjustedMinutes, zone, time)).bE;
+			A2($elm$time$Time$toAdjustedMinutes, zone, time)).bF;
 	});
 var $elm$time$Time$Apr = 3;
 var $elm$time$Time$Aug = 7;
@@ -19361,7 +19361,7 @@ var $elm$time$Time$Sep = 8;
 var $elm$time$Time$toMonth = F2(
 	function (zone, time) {
 		var _v0 = $elm$time$Time$toCivil(
-			A2($elm$time$Time$toAdjustedMinutes, zone, time)).b_;
+			A2($elm$time$Time$toAdjustedMinutes, zone, time)).b$;
 		switch (_v0) {
 			case 1:
 				return 0;
@@ -19392,7 +19392,7 @@ var $elm$time$Time$toMonth = F2(
 var $elm$time$Time$toYear = F2(
 	function (zone, time) {
 		return $elm$time$Time$toCivil(
-			A2($elm$time$Time$toAdjustedMinutes, zone, time)).cC;
+			A2($elm$time$Time$toAdjustedMinutes, zone, time)).cD;
 	});
 var $elm$time$Time$Zone = F2(
 	function (a, b) {
@@ -19459,7 +19459,7 @@ var $author$project$Main$currentLine = F2(
 					_List_fromArray(
 						[
 							$elm$html$Html$text(
-							$author$project$Main$day(r.bd))
+							$author$project$Main$day(r.be))
 						]))
 				]));
 	});
@@ -19542,7 +19542,7 @@ var $author$project$Main$current = function (model) {
 var $author$project$Main$door = F2(
 	function (base, _v0) {
 		var route = _v0.K;
-		var label = _v0.a0;
+		var label = _v0.a1;
 		var text = _v0.dQ;
 		return A2(
 			$elm$html$Html$li,
@@ -19675,7 +19675,7 @@ var $author$project$Main$asset = function (a) {
 				_List_fromArray(
 					[
 						$elm$html$Html$Attributes$class('button'),
-						$author$project$Main$href(a.bu)
+						$author$project$Main$href(a.bv)
 					]),
 				_List_fromArray(
 					[
@@ -19688,7 +19688,7 @@ var $author$project$Main$asset = function (a) {
 						_List_fromArray(
 							[
 								$elm$html$Html$text(
-								$author$project$Release$kindLabel(a.c7))
+								$author$project$Release$kindLabel(a.c8))
 							])),
 						A2(
 						$elm$html$Html$span,
@@ -19698,7 +19698,7 @@ var $author$project$Main$asset = function (a) {
 							]),
 						_List_fromArray(
 							[
-								$elm$html$Html$text(a.a6)
+								$elm$html$Html$text(a.a7)
 							])),
 						A2(
 						$elm$html$Html$span,
@@ -19720,7 +19720,7 @@ var $author$project$Main$assets = function (r) {
 		_List_Nil,
 		A2(
 			$elm$core$List$cons,
-			($elm$core$List$isEmpty(r.bx) && (!r.bt)) ? A2(
+			($elm$core$List$isEmpty(r.by) && (!r.bu)) ? A2(
 				$elm$html$Html$p,
 				_List_fromArray(
 					[
@@ -19735,8 +19735,8 @@ var $author$project$Main$assets = function (r) {
 					[
 						$elm$html$Html$Attributes$class('assets')
 					]),
-				A2($elm$core$List$map, $author$project$Main$asset, r.bx)),
-			(r.bt > 0) ? _List_fromArray(
+				A2($elm$core$List$map, $author$project$Main$asset, r.by)),
+			(r.bu > 0) ? _List_fromArray(
 				[
 					A2(
 					$elm$html$Html$p,
@@ -19747,12 +19747,12 @@ var $author$project$Main$assets = function (r) {
 					_List_fromArray(
 						[
 							$elm$html$Html$text(
-							$elm$core$String$fromInt(r.bt) + ' of its files couldn\'t be read here: see '),
+							$elm$core$String$fromInt(r.bu) + ' of its files couldn\'t be read here: see '),
 							A2(
 							$elm$html$Html$a,
 							_List_fromArray(
 								[
-									$author$project$Main$href(r.b6)
+									$author$project$Main$href(r.b7)
 								]),
 							_List_fromArray(
 								[
@@ -19788,7 +19788,7 @@ var $author$project$Main$offer = F2(
 						_List_fromArray(
 							[
 								$elm$html$Html$text(
-								$author$project$Main$day(r.bd))
+								$author$project$Main$day(r.be))
 							]))
 					])),
 				$author$project$Main$assets(r),
@@ -19819,7 +19819,7 @@ var $author$project$Main$offer = F2(
 						$elm$html$Html$a,
 						_List_fromArray(
 							[
-								$author$project$Main$href(r.b6)
+								$author$project$Main$href(r.b7)
 							]),
 						_List_fromArray(
 							[
@@ -20252,7 +20252,7 @@ var $author$project$Main$releaseView = F3(
 							A2(
 								$elm$core$Maybe$withDefault,
 								'Chimera ' + $author$project$Version$toString(r.ae),
-								r.a6)),
+								r.a7)),
 						_Utils_ap(
 							function () {
 								var _v1 = r.dJ;
@@ -20285,7 +20285,7 @@ var $author$project$Main$releaseView = F3(
 									_List_fromArray(
 										[
 											$elm$html$Html$text(
-											$author$project$Main$day(r.bd))
+											$author$project$Main$day(r.be))
 										]))
 								])))),
 					$author$project$Main$assets(r),
@@ -20315,7 +20315,7 @@ var $author$project$Main$releaseView = F3(
 									$elm$html$Html$Attributes$class('doc')
 								]),
 							function () {
-								var _v2 = $author$project$Guide$parse(r.b4);
+								var _v2 = $author$project$Guide$parse(r.b5);
 								if (!_v2.$) {
 									var blocks = _v2.a;
 									return A2($author$project$Guide$view, base, blocks);
@@ -20327,7 +20327,7 @@ var $author$project$Main$releaseView = F3(
 											_List_Nil,
 											_List_fromArray(
 												[
-													$elm$html$Html$text(r.b4)
+													$elm$html$Html$text(r.b5)
 												]))
 										]);
 								}
@@ -20336,7 +20336,7 @@ var $author$project$Main$releaseView = F3(
 				]));
 	});
 var $author$project$Main$skipped = function (list) {
-	return $elm$core$List$isEmpty(list.bh) ? _List_Nil : _List_fromArray(
+	return $elm$core$List$isEmpty(list.bi) ? _List_Nil : _List_fromArray(
 		[
 			A2(
 			$elm$html$Html$p,
@@ -20349,8 +20349,8 @@ var $author$project$Main$skipped = function (list) {
 					$elm$html$Html$text(
 					_Utils_ap(
 						$elm$core$String$fromInt(
-							$elm$core$List$length(list.bh)),
-						($elm$core$List$length(list.bh) === 1) ? ' release couldn\'t be read here: see ' : ' releases couldn\'t be read here: see ')),
+							$elm$core$List$length(list.bi)),
+						($elm$core$List$length(list.bi) === 1) ? ' release couldn\'t be read here: see ' : ' releases couldn\'t be read here: see ')),
 					A2(
 					$elm$html$Html$a,
 					_List_fromArray(
@@ -20671,6 +20671,74 @@ var $author$project$NotFound$view = function (base) {
 				]))
 		]);
 };
+var $author$project$PreviousManuals$all = _List_fromArray(
+	[
+		{
+		ak: _List_fromArray(
+			['manual', 'preenfm3', '0.4']),
+		ae: '0.4.0'
+	},
+		{
+		ak: _List_fromArray(
+			['docs']),
+		ae: '0.3.0'
+	},
+		{
+		ak: _List_fromArray(
+			['docs']),
+		ae: '0.2.0'
+	},
+		{
+		ak: _List_fromArray(
+			['docs']),
+		ae: '0.1.0'
+	}
+	]);
+var $author$project$PreviousManuals$href = function (previous) {
+	return $author$project$Href$repo(
+		_Utils_ap(
+			_List_fromArray(
+				['tree', 'v' + previous.ae]),
+			previous.ak));
+};
+var $author$project$PreviousManuals$view = A2(
+	$elm$html$Html$p,
+	_List_fromArray(
+		[
+			$elm$html$Html$Attributes$class('source')
+		]),
+	A2(
+		$elm$core$List$cons,
+		A2(
+			$elm$html$Html$span,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('label')
+				]),
+			_List_fromArray(
+				[
+					$elm$html$Html$text('Previous manuals ')
+				])),
+		A2(
+			$elm$core$List$intersperse,
+			$elm$html$Html$text(' · '),
+			A2(
+				$elm$core$List$map,
+				function (previous) {
+					return A2(
+						$elm$html$Html$a,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$href(
+								$author$project$Href$toString(
+									$author$project$PreviousManuals$href(previous)))
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(previous.ae)
+							]));
+				},
+				$author$project$PreviousManuals$all))));
 var $author$project$Main$page = function (model) {
 	var _v0 = model.K;
 	switch (_v0.$) {
@@ -20766,7 +20834,8 @@ var $author$project$Main$page = function (model) {
 						} else {
 							return _List_Nil;
 						}
-					}())
+					}()),
+					$author$project$PreviousManuals$view
 				]);
 		case 5:
 			var c = _v0.a;
@@ -20873,7 +20942,7 @@ var $author$project$Meta$title = function (route) {
 };
 var $author$project$Main$view = function (model) {
 	return {
-		cK: _List_fromArray(
+		cL: _List_fromArray(
 			[
 				A2(
 				$elm$html$Html$a,
@@ -20904,9 +20973,9 @@ var $author$project$Main$view = function (model) {
 };
 var $author$project$Main$main = $elm$browser$Browser$application(
 	{
-		c4: $author$project$Main$init,
-		dr: $author$project$Main$UrlChanged,
-		ds: $author$project$Main$UrlRequested,
+		c5: $author$project$Main$init,
+		ds: $author$project$Main$UrlChanged,
+		dt: $author$project$Main$UrlRequested,
 		dM: function (_v0) {
 			return $elm$core$Platform$Sub$none;
 		},

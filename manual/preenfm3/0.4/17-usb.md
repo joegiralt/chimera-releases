@@ -63,6 +63,7 @@ A serial port on the same cable, used by tools rather than typed into:
 - **The browser editor**, through Web Serial in Chrome, Edge or another Chromium browser ([the browser editor](18-browser-editor.md)).
 - **Files on the card** while Chimera runs: projects, library Sounds, TAPE sources, [controller maps](14-midi.md#midi-controller-maps-on-the-card) and [Scala tunings](15-tuning.md#tuning-putting-scala-files-on-the-card), sent in checked pieces through Chimera's own save ([the card](16-card-sounds-library.md)).
 - **Bug reports:** `chimera-usb.py status` prints state and version; `chimera-usb.py shot` saves a PNG screenshot.
+- **Card check:** `chimera-usb.py sweep` restarts the unit to check the card for lost space, up to about half a minute; leave it on. It refuses while the project has unsaved changes ([CHECKING CARD](16-card-sounds-library.md#card-checking-card-at-power-on)).
 
 `chimera-usb.py` is one Python 3 file with no other dependencies, for Linux and macOS (`python3 chimera-usb.py help` lists commands). On Windows, use SD card access and the card install steps.
 

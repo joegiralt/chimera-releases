@@ -18,7 +18,7 @@ A TAPE Part's chain is **SRC · DECK · FLT · AMP · MOD**.
 | SCRUB | Moves through the source by hand, like a reel under your finger. Keys can place the finger. |
 | WAVE | Plays a wavetable source of single-cycle frames. |
 
-INIT TAPE has no source and is silent until you pick one. The factory TAPE Sounds bring their sources once the factory set is on the card.
+INIT TAPE has no source and is silent until you pick one; a key played meanwhile shows `NO SOURCE: PICK ONE, MIX + PLUS LOADS IT` (or, on a card source not yet loaded, `NOT LOADED · MIX + PLUS LOADS IT`). The factory TAPE Sounds bring their sources once the factory set is on the card.
 
 Each machine draws its picture in the focus band (a runner, an accordion, a sponge on the tape, film through a gate); DECK's knobs move it.
 
@@ -26,7 +26,7 @@ Each machine draws its picture in the focus band (a runner, an accordion, a spon
 
 ## TAPE: sources and memory
 
-A source is a `.SRC` file in `/CHIMERA/TAPES` on the card: Chimera's own format, mono, 12-bit. TAPE plays only these; converting your own recordings isn't part of this release. A source's file name is a checksum of its contents, so the same source is never stored twice.
+A source is a `.SRC` file in `/CHIMERA/TAPES` on the card: Chimera's own format, mono, 12-bit. TAPE plays only these; the browser editor makes them from your own WAVs ([TAPE IMPORT](18-browser-editor.md#editor-tape-import-a-wav-onto-the-card)). A source's file name is a checksum of its contents, so the same source is never stored twice.
 
 A project **loads** a source into its memory (the pool). A source too long for the memory left **streams** from the card while it plays. SETTINGS › PROJECT › POOL shows the pool; PURGE UNUSED SRC frees sources no Part uses, leaving the card's files ([SETTINGS](13-settings.md)). Sizes and stream counts are in [limits](20-limits.md).
 
@@ -56,7 +56,7 @@ START and END read `137 MS` or `1.500 S`. A slow turn moves 1 ms a detent, a fas
 
 ### TAPE: picking a card source
 
-Turn **SOURCE** past the project's sources, over a divider, to the card's.
+Turn **SOURCE** past the project's sources, over a divider, to the card's. SOURCE stops only on sources the Part's machine can play: on WAVE, only wavetables; a file too big for a machine that needs it in memory is passed over. One that won't fit only for want of free memory still stops, with `WON'T FIT`.
 
 ![SOURCE on a card source, annotated](img/tape-src-card.png)
 
@@ -66,6 +66,8 @@ Turn **SOURCE** past the project's sources, over a divider, to the card's.
 4. Unloaded: SOURCE shows its size, dimmed.
 
 While it loads the screen shows BUSY; **MENU** cancels.
+
+If the browser editor or the update tool adds or deletes a source while you are on SOURCE, the list is read again. SOURCE stays on its row; if that row's file is gone, it goes back to what the Part plays.
 
 ### TAPE: the source states
 
@@ -83,7 +85,8 @@ While it loads the screen shows BUSY; **MENU** cancels.
 | Streams full | FULL | STREAMS FULL | More than eight streamed sources at once. |
 | Fragmented | FRAG | FRAGMENTED · SILENT | File in too many pieces to stream. |
 | Bad file | BAD FILE | BAD FILE · DROPS OUT | Part of a streamed file is unreadable; only notes reading it drop out. |
-| Not a wavetable | NO WAVE | NEEDS A WAVE TABLE | WAVE needs a wavetable; SOURCE's band says `TURN SOURCE TO A WAVE TABLE`. |
+| Failed its check | BAD FILE | UNSEALED: RE-COPY | A long source copied by hand whose contents don't match its name. Copy it again: over USB it is checked as it is sent. |
+| Not a wavetable | NO WAVE | NEEDS A WAVE TABLE | The machine was turned to WAVE under a source that is not a wavetable; SOURCE's band says `TURN SOURCE TO A WAVE TABLE`. |
 
 ![SOURCE: CHOIR won't fit](img/tape_src_wont_fit.png)
 
@@ -321,7 +324,7 @@ These are GRAIN's; a turn affects grains to come. Key up is the amp envelope's.
 | **SPEED** | −2× to 2× | `1.00x` | Speed of the short loop under the finger. |
 | **LENGTH** | 2 ms to 2 s | 70 ms | The loop under the finger, at most the window. |
 | **XFADE** | 0–127 | 25 | The loop seam's crossfade. |
-| **DRAG** | 10–500 ms | 32 ms | Stop time: a hand on the reel to a heavy flywheel. |
+| **DRAG** | 10–500 ms | 32 ms | Stop time: a hand on the reel to a heavy flywheel. A turn moves a held note. |
 
 ![SCRUB's own page, annotated](img/tape-scrub-page.png)
 

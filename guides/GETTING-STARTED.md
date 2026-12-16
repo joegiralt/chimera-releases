@@ -10,7 +10,7 @@ You will need a MIDI keyboard, controller or sequencer, on the **DIN MIDI input*
 2. Press **B1**. That is Part 1. There are six Parts (B1 to B6), each a separate instrument. The six dots at the top of the screen are the Parts: the current one is a bright green dot, and a Part that is playing gets a ring.
 3. Play Part 1 from your keyboard. Out of the box, Part *n* listens on MIDI channel *n*, is POLY, and plays out of output pair P1.
 4. Turn the six encoders under the screen. Each one drives the cell above it.
-5. Choose what a Part is: hold **EDIT** and press **B1** to open the Sound browser. It opens on the Part's own Sound. The top rows are INIT sounds, one per engine (ALGO, MODAL, VA, TAPE), then DRUM, which says COMING SOON and doesn't load yet, above the project's Sounds; each row names its engine. Turn encoder 1 to the one you want and press **EDIT** to load it. Turn encoder 2 for the LIBRARY and FACTORY tabs: FACTORY holds the 128 factory Sounds once they are on the card.
+5. Choose what a Part is: hold **EDIT** and press **B1** to open the Sound browser. It opens on the Part's own Sound. The top rows are INIT sounds, one per engine (ALGO, MODAL, VA, TAPE, DRUM), above the project's Sounds; each row names its engine. Turn encoder 1 to the one you want and press **EDIT** to load it. Turn encoder 2 for the LIBRARY and FACTORY tabs: FACTORY holds the 140 factory Sounds, DRUM kits included, once they are on the card.
 
 ## Getting around
 
@@ -26,35 +26,29 @@ Each Part runs one engine. Load a Sound with another engine and the Part's pages
 | MODAL | struck, plucked and bowed resonators | EXC (exciter), RES (models STRING, BANK, BOWED, SYMP; and PITCH), FLT, AMP, MOD |
 | VA | two variable-wave oscillators combined by MODE, with a SUB, a NOISE source and STABILITY drift | VA (and its OSC1, OSC2, NOISE and PITCH sub-pages), FLT, AMP, MOD |
 | TAPE | plays sound sources from the card through a machine: WALK, STRETCH, SCRUB or WAVE | SRC (the source), DECK (and the machine's own page and PITCH), FLT, AMP, MOD |
+| DRUM | twelve drum pads, each a synthesized machine | KIT (and KEYS), MCH (the pad's machine, and MORE), FLT, AMP, MOD |
 
 FLT holds the filter (CLEAN, 2040, DIRTY, LADDER or SEM) and the voice's FX slot; AMP holds the VCA, its low-pass gate and the Part's effect sends. Filters, modulation and the effects are in the [quick start](QUICK-START.md#7-the-filter) and the [FAQ](FAQ.md#modulation).
 
 ## Voices and CPU
 
-Chimera has 8 voices in all, shared by the six Parts. Each note costs a share of the processor that depends on its Sound: the engine, the model, the filter and the FX slot. A note gets a voice only if its cost fits in what is left, so a light Sound plays all 8 and a heavy one fewer.
+Chimera has 12 voices in all, shared by the six Parts. Each note costs a share of the processor that depends on its Sound: the engine, the model, the filter and the FX slot. A note gets a voice only if its cost fits in what is left, so the lightest Sounds play all 12 and a heavy one fewer.
 
-Voices one Part gets on its own on the rev V chip, beside the TAPE delay and the QUAD reverb, with ORBIT stopped:
+Voices one Part gets on its own on the rev V chip, with 12 keys held and every send at 0:
 
-| Sound type | Example | Voices |
-|---|---|---|
-| ALGO, one or two operators | DRIFT ORGAN | 8 |
-| ALGO, typical | AIR RAID | 7 |
-| ALGO, heaviest | SOFT HORNS | 3 |
-| ALGO with formants | NULL CHOIR | 4 |
-| VA on the 2040 | SOLO PORTA | 7 |
-| VA with FUZZ | INIT VA, FX FUZZ | 6 |
-| VA on the LADDER with FOLD | GROWL BASS | 5 |
-| MODAL STRING | NYLON | 8 |
-| MODAL BOWED | CELLO SWELL | 8 |
-| MODAL BANK | GAMELAN | 3 |
-| TAPE one-shot or loop | HARP HIT, PAD LOOP | 8 |
-| TAPE STRETCH GRAIN | VOICE STRETCH | 5 |
+| Sound | Voices |
+|---|---|
+| INIT MODAL | 12 |
+| ALGO with one operator sounding | 12 |
+| INIT ALGO, four operators | 10 |
+| TX EPIANO, six operators | 10 |
+| INIT VA | 10 |
+| INIT VA with an LFO and an envelope into CUTOFF | 8 |
+| A TAPE one-shot | 8 |
 
-Each Sound's cost is the worst the unit has measured for it, so a Sound never asks for more than the processor can give. Because of that, some heavier Sounds play one voice fewer: on their own with the QUAD reverb, DEAD RADIO plays 7, BIT SHRED 6, SERVO and GROWL BASS 5, and YELLING LEAD 4.
+Effects take their share too. CHORUS, the delay's TAPE type and the QUAD reverb cost something only while a send feeds them or their tail rings. The delay's GRAIN type, the other reverb types and a reverb with DUCK above 0 cost something whenever they are selected, sends or not. More in the manual's [limits](manual/preenfm3/0.4/20-limits.md).
 
-The delay's GRAIN type and the ROOM, HALL and BLOOM reverbs cost about a voice: with one of them on, many Sounds play one voice fewer.
-
-These counts are for the rev V chip (480 MHz). A rev Y chip runs at 400 MHz and has less to share, so heavier Sounds play fewer voices. SETTINGS › SYSTEM › ABOUT shows which chip yours has.
+A rev Y chip runs at 400 MHz, not the rev V's 480 MHz, so it has less to share and plays fewer voices. SETTINGS › SYSTEM › ABOUT shows which chip yours has.
 
 ## MIDI
 
@@ -66,11 +60,10 @@ Load and save Sounds and projects, route modulation, set MIDI channels, glide an
 
 ## Not working yet
 
-- DRUM isn't in this release.
 - SETTINGS rows that are dimmed are not built yet; EDIT skips them.
 
 ## Alpha notes
 
 - Check [KNOWN-ISSUES.md](KNOWN-ISSUES.md) before filing.
-- Chimera reads and writes only under `/CHIMERA/` on the card, and reads `CHIMERA.BK2` from the card's main folder when it installs. Your stock PreenFM3 files are untouched.
+- Chimera keeps everything it makes inside `/CHIMERA/`. Outside it, it touches only its own firmware files in the card's main folder: it reads `CHIMERA.BK2` to install, and an update over USB writes `CHIMERA.BIN` there. Your stock PreenFM3 files are untouched.
 - Reporting a bug: **Issues › New issue › Bug report**. Give the version (boot splash or ABOUT), what you did, and what you heard or saw. A short recording or photo helps.

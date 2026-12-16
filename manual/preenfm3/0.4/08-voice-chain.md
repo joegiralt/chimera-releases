@@ -147,7 +147,7 @@ A clean state-variable filter in the manner of the Cascadia's VCF; the home filt
 | NOTCH1 | One notch, at twice FREQ |
 | NOTCH2 | Two notches around FREQ (phaser-style); Q deepens them, never self-oscillates |
 
-At high Q, CLEAN self-oscillates (not in NOTCH2). LP4 fully open passes its input untouched. The NOTCH2 picture is a sketch, not the real response.
+At high Q, CLEAN self-oscillates (not in NOTCH2). LP4 fully open passes its input untouched.
 
 > **Design note:** CLEAN's controls and words are inspired by the Intellijel Cascadia's VCF: modes named by what they do (LP1, BP4, NOTCH2), not by a datasheet. Under it runs a zero-delay state-variable filter that can self-oscillate. NOTCH2 is four all-pass stages around the dry signal, after an application circuit in the SSM2040's own data sheet: a nice bit of family history for a filter that sits next to a 2040.
 
@@ -317,7 +317,7 @@ The page reads **INPUT · P1 · P2 / P3 · MIX · STABILITY**:
 |---|---|---|---|
 | **INPUT** | 0 to 127 | 64 | Level into the filter: 64 unity, up to four times; on the 2040 the chip's drive |
 | **DRIVE**, **SUSTAIN**, **FOLD** | 0 to 127 | 0 | The effect's amount |
-| **TONE**, **SYMMETRY** | 0 to 127 | 64 | The effect's colour |
+| **TONE**, **SYMMETRY** | −64 to +63 | 0 | The effect's colour |
 | **LEVEL**, **VOLUME** | 0 to 127 | 64 | Wet level: 64 unity, a quarter to four times |
 | **MIX** | −64 to +63 | +63 | Dry (−64) to wet (+63) |
 | **STABILITY** | 0 to 127 | 64 | 2040, LADDER, SEM: how alike each voice's filter is |

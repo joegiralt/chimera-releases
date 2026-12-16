@@ -263,6 +263,15 @@ Under **FREE** the Part keeps a running phase clock per slot, so a chord wobbles
 
 > **Design note:** CLASSIC FREE works like the one LFO of a Prophet-5, shared by every voice: play a chord and the vibrato moves it as one. The clock is an accumulator, not "time since the start times RATE", so turning RATE mid-note speeds the wave up smoothly instead of teleporting it.
 
+### LFOs: OFST, from MIDI only
+
+A CLASSIC LFO has one more control, **OFST** (offset). It is not on the LFO page: turn it with a CC, its NRPN (15:5, 16:5 and 17:5 for LFO 1, 2 and 3) or a [MIDI map](14-midi.md#midi-the-factory-maps). OFST is added to the wave after DEPTH, so it moves the whole wave up or down; what passes full scale is cut flat there. At the middle of its travel, the default, it does nothing; at either end it shifts by the LFO's full swing. It glides, so a jump doesn't click, and the Sound saves it.
+
+- **A one-way vibrato or tremolo:** DEPTH at 64 and OFST at three quarters of its travel keep the wave above zero.
+- **A fixed shift:** with DEPTH at 0 the LFO holds still at OFST, and its routes' amounts set how far each destination moves.
+
+FUNC ignores OFST, and no route can drive it.
+
 ## LFOs: FUNC
 
 ![LFO 1, FUNC](img/lfo_func.png)
