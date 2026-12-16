@@ -20438,161 +20438,7 @@ var $author$project$Main$releases = function (model) {
 			}
 		}());
 };
-var $author$project$NotFound$alt = 'Hastur, the King in Yellow: a round cartoon figure in a tattered yellow robe, no face under his hood, shrugging with both hands up.';
-var $elm$svg$Svg$circle = $elm$svg$Svg$trustedNode('circle');
-var $elm$svg$Svg$Attributes$cx = _VirtualDom_attribute('cx');
-var $elm$svg$Svg$Attributes$cy = _VirtualDom_attribute('cy');
-var $elm$svg$Svg$ellipse = $elm$svg$Svg$trustedNode('ellipse');
-var $elm$svg$Svg$g = $elm$svg$Svg$trustedNode('g');
-var $elm$svg$Svg$Attributes$height = _VirtualDom_attribute('height');
-var $elm$svg$Svg$rect = $elm$svg$Svg$trustedNode('rect');
-var $elm$svg$Svg$Attributes$rx = _VirtualDom_attribute('rx');
-var $elm$svg$Svg$Attributes$ry = _VirtualDom_attribute('ry');
-var $elm$svg$Svg$Attributes$transform = _VirtualDom_attribute('transform');
-var $elm$svg$Svg$Attributes$width = _VirtualDom_attribute('width');
-var $elm$svg$Svg$Attributes$x = _VirtualDom_attribute('x');
-var $elm$svg$Svg$Attributes$y = _VirtualDom_attribute('y');
-var $author$project$King$hand = function (at) {
-	var finger = F4(
-		function (x, y, h, turn) {
-			return A2(
-				$elm$svg$Svg$rect,
-				_List_fromArray(
-					[
-						$elm$svg$Svg$Attributes$x(x),
-						$elm$svg$Svg$Attributes$y(y),
-						$elm$svg$Svg$Attributes$width('5'),
-						$elm$svg$Svg$Attributes$height(h),
-						$elm$svg$Svg$Attributes$rx('2.5'),
-						$elm$svg$Svg$Attributes$transform(turn)
-					]),
-				_List_Nil);
-		});
-	return A2(
-		$elm$svg$Svg$g,
-		_List_fromArray(
-			[
-				$elm$svg$Svg$Attributes$class('hand'),
-				$elm$svg$Svg$Attributes$transform(at)
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$elm$svg$Svg$ellipse,
-				_List_fromArray(
-					[
-						$elm$svg$Svg$Attributes$cx('0'),
-						$elm$svg$Svg$Attributes$cy('0'),
-						$elm$svg$Svg$Attributes$rx('10'),
-						$elm$svg$Svg$Attributes$ry('8')
-					]),
-				_List_Nil),
-				A4(finger, '-9', '-17', '12', ''),
-				A4(finger, '-3.5', '-19', '13', ''),
-				A4(finger, '2', '-17.5', '12', ''),
-				A4(finger, '7', '-12', '9', 'rotate(25 9 -8)')
-			]));
-};
-var $author$project$King$path = F2(
-	function (_class, d) {
-		return A2(
-			$elm$svg$Svg$path,
-			_List_fromArray(
-				[
-					$elm$svg$Svg$Attributes$class(_class),
-					$elm$svg$Svg$Attributes$d(d)
-				]),
-			_List_Nil);
-	});
-var $elm$svg$Svg$Attributes$r = _VirtualDom_attribute('r');
-var $elm$svg$Svg$text = $elm$virtual_dom$VirtualDom$text;
-var $elm$svg$Svg$title = $elm$svg$Svg$trustedNode('title');
-var $author$project$King$view = function (alt) {
-	return A2(
-		$elm$svg$Svg$svg,
-		_List_fromArray(
-			[
-				$elm$svg$Svg$Attributes$viewBox('0 0 260 250'),
-				$elm$svg$Svg$Attributes$class('king'),
-				A2($elm$html$Html$Attributes$attribute, 'role', 'img'),
-				A2($elm$html$Html$Attributes$attribute, 'aria-label', alt)
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$elm$svg$Svg$title,
-				_List_Nil,
-				_List_fromArray(
-					[
-						$elm$svg$Svg$text(alt)
-					])),
-				A2(
-				$elm$svg$Svg$ellipse,
-				_List_fromArray(
-					[
-						$elm$svg$Svg$Attributes$class('floor'),
-						$elm$svg$Svg$Attributes$cx('130'),
-						$elm$svg$Svg$Attributes$cy('236'),
-						$elm$svg$Svg$Attributes$rx('70'),
-						$elm$svg$Svg$Attributes$ry('9')
-					]),
-				_List_Nil),
-				A2($author$project$King$path, 'robe', 'M96 120 C80 150 66 190 62 222 Q70 232 78 224 Q86 236 96 226 Q106 238 116 228 Q126 240 136 229 Q146 239 156 228 Q166 238 175 226 Q185 235 192 223 Q199 230 200 220 C196 188 182 150 164 120 Z'),
-				A2($author$project$King$path, 'fold', 'M100 140 C92 170 86 200 84 226 Q90 231 96 226 C98 200 104 170 110 142 Z'),
-				A2($author$project$King$path, 'fold', 'M160 140 C168 170 174 200 176 226 Q170 231 165 228 C163 200 158 170 151 142 Z'),
-				A2(
-				$elm$svg$Svg$g,
-				_List_fromArray(
-					[
-						$elm$svg$Svg$Attributes$transform('translate(112 150) scale(0.1875)')
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$svg$Svg$circle,
-						_List_fromArray(
-							[
-								$elm$svg$Svg$Attributes$class('robe'),
-								$elm$svg$Svg$Attributes$cx('96'),
-								$elm$svg$Svg$Attributes$cy('96'),
-								$elm$svg$Svg$Attributes$r('96')
-							]),
-						_List_Nil),
-						A2(
-						$elm$svg$Svg$path,
-						_List_fromArray(
-							[
-								$elm$svg$Svg$Attributes$class('void'),
-								$elm$svg$Svg$Attributes$fillRule('evenodd'),
-								$elm$svg$Svg$Attributes$d($author$project$Sign$d)
-							]),
-						_List_Nil)
-					])),
-				A2($author$project$King$path, 'shade', 'M150 200 l12 -2 l2 11 l-12 2 Z'),
-				A2($author$project$King$path, 'void', 'M92 214 l4 10 l-7 -2 Z'),
-				A2($author$project$King$path, 'robe', 'M102 128 C84 128 66 120 56 104 C52 97 60 90 67 95 C76 104 88 108 100 108 Z'),
-				A2($author$project$King$path, 'shade', 'M56 104 C52 97 60 90 67 95 L70 99 C64 100 60 103 58 107 Z'),
-				A2($author$project$King$path, 'robe', 'M158 128 C176 128 194 120 204 104 C208 97 200 90 193 95 C184 104 172 108 160 108 Z'),
-				A2($author$project$King$path, 'shade', 'M204 104 C208 97 200 90 193 95 L190 99 C196 100 200 103 202 107 Z'),
-				$author$project$King$hand('translate(54 94) rotate(-62)'),
-				$author$project$King$hand('translate(206 94) rotate(62) scale(-1 1)'),
-				A2(
-				$elm$svg$Svg$g,
-				_List_fromArray(
-					[
-						$elm$svg$Svg$Attributes$transform('rotate(-7 130 86)')
-					]),
-				_List_fromArray(
-					[
-						A2($author$project$King$path, 'robe', 'M130 28 C96 28 78 56 78 86 C78 112 96 132 130 132 C164 132 182 112 182 86 C182 56 164 28 130 28 Z'),
-						A2($author$project$King$path, 'robe', 'M128 30 C134 18 146 12 156 14 C150 20 146 26 146 34 Z'),
-						A2($author$project$King$path, 'void', 'M130 56 C108 56 98 72 98 90 C98 108 112 118 130 118 C148 118 162 108 162 90 C162 72 152 56 130 56 Z'),
-						A2($author$project$King$path, 'rim', 'M130 56 C108 56 98 72 98 90 L102 90 C102 74 112 62 130 62 C148 62 158 74 158 90 L162 90 C162 72 152 56 130 56 Z')
-					])),
-				A2($author$project$King$path, 'hand sweat', 'M184 40 C180 48 178 52 180 55 C182 58 187 58 188 54 C189 51 187 47 184 40 Z'),
-				A2($author$project$King$path, 'marks', 'M38 70 l-8 -6 M44 64 l-3 -9 M222 70 l8 -6 M216 64 l3 -9')
-			]));
-};
+var $author$project$NotFound$alt = 'Hastur, the King in Yellow, crowned and faceless but for two eyes, in a tattered yellow robe with tentacles under its hem. He is studying a map. Behind him, Carcosa across the lake, under a crescent moon.';
 var $author$project$NotFound$view = function (base) {
 	return _List_fromArray(
 		[
@@ -20604,7 +20450,15 @@ var $author$project$NotFound$view = function (base) {
 				]),
 			_List_fromArray(
 				[
-					$author$project$King$view($author$project$NotFound$alt),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('king'),
+							A2($elm$html$Html$Attributes$attribute, 'role', 'img'),
+							A2($elm$html$Html$Attributes$attribute, 'aria-label', $author$project$NotFound$alt)
+						]),
+					_List_Nil),
 					A2(
 					$elm$html$Html$div,
 					_List_Nil,
