@@ -35,6 +35,8 @@ Check here before filing. Known and being worked on. Chimera 0.4.1.
 
 If you hear a faint buzz or whine with the PreenFM3 powered over USB from the same computer your audio interface is connected to, that's a ground loop between the two. Power the PreenFM3 from its 9 V DC supply (or use a USB isolator) and it goes away.
 
+**If you can solder, there is also a small hardware fix**, from Xavier Hosxe, who designed the PreenFM3: [Easy mod: no more noise from USB](https://ixox.fr/forum/index.php?topic=70044.0). It is for units with stereo output jacks. On the back of each jack you use, add a 470 Ω resistor between the ring and the ground (Xavier used 560 Ω), then connect with TRS cables to balanced inputs. The tip and the ring then carry the same noise, and the audio interface cancels it. We haven't tried it on our own unit yet. Read Xavier's post first: you open the instrument at your own risk.
+
 ## Found something else?
 
 Please [open an issue](../../issues/new/choose) in this repository.
