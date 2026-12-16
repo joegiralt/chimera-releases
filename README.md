@@ -8,7 +8,7 @@ It runs on the original PreenFM3 hardware. You don't need to modify your synth o
 
 And if you decide Chimera isn't for you, you can always switch back to the stock PreenFM3 firmware: your card, your bootloader and your stock patches are never touched.
 
-**Current version: 0.4.0 (alpha)**
+**Current version: 0.4.1 (alpha)**
 
 Chimera is still in development. Some features aren't finished, and you may run into bugs.
 
@@ -22,9 +22,9 @@ Chimera is still in development. Some features aren't finished, and you may run 
 
 ---
 
-## Coming from 0.3?
+## Coming from an earlier version?
 
-Read [Upgrading from 0.3](../../releases/tag/v0.4.0) in the release notes first (what 0.4 does with your projects, Sounds and MIDI maps, and how to go back). Before you update, **copy the card's CHIMERA folder to your computer**: hold MENU while powering on, press button 3 (SD card access), and drag the whole **CHIMERA** folder across. It is the only way back to exactly what you had.
+Read [Upgrading from 0.4.0](../../releases/tag/v0.4.1) in the release notes first (what 0.4.1 does with your projects, Sounds and MIDI maps, and how to go back). Coming from 0.3, read [Upgrading from 0.3](../../releases/tag/v0.4.0) as well. Before you update, **copy the card's CHIMERA folder to your computer**: hold MENU while powering on, press button 3 (SD card access), and drag the whole **CHIMERA** folder across. It is the only way back to exactly what you had.
 
 ## Installing Chimera
 
@@ -332,6 +332,6 @@ Watch this repository for new releases.
 
 ## Source code and licence
 
-Chimera is free software, under the GNU General Public License, version 3 or later. The source is at [github.com/joegiralt/chimera](https://github.com/joegiralt/chimera), and this release's source is tagged `preenfm3-v0.4.0` there. The browser editor and this website are GPLv3 too. See [LICENSE.md](LICENSE.md).
+Chimera is free software, under the GNU General Public License, version 3 or later. The source is at [github.com/joegiralt/chimera](https://github.com/joegiralt/chimera), and this release's source is tagged `preenfm3-v0.4.1` there. The browser editor and this website are GPLv3 too. See [LICENSE.md](LICENSE.md).
 
 This repository holds the firmware releases, the manual, the editor, the website and the issue tracker.
