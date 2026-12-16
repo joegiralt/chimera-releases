@@ -5939,7 +5939,7 @@ Read-only; reads nothing new from the card.
 1. Breadcrumb.
 2. The name, large.
 3. `FIRMWARE 0.4.0 RELEASE`: version and build type.
-4. The build's identity: version and commit (`0.4.0 b42f427c`).
+4. The build's identity: version and commit (`0.4.1 016e2e9d`).
 5. **VERSION**.
 6. **BUILD**.
 7. **CHIP**: revision and board package.
@@ -6669,6 +6669,7 @@ The card sits inside the case; files reach it over USB through the bootloader ([
 - It must be **FAT32** (FAT16 also reads). An exFAT card shows **CARD IS EXFAT: FORMAT FAT32**.
 - Chimera keeps everything it makes inside `/CHIMERA/`. Outside it, it touches only its own firmware files in the card's main folder: it reads `CHIMERA.BK2` to install, and an update over USB writes `CHIMERA.BIN` there. Stock PreenFM3 files are left alone.
 - At power-on Chimera gives the card up to a second to wake (**BUSY**), then loads the last project, or starts one and shows **NEW PROJECT**.
+- The stock PreenFM3 sound libraries can stay on the card. At the power-on after a first save, or after the power was cut during a save, Chimera checks the card for lost space and shows **CHECKING CARD**: about 10 seconds on a 32 GB card. On a card with very many folders, such as the full stock DX7 library, it stops after about 11 seconds, loads your project, and doesn't check again by itself. To run the full check, save, then run `python3 chimera-usb.py sweep`: the unit restarts and checks, about half a minute on a full card. Leave it on until your project appears.
 - SETTINGS › SYSTEM › ABOUT › **CARD** shows the card's volume label, its serial number if unlabelled, **NO CARD** or **ERROR**.
 
 **Why:** opening the case to swap a card is no way to work, so everything comes over the USB cable, and staying out of the stock files lets you switch back at any time.
@@ -6860,6 +6861,7 @@ Card messages appear as toasts; where a file is involved, the toast ends with it
 | **PROJECT NOT FOUND** | The project's file is gone | Copy it back, or load another |
 | **AUDIO BUSY, NOT LOADED** | A voice still held a TAPE source | Try again |
 | **CARD FULL** | No room on the card | Make room, or delete a project |
+| **CARD NEEDS A CHECK: SWEEP OFF** | The check found something wrong three times in a row, and stopped checking | Check the card for errors on a computer, then run `python3 chimera-usb.py sweep` |
 | **FILE IS READ-ONLY** | Marked read-only (TAPE sources are, on purpose) | Clear the mark on a computer |
 | **CARD TIMEOUT**, **CARD ERROR**, **CARD BUSY**, **CARD READ FAILED** | The card didn't answer, or a read or write failed | Try again; if it persists, power-cycle |
 | **CHANGED SINCE ASKED: TRY AGAIN** | Something changed before you answered; nothing written | Do it again |
@@ -7261,7 +7263,7 @@ Nothing plays in DFU. Flash with the command above, or power-cycle to return unc
 ![The install screen, annotated](img/install.png)
 
 1. **DON'T POWER OFF.** Chimera is writing its second half; sound keeps playing.
-2. The version being installed, with its build (`INSTALLING 0.4.0 b42f427c`).
+2. The version being installed, with its build (`INSTALLING 0.4.1 016e2e9d`).
 3. The step, here **WRITING** (**ERASING**, **WRITING**, **SEALING**). Then Chimera carries on.
 
 Buttons and knobs wait until it ends. If the power goes off, the next start installs again from the beginning; the bootloader and first half are never touched.
@@ -7342,7 +7344,7 @@ Every command here uses `-a 0`; never `-a 1`.
 
 Check [Known issues](https://joegiralt.github.io/chimera-releases/guides/known-issues) first, then open **Issues › New issue › Bug report** on the releases page. The form asks for:
 
-- **Which build are you on?** From ABOUT or the boot splash (`0.4.0 b42f427c`).
+- **Which build are you on?** From ABOUT or the boot splash (`0.4.1 016e2e9d`).
 - **Board.** The **CHIP** cell on ABOUT (`V 176`).
 - **What were you doing when you first noticed it?** Part, engine, Sound or project, what you played.
 - **How can we make it happen?** Steps, from a fresh start if you can.
@@ -7356,7 +7358,7 @@ Check [Known issues](https://joegiralt.github.io/chimera-releases/guides/known-i
 1. Header: SETTINGS › SYSTEM › ABOUT.
 2. The firmware's name, CHIMERA.
 3. FIRMWARE: version and build type (`0.4.0  RELEASE`).
-4. The build's identity: version and commit (`0.4.0 b42f427c`), the line a bug report asks for.
+4. The build's identity: version and commit (`0.4.1 016e2e9d`), the line a bug report asks for.
 5. **VERSION**, 0.4.0.
 6. **BUILD**, RELEASE.
 7. **CHIP**, the board (`V 176`).
