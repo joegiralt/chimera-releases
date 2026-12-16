@@ -314,4 +314,4 @@ That's a second download of the same file. Rename it back to `CHIMERA.BIN` in Fi
 Check [KNOWN-ISSUES.md](KNOWN-ISSUES.md) first. Then **Issues › New issue › Bug report**, with the version, what you did and what you heard or saw. A photo, screenshot or short recording helps a lot. See [reporting bugs](README.md#reporting-bugs).
 
 **I hear a hum when the unit is powered over USB.**
-That's a ground loop with your computer, not a bug. Use the 9 V supply. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+That's a ground loop with your computer, not a bug. Use the 9 V supply, or see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) for a small hardware fix from the PreenFM3's designer.
