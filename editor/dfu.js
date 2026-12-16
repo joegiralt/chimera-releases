@@ -150,8 +150,13 @@ var ChimeraDfu = (function () {
         }
         at += len;
       }
-    } catch (error) { /* refused below */ }
+    } catch { /* refused below */ }
     throw Guard('refused: the device\'s DFU descriptor (its transfer size) could not be read; nothing was written');
+  }
+
+  /** Close the device; one that is already gone is closed. */
+  async function shut(dev) {
+    try { await dev.close(); } catch { /* already gone */ }
   }
 
   /** The device, opened and its DFU interface claimed. A device that can't
@@ -179,7 +184,7 @@ var ChimeraDfu = (function () {
         }
       }
     } catch (error) {
-      try { await dev.close(); } catch (closeError) {}
+      await shut(dev);
       if (error && error.guard) throw error;
       var err = new Error((error && error.message) || String(error));
       err.unopenable = true;
@@ -217,7 +222,7 @@ var ChimeraDfu = (function () {
       var out = '';
       for (var idx = 2; idx + 1 < Math.min(strDesc.byteLength, strDesc.getUint8(0)); idx += 2) out += String.fromCharCode(strDesc.getUint16(idx, true));
       return out || null;
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -249,7 +254,7 @@ var ChimeraDfu = (function () {
     for (;;) {
       var answer = await dfuLink.status();
       if (answer.status !== 0 || answer.state === ERROR) {
-        try { await dfuLink.clear(); } catch (error) {}
+        try { await dfuLink.clear(); } catch { /* the refusal below is the news */ }
         var err = new Error('the device refused ' + what + ' (status ' + answer.status + ')');
         err.refused = true;
         throw err;
@@ -291,13 +296,13 @@ var ChimeraDfu = (function () {
     var iface = await open(dev, (opts && opts.claimMs) || 10000).catch(function (error) { error.started = false; throw error; });
     var name = await altName(dev, iface);
     if (!isH7(name)) {
-      try { await dev.close(); } catch (error) {}
+      await shut(dev);
       throw Object.assign(Guard('refused: this DFU device is not the PreenFM3\'s STM32H7 (its flash: ' + (name || 'not named') + '). Unplug other boards in DFU mode'), { started: false });
     }
     var size = await transferSize(dev);
     var planned = plan(at, image.length, size);
     if (!layoutFits(layout(name), planned.erase)) {
-      try { await dev.close(); } catch (error) {}
+      await shut(dev);
       throw Object.assign(Guard('refused: the device lays out its flash as ' + name + ', not 128 KB sectors from 0x08020000'), { started: false });
     }
     var dfuLink = link(dev, iface.number);
@@ -344,8 +349,8 @@ var ChimeraDfu = (function () {
       await dfuLink.data(new Uint8Array(0));
       var answer = await dfuLink.status();
       if (answer.state === MANIFEST) await dfuLink.status();
-    } catch (error) { /* gone: it is starting the firmware */ }
-    try { await dev.close(); } catch (error) {}
+    } catch { /* gone: it is starting the firmware */ }
+    await shut(dev);
   }
 
   /** The browser's chooser for the DFU device (a click's): the device, or

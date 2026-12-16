@@ -5,13 +5,13 @@ var ChimeraTheme = (function () {
   var KEY = 'chimera.theme';
   function flags() {
     var stored = null;
-    try { stored = window.localStorage.getItem(KEY); } catch (e) {}
+    try { stored = window.localStorage.getItem(KEY); } catch { /* storage blocked: no choice stored */ }
     var dark = false;
-    try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+    try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch { /* no media queries: light */ }
     return { stored: stored, dark: dark };
   }
   function store(name) {
-    try { window.localStorage.setItem(KEY, name); } catch (e) {}
+    try { window.localStorage.setItem(KEY, name); } catch { /* storage blocked: the choice lasts this visit */ }
   }
   return { flags: flags, store: store };
 })();
