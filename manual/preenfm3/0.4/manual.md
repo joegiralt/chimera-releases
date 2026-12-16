@@ -6682,8 +6682,8 @@ The card sits inside the case; files reach it over USB through the bootloader ([
 
 A save cut short can leave space on the card that belongs to no file. Chimera looks for it and frees it at the next power-on after its first save on a card, or after the power went off during a save. The boot splash says **CHECKING CARD** meanwhile. Leave the unit on until your project appears.
 
-- It takes about 10 seconds on a 32 GB card, less on a smaller one.
-- With very many folders on the card, such as the full stock DX7 library, the check stops after about 11 seconds and your project loads as usual. Chimera then doesn't check that card again by itself.
+- It takes about 6 seconds on a 16 GB card and about 12 seconds on a 32 GB card.
+- With very many folders on the card, such as the full stock DX7 library, the check stops after about 15 seconds and your project loads as usual. Chimera then doesn't check that card again by itself.
 - To run the whole check yourself, save your project, connect USB and run `python3 chimera-usb.py sweep` ([USB](#usb-midi-audio-and-the-console-over-one-cable)). The unit restarts and checks, which takes up to about half a minute. `python3 chimera-usb.py status` then shows the result on its `sweep` line.
 
 ## Card: the folders under /CHIMERA
