@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module Href exposing (Href, homebrew, inPage, repo, root, stockBootloader, toString, web, withFragment)
+module Href exposing (Href, bootloaderGuide, homebrew, inPage, repo, root, stockBootloader, toString, web, withFragment)
 
 {-| Where a link or an image points: a web address, or a path on this
 site. Built only through the constructors here, so a page never holds an
@@ -47,6 +47,14 @@ bootloader 1.09, `p3_boot_1_09.bin`.
 stockBootloader : Href
 stockBootloader =
     Href "https://github.com/Ixox/preenfm3/releases/tag/v1.03"
+
+
+{-| The firmware's guide to the stock bootloaders it runs behind, 1.09 and
+1.10: which one a unit has, and moving between them.
+-}
+bootloaderGuide : Href
+bootloaderGuide =
+    Href "https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md"
 
 
 {-| Homebrew, which installs `dfu-util` on a Mac.
