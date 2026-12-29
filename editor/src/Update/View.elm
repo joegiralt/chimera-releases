@@ -650,20 +650,23 @@ bootloaderName loader =
 
 guideLink : Html Msg
 guideLink =
-    p [] [ a [ href Links.bootloaderGuideUrl, target "_blank", rel "noopener" ] [ text "The bootloader: 1.09 and 1.10" ] ]
+    p [] [ text "Which bootloader the unit has, and moving between them: ", a [ href Links.bootloaderGuideUrl, target "_blank", rel "noopener" ] [ text "The bootloader: 1.09 and 1.10" ], text "." ]
 
 
 sdSteps : List (Html Msg)
 sdSteps =
-    [ say "Or use the SD card instead:"
-    , ol []
+    [ say "Or use the SD card instead:", sdList ]
+
+
+sdList : Html Msg
+sdList =
+    ol []
         [ li [] [ text "Get CHIMERA.BIN and CHIMERA.BK2 from the ", a [ href Links.latestUrl, target "_blank", rel "noopener" ] [ text "release page" ], text "." ]
         , li [] [ text "Hold MENU while you power the unit on, then press button 3 (SD card access)." ]
         , li [] [ text "Copy both files to the card's top folder (choose Replace), and eject it." ]
         , li [] [ text "Press MENU, step with − / + until it shows CHIMERA.BIN, and press button 1." ]
         , li [] [ text "Chimera installs CHIMERA.BK2 on its first start. Leave it on while the screen says DON'T POWER OFF." ]
         ]
-    ]
 
 
 leaveUpdateMode : Html Msg
@@ -739,11 +742,11 @@ failedBefore windows webusb unit failure =
 
         UntestedBootloader loader ->
             [ say ("The unit runs " ++ bootloaderName loader ++ ", and this update is tested behind " ++ String.join ", " Bootloader.tested ++ " only: nothing flashed.")
-            , say "Install from the card with the bootloader menu instead, as the install guide says:"
+            , say "Install from the card with the bootloader menu instead:"
+            , sdList
             , guideLink
+            , buttons [ btn "TRY AGAIN" TryAgain, btn "CLOSE" Close ]
             ]
-                ++ sdSteps
-                ++ [ buttons [ btn "TRY AGAIN" TryAgain, btn "CLOSE" Close ] ]
 
         GarbledBefore why ->
             [ say ("THE UPDATE STOPPED: " ++ why ++ ".")
