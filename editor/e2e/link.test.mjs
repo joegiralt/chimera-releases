@@ -214,15 +214,17 @@ describe("the unit's hello", () => {
     await backOnSocket();
   });
 
-  test("A14: a browser without Web Serial: USE CHROME OR EDGE", async () => {
+  test("A14: a browser without Web Serial is told on arrival: USE CHROME, EDGE OR ANOTHER CHROMIUM BROWSER", async () => {
     const p2 = await secondEditor({
       init: () => {
         delete navigator.serial;
         delete Navigator.prototype.serial;
       },
     });
+    const named = async () => (await connectSays(p2)).includes("USE CHROME, EDGE OR ANOTHER CHROMIUM BROWSER");
+    await until("the browser named before any CONNECT", named, 5000);
     await connect("serial", p2);
-    await until("the browser named", async () => (await connectSays(p2)).includes("USE CHROME OR EDGE"), 5000);
+    await until("still named after CONNECT", named, 5000);
     await p2.context().close();
   });
 });

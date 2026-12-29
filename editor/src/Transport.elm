@@ -3,6 +3,7 @@
 
 port module Transport exposing
     ( Link(..)
+    , arrivalLink
     , connectSerial
     , connectSocket
     , lineIn
@@ -16,6 +17,8 @@ port module Transport exposing
 {-| The one link to the unit, over Web Serial or a WebSocket. The JavaScript
 side is `ports.js`; Elm only sees lines and a link state.
 -}
+
+import Json.Decode as Decode
 
 
 type Link
@@ -70,6 +73,23 @@ parseLink s =
             Lost
 
 
+{-| The link the editor starts with, from the start flags: a browser with no
+Web Serial is told so on arrival, not at its first CONNECT. A missing flag is
+taken as Web Serial there; the first CONNECT then says.
+-}
+arrivalLink : Decode.Value -> Maybe Link
+arrivalLink flags =
+    case Decode.decodeValue (Decode.field "webSerial" Decode.bool) flags of
+        Ok False ->
+            Just Unsupported
+
+        Ok True ->
+            Nothing
+
+        Err _ ->
+            Nothing
+
+
 linkText : Link -> Maybe String
 linkText l =
     case l of
@@ -86,4 +106,4 @@ linkText l =
             Just "THE UNIT WAS DISCONNECTED"
 
         Unsupported ->
-            Just "USE CHROME OR EDGE"
+            Just "USE CHROME, EDGE OR ANOTHER CHROMIUM BROWSER: THIS ONE CAN'T REACH THE UNIT"
