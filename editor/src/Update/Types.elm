@@ -31,6 +31,7 @@ module Update.Types exposing
     , Verdict(..)
     , Version
     , WriteResult(..)
+    , byHandOf
     , confirmOf
     , pickingOf
     , readyOf
@@ -45,6 +46,7 @@ the stage's views (`runningOf`, `stoppedBeforeOf`…).
 -}
 
 import Json.Decode as D
+import Update.Bootloader exposing (Bootloader)
 
 
 {-| The unit as `status` says it: its `build` line (`0.4.0 de07edf9`),
@@ -60,6 +62,10 @@ type alias UnitNow =
     -- Which unit: `status`'s `unit <24 hex>` (the chip's UID; bank 2 open,
     -- 0.4.1 on). None means it can't say, never that it is another.
     , unit : Maybe String
+
+    -- The stock bootloader in front of it (`status`'s `bootloader`, 0.4.2
+    -- on, bank 2 open). None means it can't say.
+    , bootloader : Maybe Bootloader
     }
 
 
@@ -159,6 +165,12 @@ type PreRun
     | InstallingSelf
     | EnteringDfu Bk2
     | FindingDevice Bk2
+      -- No update device came: whether the unit's console came back
+      -- instead (Chimera 0.4.1 behind bootloader 1.10 just restarts).
+    | ProbingConsole Bk2
+      -- It did, the same unit, naming no bootloader: update mode from the
+      -- front panel, then the device picked. Nothing written; the synth runs.
+    | EnterByHand Bk2
       -- The browser asks which device: a click.
     | PickingDevice InDfu
 
@@ -200,6 +212,8 @@ type PreFail
     | SelfAborted String
       -- CHECKING's `status` from another unit than the one confirmed (its `unit`).
     | OtherUnitBefore String
+      -- CHECKING's `status` names a bootloader the update isn't tested behind.
+    | UntestedBootloader Bootloader
 
 
 {-| A stop once the write started: the firmware area is not what it was.
@@ -445,6 +459,61 @@ confirmOf stage =
             Nothing
 
 
+{-| The unit restarted instead of entering update mode (Chimera 0.4.1
+behind bootloader 1.10): waiting for it to be put there by hand.
+-}
+byHandOf : Stage -> Maybe ( UnitNow, Release, Bk2 )
+byHandOf stage =
+    case runningOf stage of
+        Just ( unit, release, Pre (EnterByHand bk2) ) ->
+            Just ( unit, release, bk2 )
+
+        Just ( _, _, Pre (PickingDevice _) ) ->
+            Nothing
+
+        Just ( _, _, Pre Checking ) ->
+            Nothing
+
+        Just ( _, _, Pre (ReadingProject _) ) ->
+            Nothing
+
+        Just ( _, _, Pre (Saving _) ) ->
+            Nothing
+
+        Just ( _, _, Pre Discarding ) ->
+            Nothing
+
+        Just ( _, _, Pre (Settling _) ) ->
+            Nothing
+
+        Just ( _, _, Pre (Copying _) ) ->
+            Nothing
+
+        Just ( _, _, Pre (CopyingBin _) ) ->
+            Nothing
+
+        Just ( _, _, Pre InstallingSelf ) ->
+            Nothing
+
+        Just ( _, _, Pre (EnteringDfu _) ) ->
+            Nothing
+
+        Just ( _, _, Pre (FindingDevice _) ) ->
+            Nothing
+
+        Just ( _, _, Pre (ProbingConsole _) ) ->
+            Nothing
+
+        Just ( _, _, Writing _ _ ) ->
+            Nothing
+
+        Just ( _, _, Post _ _ ) ->
+            Nothing
+
+        Nothing ->
+            Nothing
+
+
 pickingOf : Stage -> Maybe ( UnitNow, Release, InDfu )
 pickingOf stage =
     case runningOf stage of
@@ -479,6 +548,12 @@ pickingOf stage =
             Nothing
 
         Just ( _, _, Pre (FindingDevice _) ) ->
+            Nothing
+
+        Just ( _, _, Pre (ProbingConsole _) ) ->
+            Nothing
+
+        Just ( _, _, Pre (EnterByHand _) ) ->
             Nothing
 
         Just ( _, _, Writing _ _ ) ->

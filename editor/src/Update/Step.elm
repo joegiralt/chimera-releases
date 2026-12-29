@@ -7,6 +7,7 @@ module Update.Step exposing (status, step)
 step's answer read, and the next request.
 -}
 
+import Update.Bootloader as Bootloader
 import Update.Read exposing (bank1Last, crcEq, installRefusal, isOk, later, loadedOf, otherUnit, readStatus, sealOpen, staging, unitOf, verdict, verdictWhy)
 import Update.Types exposing (Answer(..), Bk2(..), Device(..), Event(..), Fields, Flash(..), InDfu, Mode(..), Model(..), PostFail(..), PostRun(..), PreFail(..), PreRun(..), Progress, Release, ReleaseState(..), Request(..), Run(..), Stage(..), Ticket(..), UnitNow, Verdict(..), WriteResult(..))
 
@@ -231,6 +232,31 @@ step event ((Model fields) as model) =
             ignore
 
 
+{-| How long the console is waited for when no update device came (s).
+-}
+probeSecs : Int
+probeSecs =
+    5
+
+
+{-| The probe's answer: the unit that was asked for update mode, its
+console back and naming no bootloader (Chimera 0.4.1 behind 1.10).
+-}
+restartedInstead : UnitNow -> Result String Answer -> Bool
+restartedInstead unit result =
+    case result of
+        Ok answer ->
+            let
+                back : UnitNow
+                back =
+                    unitOf answer
+            in
+            unit.unit /= Nothing && back.unit == unit.unit && back.bootloader == Nothing
+
+        Err _ ->
+            False
+
+
 {-| The most pages of `ed since` read for the loaded project's line.
 -}
 sincePages : Int
@@ -374,11 +400,16 @@ runningOn incoming unit release run fields =
                                 now =
                                     afresh unit answer
                             in
-                            if now.modified then
-                                ( Model { fields | stage = Running now release (Pre (ReadingProject 1)) }, [ Ask TProject "ed since 0" 2000 0 now.unit ] )
+                            case Bootloader.untested now.bootloader of
+                                Just loader ->
+                                    ( Model { fields | stage = StoppedBefore now release (UntestedBootloader loader) }, [] )
 
-                            else
-                                copyFirst now
+                                Nothing ->
+                                    if now.modified then
+                                        ( Model { fields | stage = Running now release (Pre (ReadingProject 1)) }, [ Ask TProject "ed since 0" 2000 0 now.unit ] )
+
+                                    else
+                                        copyFirst now
 
                 Just NoAnswer ->
                     copyFirst unit
@@ -635,8 +666,37 @@ runningOn incoming unit release run fields =
                 ( _, Nothing ) ->
                     ignore
 
+        -- No device from a unit that names itself but no bootloader (0.4.1):
+        -- behind 1.10 its `dfu` only restarts it, so first whether its
+        -- console came back. Any other unit is picked by hand at once.
         Pre (FindingDevice bk2) ->
-            incoming.device |> Maybe.map (device { bk2 = bk2, flash = Untouched }) |> Maybe.withDefault ignore
+            case ( incoming.device, unit.unit, unit.bootloader ) of
+                ( Just NotFound, Just _, Nothing ) ->
+                    to (Pre (ProbingConsole bk2)) [ Back probeSecs False unit.unit ]
+
+                ( Just picked, _, _ ) ->
+                    device { bk2 = bk2, flash = Untouched } picked
+
+                ( Nothing, _, _ ) ->
+                    ignore
+
+        -- The same unit back, naming no bootloader: it restarted instead of
+        -- entering update mode. Else it is in update mode: the pick as before.
+        Pre (ProbingConsole bk2) ->
+            case incoming.back of
+                Just result ->
+                    if restartedInstead unit result then
+                        to (Pre (EnterByHand bk2)) []
+
+                    else
+                        to (Pre (PickingDevice { bk2 = bk2, flash = Untouched })) []
+
+                Nothing ->
+                    ignore
+
+        -- Waiting for a click (CHOOSE UPDATE DEVICE, CANCEL).
+        Pre (EnterByHand _) ->
+            ignore
 
         Pre (PickingDevice at) ->
             incoming.device |> Maybe.map (device at) |> Maybe.withDefault ignore

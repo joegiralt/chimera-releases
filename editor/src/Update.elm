@@ -267,6 +267,12 @@ holding (Model fields) =
         Just ( _, _, Pre (FindingDevice _) ) ->
             True
 
+        Just ( _, _, Pre (ProbingConsole _) ) ->
+            True
+
+        Just ( _, _, Pre (EnterByHand _) ) ->
+            True
+
         Just ( _, _, Pre (PickingDevice _) ) ->
             True
 

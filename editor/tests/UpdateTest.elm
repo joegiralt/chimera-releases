@@ -311,7 +311,7 @@ suite =
     describe "Update"
         [ test "status_is_read" <|
             \_ ->
-                Expect.equal { build = Just "0.4.0 de07edf9", modified = False, bank2 = Just "open 0.4.0 de07edf9 seal=ffffffffffffffff", selfUpdate = Nothing, unit = Nothing } unit
+                Expect.equal { build = Just "0.4.0 de07edf9", modified = False, bank2 = Just "open 0.4.0 de07edf9 seal=ffffffffffffffff", selfUpdate = Nothing, unit = Nothing, bootloader = Nothing } unit
         , test "the_panel_asks_status_and_the_release_and_shows_both" <|
             \_ ->
                 Expect.equal ( Ready unit (Got rel), [ Ask TStatus "status" 2000 0 Nothing, FetchLatest ] )
