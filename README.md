@@ -30,6 +30,8 @@ Read [Upgrading from 0.4.0](../../releases/tag/v0.4.1) in the release notes firs
 
 Installing Chimera is straightforward. **We recommend using the SD card**, since this doesn't require installing any software on your computer. The card stays inside your PreenFM3: your computer reaches it over USB.
 
+**The card must be class 4 or faster** (the class is the number in a circle on the card; any UHS or class 10 card is fine). Some PreenFM3s shipped with a class 2 card, and Chimera may not work from one.
+
 You'll need:
 
 - Your PreenFM3

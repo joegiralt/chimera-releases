@@ -7212,7 +7212,7 @@ The tool updates firmware only; add the factory Sounds as in [the SD card chapte
 
 ## Updating from the SD card
 
-No software is needed on the computer.
+No software is needed on the computer. The card must be class 4 or faster (UHS and class 10 cards are fine): some PreenFM3s shipped with a class 2 card, and Chimera may not work from one.
 
 **Step 1: check the bootloader.** Turn the unit off, hold **MENU**, turn it on, and hold until the screen lights. The top line must read `pfm3 BootLoader 1.09`, `pfm3 BootLoader 1.10` or `pfm3 BootLoader 1.11`; if older, [update it](#updating-an-older-bootloader) once. If nothing appears, see [Recovery: the bootloader screen doesn't appear](#recovery-the-bootloader-screen-doesnt-appear).
 
@@ -7332,6 +7332,7 @@ Never power off, pull the cable or stop the tool while `dfu-util` or the update 
 |---|---|
 | Black screen after flashing | Hold **MENU** at power-on and flash again, picking `CHIMERA.BIN`, not `CHIMER~1.BIN` |
 | The screen and controls freeze while notes still sound | Wait: after 15 seconds the unit restarts itself. Unsaved changes are lost. AUDIO LOAD then reads `RST WDOG` ([limits](#limits-a-frozen-screen-restarts-the-unit)); please [report it](#recovery-reporting-a-bug) |
+| NO CARD, CARD ERROR or CARD TIMEOUT | Check the card is class 4 or faster (the number in a circle on its label). If it is, leave the unit off for about 30 seconds and turn it on again |
 | The computer doesn't see the card | Use a data cable, and press **button 3 (SD card access)** in the bootloader |
 | Dark screen at every power-on, computer sees a DFU device | The BOOT0 jumper inside must sit fully on its **NORMAL** pins. Bridged, or hanging on one pin, it starts the chip's own DFU |
 | The unit starts in DFU again once after a flash (flashed with BOOT0 bridged) | Leave DFU without flashing: `dfu-util -a 0 -d 0483:df11 -s 0x08020000:leave` (an error on exit is expected), then set the jumper to NORMAL |

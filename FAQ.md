@@ -307,6 +307,9 @@ On a Mac, copying `CHIMERA.BIN` also leaves a hidden twin called `._CHIMERA.BIN`
 **My browser saved `CHIMERA (1).BIN`.**
 That's a second download of the same file. Rename it back to `CHIMERA.BIN` in Finder or Explorer (and `CHIMERA (1).BK2` to `CHIMERA.BK2`). Rename, don't delete. When you copy it to the card, choose Replace.
 
+**The screen says NO CARD, CARD ERROR or CARD TIMEOUT.**
+Check the card's class, the number in a circle on its label: Chimera needs class 4 or faster (UHS and class 10 cards are fine). Some PreenFM3s shipped with a class 2 card, and Chimera may not work from one: copy the card's CHIMERA and pfm3 folders to your computer, put in a faster card formatted FAT32, and copy them back with the Chimera files. If the card is fast enough and it still says NO CARD after a hang, leave the PreenFM3 off for about 30 seconds before turning it on again.
+
 **A Part, ORBIT, an effect or MIDI is silent and says UPDATE or NEEDS UPDATE.**
 `CHIMERA.BK2` isn't installed, or it's from another version. Without it, Parts and effects stay silent and Chimera ignores MIDI in. Copy the `CHIMERA.BK2` from the same release as your `CHIMERA.BIN` to the top of the card (hold MENU at power-on, then button 3), eject, and restart. The screen says DON'T POWER OFF while it installs.
 
