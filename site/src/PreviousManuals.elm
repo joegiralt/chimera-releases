@@ -23,7 +23,8 @@ type alias Previous =
 
 all : List Previous
 all =
-    [ { version = "0.4.0", path = [ "manual", "preenfm3", "0.4" ] }
+    [ { version = "0.4.1", path = [ "manual", "preenfm3", "0.4" ] }
+    , { version = "0.4.0", path = [ "manual", "preenfm3", "0.4" ] }
     , { version = "0.3.0", path = [ "docs" ] }
     , { version = "0.2.0", path = [ "docs" ] }
     , { version = "0.1.0", path = [ "docs" ] }

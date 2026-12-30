@@ -288,21 +288,24 @@ describe("answers in pages and halts", () => {
     // `more`; the rest whole at the head of the next.
     let rest = null;
     let gen = null;
-    bridge.flow.rule({
+    // A lost answer: the editor's next is whole (C7). Another client's `ed since 0` would not do:
+    // the unit keeps the editor's place apart from it (firmware ADR 0354).
+    bridge.flow.rule({ match: /^ed since /, act: "drop" });
+    // The first whole answer is cut; diffs before it pass as they are.
+    const cutter = bridge.flow.rule({
       match: /^ed since /,
       act: "map",
       map: (lines) => {
         const ok = lines.at(-1);
-        const cut = lines.findIndex((l, i) => i > 0 && /^(map|mixer) /.test(l));
+        const cut = lines.findIndex((l, idx) => idx > 0 && /^(map|mixer) /.test(l));
         if (lines[0] !== "" || cut < 0) return lines;
+        cutter.times = 0;
         gen = /^OK (\d+)/.exec(ok)[1];
         rest = lines.slice(cut, -1);
         return [...lines.slice(0, cut), `OK ${gen} more`];
       },
-      times: 1,
+      times: Infinity,
     });
-    // A stale number: the whole answer.
-    await unit.ok("ed since 0");
     const second = bridge.flow.rule({ match: (l) => rest !== null && l === `ed since ${gen}`, act: "map", map: (lines) => [...rest, ...lines], times: 1 });
     await until("the second page asked for", () => second.hits === 1, 5000);
     const { addr } = await firstKnob("ALGO");

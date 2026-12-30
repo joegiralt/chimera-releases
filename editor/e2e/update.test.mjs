@@ -578,6 +578,47 @@ describe("UPDATE from the browser", () => {
     await backToEditor("BACK TO THE EDITOR");
   });
 
+  test("U24: an untested bootloader (status says 1.12): nothing put or flashed, said why; behind 1.11, TRY AGAIN updates", async () => {
+    const fake = await ready({ selfUpdate: true, unit: "0034002b3138510a37363337", bootloader: "1.12 crc=81164d20" });
+    await openUpdate();
+    await start();
+    await until("the refusal", async () => /tested behind 1\.09, 1\.10, 1\.11 only/.test(await said()), UPDATE_WAIT);
+    const text = await said();
+    assert.match(text, /The unit runs bootloader 1\.12, and this update is tested behind 1\.09, 1\.10, 1\.11 only: nothing flashed\./);
+    assert.match(text, /Install from the card with the bootloader menu/);
+    assert.equal(await page.locator(".upd a", { hasText: "The bootloader: 1.09, 1.10 and 1.11" }).getAttribute("href"), "https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md");
+    assert.deepEqual(fake.log.filter((line) => /^(put|dfu|bank1|bank2)/.test(line)), [], "written behind an untested bootloader");
+    fake.bootloader = "1.11 crc=c31a5dbc";
+    await button("TRY AGAIN").click();
+    await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
+    assert.equal(fake.build, "9.9.9 abcd1234");
+    await backToEditor("BACK TO THE EDITOR");
+  });
+
+  test("U25: Chimera 0.4.1 behind bootloader 1.10: dfu restarts the synth; the page says to enter update mode by hand, then the write finishes", async () => {
+    const fake = await ready({ selfUpdate: true, selfRefuse: "card read failed", unit: "0034002b3138510a37363337", dfuRestarts: true });
+    await openUpdate();
+    await start();
+    await until("the refusal", async () => /REFUSED TO INSTALL THE FIRMWARE ITSELF/.test(await said()), UPDATE_WAIT);
+    await button("USE UPDATE MODE (DFU)").click();
+    await until("the hand entry said", async () => /can't enter update mode itself/.test(await said()), UPDATE_WAIT);
+    const text = await said();
+    assert.match(text, /Behind bootloader 1\.10 or 1\.11, Chimera 0\.4\.1 can't enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 \(DFU Mode\), then choose the device\./);
+    assert.match(text, /Nothing has been written/);
+    assert.equal(await meta(), "ENTER UPDATE MODE BY HAND");
+    assert.equal(await held(), true, "the tab not held while the unit waits for update mode");
+    assert.equal((await usbLog()).writes.length, 0);
+    // The user does it on the front panel: the console goes, the DFU device comes.
+    bridge.down = true;
+    bridge.hangUp();
+    await page.evaluate(() => window.__usb.plug());
+    await button("CHOOSE UPDATE DEVICE").click();
+    await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
+    assertGuards(await usbLog(), SECTORS);
+    assert.equal(fake.build, "9.9.9 abcd1234");
+    await backToEditor("BACK TO THE EDITOR");
+  });
+
   // Last: its pages take the bridge's one console from the main page.
   test("U17: on connect, a newer release is offered; NOT NOW keeps it away for the session; UPDATE opens the update", async () => {
     await ready();

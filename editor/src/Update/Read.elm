@@ -25,6 +25,7 @@ module Update.Read exposing
 line, the put's and the install's answers, and versions against a release.
 -}
 
+import Update.Bootloader as Bootloader
 import Update.Types exposing (Answer(..), Bk2(..), Loaded, Offer(..), Release, SelfUpdate, Source(..), UnitNow, Verdict(..), Version)
 
 
@@ -215,6 +216,7 @@ readStatus lines =
     , bank2 = after "bank2"
     , selfUpdate = selfUpdateOf lines
     , unit = after "unit" |> Maybe.andThen unitId
+    , bootloader = Bootloader.fromStatus lines
     }
 
 
@@ -379,7 +381,7 @@ or `ed hello`'s `0.4.0-de07edf9`) and a release's.
 -}
 offerFor : String -> String -> Offer
 offerFor unitBuild version =
-    offer { build = Just (String.replace "-" " " unitBuild), modified = False, bank2 = Nothing, selfUpdate = Nothing, unit = Nothing } { version = version, seal = "", format = 0, binSize = 0, bk2Size = 0, binSha = "", bk2Sha = "", binCrc = "", source = Latest }
+    offer { build = Just (String.replace "-" " " unitBuild), modified = False, bank2 = Nothing, selfUpdate = Nothing, unit = Nothing, bootloader = Nothing } { version = version, seal = "", format = 0, binSize = 0, bk2Size = 0, binSha = "", bk2Sha = "", binCrc = "", source = Latest }
 
 
 offer : UnitNow -> Release -> Offer

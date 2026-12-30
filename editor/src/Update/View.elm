@@ -13,6 +13,7 @@ import Links
 import Ui.Chip as Chip
 import Ui.Module as Module
 import Ui.Page as Page
+import Update.Bootloader as Bootloader exposing (Bootloader)
 import Update.Read exposing (offer, trimPlus)
 import Update.Types exposing (Fields, Flash(..), InDfu, Mode(..), Model(..), Msg(..), Offer(..), PostFail(..), PostRun(..), PreFail(..), PreRun(..), Progress, Release, ReleaseState(..), Run(..), Source(..), Stage(..), UnitNow)
 
@@ -105,6 +106,12 @@ runTitle release run =
 
         Pre (FindingDevice _) ->
             "RESTARTING INTO UPDATE MODE"
+
+        Pre (ProbingConsole _) ->
+            "RESTARTING INTO UPDATE MODE"
+
+        Pre (EnterByHand _) ->
+            "ENTER UPDATE MODE BY HAND"
 
         Pre (PickingDevice _) ->
             "CHOOSE THE UPDATE DEVICE"
@@ -394,6 +401,12 @@ stages self release run =
                     Pre (FindingDevice _) ->
                         2
 
+                    Pre (ProbingConsole _) ->
+                        2
+
+                    Pre (EnterByHand _) ->
+                        2
+
                     Pre (PickingDevice _) ->
                         2
 
@@ -440,6 +453,12 @@ stages self release run =
                     Nothing
 
                 Pre (FindingDevice _) ->
+                    Nothing
+
+                Pre (ProbingConsole _) ->
+                    Nothing
+
+                Pre (EnterByHand _) ->
                     Nothing
 
                 Pre (PickingDevice _) ->
@@ -558,6 +577,16 @@ runningText windows run =
         Pre (FindingDevice _) ->
             [ say "Don't unplug the unit or power it off." ]
 
+        Pre (ProbingConsole _) ->
+            [ say "Don't unplug the unit or power it off." ]
+
+        Pre (EnterByHand _) ->
+            [ say "THE UNIT RESTARTED INSTEAD OF ENTERING UPDATE MODE. Nothing has been written: it still plays."
+            , say "Behind bootloader 1.10 or 1.11, Chimera 0.4.1 can't enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 (DFU Mode), then choose the device."
+            , say "Once its screen is dark, press CHOOSE UPDATE DEVICE and pick STM32 BOOTLOADER."
+            , buttons [ btn "CHOOSE UPDATE DEVICE" Pick, btn "CANCEL" Cancel ]
+            ]
+
         Writing _ _ ->
             [ say "Don't unplug the unit or power it off." ]
 
@@ -607,17 +636,37 @@ bootloaderSteps =
     ]
 
 
+{-| chimera-usb.py's words for a bootloader: its version, or unknown.
+-}
+bootloaderName : Bootloader -> String
+bootloaderName loader =
+    case loader of
+        Bootloader.Named version ->
+            "bootloader " ++ version
+
+        Bootloader.Unread ->
+            "an unknown bootloader"
+
+
+guideLink : Html Msg
+guideLink =
+    p [] [ text "Which bootloader the unit has, and moving between them: ", a [ href Links.bootloaderGuideUrl, target "_blank", rel "noopener" ] [ text "The bootloader: 1.09, 1.10 and 1.11" ], text "." ]
+
+
 sdSteps : List (Html Msg)
 sdSteps =
-    [ say "Or use the SD card instead:"
-    , ol []
+    [ say "Or use the SD card instead:", sdList ]
+
+
+sdList : Html Msg
+sdList =
+    ol []
         [ li [] [ text "Get CHIMERA.BIN and CHIMERA.BK2 from the ", a [ href Links.latestUrl, target "_blank", rel "noopener" ] [ text "release page" ], text "." ]
         , li [] [ text "Hold MENU while you power the unit on, then press button 3 (SD card access)." ]
         , li [] [ text "Copy both files to the card's top folder (choose Replace), and eject it." ]
         , li [] [ text "Press MENU, step with − / + until it shows CHIMERA.BIN, and press button 1." ]
         , li [] [ text "Chimera installs CHIMERA.BK2 on its first start. Leave it on while the screen says DON'T POWER OFF." ]
         ]
-    ]
 
 
 leaveUpdateMode : Html Msg
@@ -688,6 +737,14 @@ failedBefore windows webusb unit failure =
         OtherUnitBefore id ->
             [ say ("THE UNIT THAT ANSWERED IS ANOTHER ONE (unit " ++ id ++ "), not the one you chose to update.")
             , say "Nothing was written. Unplug the other units, connect this one, then press TRY AGAIN."
+            , buttons [ btn "TRY AGAIN" TryAgain, btn "CLOSE" Close ]
+            ]
+
+        UntestedBootloader loader ->
+            [ say ("The unit runs " ++ bootloaderName loader ++ ", and this update is tested behind " ++ String.join ", " Bootloader.tested ++ " only: nothing flashed.")
+            , say "Install from the card with the bootloader menu instead:"
+            , sdList
+            , guideLink
             , buttons [ btn "TRY AGAIN" TryAgain, btn "CLOSE" Close ]
             ]
 

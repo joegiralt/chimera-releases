@@ -17,7 +17,8 @@ suite =
             \_ ->
                 List.map (PreviousManuals.href >> Href.toString) PreviousManuals.all
                     |> Expect.equal
-                        [ "https://github.com/joegiralt/chimera-releases/tree/v0.4.0/manual/preenfm3/0.4"
+                        [ "https://github.com/joegiralt/chimera-releases/tree/v0.4.1/manual/preenfm3/0.4"
+                        , "https://github.com/joegiralt/chimera-releases/tree/v0.4.0/manual/preenfm3/0.4"
                         , "https://github.com/joegiralt/chimera-releases/tree/v0.3.0/docs"
                         , "https://github.com/joegiralt/chimera-releases/tree/v0.2.0/docs"
                         , "https://github.com/joegiralt/chimera-releases/tree/v0.1.0/docs"

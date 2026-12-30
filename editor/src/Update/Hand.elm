@@ -7,7 +7,7 @@ module Update.Hand exposing (hand)
 -}
 
 import Update.Step exposing (status)
-import Update.Types exposing (Bk2(..), Flash(..), InDfu, Loaded, Mode(..), Model(..), Msg(..), PostFail(..), PostRun(..), PreFail(..), PreRun(..), Release, ReleaseState(..), Request(..), Run(..), Stage(..), Ticket(..), UnitNow, confirmOf, pickingOf, readyOf, stoppedAfterOf, stoppedBeforeOf)
+import Update.Types exposing (Bk2(..), Flash(..), InDfu, Loaded, Mode(..), Model(..), Msg(..), PostFail(..), PostRun(..), PreFail(..), PreRun(..), Release, ReleaseState(..), Request(..), Run(..), Stage(..), Ticket(..), UnitNow, byHandOf, confirmOf, pickingOf, readyOf, stoppedAfterOf, stoppedBeforeOf)
 
 
 hand : Msg -> Model -> ( Model, List Request )
@@ -83,8 +83,14 @@ hand msg ((Model fields) as model) =
                 ( Nothing, Nothing, Just ( unit, release, _ ) ) ->
                     go (Ready unit (Got release)) []
 
+                -- Update mode never entered: the unit runs as it did.
                 ( Nothing, Nothing, Nothing ) ->
-                    ignore
+                    case byHandOf fields.stage of
+                        Just ( unit, release, _ ) ->
+                            go (Ready unit (Got release)) []
+
+                        Nothing ->
+                            ignore
 
         SaveAndUpdate ->
             case unsavedOf fields.stage of
@@ -113,8 +119,14 @@ hand msg ((Model fields) as model) =
                 ( Nothing, Just stopped ) ->
                     pickAgain stopped
 
+                -- Update mode entered from the front panel: the device next.
                 ( Nothing, Nothing ) ->
-                    ignore
+                    case byHandOf fields.stage of
+                        Just ( unit, release, bk2 ) ->
+                            go (Running unit release (Pre (PickingDevice { bk2 = bk2, flash = Untouched }))) [ PickDevice ]
+
+                        Nothing ->
+                            ignore
 
         -- The click is the chooser's gesture: the device is picked again.
         WriteAgain ->
@@ -174,6 +186,9 @@ hand msg ((Model fields) as model) =
                             go (Running unit release (Pre Checking)) [ status unit.unit TStatus 0 ]
 
                         OtherUnitBefore _ ->
+                            go (Running unit release (Pre Checking)) [ status unit.unit TStatus 0 ]
+
+                        UntestedBootloader _ ->
                             go (Running unit release (Pre Checking)) [ status unit.unit TStatus 0 ]
 
                         PickCancelled _ ->
@@ -237,6 +252,9 @@ hand msg ((Model fields) as model) =
                     ignore
 
                 Just ( _, _, OtherUnitBefore _ ) ->
+                    ignore
+
+                Just ( _, _, UntestedBootloader _ ) ->
                     ignore
 
                 Nothing ->
@@ -394,6 +412,9 @@ inUpdateMode failure =
         OtherUnitBefore _ ->
             Nothing
 
+        UntestedBootloader _ ->
+            Nothing
+
 
 {-| A stop on unsaved changes: the loaded project, if it can be reloaded.
 -}
@@ -431,6 +452,9 @@ unsavedOf stage =
             Nothing
 
         Just ( _, _, OtherUnitBefore _ ) ->
+            Nothing
+
+        Just ( _, _, UntestedBootloader _ ) ->
             Nothing
 
         Nothing ->

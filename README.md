@@ -8,7 +8,7 @@ It runs on the original PreenFM3 hardware. You don't need to modify your synth o
 
 And if you decide Chimera isn't for you, you can always switch back to the stock PreenFM3 firmware: your card, your bootloader and your stock patches are never touched.
 
-**Current version: 0.4.1 (alpha)**
+**Current version: 0.4.2**
 
 Chimera is still in development. Some features aren't finished, and you may run into bugs.
 
@@ -24,11 +24,13 @@ Chimera is still in development. Some features aren't finished, and you may run 
 
 ## Coming from an earlier version?
 
-Read [Upgrading from 0.4.0](../../releases/tag/v0.4.1) in the release notes first (what 0.4.1 does with your projects, Sounds and MIDI maps, and how to go back). Coming from 0.3, read [Upgrading from 0.3](../../releases/tag/v0.4.0) as well. Before you update, **copy the card's CHIMERA folder to your computer**: hold MENU while powering on, press button 3 (SD card access), and drag the whole **CHIMERA** folder across. It is the only way back to exactly what you had.
+Read [Upgrading from 0.4.1](../../releases/tag/v0.4.2) in the release notes first (what 0.4.2 does with your projects, Sounds and MIDI maps, and how to go back). Coming from 0.4.0, read [Upgrading from 0.4.0](../../releases/tag/v0.4.1) as well; from 0.3, read [Upgrading from 0.3](../../releases/tag/v0.4.0) as well. Before you update, **copy the card's CHIMERA folder to your computer**: hold MENU while powering on, press button 3 (SD card access), and drag the whole **CHIMERA** folder across. It is the only way back to exactly what you had.
 
 ## Installing Chimera
 
 Installing Chimera is straightforward. **We recommend using the SD card**, since this doesn't require installing any software on your computer. The card stays inside your PreenFM3: your computer reaches it over USB.
+
+**The card must be class 4 or faster** (the class is the number in a circle on the card; any UHS or class 10 card is fine). Some PreenFM3s shipped with a class 2 card, and Chimera may not work from one.
 
 You'll need:
 
@@ -49,7 +51,7 @@ Before installing Chimera, let's check that your PreenFM3 is ready.
 
 You should see a screen with a version number at the top.
 
-**Does it say `pfm3 BootLoader 1.09`?**
+**Does it say `pfm3 BootLoader 1.09`, `pfm3 BootLoader 1.10` or `pfm3 BootLoader 1.11`?**
 
 Great! You're ready to install Chimera. Continue to Step 2. Chimera never changes the bootloader.
 
@@ -240,9 +242,9 @@ Chimera also keeps its own files in a separate `/CHIMERA/` folder on your SD car
 
 ## Updating an older bootloader
 
-Chimera requires PreenFM3 bootloader version 1.09.
+Chimera requires PreenFM3 bootloader version 1.09, 1.10 or 1.11.
 
-If your synth is running an older bootloader, you'll need to update it before installing Chimera.
+If your synth is running an older bootloader, you'll need to update it before installing Chimera. These steps put 1.09 on; for 1.10 or 1.11, see [Bootloaders 1.10 and 1.11](#bootloaders-110-and-111).
 
 **Important:** Updating the bootloader is different from installing normal firmware. Interrupting a bootloader update can prevent your PreenFM3 from starting normally.
 
@@ -261,6 +263,18 @@ Do not disconnect the synth or turn off its power while the update is running.
 Once finished, restart your PreenFM3 and check that the bootloader version is now 1.09.
 
 You can then follow the normal Chimera installation instructions.
+
+---
+
+## Bootloaders 1.10 and 1.11
+
+Ixox's PreenFM3 V2 upgrade brings a newer bootloader: today his web console puts on 1.11 (it used to put on 1.10). Chimera plays and updates behind both as behind 1.09: from the SD card, over USB (DFU) and with the browser editor's UPDATE. You don't need either: move on from 1.09 only if you want Ixox's V2 firmware.
+
+Moving puts Ixox's firmware in Chimera's place until you put Chimera back from the card; your projects and Sounds stay on the card. Behind 1.10 or 1.11, Chimera 0.4.1 and older can't enter DFU mode by themselves (SETTINGS' OS UPGRADE only restarts the synth): update them from the card, with the editor's UPDATE, or enter DFU mode from the bootloader menu (hold MENU while turning on, then press button 2).
+
+Chimera doesn't run on a PreenFM3 with a V3 mainboard yet: behind 1.11 such a unit shows **No valid firmware**.
+
+The steps, which bootloader you have and how to go back to 1.09: [The bootloader: 1.09, 1.10 and 1.11](https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md).
 
 ---
 
@@ -298,7 +312,7 @@ If the problem continues, [report a bug](../../issues).
 
 ## Reporting bugs
 
-Chimera is currently in alpha, so bug reports are extremely helpful. Check the [known issues](KNOWN-ISSUES.md) first.
+Bug reports are always welcome and extremely helpful. Check the [known issues](KNOWN-ISSUES.md) first.
 
 If something goes wrong, please open a [bug report](../../issues/new/choose) in this repository's issues.
 
@@ -332,6 +346,6 @@ Watch this repository for new releases.
 
 ## Source code and licence
 
-Chimera is free software, under the GNU General Public License, version 3 or later. The source is at [github.com/joegiralt/chimera](https://github.com/joegiralt/chimera), and this release's source is tagged `preenfm3-v0.4.1` there. The browser editor and this website are GPLv3 too. See [LICENSE.md](LICENSE.md).
+Chimera is free software, under the GNU General Public License, version 3 or later. The source is at [github.com/joegiralt/chimera](https://github.com/joegiralt/chimera), and this release's source is tagged `preenfm3-v0.4.2` there. The browser editor and this website are GPLv3 too. See [LICENSE.md](LICENSE.md).
 
 This repository holds the firmware releases, the manual, the editor, the website and the issue tracker.

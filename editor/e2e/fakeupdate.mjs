@@ -16,9 +16,11 @@ export const OLD_PUT = "ERR put takes /CHIMERA/PROJECTS/P#######.A or /CHIMERA/S
 
 export class FakeFirmware {
   /** `bridge`, the `page` (its fake DFU device), the `release` it may be updated to;
-   * the unit's `build` and `bank2`, its project `state`, `old` (firmware before bank 2). */
-  constructor({ bridge, page, release, build = "0.4.0 de07edf9", bank2 = "open 0.4.0 de07edf9 seal=ffffffffffffffff", state = "SAVED", old = false, dfuSilent = false, selfUpdate = false, selfAbort = null, selfRefuse = null, unit = null, unitAfter = null, dropInstallReply = false }) {
-    Object.assign(this, { bridge, page, release, build, bank2, state, old, dfuSilent, selfUpdate, selfAbort, selfRefuse, unit, unitAfter, dropInstallReply });
+   * the unit's `build` and `bank2`, its project `state`, `old` (firmware before bank 2);
+   * `bootloader`, its `status` line's words (`1.10 crc=81164d20`, 0.4.2 on);
+   * `dfuRestarts`: `dfu` only restarts it, as Chimera 0.4.1 behind bootloader 1.10. */
+  constructor({ bridge, page, release, build = "0.4.0 de07edf9", bank2 = "open 0.4.0 de07edf9 seal=ffffffffffffffff", state = "SAVED", old = false, dfuSilent = false, selfUpdate = false, selfAbort = null, selfRefuse = null, unit = null, unitAfter = null, dropInstallReply = false, bootloader = null, dfuRestarts = false }) {
+    Object.assign(this, { bridge, page, release, build, bank2, state, old, dfuSilent, selfUpdate, selfAbort, selfRefuse, unit, unitAfter, dropInstallReply, bootloader, dfuRestarts });
     this.cardBin = null; // /CHIMERA.BIN on the card's root
     this.bank1Last = null;
     this.putting = null; // { size, crc, data: [] } while a put's lines come
@@ -35,9 +37,11 @@ export class FakeFirmware {
   }
 
   status() {
-    // `unit <uid>` after `selfupdate 1`, before `bank1 last` (ADR 0344).
+    // `unit <uid>` after `selfupdate 1`, before `bank1 last` (ADR 0344);
+    // `bootloader` last (ADR 0422).
     const id = this.unit ? [`unit ${this.unit}`] : [];
-    const self = this.selfUpdate ? ["selfupdate 1", ...id, ...(this.bank1Last ? [`bank1 last ${this.bank1Last}`] : [])] : id;
+    const loader = this.bootloader ? [`bootloader ${this.bootloader}`] : [];
+    const self = [...(this.selfUpdate ? ["selfupdate 1", ...id, ...(this.bank1Last ? [`bank1 last ${this.bank1Last}`] : [])] : id), ...loader];
     return [`firmware ${this.build.split(" ")[0]} release`, `build ${this.build}`, "protocol 4", "project FAKE", `state ${this.state}`, "part 1", `bank2 ${this.bank2}`, ...self, "OK"];
   }
 
@@ -122,6 +126,11 @@ export class FakeFirmware {
         this.page.evaluate(() => window.__usb.plug()).catch(() => {});
       }, 2500);
       return [];
+    }
+    if (line === "dfu" && this.dfuRestarts) {
+      // Bootloader 1.10 clears 0.4.1's request: the synth starts again, no DFU device.
+      this.restart(1000);
+      return ["OK"];
     }
     if (line === "dfu") {
       this.bridge.down = true;
