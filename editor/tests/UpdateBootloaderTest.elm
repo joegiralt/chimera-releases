@@ -122,17 +122,17 @@ suite =
             , test "no_line_is_firmware_that_cant_say" <|
                 \_ -> Expect.equal Nothing (Update.Read.readStatus (lines041 [])).bootloader
             , test "the_tested_list_is_chimera_usbs" <|
-                \_ -> Expect.equal [ "1.09" ] Update.Bootloader.tested
+                \_ -> Expect.equal [ "1.09", "1.10", "1.11" ] Update.Bootloader.tested
             ]
         , describe "an untested bootloader: nothing written"
-            [ test "checking_behind_1_10_stops_before_the_copy" <|
+            [ test "checking_behind_1_12_stops_before_the_copy" <|
                 \_ ->
                     let
                         lines : List String
                         lines =
-                            lines041 [ "bootloader 1.10 crc=81164d20" ]
+                            lines041 [ "bootloader 1.12 crc=81164d20" ]
                     in
-                    Expect.equal ( StoppedBefore (Update.Read.readStatus lines) rel (UntestedBootloader (Named "1.10")), [] )
+                    Expect.equal ( StoppedBefore (Update.Read.readStatus lines) rel (UntestedBootloader (Named "1.12")), [] )
                         (steps [ Answered TStatus (said lines) ] (startedOn lines))
             , test "an_unknown_one_stops_too" <|
                 \_ ->
@@ -143,28 +143,28 @@ suite =
                     in
                     Expect.equal (StoppedBefore (Update.Read.readStatus lines) rel (UntestedBootloader Unread))
                         (steps [ Answered TStatus (said lines) ] (startedOn lines) |> Tuple.first)
-            , test "behind_1_09_and_with_no_line_it_goes_on" <|
+            , test "behind_1_09_1_10_1_11_and_with_no_line_it_goes_on" <|
                 \_ ->
-                    Expect.equal [ [ Put rel (Just idA) ], [ Put rel (Just idA) ] ]
+                    Expect.equal (List.repeat 4 [ Put rel (Just idA) ])
                         (List.map (\lines -> steps [ Answered TStatus (said lines) ] (startedOn lines) |> Tuple.second)
-                            [ lines041 [ "bootloader 1.09 crc=0badf00d" ], lines041 [] ]
+                            [ lines041 [ "bootloader 1.09 crc=0badf00d" ], lines041 [ "bootloader 1.10 crc=81164d20" ], lines041 [ "bootloader 1.11 crc=c31a5dbc" ], lines041 [] ]
                         )
             , test "the_page_says_which_and_what_is_tested" <|
                 \_ ->
                     let
                         lines : List String
                         lines =
-                            lines041 [ "bootloader 1.10 crc=81164d20" ]
+                            lines041 [ "bootloader 1.12 crc=81164d20" ]
                     in
                     events [ Answered TStatus (said lines) ] (startedOn lines)
                         |> shown
-                        |> Query.has [ Sel.containing [ Sel.text "The unit runs bootloader 1.10, and this update is tested behind 1.09 only: nothing flashed." ] ]
+                        |> Query.has [ Sel.containing [ Sel.text "The unit runs bootloader 1.12, and this update is tested behind 1.09, 1.10, 1.11 only: nothing flashed." ] ]
             , test "try_again_checks_once_more" <|
                 \_ ->
                     let
                         lines : List String
                         lines =
-                            lines041 [ "bootloader 1.10 crc=81164d20" ]
+                            lines041 [ "bootloader 1.12 crc=81164d20" ]
                     in
                     Expect.equal [ Ask TStatus "status" 2000 0 (Just idA) ]
                         (Update.press TryAgain (events [ Answered TStatus (said lines) ] (startedOn lines)) |> Tuple.second)

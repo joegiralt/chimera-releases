@@ -21,7 +21,7 @@ type Bootloader
 -}
 tested : List String
 tested =
-    [ "1.09" ]
+    [ "1.09", "1.10", "1.11" ]
 
 
 {-| `status`'s bootloader line, its second word; none where there is no

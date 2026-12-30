@@ -578,17 +578,17 @@ describe("UPDATE from the browser", () => {
     await backToEditor("BACK TO THE EDITOR");
   });
 
-  test("U24: an untested bootloader (status says 1.10): nothing put or flashed, said why; behind 1.09, TRY AGAIN updates", async () => {
-    const fake = await ready({ selfUpdate: true, unit: "0034002b3138510a37363337", bootloader: "1.10 crc=81164d20" });
+  test("U24: an untested bootloader (status says 1.12): nothing put or flashed, said why; behind 1.11, TRY AGAIN updates", async () => {
+    const fake = await ready({ selfUpdate: true, unit: "0034002b3138510a37363337", bootloader: "1.12 crc=81164d20" });
     await openUpdate();
     await start();
-    await until("the refusal", async () => /tested behind 1\.09 only/.test(await said()), UPDATE_WAIT);
+    await until("the refusal", async () => /tested behind 1\.09, 1\.10, 1\.11 only/.test(await said()), UPDATE_WAIT);
     const text = await said();
-    assert.match(text, /The unit runs bootloader 1\.10, and this update is tested behind 1\.09 only: nothing flashed\./);
+    assert.match(text, /The unit runs bootloader 1\.12, and this update is tested behind 1\.09, 1\.10, 1\.11 only: nothing flashed\./);
     assert.match(text, /Install from the card with the bootloader menu/);
     assert.equal(await page.locator(".upd a", { hasText: "The bootloader: 1.09, 1.10 and 1.11" }).getAttribute("href"), "https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md");
     assert.deepEqual(fake.log.filter((line) => /^(put|dfu|bank1|bank2)/.test(line)), [], "written behind an untested bootloader");
-    fake.bootloader = "1.09 crc=0badf00d";
+    fake.bootloader = "1.11 crc=c31a5dbc";
     await button("TRY AGAIN").click();
     await until("DONE", async () => (await meta()) === "DONE", UPDATE_WAIT);
     assert.equal(fake.build, "9.9.9 abcd1234");
