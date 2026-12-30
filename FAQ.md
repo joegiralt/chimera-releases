@@ -1,6 +1,6 @@
 # Chimera FAQ
 
-Short answers for alpha testers. New to the controls? Read the [quick start](QUICK-START.md) first. Labels below are as they appear on screen.
+Short answers. New to the controls? Read the [quick start](QUICK-START.md) first. Labels below are as they appear on screen.
 
 **Contents:** [Sounds](#sounds) · [Projects](#projects) · [Modulation](#modulation) · [Engines](#engines) · [TAPE](#tape) · [MIDI and playing](#midi-and-playing) · [Effects](#effects) · [The screen](#the-screen) · [Firmware and bugs](#firmware-and-bugs)
 

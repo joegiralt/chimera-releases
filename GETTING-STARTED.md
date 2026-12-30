@@ -1,6 +1,6 @@
 # Getting started with Chimera
 
-A short tour for alpha testers. To install (or go back to stock), follow the [README](README.md); this guide starts once Chimera boots. The [quick start](QUICK-START.md) explains the screen, the controls and every page with annotated screenshots; the [FAQ](FAQ.md) answers "how do I…".
+A short tour. To install (or go back to stock), follow the [README](README.md); this guide starts once Chimera boots. The [quick start](QUICK-START.md) explains the screen, the controls and every page with annotated screenshots; the [FAQ](FAQ.md) answers "how do I…".
 
 You will need a MIDI keyboard, controller or sequencer, on the **DIN MIDI input** or over **USB**. Over USB, Chimera needs no driver: it shows up as a MIDI port called **Chimera**, and as an audio input that records its main out.
 
@@ -62,7 +62,7 @@ Load and save Sounds and projects, route modulation, set MIDI channels, glide an
 
 - SETTINGS rows that are dimmed are not built yet; EDIT skips them.
 
-## Alpha notes
+## Good to know
 
 - Check [KNOWN-ISSUES.md](KNOWN-ISSUES.md) before filing.
 - Chimera keeps everything it makes inside `/CHIMERA/`. Outside it, it touches only its own firmware files in the card's main folder: it reads `CHIMERA.BK2` to install, and an update over USB writes `CHIMERA.BIN` there. Your stock PreenFM3 files are untouched.

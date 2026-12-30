@@ -516,7 +516,7 @@ home model =
             , Html.p [ Attr.class "lede" ]
                 [ Html.text "Alternative firmware for the PreenFM3 synthesizer: new sound engines, effects and sequencing, on the hardware you already have." ]
             , Html.p []
-                [ Html.text "It installs from the PreenFM3's own SD card, and you can switch back to the original firmware. Chimera is in alpha: some features aren't finished, and you may run into bugs." ]
+                [ Html.text "It installs from the PreenFM3's own SD card, and you can switch back to the original firmware." ]
             , current model
             ]
         ]

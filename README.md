@@ -8,7 +8,7 @@ It runs on the original PreenFM3 hardware. You don't need to modify your synth o
 
 And if you decide Chimera isn't for you, you can always switch back to the stock PreenFM3 firmware: your card, your bootloader and your stock patches are never touched.
 
-**Current version: 0.4.1 (alpha)**
+**Current version: 0.4.1**
 
 Chimera is still in development. Some features aren't finished, and you may run into bugs.
 
@@ -310,7 +310,7 @@ If the problem continues, [report a bug](../../issues).
 
 ## Reporting bugs
 
-Chimera is currently in alpha, so bug reports are extremely helpful. Check the [known issues](KNOWN-ISSUES.md) first.
+Bug reports are always welcome and extremely helpful. Check the [known issues](KNOWN-ISSUES.md) first.
 
 If something goes wrong, please open a [bug report](../../issues/new/choose) in this repository's issues.
 
