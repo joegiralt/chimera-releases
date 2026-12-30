@@ -96,7 +96,7 @@ subscriptions app =
 -}
 init : Decode.Value -> ( App, Cmd Msg )
 init flags =
-    ( { unit = Model.init, page = EnginePage.init (Tokens.fromPreference (Tokens.preference flags)), panel = NoPanel, offer = NotAsked }, Cmd.none )
+    ( { unit = arrive flags, page = EnginePage.init (Tokens.fromPreference (Tokens.preference flags)), panel = NoPanel, offer = NotAsked }, Cmd.none )
 
 
 update : Msg -> App -> ( App, Cmd Msg )
@@ -285,3 +285,15 @@ firmware unit =
 number : String -> String
 number version =
     String.replace "-" " " version |> String.words |> List.head |> Maybe.withDefault version
+
+
+{-| The unit model at start: told on arrival if this browser can't reach a unit.
+-}
+arrive : Decode.Value -> Model.Model
+arrive flags =
+    let
+        start : Model.Model
+        start =
+            Model.init
+    in
+    { start | link = Transport.arrivalLink flags }

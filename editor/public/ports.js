@@ -330,7 +330,10 @@ var ChimeraPorts = (function () {
 if (typeof module !== 'undefined') module.exports = ChimeraPorts;
 if (typeof Elm !== 'undefined' && typeof document !== 'undefined') {
   var theme = typeof ChimeraTheme !== 'undefined' ? ChimeraTheme : { flags: function () { return { stored: null, dark: false }; }, store: function () {} };
-  var main = Elm.Main.init({ node: document.getElementById('app'), flags: theme.flags() });
+  // Facts only; Elm decides what they mean (Transport.arrivalLink).
+  var flags = theme.flags();
+  flags.webSerial = 'serial' in navigator;
+  var main = Elm.Main.init({ node: document.getElementById('app'), flags: flags });
   if (main.ports.storeTheme) main.ports.storeTheme.subscribe(theme.store);
   ChimeraPorts.attach(main);
   if (typeof ChimeraUpdate !== 'undefined') ChimeraUpdate.attach(main, ChimeraPorts);
