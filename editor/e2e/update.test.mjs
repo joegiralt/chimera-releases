@@ -586,7 +586,7 @@ describe("UPDATE from the browser", () => {
     const text = await said();
     assert.match(text, /The unit runs bootloader 1\.10, and this update is tested behind 1\.09 only: nothing flashed\./);
     assert.match(text, /Install from the card with the bootloader menu/);
-    assert.equal(await page.locator(".upd a", { hasText: "The bootloader: 1.09 and 1.10" }).getAttribute("href"), "https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md");
+    assert.equal(await page.locator(".upd a", { hasText: "The bootloader: 1.09, 1.10 and 1.11" }).getAttribute("href"), "https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md");
     assert.deepEqual(fake.log.filter((line) => /^(put|dfu|bank1|bank2)/.test(line)), [], "written behind an untested bootloader");
     fake.bootloader = "1.09 crc=0badf00d";
     await button("TRY AGAIN").click();
@@ -603,7 +603,7 @@ describe("UPDATE from the browser", () => {
     await button("USE UPDATE MODE (DFU)").click();
     await until("the hand entry said", async () => /can't enter update mode itself/.test(await said()), UPDATE_WAIT);
     const text = await said();
-    assert.match(text, /Behind bootloader 1\.10, Chimera 0\.4\.1 can't enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 \(DFU Mode\), then choose the device\./);
+    assert.match(text, /Behind bootloader 1\.10 or 1\.11, Chimera 0\.4\.1 can't enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 \(DFU Mode\), then choose the device\./);
     assert.match(text, /Nothing has been written/);
     assert.equal(await meta(), "ENTER UPDATE MODE BY HAND");
     assert.equal(await held(), true, "the tab not held while the unit waits for update mode");

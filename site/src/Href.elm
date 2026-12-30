@@ -49,8 +49,8 @@ stockBootloader =
     Href "https://github.com/Ixox/preenfm3/releases/tag/v1.03"
 
 
-{-| The firmware's guide to the stock bootloaders it runs behind, 1.09 and
-1.10: which one a unit has, and moving between them.
+{-| The firmware's guide to the stock bootloaders it runs behind, 1.09, 1.10
+and 1.11: which one a unit has, and moving between them.
 -}
 bootloaderGuide : Href
 bootloaderGuide =

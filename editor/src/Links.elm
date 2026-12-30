@@ -20,8 +20,8 @@ latestUrl =
     "https://github.com/joegiralt/chimera-releases/releases/latest"
 
 
-{-| The firmware's guide to the stock bootloaders it runs behind (1.09 and
-1.10): which one a unit has, moving between them.
+{-| The firmware's guide to the stock bootloaders it runs behind (1.09, 1.10
+and 1.11): which one a unit has, moving between them.
 -}
 bootloaderGuideUrl : String
 bootloaderGuideUrl =

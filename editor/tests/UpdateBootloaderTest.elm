@@ -207,7 +207,7 @@ suite =
                 \_ ->
                     events [ BackDone (Ok (said (lines041 []))) ] noDevice
                         |> shown
-                        |> Query.has [ Sel.containing [ Sel.text "Behind bootloader 1.10, Chimera 0.4.1 can't enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 (DFU Mode), then choose the device." ] ]
+                        |> Query.has [ Sel.containing [ Sel.text "Behind bootloader 1.10 or 1.11, Chimera 0.4.1 can't enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 (DFU Mode), then choose the device." ] ]
             , test "choose_update_device_picks_it_and_the_flash_is_untouched" <|
                 \_ ->
                     Expect.equal ( Running dfuUnit rel (Pre (PickingDevice { bk2 = Staged, flash = Untouched })), [ PickDevice ] )

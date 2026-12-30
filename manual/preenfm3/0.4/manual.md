@@ -7214,7 +7214,7 @@ The tool updates firmware only; add the factory Sounds as in [the SD card chapte
 
 No software is needed on the computer.
 
-**Step 1: check the bootloader.** Turn the unit off, hold **MENU**, turn it on, and hold until the screen lights. The top line must read `pfm3 BootLoader 1.09` or `pfm3 BootLoader 1.10`; if older, [update it](#updating-an-older-bootloader) once. If nothing appears, see [Recovery: the bootloader screen doesn't appear](#recovery-the-bootloader-screen-doesnt-appear).
+**Step 1: check the bootloader.** Turn the unit off, hold **MENU**, turn it on, and hold until the screen lights. The top line must read `pfm3 BootLoader 1.09`, `pfm3 BootLoader 1.10` or `pfm3 BootLoader 1.11`; if older, [update it](#updating-an-older-bootloader) once. If nothing appears, see [Recovery: the bootloader screen doesn't appear](#recovery-the-bootloader-screen-doesnt-appear).
 
 **Step 2: download** `CHIMERA.BIN`, `CHIMERA.BK2` and the factory zip, and unzip it (to a folder called **CHIMERA**).
 
@@ -7281,7 +7281,7 @@ Buttons and knobs wait until it ends. If the power goes off, the next start inst
 
 **Why it survives a power cut:** the seal is written last, and until it is, Chimera treats the second half as absent. A half-written install never runs.
 
-> **Design note:** Chimera rides on the stock PreenFM3 bootloader, Ixox's, version 1.09 or 1.10, and never writes a byte of it. The bootloader is the one program that can always bring the synth back, so Chimera treats it like a landlord's wiring. Look, admire, do not rewire.
+> **Design note:** Chimera rides on the stock PreenFM3 bootloader, Ixox's, version 1.09, 1.10 or 1.11, and never writes a byte of it. The bootloader is the one program that can always bring the synth back, so Chimera treats it like a landlord's wiring. Look, admire, do not rewire.
 
 ### Updating: when the install is refused
 
@@ -7295,7 +7295,7 @@ Buttons and knobs wait until it ends. If the power goes off, the next start inst
 
 ## Updating an older bootloader
 
-Chimera needs the stock bootloader **1.09** or **1.10** and never changes it. If yours is older, update it once to 1.09 (for 1.10, see [Bootloader 1.10](#bootloader-110)): `p3_boot_1_09.bin` is in `pfm3_firmware_1_03.zip` on the PreenFM3 v1.03 release page, with its own instructions.
+Chimera needs the stock bootloader **1.09**, **1.10** or **1.11** and never changes it. If yours is older, update it once to 1.09 (for 1.10 or 1.11, see [Bootloaders 1.10 and 1.11](#bootloaders-110-and-111)): `p3_boot_1_09.bin` is in `pfm3_firmware_1_03.zip` on the PreenFM3 v1.03 release page, with its own instructions.
 
 1. Enter DFU ([step 2 above](#updating-over-usb-dfu-with-dfu-util)).
 2. Run:
@@ -7310,13 +7310,15 @@ Chimera needs the stock bootloader **1.09** or **1.10** and never changes it. If
 
 **Why 1.09:** it is the bootloader PreenFM3 owners already have, so installing and leaving Chimera are the same steps as for the stock firmware.
 
-## Bootloader 1.10
+## Bootloaders 1.10 and 1.11
 
-Ixox's PreenFM3 V2 upgrade brings bootloader 1.10. Chimera plays and updates behind it as behind 1.09: from the SD card, over USB (DFU) and with the browser editor's UPDATE. You don't need it: move to 1.10 only if you want Ixox's V2 firmware.
+Ixox's PreenFM3 V2 upgrade brings a newer bootloader: today his web console puts on 1.11 (it used to put on 1.10). Chimera plays and updates behind both as behind 1.09: from the SD card, over USB (DFU) and with the browser editor's UPDATE. You don't need either: move on from 1.09 only if you want Ixox's V2 firmware.
 
-Moving to 1.10 puts Ixox's firmware in Chimera's place until you put Chimera back from the card; your projects and Sounds stay on the card. Behind 1.10, Chimera 0.4.1 and older can't enter DFU mode by themselves (SETTINGS' OS UPGRADE only restarts the synth): update them from the card, with the editor's UPDATE, or enter DFU mode from the bootloader menu (hold MENU while turning on, then press button 2).
+Moving puts Ixox's firmware in Chimera's place until you put Chimera back from the card; your projects and Sounds stay on the card. Behind 1.10 or 1.11, Chimera 0.4.1 and older can't enter DFU mode by themselves (SETTINGS' OS UPGRADE only restarts the synth): update them from the card, with the editor's UPDATE, or enter DFU mode from the bootloader menu (hold MENU while turning on, then press button 2).
 
-The steps, which bootloader you have and how to go back to 1.09: [The bootloader: 1.09 and 1.10](https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md).
+Chimera doesn't run on a PreenFM3 with a V3 mainboard yet: behind 1.11 such a unit shows **No valid firmware**.
+
+The steps, which bootloader you have and how to go back to 1.09: [The bootloader: 1.09, 1.10 and 1.11](https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md).
 
 ## Going back to the stock PreenFM3 firmware
 

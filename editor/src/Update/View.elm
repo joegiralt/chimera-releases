@@ -582,7 +582,7 @@ runningText windows run =
 
         Pre (EnterByHand _) ->
             [ say "THE UNIT RESTARTED INSTEAD OF ENTERING UPDATE MODE. Nothing has been written: it still plays."
-            , say "Behind bootloader 1.10, Chimera 0.4.1 can't enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 (DFU Mode), then choose the device."
+            , say "Behind bootloader 1.10 or 1.11, Chimera 0.4.1 can't enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 (DFU Mode), then choose the device."
             , say "Once its screen is dark, press CHOOSE UPDATE DEVICE and pick STM32 BOOTLOADER."
             , buttons [ btn "CHOOSE UPDATE DEVICE" Pick, btn "CANCEL" Cancel ]
             ]
@@ -650,7 +650,7 @@ bootloaderName loader =
 
 guideLink : Html Msg
 guideLink =
-    p [] [ text "Which bootloader the unit has, and moving between them: ", a [ href Links.bootloaderGuideUrl, target "_blank", rel "noopener" ] [ text "The bootloader: 1.09 and 1.10" ], text "." ]
+    p [] [ text "Which bootloader the unit has, and moving between them: ", a [ href Links.bootloaderGuideUrl, target "_blank", rel "noopener" ] [ text "The bootloader: 1.09, 1.10 and 1.11" ], text "." ]
 
 
 sdSteps : List (Html Msg)

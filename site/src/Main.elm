@@ -692,7 +692,7 @@ fromZeroThree =
         , file "p3_boot_1_09.bin"
         , Html.text " is in "
         , Html.a [ href Href.stockBootloader ] [ Html.text "the PreenFM3 v1.03 release" ]
-        , Html.text "), or 1.10, which Ixox's PreenFM3 V2 brings. Behind 1.10, Chimera 0.4.1 and older can't enter DFU mode by themselves: update them from the card, with the editor's UPDATE, or from the bootloader menu's DFU Mode (button 2). "
+        , Html.text "), or 1.10 or 1.11, which Ixox's PreenFM3 V2 brings (his web console puts on 1.11 today). Chimera doesn't run on PreenFM3 V3 mainboards yet: behind 1.11 they show No valid firmware. Behind 1.10 or 1.11, Chimera 0.4.1 and older can't enter DFU mode by themselves: update them from the card, with the editor's UPDATE, or from the bootloader menu's DFU Mode (button 2). "
         , Html.a [ href Href.bootloaderGuide ] [ Html.text "The bootloader guide" ]
         , Html.text " says which one you have and how to move between them."
         ]
