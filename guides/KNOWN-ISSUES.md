@@ -1,6 +1,6 @@
 # Known issues
 
-Check here before filing. Known and being worked on. Chimera 0.4.1.
+Check here before filing. Known and being worked on. Chimera 0.4.2.
 
 ## USB
 

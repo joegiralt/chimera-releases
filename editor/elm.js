@@ -784,11 +784,11 @@ function _Debug_crash_UNUSED(identifier, fact1, fact2, fact3, fact4)
 
 function _Debug_regionToString(region)
 {
-	if (region.dF.bC === region.c2.bC)
+	if (region.dE.bB === region.c2.bB)
 	{
-		return 'on line ' + region.dF.bC;
+		return 'on line ' + region.dE.bB;
 	}
-	return 'on lines ' + region.dF.bC + ' through ' + region.c2.bC;
+	return 'on lines ' + region.dE.bB + ' through ' + region.c2.bB;
 }
 
 
@@ -1858,8 +1858,8 @@ var _Platform_worker = F4(function(impl, flagDecoder, debugMetadata, args)
 		flagDecoder,
 		args,
 		impl.fT,
-		impl.gB,
-		impl.gs,
+		impl.gC,
+		impl.gt,
 		function() { return function() {} }
 	);
 });
@@ -2719,9 +2719,9 @@ var _VirtualDom_mapEventTuple = F2(function(func, tuple)
 var _VirtualDom_mapEventRecord = F2(function(func, record)
 {
 	return {
-		ax: func(record.ax),
-		dH: record.dH,
-		du: record.du
+		ay: func(record.ay),
+		dG: record.dG,
+		dt: record.dt
 	}
 });
 
@@ -2989,11 +2989,11 @@ function _VirtualDom_makeCallback(eventNode, initialHandler)
 		// 3 = Custom
 
 		var value = result.a;
-		var message = !tag ? value : tag < 3 ? value.a : value.ax;
-		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.dH;
+		var message = !tag ? value : tag < 3 ? value.a : value.ay;
+		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.dG;
 		var currentEventNode = (
 			stopPropagation && event.stopPropagation(),
-			(tag == 2 ? value.b : tag == 3 && value.du) && event.preventDefault(),
+			(tag == 2 ? value.b : tag == 3 && value.dt) && event.preventDefault(),
 			eventNode
 		);
 		var tagger;
@@ -3944,10 +3944,10 @@ var _Browser_element = _Debugger_element || F4(function(impl, flagDecoder, debug
 		flagDecoder,
 		args,
 		impl.fT,
-		impl.gB,
-		impl.gs,
+		impl.gC,
+		impl.gt,
 		function(sendToApp, initialModel) {
-			var view = impl.gD;
+			var view = impl.gE;
 			/**/
 			var domNode = args['node'];
 			//*/
@@ -3980,11 +3980,11 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 		flagDecoder,
 		args,
 		impl.fT,
-		impl.gB,
-		impl.gs,
+		impl.gC,
+		impl.gt,
 		function(sendToApp, initialModel) {
-			var divertHrefToApp = impl.dA && impl.dA(sendToApp)
-			var view = impl.gD;
+			var divertHrefToApp = impl.dz && impl.dz(sendToApp)
+			var view = impl.gE;
 			var title = _VirtualDom_doc.title;
 			var bodyNode = _VirtualDom_doc.body;
 			var currNode = _VirtualDom_virtualize(bodyNode);
@@ -3997,7 +3997,7 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 				bodyNode = _VirtualDom_applyPatches(bodyNode, currNode, patches, sendToApp);
 				currNode = nextNode;
 				_VirtualDom_divertHrefToApp = 0;
-				(title !== doc.b2) && (_VirtualDom_doc.title = title = doc.b2);
+				(title !== doc.b1) && (_VirtualDom_doc.title = title = doc.b1);
 			});
 		}
 	);
@@ -4053,12 +4053,12 @@ function _Browser_makeAnimator(model, draw)
 
 function _Browser_application(impl)
 {
-	var onUrlChange = impl.ga;
-	var onUrlRequest = impl.gb;
+	var onUrlChange = impl.gb;
+	var onUrlRequest = impl.gc;
 	var key = function() { key.a(onUrlChange(_Browser_getUrl())); };
 
 	return _Browser_document({
-		dA: function(sendToApp)
+		dz: function(sendToApp)
 		{
 			key.a = sendToApp;
 			_Browser_window.addEventListener('popstate', key);
@@ -4088,9 +4088,9 @@ function _Browser_application(impl)
 		{
 			return A3(impl.fT, flags, _Browser_getUrl(), key);
 		},
-		gD: impl.gD,
-		gB: impl.gB,
-		gs: impl.gs
+		gE: impl.gE,
+		gC: impl.gC,
+		gt: impl.gt
 	});
 }
 
@@ -4156,17 +4156,17 @@ var _Browser_decodeEvent = F2(function(decoder, event)
 function _Browser_visibilityInfo()
 {
 	return (typeof _VirtualDom_doc.hidden !== 'undefined')
-		? { a5: 'hidden', fm: 'visibilitychange' }
+		? { a4: 'hidden', fm: 'visibilitychange' }
 		:
 	(typeof _VirtualDom_doc.mozHidden !== 'undefined')
-		? { a5: 'mozHidden', fm: 'mozvisibilitychange' }
+		? { a4: 'mozHidden', fm: 'mozvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.msHidden !== 'undefined')
-		? { a5: 'msHidden', fm: 'msvisibilitychange' }
+		? { a4: 'msHidden', fm: 'msvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.webkitHidden !== 'undefined')
-		? { a5: 'webkitHidden', fm: 'webkitvisibilitychange' }
-		: { a5: 'hidden', fm: 'visibilitychange' };
+		? { a4: 'webkitHidden', fm: 'webkitvisibilitychange' }
+		: { a4: 'hidden', fm: 'visibilitychange' };
 }
 
 
@@ -4862,10 +4862,10 @@ var $elm$core$Array$builderToArray = F2(
 		if (!builder.p) {
 			return A4(
 				$elm$core$Array$Array_elm_builtin,
-				$elm$core$Elm$JsArray$length(builder.gw),
+				$elm$core$Elm$JsArray$length(builder.gx),
 				$elm$core$Array$shiftStep,
 				$elm$core$Elm$JsArray$empty,
-				builder.gw);
+				builder.gx);
 		} else {
 			var treeLen = builder.p * $elm$core$Array$branchFactor;
 			var depth = $elm$core$Basics$floor(
@@ -4874,10 +4874,10 @@ var $elm$core$Array$builderToArray = F2(
 			var tree = A2($elm$core$Array$treeFromBuilder, correctNodeList, builder.p);
 			return A4(
 				$elm$core$Array$Array_elm_builtin,
-				$elm$core$Elm$JsArray$length(builder.gw) + treeLen,
+				$elm$core$Elm$JsArray$length(builder.gx) + treeLen,
 				A2($elm$core$Basics$max, 5, depth * $elm$core$Array$shiftStep),
 				tree,
-				builder.gw);
+				builder.gx);
 		}
 	});
 var $elm$core$Basics$idiv = _Basics_idiv;
@@ -4890,7 +4890,7 @@ var $elm$core$Array$initializeHelp = F5(
 				return A2(
 					$elm$core$Array$builderToArray,
 					false,
-					{v: nodeList, p: (len / $elm$core$Array$branchFactor) | 0, gw: tail});
+					{v: nodeList, p: (len / $elm$core$Array$branchFactor) | 0, gx: tail});
 			} else {
 				var leaf = $elm$core$Array$Leaf(
 					A3($elm$core$Elm$JsArray$initialize, $elm$core$Array$branchFactor, fromIndex, fn));
@@ -5238,6 +5238,111 @@ var $elm$core$Task$perform = F2(
 var $elm$browser$Browser$element = _Browser_element;
 var $author$project$Main$NoPanel = {$: 0};
 var $author$project$Main$NotAsked = {$: 0};
+var $author$project$Transport$Unsupported = 4;
+var $elm$json$Json$Decode$bool = _Json_decodeBool;
+var $elm$json$Json$Decode$decodeValue = _Json_run;
+var $elm$json$Json$Decode$field = _Json_decodeField;
+var $author$project$Transport$arrivalLink = function (flags) {
+	var _v0 = A2(
+		$elm$json$Json$Decode$decodeValue,
+		A2($elm$json$Json$Decode$field, 'webSerial', $elm$json$Json$Decode$bool),
+		flags);
+	if (!_v0.$) {
+		if (!_v0.a) {
+			return $elm$core$Maybe$Just(4);
+		} else {
+			return $elm$core$Maybe$Nothing;
+		}
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Model$Greeting = {$: 0};
+var $author$project$Model$Seat = $elm$core$Basics$identity;
+var $author$project$Pace$Steady = 0;
+var $elm$core$Dict$RBEmpty_elm_builtin = {$: -2};
+var $elm$core$Dict$empty = $elm$core$Dict$RBEmpty_elm_builtin;
+var $author$project$Schema$Schema = $elm$core$Basics$identity;
+var $author$project$Schema$empty = {
+	cW: $elm$core$Maybe$Nothing,
+	fS: $elm$core$Dict$empty,
+	cq: {ch: _List_Nil, c_: $elm$core$Maybe$Nothing, du: $elm$core$Maybe$Nothing, cH: _List_Nil},
+	di: {cU: _List_Nil, co: _List_Nil, fW: _List_Nil, bD: $elm$core$Maybe$Nothing, dm: _List_Nil, dw: $elm$core$Maybe$Nothing, dC: $elm$core$Maybe$Nothing},
+	a9: _List_Nil,
+	aj: _List_Nil
+};
+var $elm$core$Set$Set_elm_builtin = $elm$core$Basics$identity;
+var $elm$core$Set$empty = $elm$core$Dict$empty;
+var $author$project$Flow$Flow = $elm$core$Basics$identity;
+var $author$project$Flow$idle = {bs: 0, i: $elm$core$Dict$empty, k: $elm$core$Dict$empty, cD: 0, bh: $elm$core$Maybe$Nothing, w: $elm$core$Maybe$Nothing};
+var $elm$time$Time$Posix = $elm$core$Basics$identity;
+var $elm$time$Time$millisToPosix = $elm$core$Basics$identity;
+var $author$project$Model$init = {
+	f: $elm$core$Maybe$Nothing,
+	e: _List_Nil,
+	M: $elm$core$Set$empty,
+	bv: $elm$core$Dict$empty,
+	aJ: $elm$core$Maybe$Nothing,
+	o: $elm$core$Maybe$Nothing,
+	fG: $elm$core$Maybe$Nothing,
+	c: $author$project$Flow$idle,
+	aL: $elm$core$Maybe$Nothing,
+	ag: $elm$core$Dict$empty,
+	cn: $elm$time$Time$millisToPosix(0),
+	a3: $elm$core$Dict$empty,
+	aO: $author$project$Schema$empty,
+	aP: _List_Nil,
+	P: _List_Nil,
+	ah: $elm$core$Maybe$Nothing,
+	av: false,
+	f_: $elm$core$Maybe$Nothing,
+	a5: $elm$core$Maybe$Nothing,
+	aw: 0,
+	bC: _List_Nil,
+	dd: $elm$core$Maybe$Nothing,
+	bD: $elm$core$Dict$empty,
+	cq: $author$project$Schema$empty,
+	di: $author$project$Schema$empty,
+	az: $author$project$Schema$empty,
+	t: $elm$time$Time$millisToPosix(0),
+	bK: $author$project$Schema$empty,
+	q: 0,
+	bL: 0,
+	ez: $elm$core$Maybe$Nothing,
+	aA: $elm$core$Dict$empty,
+	bP: $elm$core$Dict$empty,
+	cw: $elm$core$Maybe$Nothing,
+	B: 0,
+	bb: $elm$core$Maybe$Nothing,
+	l: $elm$core$Dict$empty,
+	bd: _List_Nil,
+	be: false,
+	ac: $elm$core$Dict$empty,
+	cB: $elm$core$Maybe$Nothing,
+	m: $author$project$Schema$empty,
+	ad: 0,
+	bU: $author$project$Schema$empty,
+	cF: $elm$core$Dict$empty,
+	cG: $elm$core$Maybe$Nothing,
+	bV: $elm$core$Dict$empty,
+	bW: $elm$core$Dict$empty,
+	dB: $elm$core$Maybe$Nothing,
+	b: $author$project$Model$Greeting,
+	bY: $elm$core$Dict$empty,
+	cJ: $elm$core$Maybe$Nothing,
+	G: $elm$core$Dict$empty,
+	V: $elm$core$Dict$empty,
+	gD: $elm$core$Maybe$Nothing,
+	bm: false
+};
+var $author$project$Main$arrive = function (flags) {
+	var start = $author$project$Model$init;
+	return _Utils_update(
+		start,
+		{
+			f_: $author$project$Transport$arrivalLink(flags)
+		});
+};
 var $author$project$Ui$Tokens$Day = 0;
 var $author$project$Ui$Tokens$Night = 1;
 var $elm$core$Maybe$andThen = F2(
@@ -5260,12 +5365,12 @@ var $author$project$Ui$Tokens$fromName = function (s) {
 	}
 };
 var $author$project$Ui$Tokens$fromPreference = function (p) {
-	var _v0 = A2($elm$core$Maybe$andThen, $author$project$Ui$Tokens$fromName, p.aV);
+	var _v0 = A2($elm$core$Maybe$andThen, $author$project$Ui$Tokens$fromName, p.aU);
 	if (!_v0.$) {
 		var t = _v0.a;
 		return t;
 	} else {
-		var _v1 = p.cs;
+		var _v1 = p.ct;
 		if (!_v1) {
 			return 1;
 		} else {
@@ -5273,91 +5378,13 @@ var $author$project$Ui$Tokens$fromPreference = function (p) {
 		}
 	}
 };
-var $author$project$Model$Greeting = {$: 0};
-var $author$project$Model$Seat = $elm$core$Basics$identity;
-var $author$project$Pace$Steady = 0;
-var $elm$core$Dict$RBEmpty_elm_builtin = {$: -2};
-var $elm$core$Dict$empty = $elm$core$Dict$RBEmpty_elm_builtin;
-var $author$project$Schema$Schema = $elm$core$Basics$identity;
-var $author$project$Schema$empty = {
-	cW: $elm$core$Maybe$Nothing,
-	fS: $elm$core$Dict$empty,
-	cp: {ch: _List_Nil, c_: $elm$core$Maybe$Nothing, dv: $elm$core$Maybe$Nothing, cG: _List_Nil},
-	dj: {cU: _List_Nil, cn: _List_Nil, fW: _List_Nil, bE: $elm$core$Maybe$Nothing, dn: _List_Nil, dx: $elm$core$Maybe$Nothing, dD: $elm$core$Maybe$Nothing},
-	ba: _List_Nil,
-	aj: _List_Nil
-};
-var $elm$core$Set$Set_elm_builtin = $elm$core$Basics$identity;
-var $elm$core$Set$empty = $elm$core$Dict$empty;
-var $author$project$Flow$Flow = $elm$core$Basics$identity;
-var $author$project$Flow$idle = {bt: 0, i: $elm$core$Dict$empty, k: $elm$core$Dict$empty, cC: 0, bi: $elm$core$Maybe$Nothing, w: $elm$core$Maybe$Nothing};
-var $elm$time$Time$Posix = $elm$core$Basics$identity;
-var $elm$time$Time$millisToPosix = $elm$core$Basics$identity;
-var $author$project$Model$init = {
-	f: $elm$core$Maybe$Nothing,
-	e: _List_Nil,
-	M: $elm$core$Set$empty,
-	bw: $elm$core$Dict$empty,
-	aJ: $elm$core$Maybe$Nothing,
-	o: $elm$core$Maybe$Nothing,
-	fG: $elm$core$Maybe$Nothing,
-	c: $author$project$Flow$idle,
-	aL: $elm$core$Maybe$Nothing,
-	ag: $elm$core$Dict$empty,
-	cm: $elm$time$Time$millisToPosix(0),
-	a4: $elm$core$Dict$empty,
-	aO: $author$project$Schema$empty,
-	aP: _List_Nil,
-	P: _List_Nil,
-	ah: $elm$core$Maybe$Nothing,
-	au: false,
-	aR: $elm$core$Maybe$Nothing,
-	a6: $elm$core$Maybe$Nothing,
-	av: 0,
-	bD: _List_Nil,
-	de: $elm$core$Maybe$Nothing,
-	bE: $elm$core$Dict$empty,
-	cp: $author$project$Schema$empty,
-	dj: $author$project$Schema$empty,
-	ay: $author$project$Schema$empty,
-	t: $elm$time$Time$millisToPosix(0),
-	bL: $author$project$Schema$empty,
-	q: 0,
-	bM: 0,
-	ez: $elm$core$Maybe$Nothing,
-	az: $elm$core$Dict$empty,
-	bQ: $elm$core$Dict$empty,
-	cv: $elm$core$Maybe$Nothing,
-	B: 0,
-	bc: $elm$core$Maybe$Nothing,
-	l: $elm$core$Dict$empty,
-	be: _List_Nil,
-	bf: false,
-	ac: $elm$core$Dict$empty,
-	cA: $elm$core$Maybe$Nothing,
-	m: $author$project$Schema$empty,
-	ad: 0,
-	bV: $author$project$Schema$empty,
-	cE: $elm$core$Dict$empty,
-	cF: $elm$core$Maybe$Nothing,
-	bW: $elm$core$Dict$empty,
-	bX: $elm$core$Dict$empty,
-	dC: $elm$core$Maybe$Nothing,
-	b: $author$project$Model$Greeting,
-	bZ: $elm$core$Dict$empty,
-	cI: $elm$core$Maybe$Nothing,
-	G: $elm$core$Dict$empty,
-	V: $elm$core$Dict$empty,
-	gC: $elm$core$Maybe$Nothing,
-	bn: false
-};
 var $author$project$View$EnginePage$EngineScreen = 0;
 var $author$project$Ui$PadStrip$Kit = {$: 0};
 var $author$project$View$EnginePage$UnitDefault = function (a) {
 	return {$: 0, a: a};
 };
 var $author$project$Ui$Control$Wanted = $elm$core$Basics$identity;
-var $author$project$Ui$Control$empty = {cr: 0, aY: $elm$core$Dict$empty};
+var $author$project$Ui$Control$empty = {cs: 0, aX: $elm$core$Dict$empty};
 var $author$project$Ui$Control$Idle = {$: 0};
 var $author$project$Ui$Control$idle = $author$project$Ui$Control$Idle;
 var $author$project$Ui$Page$State = $elm$core$Basics$identity;
@@ -5366,31 +5393,28 @@ var $author$project$Ui$Module$noFolds = $elm$core$Set$empty;
 var $author$project$Ui$Chip$Chips = $elm$core$Basics$identity;
 var $author$project$Ui$Chip$none = $elm$core$Set$empty;
 var $author$project$Ui$Page$init = function (t) {
-	return {ck: $author$project$Ui$Module$noFolds, a5: $author$project$Ui$Chip$none, bk: t};
+	return {cl: $author$project$Ui$Module$noFolds, a4: $author$project$Ui$Chip$none, bj: t};
 };
 var $author$project$Ui$Menu$Shut = {$: 0};
 var $author$project$Ui$Menu$shut = $author$project$Ui$Menu$Shut;
 var $author$project$View$EnginePage$init = function (t) {
 	return {
-		a$: $elm$core$Dict$empty,
+		a_: $elm$core$Dict$empty,
 		H: $author$project$View$EnginePage$UnitDefault(_List_Nil),
-		a1: $author$project$Ui$Control$idle,
-		bB: $elm$core$Maybe$Nothing,
-		bG: $author$project$Ui$Menu$shut,
-		bN: $author$project$Ui$Page$init(t),
+		a0: $author$project$Ui$Control$idle,
+		bA: $elm$core$Maybe$Nothing,
+		bF: $author$project$Ui$Menu$shut,
+		bM: $author$project$Ui$Page$init(t),
 		ak: $elm$core$Dict$empty,
 		ad: $elm$core$Maybe$Nothing,
-		aU: 0,
-		b$: $author$project$Ui$PadStrip$Kit,
+		aT: 0,
+		b_: $author$project$Ui$PadStrip$Kit,
 		af: $author$project$Ui$Control$empty
 	};
 };
 var $elm$core$Platform$Cmd$batch = _Platform_batch;
 var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
 var $author$project$Ui$Tokens$OsLight = 1;
-var $elm$json$Json$Decode$decodeValue = _Json_run;
-var $elm$json$Json$Decode$bool = _Json_decodeBool;
-var $elm$json$Json$Decode$field = _Json_decodeField;
 var $elm$json$Json$Decode$null = _Json_decodeNull;
 var $elm$json$Json$Decode$oneOf = _Json_oneOf;
 var $elm$json$Json$Decode$nullable = function (decoder) {
@@ -5411,8 +5435,8 @@ var $author$project$Ui$Tokens$preferenceDecoder = A3(
 	F2(
 		function (s, dark) {
 			return {
-				cs: $author$project$Ui$Tokens$osOf(dark),
-				aV: s
+				ct: $author$project$Ui$Tokens$osOf(dark),
+				aU: s
 			};
 		}),
 	A2(
@@ -5432,18 +5456,18 @@ var $elm$core$Result$withDefault = F2(
 var $author$project$Ui$Tokens$preference = function (flags) {
 	return A2(
 		$elm$core$Result$withDefault,
-		{cs: 1, aV: $elm$core$Maybe$Nothing},
+		{ct: 1, aU: $elm$core$Maybe$Nothing},
 		A2($elm$json$Json$Decode$decodeValue, $author$project$Ui$Tokens$preferenceDecoder, flags));
 };
 var $author$project$Main$init = function (flags) {
 	return _Utils_Tuple2(
 		{
 			R: $author$project$Main$NotAsked,
-			bN: $author$project$View$EnginePage$init(
+			bM: $author$project$View$EnginePage$init(
 				$author$project$Ui$Tokens$fromPreference(
 					$author$project$Ui$Tokens$preference(flags))),
 			ab: $author$project$Main$NoPanel,
-			U: $author$project$Model$init
+			U: $author$project$Main$arrive(flags)
 		},
 		$elm$core$Platform$Cmd$none);
 };
@@ -5965,7 +5989,6 @@ var $author$project$Transport$Absent = 2;
 var $author$project$Transport$Busy = 1;
 var $author$project$Transport$Lost = 3;
 var $author$project$Transport$Open = 0;
-var $author$project$Transport$Unsupported = 4;
 var $author$project$Transport$parseLink = function (s) {
 	switch (s) {
 		case 'open':
@@ -6034,7 +6057,7 @@ var $elm$core$Dict$isEmpty = function (dict) {
 };
 var $author$project$Ui$Control$isEmpty = function (_v0) {
 	var d = _v0;
-	return $elm$core$Dict$isEmpty(d.aY);
+	return $elm$core$Dict$isEmpty(d.aX);
 };
 var $elm$core$Basics$not = _Basics_not;
 var $author$project$View$EnginePage$watching = function (state) {
@@ -6059,7 +6082,7 @@ var $elm$browser$Browser$AnimationManager$Time = function (a) {
 };
 var $elm$browser$Browser$AnimationManager$State = F3(
 	function (subs, request, oldTime) {
-		return {dq: oldTime, eM: request, eZ: subs};
+		return {dp: oldTime, eM: request, eZ: subs};
 	});
 var $elm$browser$Browser$AnimationManager$init = $elm$core$Task$succeed(
 	A3($elm$browser$Browser$AnimationManager$State, _List_Nil, $elm$core$Maybe$Nothing, 0));
@@ -6068,7 +6091,7 @@ var $elm$browser$Browser$AnimationManager$rAF = _Browser_rAF(0);
 var $elm$browser$Browser$AnimationManager$onEffects = F3(
 	function (router, subs, _v0) {
 		var request = _v0.eM;
-		var oldTime = _v0.dq;
+		var oldTime = _v0.dp;
 		var _v1 = _Utils_Tuple2(request, subs);
 		if (_v1.a.$ === 1) {
 			if (!_v1.b.b) {
@@ -6115,7 +6138,7 @@ var $elm$browser$Browser$AnimationManager$onEffects = F3(
 var $elm$browser$Browser$AnimationManager$onSelfMsg = F3(
 	function (router, newTime, _v0) {
 		var subs = _v0.eZ;
-		var oldTime = _v0.dq;
+		var oldTime = _v0.dp;
 		var send = function (sub) {
 			if (!sub.$) {
 				var tagger = sub.a;
@@ -6404,7 +6427,7 @@ var $author$project$Ui$Control$subscriptions = function (held) {
 var $author$project$Ui$PatchBay$Cancel = {$: 3};
 var $author$project$Ui$PatchBay$subscriptions = function (_v0) {
 	var b = _v0;
-	var _v1 = b.aS;
+	var _v1 = b.aR;
 	if (!_v1.$) {
 		return $elm$browser$Browser$Events$onMouseUp(
 			$elm$json$Json$Decode$succeed($author$project$Ui$PatchBay$Cancel));
@@ -6429,7 +6452,7 @@ var $author$project$View$EnginePage$subscriptions = function (s) {
 				A2(
 				$elm$core$Platform$Sub$map,
 				$author$project$View$EnginePage$Hand,
-				$author$project$Ui$Control$subscriptions(s.a1)),
+				$author$project$Ui$Control$subscriptions(s.a0)),
 				$author$project$View$EnginePage$framed(s) ? $elm$browser$Browser$Events$onAnimationFrame(
 				function (_v0) {
 					return $author$project$View$EnginePage$Frame;
@@ -6445,7 +6468,7 @@ var $author$project$View$EnginePage$subscriptions = function (s) {
 							$author$project$View$EnginePage$BayMsg(id),
 							$author$project$Ui$PatchBay$subscriptions(bay));
 					},
-					$elm$core$Dict$values(s.a$)))
+					$elm$core$Dict$values(s.a_)))
 			]));
 };
 var $author$project$Main$subscriptions = function (app) {
@@ -6459,7 +6482,7 @@ var $author$project$Main$subscriptions = function (app) {
 						A2(
 						$elm$core$Platform$Sub$map,
 						$author$project$Main$Page,
-						$author$project$View$EnginePage$subscriptions(app.bN))
+						$author$project$View$EnginePage$subscriptions(app.bM))
 					]));
 		case 2:
 			return $elm$core$Platform$Sub$batch(
@@ -6469,7 +6492,7 @@ var $author$project$Main$subscriptions = function (app) {
 						A2(
 						$elm$core$Platform$Sub$map,
 						$author$project$Main$Page,
-						$author$project$View$EnginePage$subscriptions(app.bN))
+						$author$project$View$EnginePage$subscriptions(app.bM))
 					]));
 		default:
 			return $elm$core$Platform$Sub$batch(
@@ -6479,7 +6502,7 @@ var $author$project$Main$subscriptions = function (app) {
 						A2(
 						$elm$core$Platform$Sub$map,
 						$author$project$Main$Page,
-						$author$project$View$EnginePage$subscriptions(app.bN)),
+						$author$project$View$EnginePage$subscriptions(app.bM)),
 						A2($author$project$Update$latestSub, $author$project$Main$LatestIs, $author$project$Main$Ignore)
 					]));
 	}
@@ -6626,7 +6649,7 @@ var $author$project$Model$unchecked = function (m) {
 };
 var $author$project$Model$status = function (m) {
 	return (_Utils_eq(
-		m.aR,
+		m.f_,
 		$elm$core$Maybe$Just(0)) && (_Utils_eq(m.b, $author$project$Model$Following) && (_Utils_eq(m.aJ, m.o) && (!$author$project$Model$unchecked(m))))) ? A3(
 		$elm$core$Maybe$map2,
 		F2(
@@ -6637,7 +6660,7 @@ var $author$project$Model$status = function (m) {
 					_List_fromArray(
 						[
 							_Utils_eq(
-							m.gC,
+							m.gD,
 							$elm$core$Maybe$Just(1)) ? 'SIMULATOR' : 'UNIT',
 							'PART ' + $elm$core$String$fromInt(
 							$author$project$Unit$partNumber(p)),
@@ -6660,7 +6683,7 @@ var $author$project$Main$asking = F2(
 		var _v0 = _Utils_Tuple3(
 			offer,
 			$author$project$Main$firmware(unit),
-			unit.gC);
+			unit.gD);
 		switch (_v0.a.$) {
 			case 0:
 				if (((!_v0.b.$) && (!_v0.c.$)) && (!_v0.c.a)) {
@@ -6702,7 +6725,7 @@ var $author$project$Tape$Types$TimedOut = function (a) {
 var $author$project$Tape$Step$drainMs = 6000;
 var $author$project$Tape$Settings$argsFrom = function (_v0) {
 	var made = _v0;
-	return made.c4;
+	return made.c3;
 };
 var $author$project$Tape$Settings$argsLines = function (_v0) {
 	var made = _v0;
@@ -6710,7 +6733,7 @@ var $author$project$Tape$Settings$argsLines = function (_v0) {
 };
 var $author$project$Tape$Settings$argsTo = function (_v0) {
 	var made = _v0;
-	return made.dL;
+	return made.dK;
 };
 var $elm$json$Json$Encode$int = _Json_wrap;
 var $elm$json$Json$Encode$list = F2(
@@ -6847,7 +6870,7 @@ var $author$project$Tape$send = function (reqs) {
 		A2($elm$core$List$map, $author$project$Tape$one, reqs));
 };
 var $author$project$Tape$begin = _Utils_Tuple2(
-	{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, fx: 0, fD: $author$project$Tape$Card$FactoryPending, aR: 1, bh: $elm$core$Dict$empty, b: $author$project$Tape$Types$Opening, gx: 0},
+	{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, fx: 0, fD: $author$project$Tape$Card$FactoryPending, f_: 1, bg: $elm$core$Dict$empty, b: $author$project$Tape$Types$Opening, gy: 0},
 	$author$project$Tape$send(
 		_List_fromArray(
 			[
@@ -6969,7 +6992,7 @@ var $author$project$Update$Wire$encode = function (request) {
 						$elm$json$Json$Encode$string('bk2')),
 						_Utils_Tuple2(
 						'seal',
-						$elm$json$Json$Encode$string(rel.dy)),
+						$elm$json$Json$Encode$string(rel.dx)),
 						_Utils_Tuple2(
 						'sha',
 						$elm$json$Json$Encode$string(rel.fi)),
@@ -6998,7 +7021,7 @@ var $author$project$Update$Wire$encode = function (request) {
 						$elm$json$Json$Encode$string(remote)),
 						_Utils_Tuple2(
 						'seal',
-						$elm$json$Json$Encode$string(rel.dy)),
+						$elm$json$Json$Encode$string(rel.dx)),
 						_Utils_Tuple2(
 						'sha',
 						$elm$json$Json$Encode$string(rel.fg)),
@@ -7043,7 +7066,7 @@ var $author$project$Update$Wire$encode = function (request) {
 					[
 						_Utils_Tuple2(
 						'seal',
-						$elm$json$Json$Encode$string(rel.dy)),
+						$elm$json$Json$Encode$string(rel.dx)),
 						_Utils_Tuple2(
 						'sha',
 						$elm$json$Json$Encode$string(rel.fg))
@@ -7138,8 +7161,8 @@ var $author$project$View$EnginePage$follow = F2(
 			state,
 			{
 				H: $author$project$View$EnginePage$unwatched(state.H),
-				a1: $author$project$Ui$Control$idle,
-				bG: $author$project$Ui$Menu$shut,
+				a0: $author$project$Ui$Control$idle,
+				bF: $author$project$Ui$Menu$shut,
 				ak: $elm$core$Dict$empty,
 				ad: $elm$core$Maybe$Just(
 					$author$project$Model$seat(model)),
@@ -7416,7 +7439,7 @@ var $elm$core$List$take = F2(
 	});
 var $author$project$Model$evict = function (all) {
 	var isUnread = function (k) {
-		var _v1 = k.a8;
+		var _v1 = k.a7;
 		switch (_v1.$) {
 			case 1:
 				return true;
@@ -7483,21 +7506,21 @@ var $author$project$Model$keep = F2(
 			A2(
 				$elm$core$List$map,
 				function ($) {
-					return $.dK;
+					return $.dJ;
 				},
 				A2(
 					$elm$core$List$filter,
 					function (k) {
-						return _Utils_eq(k.a8, n);
+						return _Utils_eq(k.a7, n);
 					},
 					m.P)));
 		var all = A2(
 			$elm$core$List$cons,
-			{a8: n, dK: times + 1},
+			{a7: n, dJ: times + 1},
 			A2(
 				$elm$core$List$filter,
 				function (k) {
-					return !_Utils_eq(k.a8, n);
+					return !_Utils_eq(k.a7, n);
 				},
 				m.P));
 		return (_Utils_cmp(
@@ -7506,7 +7529,7 @@ var $author$project$Model$keep = F2(
 			m,
 			{
 				P: $author$project$Model$evict(all),
-				av: m.av + 1
+				aw: m.aw + 1
 			}) : _Utils_update(
 			m,
 			{P: all});
@@ -8125,19 +8148,19 @@ var $author$project$Schema$param = F2(
 var $author$project$Model$isMixer = F2(
 	function (a, m) {
 		return !_Utils_eq(
-			A2($author$project$Schema$param, a, m.ay),
+			A2($author$project$Schema$param, a, m.az),
 			$elm$core$Maybe$Nothing);
 	});
 var $author$project$Model$isOrbit = F2(
 	function (a, m) {
 		return !_Utils_eq(
-			A2($author$project$Schema$param, a, m.bL),
+			A2($author$project$Schema$param, a, m.bK),
 			$elm$core$Maybe$Nothing);
 	});
 var $author$project$Model$isSettings = F2(
 	function (a, m) {
 		return !_Utils_eq(
-			A2($author$project$Schema$param, a, m.bV),
+			A2($author$project$Schema$param, a, m.bU),
 			$elm$core$Maybe$Nothing);
 	});
 var $author$project$Model$isDescribed = F2(
@@ -8184,7 +8207,7 @@ var $author$project$Model$takesEdits = function (m) {
 };
 var $author$project$Model$readingPage = function (m) {
 	return _Utils_eq(
-		m.aR,
+		m.f_,
 		$elm$core$Maybe$Just(0)) && ((!$author$project$Model$halted(m)) && (!($author$project$Model$takesEdits(m) && (!$author$project$Model$unchecked(m)))));
 };
 var $author$project$Flow$Mentioned = 2;
@@ -8576,13 +8599,13 @@ var $elm$core$Dict$remove = F2(
 	});
 var $author$project$Flow$sent = F2(
 	function (now, e) {
-		return {K: now, g: e, bU: false};
+		return {K: now, g: e, bT: false};
 	});
 var $author$project$Flow$wait = F2(
 	function (e, f) {
 		var at = A2(
 			$elm$core$Maybe$withDefault,
-			f.cC,
+			f.cD,
 			A2(
 				$elm$core$Maybe$map,
 				$elm$core$Tuple$first,
@@ -8598,7 +8621,7 @@ var $author$project$Flow$wait = F2(
 					$author$project$Flow$keyOf(e),
 					_Utils_Tuple2(at, e),
 					f.k),
-				cC: f.cC + 1
+				cD: f.cD + 1
 			});
 	});
 var $author$project$Flow$want = F3(
@@ -8610,7 +8633,7 @@ var $author$project$Flow$want = F3(
 				A2(
 					$elm$core$Maybe$map,
 					function (was) {
-						return _Utils_eq(was.g, e) && (was.aE !== 2);
+						return _Utils_eq(was.g, e) && (was.aF !== 2);
 					},
 					A2(
 						$elm$core$Dict$get,
@@ -8619,7 +8642,7 @@ var $author$project$Flow$want = F3(
 				$elm$core$Maybe$Just(true)) && (!A2(
 				$elm$core$Dict$member,
 				$author$project$Flow$keyOf(e),
-				f.k))) ? _Utils_Tuple2(f, $elm$core$Maybe$Nothing) : (_Utils_eq(f.bi, $elm$core$Maybe$Nothing) ? _Utils_Tuple2(
+				f.k))) ? _Utils_Tuple2(f, $elm$core$Maybe$Nothing) : (_Utils_eq(f.bh, $elm$core$Maybe$Nothing) ? _Utils_Tuple2(
 				_Utils_update(
 					f,
 					{
@@ -8852,11 +8875,11 @@ var $author$project$Flow$acked = F2(
 				_Utils_update(
 					f,
 					{
-						bt: 0,
+						bs: 0,
 						i: A3(
 							$elm$core$Dict$insert,
 							$author$project$Flow$keyOf(s.g),
-							{K: now, g: s.g, aE: 0},
+							{K: now, g: s.g, aF: 0},
 							f.i),
 						w: $elm$core$Maybe$Nothing
 					}));
@@ -9032,7 +9055,7 @@ var $author$project$Model$heldSchema = F2(
 			A2(
 				$elm$core$Dict$get,
 				$author$project$Protocol$schemaToken(s),
-				m.a4));
+				m.a3));
 	});
 var $elm$core$Tuple$pair = F2(
 	function (a, b) {
@@ -9059,7 +9082,7 @@ var $author$project$Model$adopt = function (m) {
 			m,
 			{
 				aJ: $elm$core$Maybe$Just(e),
-				cp: A2(
+				cq: A2(
 					$elm$core$Maybe$withDefault,
 					$author$project$Schema$empty,
 					A2(
@@ -9093,7 +9116,7 @@ var $author$project$Schema$onLastPanel = function (f) {
 			return _Utils_update(
 				pg,
 				{
-					gd: A2($author$project$Schema$onLast, f, pg.gd)
+					ge: A2($author$project$Schema$onLast, f, pg.ge)
 				});
 		});
 };
@@ -9102,7 +9125,7 @@ var $author$project$Schema$onMidiMap = F2(
 		return _Utils_update(
 			s,
 			{
-				dj: f(s.dj)
+				di: f(s.di)
 			});
 	});
 var $elm$core$Dict$update = F3(
@@ -9130,12 +9153,12 @@ var $author$project$Schema$add = F2(
 							A2(
 								$elm$core$List$filter,
 								function (x) {
-									return !_Utils_eq(x.f1, p.f1);
+									return !_Utils_eq(x.f2, p.f2);
 								},
 								s.aj),
 							_List_fromArray(
 								[
-									{b7: _List_Nil, cX: $elm$core$Maybe$Nothing, ek: p.ek, f1: p.f1, gd: _List_Nil}
+									{b6: _List_Nil, cX: $elm$core$Maybe$Nothing, ek: p.ek, f2: p.f2, ge: _List_Nil}
 								]))
 					});
 			case 3:
@@ -9149,11 +9172,11 @@ var $author$project$Schema$add = F2(
 								return _Utils_update(
 									pg,
 									{
-										gd: _Utils_ap(
-											pg.gd,
+										ge: _Utils_ap(
+											pg.ge,
 											_List_fromArray(
 												[
-													{a7: p.a7, ge: _List_Nil, ac: _List_Nil, e2: p.e2}
+													{a6: p.a6, gf: _List_Nil, ac: _List_Nil, e2: p.e2}
 												]))
 									});
 							},
@@ -9161,27 +9184,27 @@ var $author$project$Schema$add = F2(
 					});
 			case 4:
 				var p = line.a;
-				var q = {cP: p.cP, ft: p.ft, fI: p.fI, dc: p.dc, ek: p.ek, df: p.df, dk: p.dk, bK: _List_Nil, cA: p.cA, gr: p.gr};
+				var q = {cQ: p.cQ, ft: p.ft, fI: p.fI, db: p.db, ek: p.ek, de: p.de, dj: p.dj, bJ: _List_Nil, cB: p.cB, gs: p.gs};
 				return _Utils_update(
 					s,
 					{
 						fS: A3(
 							$elm$core$Dict$insert,
-							$author$project$Addr$key(p.cP),
+							$author$project$Addr$key(p.cQ),
 							q,
 							s.fS),
-						ba: A2(
+						a9: A2(
 							$elm$core$Dict$member,
-							$author$project$Addr$key(p.cP),
-							s.fS) ? s.ba : A2($elm$core$List$cons, p.cP, s.ba),
+							$author$project$Addr$key(p.cQ),
+							s.fS) ? s.a9 : A2($elm$core$List$cons, p.cQ, s.a9),
 						aj: A2(
 							$author$project$Schema$onLastPanel,
 							function (pn) {
 								return _Utils_update(
 									pn,
 									{
-										ge: _Utils_ap(
-											pn.ge,
+										gf: _Utils_ap(
+											pn.gf,
 											_List_fromArray(
 												[q]))
 									});
@@ -9191,14 +9214,14 @@ var $author$project$Schema$add = F2(
 			case 5:
 				var o = line.a;
 				var withOpt = function (q) {
-					return _Utils_eq(q.cP, o.cP) ? _Utils_update(
+					return _Utils_eq(q.cQ, o.cQ) ? _Utils_update(
 						q,
 						{
-							bK: _Utils_ap(
-								q.bK,
+							bJ: _Utils_ap(
+								q.bJ,
 								_List_fromArray(
 									[
-										_Utils_Tuple2(o.fS, o.a7)
+										_Utils_Tuple2(o.fS, o.a6)
 									]))
 						}) : q;
 				};
@@ -9207,7 +9230,7 @@ var $author$project$Schema$add = F2(
 					{
 						fS: A3(
 							$elm$core$Dict$update,
-							$author$project$Addr$key(o.cP),
+							$author$project$Addr$key(o.cQ),
 							$elm$core$Maybe$map(withOpt),
 							s.fS),
 						aj: A2(
@@ -9216,7 +9239,7 @@ var $author$project$Schema$add = F2(
 								return _Utils_update(
 									pn,
 									{
-										ge: A2($elm$core$List$map, withOpt, pn.ge)
+										gf: A2($elm$core$List$map, withOpt, pn.gf)
 									});
 							},
 							s.aj)
@@ -9242,59 +9265,59 @@ var $author$project$Schema$add = F2(
 					});
 			case 8:
 				var r = line.a;
-				var m = s.cp;
+				var m = s.cq;
 				return _Utils_update(
 					s,
 					{
-						cp: _Utils_update(
+						cq: _Utils_update(
 							m,
 							{
-								cG: _Utils_ap(
-									m.cG,
+								cH: _Utils_ap(
+									m.cH,
 									_List_fromArray(
 										[
-											_Utils_Tuple2(r.gq, r.ek)
+											_Utils_Tuple2(r.gr, r.ek)
 										]))
 							})
 					});
 			case 9:
 				var c = line.a;
-				var m = s.cp;
+				var m = s.cq;
 				return _Utils_update(
 					s,
 					{
-						cp: _Utils_update(
+						cq: _Utils_update(
 							m,
 							{
 								ch: _Utils_ap(
 									m.ch,
 									_List_fromArray(
 										[
-											_Utils_Tuple2(c.gu, c.cP)
+											_Utils_Tuple2(c.gv, c.cQ)
 										]))
 							})
 					});
 			case 10:
 				var lo = line.a;
 				var hi = line.b;
-				var m = s.cp;
+				var m = s.cq;
 				return _Utils_update(
 					s,
 					{
-						cp: _Utils_update(
+						cq: _Utils_update(
 							m,
 							{
-								dv: $elm$core$Maybe$Just(
+								du: $elm$core$Maybe$Just(
 									_Utils_Tuple2(lo, hi))
 							})
 					});
 			case 11:
 				var n = line.a;
-				var m = s.cp;
+				var m = s.cq;
 				return _Utils_update(
 					s,
 					{
-						cp: _Utils_update(
+						cq: _Utils_update(
 							m,
 							{
 								c_: $elm$core$Maybe$Just(n)
@@ -9364,8 +9387,8 @@ var $author$project$Schema$add = F2(
 						return _Utils_update(
 							mm,
 							{
-								cn: _Utils_ap(
-									mm.cn,
+								co: _Utils_ap(
+									mm.co,
 									_List_fromArray(
 										[r]))
 							});
@@ -9403,7 +9426,7 @@ var $author$project$Schema$add = F2(
 					function (mm) {
 						return _Utils_update(
 							mm,
-							{dn: ns});
+							{dm: ns});
 					},
 					s);
 			case 33:
@@ -9415,7 +9438,7 @@ var $author$project$Schema$add = F2(
 						return _Utils_update(
 							mm,
 							{
-								dD: $elm$core$Maybe$Just(
+								dC: $elm$core$Maybe$Just(
 									_Utils_Tuple2(lo, hi))
 							});
 					},
@@ -9428,7 +9451,7 @@ var $author$project$Schema$add = F2(
 						return _Utils_update(
 							mm,
 							{
-								dx: $elm$core$Maybe$Just(n)
+								dw: $elm$core$Maybe$Just(n)
 							});
 					},
 					s);
@@ -9440,7 +9463,7 @@ var $author$project$Schema$add = F2(
 						return _Utils_update(
 							mm,
 							{
-								bE: $elm$core$Maybe$Just(n)
+								bD: $elm$core$Maybe$Just(n)
 							});
 					},
 					s);
@@ -9463,8 +9486,8 @@ var $author$project$Schema$add = F2(
 								return _Utils_update(
 									pg,
 									{
-										b7: _Utils_ap(
-											pg.b7,
+										b6: _Utils_ap(
+											pg.b6,
 											_List_fromArray(
 												[a]))
 									});
@@ -9568,9 +9591,9 @@ var $author$project$Schema$hasPanel = F2(
 				return A2(
 					$elm$core$List$any,
 					function (pn) {
-						return _Utils_eq(pn.a7, name);
+						return _Utils_eq(pn.a6, name);
 					},
-					pg.gd);
+					pg.ge);
 			},
 			s.aj);
 	});
@@ -9598,7 +9621,7 @@ var $author$project$Flow$heard = F3(
 						$author$project$Flow$keyOf(like),
 						_Utils_update(
 							l,
-							{aE: 2}),
+							{aF: 2}),
 						f.i)
 				});
 		} else {
@@ -9656,7 +9679,7 @@ var $author$project$Model$mixerOnly = function (m) {
 				$elm$core$Dict$filter,
 				F2(
 					function (k, _v1) {
-						return A2($author$project$Schema$hasPanel, k, m.ay);
+						return A2($author$project$Schema$hasPanel, k, m.az);
 					}),
 				m.V)
 		});
@@ -9692,7 +9715,7 @@ var $author$project$Model$setRefused = F4(
 			return A2(
 				$author$project$Model$keep,
 				$author$project$Model$Refusal(
-					{bh: sent, aZ: why}),
+					{bg: sent, aY: why}),
 				m);
 		} else {
 			return A2(
@@ -9701,13 +9724,13 @@ var $author$project$Model$setRefused = F4(
 				why) ? A2(
 				$author$project$Model$keep,
 				$author$project$Model$Refusal(
-					{bh: $elm$core$Maybe$Nothing, aZ: why}),
+					{bg: $elm$core$Maybe$Nothing, aY: why}),
 				m) : A2(
 				$author$project$Model$keep,
 				$author$project$Model$Refusal(
 					{
-						bh: $elm$core$Maybe$Nothing,
-						aZ: $author$project$Addr$key(a) + (': ' + why)
+						bg: $elm$core$Maybe$Nothing,
+						aY: $author$project$Addr$key(a) + (': ' + why)
 					}),
 				m);
 		}
@@ -9784,11 +9807,11 @@ var $author$project$Model$answer = F2(
 								o: $elm$core$Maybe$Just(h.o),
 								fG: $elm$core$Maybe$Just(h.fk),
 								ez: $elm$core$Maybe$Just(h.ez),
-								az: A3(
+								aA: A3(
 									$elm$core$Dict$insert,
 									$author$project$Unit$partNumber(h.ez),
 									h.o,
-									m.az)
+									m.aA)
 							});
 					case 1:
 						var n = a.a.a;
@@ -9877,11 +9900,11 @@ var $author$project$Model$answer = F2(
 										m.M)) : m.M,
 								o: $elm$core$Maybe$Just(e),
 								ez: $elm$core$Maybe$Just(p),
-								az: A3(
+								aA: A3(
 									$elm$core$Dict$insert,
 									$author$project$Unit$partNumber(p),
 									e,
-									m.az),
+									m.aA),
 								l: $elm$core$Dict$empty,
 								ac: $elm$core$Dict$empty,
 								ad: (_Utils_eq(
@@ -9889,8 +9912,8 @@ var $author$project$Model$answer = F2(
 									$elm$core$Maybe$Just(p)) && _Utils_eq(
 									m.o,
 									$elm$core$Maybe$Just(e))) ? m.ad : $author$project$Model$nextSeat(m.ad),
-								dC: $elm$core$Maybe$Nothing,
-								bn: true
+								dB: $elm$core$Maybe$Nothing,
+								bm: true
 							})));
 			case 18:
 				return _Utils_update(
@@ -9907,7 +9930,7 @@ var $author$project$Model$answer = F2(
 							$elm$core$Dict$filter,
 							F2(
 								function (k, _v4) {
-									return !A2($author$project$Schema$hasPanel, k, m.ay);
+									return !A2($author$project$Schema$hasPanel, k, m.az);
 								}),
 							m.V)
 					});
@@ -9920,13 +9943,13 @@ var $author$project$Model$answer = F2(
 						return _Utils_update(
 							m,
 							{
-								V: A3($elm$core$Dict$insert, p.a7, v, m.V)
+								V: A3($elm$core$Dict$insert, p.a6, v, m.V)
 							});
 					} else {
 						return _Utils_update(
 							m,
 							{
-								V: A2($elm$core$Dict$remove, p.a7, m.V)
+								V: A2($elm$core$Dict$remove, p.a6, m.V)
 							});
 					}
 				} else {
@@ -9934,25 +9957,25 @@ var $author$project$Model$answer = F2(
 				}
 			case 15:
 				var v = a.a;
-				return (!A2($author$project$Model$isDescribed, v.cP, m)) ? m : _Utils_update(
+				return (!A2($author$project$Model$isDescribed, v.cQ, m)) ? m : _Utils_update(
 					m,
 					{
 						c: A3(
 							$author$project$Flow$heard,
 							A2(
 								$author$project$Flow$SetTo,
-								v.cP,
-								$author$project$Protocol$Num(v.aV)),
-							$author$project$Model$tookValue(v.aV),
+								v.cQ,
+								$author$project$Protocol$Num(v.aU)),
+							$author$project$Model$tookValue(v.aU),
 							m.c),
 						l: A2(
 							$elm$core$Dict$remove,
-							$author$project$Addr$key(v.cP),
+							$author$project$Addr$key(v.cQ),
 							m.l),
 						G: A3(
 							$elm$core$Dict$insert,
-							$author$project$Addr$key(v.cP),
-							{c$: $elm$core$Maybe$Nothing, bJ: v.bJ, aV: v.aV, aC: v.aC},
+							$author$project$Addr$key(v.cQ),
+							{c$: $elm$core$Maybe$Nothing, bI: v.bI, aU: v.aU, aD: v.aD},
 							m.G)
 					});
 			case 16:
@@ -9962,28 +9985,28 @@ var $author$project$Model$answer = F2(
 					{
 						G: A3(
 							$elm$core$Dict$update,
-							$author$project$Addr$key(dim.cP),
+							$author$project$Addr$key(dim.cQ),
 							$elm$core$Maybe$map(
 								function (value) {
 									return _Utils_update(
 										value,
 										{
 											c$: $elm$core$Maybe$Just(
-												{bJ: dim.bJ, aC: dim.aC})
+												{bI: dim.bI, aD: dim.aD})
 										});
 								}),
 							m.G)
 					});
 			case 20:
 				var n = a.a;
-				return m.bn ? m : A2(
+				return m.bm ? m : A2(
 					$author$project$Model$keep,
 					$author$project$Model$RefusedUnnamed(n),
 					m);
 			case 19:
 				var at = a.a;
 				var why = a.b;
-				return (m.bn || _Utils_eq(
+				return (m.bm || _Utils_eq(
 					A2($author$project$Schema$param, at, m.m),
 					$elm$core$Maybe$Nothing)) ? m : A4(
 					$author$project$Model$setRefused,
@@ -10014,7 +10037,7 @@ var $author$project$Model$answer = F2(
 				return _Utils_eq(m.b, $author$project$Model$Following) ? _Utils_update(
 					m,
 					{
-						dC: $elm$core$Maybe$Just(text)
+						dB: $elm$core$Maybe$Just(text)
 					}) : A2($author$project$Model$describing, a, m);
 			case 2:
 				return A2($author$project$Model$describing, a, m);
@@ -10045,12 +10068,12 @@ var $author$project$Model$answer = F2(
 							$author$project$Flow$heard,
 							A2($author$project$Flow$RouteOf, r.dV, $author$project$Protocol$RouteOff),
 							$author$project$Model$tookRoute(
-								$elm$core$Maybe$Just(r.cQ)),
+								$elm$core$Maybe$Just(r.cR)),
 							m.c),
 						ac: A3(
 							$elm$core$Dict$insert,
 							$author$project$Protocol$cellKey(r.dV),
-							{cQ: r.cQ, aC: r.aC},
+							{cR: r.cR, aD: r.aD},
 							m.ac)
 					});
 			case 14:
@@ -10073,13 +10096,13 @@ var $author$project$Model$answer = F2(
 			case 22:
 				return _Utils_update(
 					m,
-					{a6: $elm$core$Maybe$Nothing, cv: $elm$core$Maybe$Nothing, bX: $elm$core$Dict$empty, cI: $elm$core$Maybe$Nothing});
+					{a5: $elm$core$Maybe$Nothing, cw: $elm$core$Maybe$Nothing, bW: $elm$core$Dict$empty, cJ: $elm$core$Maybe$Nothing});
 			case 23:
 				var p = a.a;
 				return _Utils_update(
 					m,
 					{
-						cv: $elm$core$Maybe$Just(p)
+						cw: $elm$core$Maybe$Just(p)
 					});
 			case 25:
 				var p = a.a;
@@ -10087,56 +10110,56 @@ var $author$project$Model$answer = F2(
 				return _Utils_update(
 					m,
 					{
-						az: A3(
+						aA: A3(
 							$elm$core$Dict$insert,
 							$author$project$Unit$partNumber(p),
 							e,
-							m.az)
+							m.aA)
 					});
 			case 24:
 				var snd = a.a;
 				return _Utils_update(
 					m,
 					{
-						bX: A3(
+						bW: A3(
 							$elm$core$Dict$insert,
 							$author$project$Unit$partNumber(snd.ez),
-							{a7: snd.a7, bY: snd.bY},
-							m.bX)
+							{a6: snd.a6, bX: snd.bX},
+							m.bW)
 					});
 			case 26:
 				var t = a.a;
 				return _Utils_update(
 					m,
 					{
-						cI: $elm$core$Maybe$Just(t)
+						cJ: $elm$core$Maybe$Just(t)
 					});
 			case 27:
 				var r = a.a;
 				return _Utils_update(
 					m,
 					{
-						a6: $elm$core$Maybe$Just(
-							{dm: r.dm, cw: _List_Nil})
+						a5: $elm$core$Maybe$Just(
+							{dl: r.dl, cx: _List_Nil})
 					});
 			case 28:
 				var pr = a.a;
 				return _Utils_update(
 					m,
 					{
-						a6: A2(
+						a5: A2(
 							$elm$core$Maybe$map,
 							function (l) {
 								return _Utils_update(
 									l,
 									{
-										cw: _Utils_ap(
-											l.cw,
+										cx: _Utils_ap(
+											l.cx,
 											_List_fromArray(
 												[pr]))
 									});
 							},
-							m.a6)
+							m.a5)
 					});
 			case 29:
 				return A2($author$project$Model$describing, a, m);
@@ -10158,36 +10181,36 @@ var $author$project$Model$answer = F2(
 					m,
 					{
 						ah: $elm$core$Maybe$Nothing,
-						bD: _List_Nil,
-						de: $elm$core$Maybe$Just(h),
-						bE: $elm$core$Dict$empty,
-						bW: $elm$core$Dict$empty
+						bC: _List_Nil,
+						dd: $elm$core$Maybe$Just(h),
+						bD: $elm$core$Dict$empty,
+						bV: $elm$core$Dict$empty
 					});
 			case 37:
 				var r = a.a;
-				var reading = {cP: r.cP, c0: r.c0, da: r.da, dc: r.dc, df: r.df, dk: r.dk, bY: r.bY};
-				var _v6 = r.gn;
+				var reading = {cQ: r.cQ, c0: r.c0, c9: r.c9, db: r.db, de: r.de, dj: r.dj, bX: r.bX};
+				var _v6 = r.go;
 				if (!_v6.$) {
 					var i = _v6.a;
 					return _Utils_update(
 						m,
 						{
-							bW: A3(
+							bV: A3(
 								$elm$core$Dict$insert,
 								$author$project$Protocol$rowIndexToInt(i),
 								reading,
-								m.bW)
+								m.bV)
 						});
 				} else {
 					var i = _v6.a;
 					return _Utils_update(
 						m,
 						{
-							bE: A3(
+							bD: A3(
 								$elm$core$Dict$insert,
 								$author$project$Protocol$rowIndexToInt(i),
 								reading,
-								m.bE)
+								m.bD)
 						});
 				}
 			case 38:
@@ -10202,8 +10225,8 @@ var $author$project$Model$answer = F2(
 				return _Utils_update(
 					m,
 					{
-						bD: _Utils_ap(
-							m.bD,
+						bC: _Utils_ap(
+							m.bC,
 							_List_fromArray(
 								[name]))
 					});
@@ -10213,12 +10236,12 @@ var $author$project$Model$answer = F2(
 				return _Utils_update(
 					m,
 					{
-						bw: $elm$core$Dict$empty,
-						bQ: $elm$core$Dict$empty,
-						cA: $elm$core$Maybe$Nothing,
-						cE: $elm$core$Dict$empty,
-						cF: $elm$core$Maybe$Nothing,
-						bZ: $elm$core$Dict$empty,
+						bv: $elm$core$Dict$empty,
+						bP: $elm$core$Dict$empty,
+						cB: $elm$core$Maybe$Nothing,
+						cF: $elm$core$Dict$empty,
+						cG: $elm$core$Maybe$Nothing,
+						bY: $elm$core$Dict$empty,
 						G: A2(
 							$elm$core$Dict$filter,
 							F2(
@@ -10232,18 +10255,18 @@ var $author$project$Model$answer = F2(
 				return _Utils_update(
 					m,
 					{
-						cF: $elm$core$Maybe$Just(g)
+						cG: $elm$core$Maybe$Just(g)
 					});
 			case 43:
 				var sl = a.a;
 				return _Utils_update(
 					m,
 					{
-						cE: A3(
+						cF: A3(
 							$elm$core$Dict$insert,
-							$author$project$Protocol$sceneNoToInt(sl.gp),
+							$author$project$Protocol$sceneNoToInt(sl.gq),
 							{eO: sl.eO, eU: sl.eU},
-							m.cE)
+							m.cF)
 					});
 			case 44:
 				var sg = a.a;
@@ -10251,18 +10274,18 @@ var $author$project$Model$answer = F2(
 				return _Utils_update(
 					m,
 					{
-						bw: A3(
+						bv: A3(
 							$elm$core$Dict$insert,
 							$author$project$Protocol$segmentToInt(sg),
 							d,
-							m.bw)
+							m.bv)
 					});
 			case 45:
 				var mask = a.a;
 				return _Utils_update(
 					m,
 					{
-						cA: $elm$core$Maybe$Just(mask)
+						cB: $elm$core$Maybe$Just(mask)
 					});
 			case 46:
 				var r = a.a;
@@ -10271,13 +10294,13 @@ var $author$project$Model$answer = F2(
 				return _Utils_update(
 					m,
 					{
-						bZ: A3(
+						bY: A3(
 							$elm$core$Dict$insert,
 							_Utils_Tuple2(
 								$author$project$Protocol$ringNoToInt(r),
 								$author$project$Protocol$stepNoToInt(i)),
 							n,
-							m.bZ)
+							m.bY)
 					});
 			default:
 				var r = a.a;
@@ -10285,11 +10308,11 @@ var $author$project$Model$answer = F2(
 				return _Utils_update(
 					m,
 					{
-						bQ: A3(
+						bP: A3(
 							$elm$core$Dict$insert,
 							$author$project$Protocol$ringNoToInt(r),
 							ns,
-							m.bQ)
+							m.bP)
 					});
 		}
 	});
@@ -10435,7 +10458,7 @@ var $author$project$Model$connectBusy = F2(
 			{
 				f: $elm$core$Maybe$Nothing,
 				B: m.B + 1,
-				bc: $elm$core$Maybe$Just(
+				bb: $elm$core$Maybe$Just(
 					$elm$time$Time$millisToPosix(
 						$elm$time$Time$posixToMillis(m.t) + $author$project$Flow$busyWaitMs(m.B + 1)))
 			}) : A2(
@@ -10552,7 +10575,7 @@ var $author$project$Model$following = F4(
 		var m = _Utils_update(
 			m0,
 			{
-				bf: m0.bf || A2(
+				be: m0.be || A2(
 					$elm$core$Maybe$withDefault,
 					false,
 					A2(
@@ -10577,16 +10600,16 @@ var $author$project$Model$following = F4(
 					m.e)
 			}) : m;
 		var quiet = (!owed) && ((!more) && $elm$core$List$isEmpty(m1.e));
-		return (quiet && m.bf) ? _Utils_update(
+		return (quiet && m.be) ? _Utils_update(
 			m1,
 			{
 				f: $elm$core$Maybe$Nothing,
 				M: $elm$core$Set$empty,
 				aL: $elm$core$Maybe$Nothing,
-				au: false,
+				av: false,
 				q: 0,
 				l: $elm$core$Dict$empty,
-				bf: false,
+				be: false,
 				ad: $author$project$Model$nextSeat(m.ad),
 				b: $author$project$Model$Greeting
 			}) : ((quiet && ((!_Utils_eq(m.o, $elm$core$Maybe$Nothing)) && ((!_Utils_eq(m.o, m.aJ)) || $author$project$Model$unchecked(m)))) ? $author$project$Model$readNext(
@@ -10594,12 +10617,12 @@ var $author$project$Model$following = F4(
 				$author$project$Model$mixerOnly(
 					_Utils_update(
 						m1,
-						{f: $elm$core$Maybe$Nothing, aL: $elm$core$Maybe$Nothing, au: false, q: 0, l: $elm$core$Dict$empty, ac: $elm$core$Dict$empty})))) : _Utils_update(
+						{f: $elm$core$Maybe$Nothing, aL: $elm$core$Maybe$Nothing, av: false, q: 0, l: $elm$core$Dict$empty, ac: $elm$core$Dict$empty})))) : _Utils_update(
 			m1,
 			{
 				f: (owed > 0) ? $elm$core$Maybe$Just(m.t) : $elm$core$Maybe$Nothing,
 				aL: $elm$core$Maybe$Just(g),
-				au: owed > 0,
+				av: owed > 0,
 				q: owed
 			}));
 	});
@@ -10617,17 +10640,17 @@ var $author$project$Model$install = F3(
 					$elm$core$Set$insert,
 					$author$project$Protocol$schemaToken(s),
 					m.M),
-				a4: A3(
+				a3: A3(
 					$elm$core$Dict$insert,
 					$author$project$Protocol$schemaToken(s),
 					h,
-					m.a4)
+					m.a3)
 			});
 		switch (s.$) {
 			case 1:
 				return _Utils_update(
 					m1,
-					{ay: h.m});
+					{az: h.m});
 			case 0:
 				var e = s.a;
 				return _Utils_eq(
@@ -10644,19 +10667,19 @@ var $author$project$Model$install = F3(
 					m.o,
 					$elm$core$Maybe$Just(e)) ? _Utils_update(
 					m1,
-					{cp: h.m}) : m1;
+					{cq: h.m}) : m1;
 			case 3:
 				return _Utils_update(
 					m1,
-					{bV: h.m});
+					{bU: h.m});
 			case 4:
 				return _Utils_update(
 					m1,
-					{dj: h.m});
+					{di: h.m});
 			default:
 				return _Utils_update(
 					m1,
-					{bL: h.m});
+					{bK: h.m});
 		}
 	});
 var $author$project$Protocol$PageNo = $elm$core$Basics$identity;
@@ -10765,7 +10788,7 @@ var $author$project$Model$ok = F3(
 	function (done, more, m0) {
 		var m = _Utils_update(
 			m0,
-			{bn: false});
+			{bm: false});
 		var _v0 = m.b;
 		switch (_v0.$) {
 			case 0:
@@ -10785,7 +10808,7 @@ var $author$project$Model$ok = F3(
 					var _v1 = A2(
 						$elm$core$Dict$get,
 						$author$project$Protocol$schemaToken(s),
-						m.a4);
+						m.a3);
 					if (!_v1.$) {
 						var h = _v1.a;
 						return _Utils_eq(h.r, r.r) ? _Utils_Tuple2(
@@ -10870,7 +10893,7 @@ var $author$project$Model$ok = F3(
 							more,
 							_Utils_update(
 								m,
-								{B: 0, bc: $elm$core$Maybe$Nothing})),
+								{B: 0, bb: $elm$core$Maybe$Nothing})),
 						_List_Nil);
 				} else {
 					return _Utils_Tuple2(m, _List_Nil);
@@ -10891,17 +10914,17 @@ var $author$project$Flow$busy = F2(
 			return _Utils_Tuple2(f, $elm$core$Maybe$Nothing);
 		} else {
 			var s = _v1.a;
-			var run = f.bt + 1;
+			var run = f.bs + 1;
 			return (_Utils_cmp(run, $author$project$Flow$busyTries) > -1) ? _Utils_Tuple2(
 				_Utils_update(
 					f,
 					{
-						bt: 0,
+						bs: 0,
 						k: A2(
 							$elm$core$Dict$remove,
 							$author$project$Flow$keyOf(s.g),
 							f.k),
-						bi: $elm$core$Maybe$Just(now),
+						bh: $elm$core$Maybe$Just(now),
 						w: $elm$core$Maybe$Nothing
 					}),
 				$elm$core$Maybe$Just(
@@ -10909,7 +10932,7 @@ var $author$project$Flow$busy = F2(
 				_Utils_update(
 					f,
 					{
-						bt: run,
+						bs: run,
 						k: A2(
 							$elm$core$Dict$member,
 							$author$project$Flow$keyOf(s.g),
@@ -10918,7 +10941,7 @@ var $author$project$Flow$busy = F2(
 							$author$project$Flow$keyOf(s.g),
 							_Utils_Tuple2(-1, s.g),
 							f.k),
-						bi: $elm$core$Maybe$Just(
+						bh: $elm$core$Maybe$Just(
 							$elm$time$Time$millisToPosix(
 								$elm$time$Time$posixToMillis(now) + $author$project$Flow$busyWaitMs(run))),
 						w: $elm$core$Maybe$Nothing
@@ -10986,7 +11009,7 @@ var $author$project$Model$readBusy = F2(
 					$author$project$Model$askedBy(c),
 					$author$project$Model$AskedSince) ? A2($elm$core$Basics$max, 0, m.q - 1) : m.q,
 				B: inARow,
-				bc: $elm$core$Maybe$Just(
+				bb: $elm$core$Maybe$Just(
 					$elm$time$Time$millisToPosix(
 						$elm$time$Time$posixToMillis(m.t) + $author$project$Flow$busyWaitMs(inARow)))
 			});
@@ -11000,8 +11023,8 @@ var $author$project$Model$readBusy = F2(
 			$author$project$Model$AskedSince) ? waited : _Utils_update(
 			waited,
 			{
-				be: _Utils_ap(
-					waited.be,
+				bd: _Utils_ap(
+					waited.bd,
 					_List_fromArray(
 						[c]))
 			}));
@@ -11012,8 +11035,8 @@ var $author$project$Model$refusedCommandOf = F2(
 			$author$project$Model$keep,
 			$author$project$Model$Refusal(
 				{
-					bh: $elm$core$List$head(m.e),
-					aZ: why
+					bg: $elm$core$List$head(m.e),
+					aY: why
 				}),
 			_Utils_update(
 				m,
@@ -11141,7 +11164,7 @@ var $author$project$Flow$reported = function (_v0) {
 						return _Utils_update(
 							was,
 							{
-								aE: $author$project$Flow$afterReport(was.aE)
+								aF: $author$project$Flow$afterReport(was.aF)
 							});
 					}),
 				f.i)
@@ -11391,7 +11414,7 @@ var $author$project$Model$line = F3(
 								A2(
 									$author$project$Model$keep,
 									$author$project$Model$Refusal(
-										{bh: $elm$core$Maybe$Nothing, aZ: why}),
+										{bg: $elm$core$Maybe$Nothing, aY: why}),
 									m),
 								_List_Nil);
 						case 7:
@@ -11532,7 +11555,7 @@ var $author$project$Schema$panelShown = F2(
 		} else {
 			var v = _v0.a;
 			return _Utils_eq(
-				A2($elm$core$Dict$get, pn.a7, variants),
+				A2($elm$core$Dict$get, pn.a6, variants),
 				$elm$core$Maybe$Just(v));
 		}
 	});
@@ -11554,10 +11577,10 @@ var $author$project$Schema$paramIn = F3(
 						$elm$core$List$filter,
 						function (p) {
 							return _Utils_eq(
-								$author$project$Addr$key(p.cP),
+								$author$project$Addr$key(p.cQ),
 								key);
 						},
-						pn.ge)));
+						pn.gf)));
 		};
 		var found = A2(
 			$elm$core$List$concatMap,
@@ -11565,7 +11588,7 @@ var $author$project$Schema$paramIn = F3(
 				return A2(
 					$elm$core$List$filterMap,
 					mine,
-					A2($elm$core$List$filter, shown, pg.gd));
+					A2($elm$core$List$filter, shown, pg.ge));
 			},
 			s.aj);
 		var specific = $elm$core$List$head(
@@ -11599,7 +11622,7 @@ var $author$project$Schema$optionName = F4(
 								var k = _v0.a;
 								return _Utils_eq(k, i);
 							},
-							p.bK));
+							p.bJ));
 				},
 				A3($author$project$Schema$paramIn, variants, a, sch)));
 	});
@@ -11921,16 +11944,16 @@ var $author$project$Protocol$flagsOf = function (s) {
 	switch (s) {
 		case '-':
 			return $elm$core$Maybe$Just(
-				{bF: false, bH: false});
+				{bE: false, bG: false});
 		case 'm':
 			return $elm$core$Maybe$Just(
-				{bF: true, bH: false});
+				{bE: true, bG: false});
 		case 'd':
 			return $elm$core$Maybe$Just(
-				{bF: false, bH: true});
+				{bE: false, bG: true});
 		case 'md':
 			return $elm$core$Maybe$Just(
-				{bF: true, bH: true});
+				{bE: true, bG: true});
 		default:
 			return $elm$core$Maybe$Nothing;
 	}
@@ -12186,7 +12209,7 @@ var $author$project$Protocol$mapHeader = F3(
 			F2(
 				function (pt, kp) {
 					return $author$project$Protocol$MapIs(
-						{fV: kp, a7: name, ez: pt});
+						{fV: kp, a6: name, ez: pt});
 				}),
 			A2(
 				$elm$core$Maybe$andThen,
@@ -12341,7 +12364,7 @@ var $author$project$Protocol$param = F7(
 					var x = _v2.a;
 					var k = _v2.b;
 					return $author$project$Protocol$Param(
-						{cP: x, ft: d, fI: flags, dc: k, ek: label, df: h, dk: l, cA: scale, gr: s});
+						{cQ: x, ft: d, fI: flags, db: k, ek: label, de: h, dj: l, cB: scale, gs: s});
 				}),
 			A3(
 				$elm$core$Maybe$map2,
@@ -12501,7 +12524,7 @@ var $author$project$Protocol$rowLine = F7(
 					var mx = _v3.b;
 					var e = _v3.c;
 					return $author$project$Protocol$RowIs(
-						{cP: x, c0: e, da: inp, dc: k, df: mx, dk: mn, gn: rw, bY: st});
+						{cQ: x, c0: e, c9: inp, db: k, de: mx, dj: mn, go: rw, bX: st});
 				}),
 			A2(
 				$elm$core$Maybe$andThen,
@@ -12692,7 +12715,7 @@ var $author$project$Protocol$answer = function (ts) {
 							F3(
 								function (a, l, b) {
 									return $author$project$Protocol$Page(
-										{cW: b, ek: l, f1: a});
+										{cW: b, ek: l, f2: a});
 								}),
 							$author$project$Protocol$nat(n),
 							$author$project$Protocol$pageLabelFrom(label),
@@ -12709,7 +12732,7 @@ var $author$project$Protocol$answer = function (ts) {
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$Panel(
 								{
-									a7: name,
+									a6: name,
 									e2: $author$project$Protocol$variantName(variant)
 								}));
 					} else {
@@ -12787,7 +12810,7 @@ var $author$project$Protocol$answer = function (ts) {
 							F2(
 								function (x, ix) {
 									return $author$project$Protocol$Opt(
-										{cP: x, fS: ix, a7: name});
+										{cQ: x, fS: ix, a6: name});
 								}),
 							$author$project$Addr$fromWire(a),
 							A2(
@@ -12812,7 +12835,7 @@ var $author$project$Protocol$answer = function (ts) {
 								$elm$core$Maybe$map,
 								function (x) {
 									return $author$project$Protocol$RouteIs(
-										{cQ: n, dV: x, aC: c});
+										{cR: n, dV: x, aD: c});
 								},
 								$author$project$Protocol$cell(a));
 						} else {
@@ -12821,7 +12844,7 @@ var $author$project$Protocol$answer = function (ts) {
 								F2(
 									function (x, k) {
 										return $author$project$Protocol$Route(
-											{dV: x, dc: k, ek: a});
+											{dV: x, db: k, ek: a});
 									}),
 								$author$project$Protocol$cell(b),
 								$author$project$Protocol$routeKind(c));
@@ -12859,7 +12882,7 @@ var $author$project$Protocol$answer = function (ts) {
 						var label = _v38.a;
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$Src(
-								{ek: label, gq: src}));
+								{ek: label, gr: src}));
 					} else {
 						break _v0$51;
 					}
@@ -12873,7 +12896,7 @@ var $author$project$Protocol$answer = function (ts) {
 							$elm$core$Maybe$map,
 							function (x) {
 								return $author$project$Protocol$Col(
-									{cP: x, gu: tag});
+									{cQ: x, gv: tag});
 							},
 							$author$project$Addr$fromWire(a));
 					} else {
@@ -12928,7 +12951,7 @@ var $author$project$Protocol$answer = function (ts) {
 							F3(
 								function (x, n, s) {
 									return $author$project$Protocol$Val(
-										{cP: x, bJ: n, aV: s, aC: text});
+										{cQ: x, bI: n, aU: s, aD: text});
 								}),
 							$author$project$Addr$fromWire(a),
 							$author$project$Protocol$num(norm),
@@ -12949,7 +12972,7 @@ var $author$project$Protocol$answer = function (ts) {
 							F2(
 								function (dimAt, dimNorm) {
 									return $author$project$Protocol$Dimmed(
-										{cP: dimAt, bJ: dimNorm, aC: text});
+										{cQ: dimAt, bI: dimNorm, aD: text});
 								}),
 							$author$project$Addr$fromWire(token),
 							$author$project$Protocol$num(norm));
@@ -12989,7 +13012,7 @@ var $author$project$Protocol$answer = function (ts) {
 						var row = _v57.a;
 						return $elm$core$Maybe$Just(
 							$author$project$Protocol$Crumb(
-								{f_: list, gn: row}));
+								{f$: list, go: row}));
 					} else {
 						break _v0$51;
 					}
@@ -13015,7 +13038,7 @@ var $author$project$Protocol$answer = function (ts) {
 							F3(
 								function (f, e, gn) {
 									return $author$project$Protocol$ProjectIs(
-										{c1: e, fF: f, fM: gn, a7: name});
+										{c1: e, fF: f, fM: gn, a6: name});
 								}),
 							$author$project$Protocol$fileOf(file),
 							$author$project$Protocol$editsOf(edits),
@@ -13039,7 +13062,7 @@ var $author$project$Protocol$answer = function (ts) {
 										$elm$core$Result$map,
 										function (p) {
 											return $author$project$Protocol$SoundIs(
-												{a7: name, ez: p, bY: st});
+												{a6: name, ez: p, bX: st});
 										},
 										$author$project$Protocol$partOf(n)));
 							},
@@ -13081,7 +13104,7 @@ var $author$project$Protocol$answer = function (ts) {
 								$elm$core$Maybe$map,
 								function (c) {
 									return $author$project$Protocol$ProjectsIs(
-										{cW: c, dm: false});
+										{cW: c, dl: false});
 								},
 								$author$project$Protocol$nat(n));
 						} else {
@@ -13093,7 +13116,7 @@ var $author$project$Protocol$answer = function (ts) {
 									$elm$core$Maybe$map,
 									function (c) {
 										return $author$project$Protocol$ProjectsIs(
-											{cW: c, dm: true});
+											{cW: c, dl: true});
 									},
 									$author$project$Protocol$nat(n));
 							} else {
@@ -13119,7 +13142,7 @@ var $author$project$Protocol$answer = function (ts) {
 							F3(
 								function (i, h, gn) {
 									return $author$project$Protocol$Proj(
-										{fM: gn, fP: h, fQ: i, a7: name});
+										{fM: gn, fP: h, fQ: i, a6: name});
 								}),
 							A2(
 								$elm$core$Maybe$andThen,
@@ -13159,7 +13182,7 @@ var $author$project$Protocol$answer = function (ts) {
 							$elm$core$Maybe$map,
 							function (x) {
 								return $author$project$Protocol$KindIs(
-									{fO: head, dc: x, gw: tail});
+									{fO: head, db: x, gx: tail});
 							},
 							$author$project$Protocol$mapKindOf(k));
 					} else {
@@ -13289,7 +13312,7 @@ var $author$project$Protocol$answer = function (ts) {
 												return $author$project$Protocol$LearnIs(
 													{
 														ah: $author$project$Protocol$Armed(x),
-														dp: band
+														$7: band
 													});
 											},
 											$author$project$Protocol$addrOrNone(a));
@@ -13308,7 +13331,7 @@ var $author$project$Protocol$answer = function (ts) {
 														$author$project$Protocol$LearnIs(
 															{
 																ah: $author$project$Protocol$Sensing(i),
-																dp: band
+																$7: band
 															}));
 												} else {
 													return $elm$core$Maybe$Nothing;
@@ -13329,14 +13352,14 @@ var $author$project$Protocol$answer = function (ts) {
 									var band = _v98.a;
 									return $elm$core$Maybe$Just(
 										$author$project$Protocol$LearnIs(
-											{ah: $author$project$Protocol$NotLearning, dp: band}));
+											{ah: $author$project$Protocol$NotLearning, $7: band}));
 								case 'pointing':
 									var _v106 = ts.b;
 									var _v107 = _v106.b;
 									var band = _v107.a;
 									return $elm$core$Maybe$Just(
 										$author$project$Protocol$LearnIs(
-											{ah: $author$project$Protocol$Pointing, dp: band}));
+											{ah: $author$project$Protocol$Pointing, $7: band}));
 								default:
 									break _v0$51;
 							}
@@ -13430,7 +13453,7 @@ var $author$project$Protocol$answer = function (ts) {
 							F3(
 								function (sc, st, rv) {
 									return $author$project$Protocol$SlotIs(
-										{eO: rv, gp: sc, eU: st});
+										{eO: rv, gq: sc, eU: st});
 								}),
 							A2($author$project$Protocol$number, $author$project$Protocol$sceneNo, n),
 							$author$project$Protocol$slotStateOf(state),
@@ -14026,23 +14049,23 @@ var $author$project$Model$schemaOf = F2(
 	function (a, m) {
 		var _v0 = _Utils_Tuple3(
 			A2($author$project$Schema$param, a, m.m),
-			A2($author$project$Schema$param, a, m.ay),
+			A2($author$project$Schema$param, a, m.az),
 			A2($author$project$Model$isOrbit, a, m));
 		if (!_v0.a.$) {
 			return m.m;
 		} else {
 			if (!_v0.b.$) {
 				var _v1 = _v0.a;
-				return m.ay;
+				return m.az;
 			} else {
 				if (_v0.c) {
 					var _v2 = _v0.a;
 					var _v3 = _v0.b;
-					return m.bL;
+					return m.bK;
 				} else {
 					var _v4 = _v0.a;
 					var _v5 = _v0.b;
-					return m.bV;
+					return m.bU;
 				}
 			}
 		}
@@ -14096,7 +14119,7 @@ var $author$project$Flow$expire = F3(
 					$elm$core$Dict$filter,
 					F2(
 						function (_v4, was) {
-							return (!late(was.K)) || ((!was.aE) && (_Utils_cmp(
+							return (!late(was.K)) || ((!was.aF) && (_Utils_cmp(
 								$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(was.K),
 								$author$project$Flow$busyUnit * ms) < 0));
 						}),
@@ -14104,7 +14127,7 @@ var $author$project$Flow$expire = F3(
 			});
 		var _v1 = f.w;
 		if (_v1.$ === 1) {
-			var _v2 = f.bi;
+			var _v2 = f.bh;
 			if (!_v2.$) {
 				var until = _v2.a;
 				return (_Utils_cmp(
@@ -14117,7 +14140,7 @@ var $author$project$Flow$expire = F3(
 						now,
 						_Utils_update(
 							f,
-							{bi: $elm$core$Maybe$Nothing}))) : _Utils_Tuple2(f, $author$project$Flow$Fresh);
+							{bh: $elm$core$Maybe$Nothing}))) : _Utils_Tuple2(f, $author$project$Flow$Fresh);
 			} else {
 				return _Utils_Tuple2(f, $author$project$Flow$Fresh);
 			}
@@ -14126,12 +14149,12 @@ var $author$project$Flow$expire = F3(
 			if (!late(s.K)) {
 				return _Utils_Tuple2(f, $author$project$Flow$Fresh);
 			} else {
-				if (s.bU && (_Utils_cmp(
+				if (s.bT && (_Utils_cmp(
 					$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(s.K),
 					$author$project$Flow$busyUnit * ms) < 0)) {
 					return _Utils_Tuple2(f, $author$project$Flow$Fresh);
 				} else {
-					if (!s.bU) {
+					if (!s.bT) {
 						var e = A2(
 							$elm$core$Maybe$withDefault,
 							s.g,
@@ -14153,7 +14176,7 @@ var $author$project$Flow$expire = F3(
 									w: $elm$core$Maybe$Just(
 										_Utils_update(
 											s,
-											{K: now, g: e, bU: true}))
+											{K: now, g: e, bT: true}))
 								}),
 							A2(
 								$author$project$Flow$Resent,
@@ -14203,7 +14226,7 @@ var $author$project$Flow$untaken = F3(
 			A2(
 				$elm$core$List$filter,
 				function (was) {
-					return (was.aE === 1) && (_Utils_cmp(
+					return (was.aF === 1) && (_Utils_cmp(
 						$elm$time$Time$posixToMillis(now) - $elm$time$Time$posixToMillis(was.K),
 						ms) > -1);
 				},
@@ -14241,14 +14264,14 @@ var $author$project$Model$untakenSet = F2(
 									A2(
 										$elm$core$Maybe$map,
 										function ($) {
-											return $.gr;
+											return $.gs;
 										},
 										A2(
 											$author$project$Schema$param,
 											a,
 											A2($author$project$Model$schemaOf, a, m))));
 								return _Utils_cmp(
-									$elm$core$Basics$abs(x - r.aV),
+									$elm$core$Basics$abs(x - r.aU),
 									A2(
 										$elm$core$Basics$max,
 										stepOf / 2,
@@ -14261,7 +14284,7 @@ var $author$project$Model$untakenSet = F2(
 								var r = _v1.b.a;
 								return !_Utils_eq(
 									$author$project$Protocol$optIndexToInt(i),
-									r.aV);
+									r.aU);
 							default:
 								break _v1$2;
 						}
@@ -14425,10 +14448,10 @@ var $author$project$Model$tick = F2(
 			m0,
 			{
 				t: t,
-				bM: A2(
+				bL: A2(
 					$author$project$Pace$next,
 					$elm$time$Time$posixToMillis(t) - $elm$time$Time$posixToMillis(m0.t),
-					m0.bM)
+					m0.bL)
 			});
 		var ask = function (c) {
 			return _Utils_Tuple2(
@@ -14436,19 +14459,19 @@ var $author$project$Model$tick = F2(
 					m,
 					{
 						f: $elm$core$Maybe$Just(t),
-						au: false,
+						av: false,
 						q: m.q + 1
 					}),
 				_List_fromArray(
 					[c]));
 		};
 		if ((!_Utils_eq(
-			m.aR,
-			$elm$core$Maybe$Just(0))) || (m.bM === 1)) {
+			m.f_,
+			$elm$core$Maybe$Just(0))) || (m.bL === 1)) {
 			return _Utils_Tuple2(m, _List_Nil);
 		} else {
 			var timedOut = A2($author$project$Pace$timedOut, t, m.f);
-			var stalled = A3($author$project$Pace$stalled, t, m.f, m.cm);
+			var stalled = A3($author$project$Pace$stalled, t, m.f, m.cn);
 			var silent = _Utils_Tuple2(
 				_Utils_update(
 					m,
@@ -14467,7 +14490,7 @@ var $author$project$Model$tick = F2(
 							$elm$time$Time$posixToMillis(t),
 							$elm$time$Time$posixToMillis(u)) < 0;
 					},
-					m.bc));
+					m.bb));
 			var _v0 = m.b;
 			switch (_v0.$) {
 				case 5:
@@ -14484,19 +14507,19 @@ var $author$project$Model$tick = F2(
 								mf,
 								{
 									f: $elm$core$Maybe$Just(t),
-									au: false,
+									av: false,
 									q: mf.q + 1,
-									be: _List_Nil
+									bd: _List_Nil
 								}),
 							_Utils_ap(
 								window,
 								_Utils_ap(
-									mf.be,
+									mf.bd,
 									_List_fromArray(
 										[
 											$author$project$Protocol$Since(mf.aL)
 										]))));
-						return (!mf.q) ? again : ((timedOut && ((mf.q === 1) && (!mf.au))) ? again : (timedOut ? A2(
+						return (!mf.q) ? again : ((timedOut && ((mf.q === 1) && (!mf.av))) ? again : (timedOut ? A2(
 							$elm$core$Tuple$mapFirst,
 							function (fresh) {
 								return _Utils_update(
@@ -14558,18 +14581,18 @@ var $author$project$Model$stepIn = F2(
 						$author$project$Model$init,
 						{
 							P: m.P,
-							aR: $elm$core$Maybe$Just(l),
-							av: m.av,
+							f_: $elm$core$Maybe$Just(l),
+							aw: m.aw,
 							t: m.t,
 							ad: $author$project$Model$nextSeat(m.ad),
-							gC: m.gC
+							gD: m.gD
 						}),
 					_List_Nil);
 			case 17:
 				return _Utils_Tuple2(
 					_Utils_update(
 						m,
-						{P: _List_Nil, av: 0}),
+						{P: _List_Nil, aw: 0}),
 					_List_Nil);
 			case 18:
 				var why = msg.a;
@@ -14593,7 +14616,7 @@ var $author$project$Model$stepIn = F2(
 					$author$project$Protocol$parse(raw),
 					_Utils_update(
 						m,
-						{cm: m.t}));
+						{cn: m.t}));
 			case 3:
 				var a = msg.a;
 				var v = msg.b;
@@ -14637,7 +14660,7 @@ var $author$project$Model$stepIn = F2(
 					_Utils_update(
 						m,
 						{
-							gC: $elm$core$Maybe$Just(v)
+							gD: $elm$core$Maybe$Just(v)
 						}),
 					_List_Nil);
 			case 7:
@@ -14797,7 +14820,7 @@ var $author$project$Main$closing = F4(
 				_Utils_update(
 					app,
 					{
-						bN: A2($author$project$View$EnginePage$follow, unit, app.bN),
+						bM: A2($author$project$View$EnginePage$follow, unit, app.bM),
 						ab: $author$project$Main$NoPanel,
 						U: unit
 					}),
@@ -14854,7 +14877,7 @@ var $author$project$Update$Read$parseVersion = function (text) {
 					var _v4 = _v3.b;
 					var patch = _v4.a.a;
 					return $elm$core$Maybe$Just(
-						{fk: build, dd: major, dl: minor, ds: patch});
+						{fk: build, dc: major, dk: minor, dr: patch});
 				} else {
 					return $elm$core$Maybe$Nothing;
 				}
@@ -14870,7 +14893,7 @@ var $author$project$Update$Read$offer = F2(
 	function (unit, release) {
 		var _v0 = _Utils_Tuple2(
 			A2($elm$core$Maybe$andThen, $author$project$Update$Read$parseVersion, unit.fk),
-			$author$project$Update$Read$parseVersion(release.b6));
+			$author$project$Update$Read$parseVersion(release.b5));
 		if (_v0.a.$ === 1) {
 			var _v2 = _v0.a;
 			return 4;
@@ -14880,8 +14903,8 @@ var $author$project$Update$Read$offer = F2(
 				var want = _v0.b.a;
 				var _v1 = A2(
 					$elm$core$Basics$compare,
-					_Utils_Tuple3(want.dd, want.dl, want.ds),
-					_Utils_Tuple3(have.dd, have.dl, have.ds));
+					_Utils_Tuple3(want.dc, want.dk, want.dr),
+					_Utils_Tuple3(have.dc, have.dk, have.dr));
 				switch (_v1) {
 					case 2:
 						return 0;
@@ -14901,14 +14924,15 @@ var $author$project$Update$Read$offerFor = F2(
 		return A2(
 			$author$project$Update$Read$offer,
 			{
-				b8: $elm$core$Maybe$Nothing,
+				b7: $elm$core$Maybe$Nothing,
+				dT: $elm$core$Maybe$Nothing,
 				fk: $elm$core$Maybe$Just(
 					A3($elm$core$String$replace, '-', ' ', unitBuild)),
 				er: false,
-				dz: $elm$core$Maybe$Nothing,
+				dy: $elm$core$Maybe$Nothing,
 				U: $elm$core$Maybe$Nothing
 			},
-			{ff: '', fg: '', fh: 0, fi: '', dS: 0, d5: 0, dy: '', dC: 0, b6: version});
+			{ff: '', fg: '', fh: 0, fi: '', dR: 0, d5: 0, dx: '', dB: 0, b5: version});
 	});
 var $author$project$Main$opening = F2(
 	function (app, _v0) {
@@ -15035,7 +15059,7 @@ var $author$project$Tape$Wire$answer = function (parse) {
 				$elm$json$Json$Decode$map,
 				function (detail) {
 					return $elm$core$Result$Err(
-						{fu: detail, gg: $author$project$Tape$Report$Trapped});
+						{fu: detail, gh: $author$project$Tape$Report$Trapped});
 				},
 				A2($elm$json$Json$Decode$field, 'trapped', $elm$json$Json$Decode$string)),
 				A3(
@@ -15047,13 +15071,13 @@ var $author$project$Tape$Wire$answer = function (parse) {
 							function (why) {
 								return {
 									fu: 'a report it can\'t read: ' + why,
-									gg: $author$project$Tape$Report$UnknownStatus(0)
+									gh: $author$project$Tape$Report$UnknownStatus(0)
 								};
 							},
 							parse(report)) : $elm$core$Result$Err(
 							{
 								fu: report,
-								gg: $author$project$Tape$Report$problemOf(status)
+								gh: $author$project$Tape$Report$problemOf(status)
 							});
 					}),
 				A2($elm$json$Json$Decode$field, 'status', $elm$json$Json$Decode$int),
@@ -15362,7 +15386,7 @@ var $author$project$Tape$Report$Source = function (stem) {
 											return function (free) {
 												return function (fit) {
 													return function (limit) {
-														return {dU: bytes, fq: cost, cW: count, fr: crc, fH: fit, d7: frames, fL: free, fZ: limit, a7: name, gf: period, eK: rate, gm: root, go: shape, eV: stem};
+														return {dU: bytes, fq: cost, cW: count, fr: crc, fH: fit, d7: frames, fL: free, fZ: limit, a6: name, gg: period, eK: rate, gn: root, gp: shape, eV: stem};
 													};
 												};
 											};
@@ -15607,7 +15631,7 @@ var $author$project$Tape$Report$parseSource = function (report) {
 };
 var $author$project$Tape$Report$Take = F4(
 	function (file, rate, frames, name) {
-		return {fF: file, d7: frames, a7: name, eK: rate};
+		return {fF: file, d7: frames, a6: name, eK: rate};
 	});
 var $elm$core$Result$map3 = F4(
 	function (func, ra, rb, rc) {
@@ -15759,7 +15783,7 @@ var $author$project$Tape$Card$Step$putOut = function (stage) {
 	switch (stage.$) {
 		case 3:
 			var held = stage.a;
-			var _v1 = held.gE;
+			var _v1 = held.gF;
 			switch (_v1.$) {
 				case 4:
 					return true;
@@ -15787,7 +15811,7 @@ var $author$project$Tape$Card$Step$putOut = function (stage) {
 var $author$project$Tape$Card$Step$wire = function (_v0) {
 	var fields = _v0;
 	var _v1 = _Utils_Tuple3(
-		fields.aR,
+		fields.f_,
 		fields.fp,
 		$author$project$Tape$Card$Step$putOut(fields.b));
 	if (((!_v1.a) && (!_v1.b.$)) && (!_v1.c)) {
@@ -16218,7 +16242,7 @@ var $author$project$Tape$Settings$formLines = function (settings) {
 					$elm$core$String$fromInt(table.d7)
 				]),
 			function () {
-				var _v1 = table.gz;
+				var _v1 = table.gA;
 				if (!_v1) {
 					return _List_Nil;
 				} else {
@@ -16305,7 +16329,7 @@ var $author$project$Tape$Settings$args = F2(
 			$elm$core$Result$andThen,
 			function (_v0) {
 				var made = _v0;
-				return (_Utils_cmp(made.dL, made.c4) > 0) ? A2(
+				return (_Utils_cmp(made.dK, made.c3) > 0) ? A2(
 					$elm$core$Result$map,
 					function (_v1) {
 						return made;
@@ -16317,17 +16341,17 @@ var $author$project$Tape$Settings$args = F2(
 				F3(
 					function (from, to, nameLines) {
 						return {
-							c4: from,
+							c3: from,
 							eo: _Utils_ap(
 								$author$project$Tape$Settings$formLines(settings),
 								nameLines),
-							dL: to
+							dK: to
 						};
 					}),
 				A2(
 					$elm$core$Result$mapError,
 					$elm$core$Basics$append('START: '),
-					A2($author$project$Tape$Settings$frameAt, take, settings.dF)),
+					A2($author$project$Tape$Settings$frameAt, take, settings.dE)),
 				A2(
 					$elm$core$Result$mapError,
 					$elm$core$Basics$append('END: '),
@@ -16344,19 +16368,19 @@ var $author$project$Tape$Settings$args = F2(
 									$author$project$Tape$Name$toString(named)
 								]);
 						},
-						$author$project$Tape$Name$fromString(settings.a7)))));
+						$author$project$Tape$Name$fromString(settings.a6)))));
 	});
 var $author$project$Tape$Step$ticked = function (_v0) {
 	var fields = _v0;
 	return _Utils_Tuple2(
 		_Utils_update(
 			fields,
-			{gx: fields.gx + 1}),
-		fields.gx + 1);
+			{gy: fields.gy + 1}),
+		fields.gy + 1);
 };
 var $author$project$Tape$Step$make = F2(
 	function (held, model) {
-		var _v0 = A2($author$project$Tape$Settings$args, held.e$, held.bV);
+		var _v0 = A2($author$project$Tape$Settings$args, held.e$, held.bU);
 		if (!_v0.$) {
 			var made = _v0.a;
 			var _v1 = $author$project$Tape$Step$ticked(model);
@@ -16370,7 +16394,7 @@ var $author$project$Tape$Step$make = F2(
 							_Utils_update(
 								held,
 								{
-									gE: $author$project$Tape$Types$Making(number)
+									gF: $author$project$Tape$Types$Making(number)
 								}))
 					}),
 				_List_fromArray(
@@ -16384,7 +16408,7 @@ var $author$project$Tape$Step$make = F2(
 					$author$project$Tape$Step$holding,
 					_Utils_update(
 						held,
-						{gE: $author$project$Tape$Types$Unmade}),
+						{gF: $author$project$Tape$Types$Unmade}),
 					model),
 				_List_Nil);
 		}
@@ -16477,7 +16501,7 @@ var $author$project$Tape$Step$setting = F2(
 				return $elm$core$Maybe$Just(
 					_Utils_update(
 						settings,
-						{dF: typed}));
+						{dE: typed}));
 			case 3:
 				var typed = msg.a;
 				return $elm$core$Maybe$Just(
@@ -16490,7 +16514,7 @@ var $author$project$Tape$Step$setting = F2(
 					_Utils_update(
 						settings,
 						{
-							a7: $elm$core$String$toUpper(typed)
+							a6: $elm$core$String$toUpper(typed)
 						}));
 			case 5:
 				if (!msg.a) {
@@ -16508,7 +16532,7 @@ var $author$project$Tape$Step$setting = F2(
 								settings,
 								{
 									fK: $author$project$Tape$Settings$Wavetable(
-										{dZ: $author$project$Tape$Settings$cycleDefault, d7: 32, gz: 0})
+										{dZ: $author$project$Tape$Settings$cycleDefault, d7: 32, gA: 0})
 								}));
 					} else {
 						return $elm$core$Maybe$Nothing;
@@ -16547,7 +16571,7 @@ var $author$project$Tape$Step$setting = F2(
 					function (table) {
 						return _Utils_update(
 							table,
-							{gz: top});
+							{gA: top});
 					});
 			case 0:
 				return $elm$core$Maybe$Nothing;
@@ -16569,7 +16593,7 @@ var $author$project$Tape$Step$stopFirst = F2(
 	function (held, _v0) {
 		var model = _v0.a;
 		var reqs = _v0.b;
-		var _v1 = $author$project$Tape$Step$madeOf(held.gE);
+		var _v1 = $author$project$Tape$Step$madeOf(held.gF);
 		if (!_v1.$) {
 			if (_v1.a.b === 1) {
 				var _v2 = _v1.a;
@@ -16643,7 +16667,7 @@ var $author$project$Tape$Step$hand = F2(
 					if (_v0.b.$ === 3) {
 						var _v4 = _v0.a;
 						var held = _v0.b.a;
-						var _v5 = $author$project$Tape$Step$madeOf(held.gE);
+						var _v5 = $author$project$Tape$Step$madeOf(held.gF);
 						if (!_v5.$) {
 							if (!_v5.a.b) {
 								var _v6 = _v5.a;
@@ -16655,7 +16679,7 @@ var $author$project$Tape$Step$hand = F2(
 										_Utils_update(
 											held,
 											{
-												gE: A2($author$project$Tape$Types$Made, source, 1)
+												gF: A2($author$project$Tape$Types$Made, source, 1)
 											}),
 										model),
 									_List_fromArray(
@@ -16677,7 +16701,7 @@ var $author$project$Tape$Step$hand = F2(
 					if (_v0.b.$ === 3) {
 						var _v10 = _v0.a;
 						var held = _v0.b.a;
-						var _v11 = $author$project$Tape$Step$madeOf(held.gE);
+						var _v11 = $author$project$Tape$Step$madeOf(held.gF);
 						if (!_v11.$) {
 							if (_v11.a.b === 1) {
 								var _v12 = _v11.a;
@@ -16689,7 +16713,7 @@ var $author$project$Tape$Step$hand = F2(
 										_Utils_update(
 											held,
 											{
-												gE: A2($author$project$Tape$Types$Made, source, 0)
+												gF: A2($author$project$Tape$Types$Made, source, 0)
 											}),
 										model),
 									_List_fromArray(
@@ -16712,8 +16736,8 @@ var $author$project$Tape$Step$hand = F2(
 						var _v16 = _v0.a;
 						var held = _v0.b.a;
 						var _v17 = _Utils_Tuple3(
-							$author$project$Tape$Step$sendable(held.gE),
-							fields.aR,
+							$author$project$Tape$Step$sendable(held.gF),
+							fields.f_,
 							fields.fp);
 						if (((!_v17.a.$) && (!_v17.b)) && (!_v17.c.$)) {
 							var _v18 = _v17.a.a;
@@ -16727,7 +16751,7 @@ var $author$project$Tape$Step$hand = F2(
 									_Utils_update(
 										held,
 										{
-											gE: A2($author$project$Tape$Types$Sending, source, $author$project$Tape$Types$Asking)
+											gF: A2($author$project$Tape$Types$Sending, source, $author$project$Tape$Types$Asking)
 										}),
 									model));
 							var waited = _v21.a;
@@ -16753,8 +16777,8 @@ var $author$project$Tape$Step$hand = F2(
 					if (_v0.b.$ === 3) {
 						var held = _v0.b.a;
 						var _v22 = _Utils_Tuple2(
-							$author$project$Tape$Step$sendingOf(held.gE),
-							A2($author$project$Tape$Step$setting, msg, held.bV));
+							$author$project$Tape$Step$sendingOf(held.gF),
+							A2($author$project$Tape$Step$setting, msg, held.bU));
 						if ((_v22.a.$ === 1) && (!_v22.b.$)) {
 							var _v23 = _v22.a;
 							var settings = _v22.b.a;
@@ -16766,7 +16790,7 @@ var $author$project$Tape$Step$hand = F2(
 										$author$project$Tape$Step$holding,
 										_Utils_update(
 											held,
-											{bV: settings, gE: $author$project$Tape$Types$Unmade}),
+											{bU: settings, gF: $author$project$Tape$Types$Unmade}),
 										model),
 									_List_Nil));
 						} else {
@@ -17095,7 +17119,7 @@ var $author$project$Tape$Step$abort = F4(
 			_Utils_update(
 				held,
 				{
-					gE: A2(
+					gF: A2(
 						$author$project$Tape$Types$Sent,
 						source,
 						$author$project$Tape$Types$Failed(failure))
@@ -17162,9 +17186,9 @@ var $author$project$Tape$Settings$defaults = function (take) {
 			A2($elm$core$Basics$min, take.d7, most),
 			take.eK),
 		fK: $author$project$Tape$Settings$Sample,
-		a7: take.a7,
+		a6: take.a6,
 		eK: 2,
-		dF: '0'
+		dE: '0'
 	};
 };
 var $author$project$Tape$Step$abortRefused = function (reply) {
@@ -17308,7 +17332,7 @@ var $author$project$Tape$Step$sendStep = F5(
 					_Utils_update(
 						held,
 						{
-							gE: A2($author$project$Tape$Types$Sent, source, outcome)
+							gF: A2($author$project$Tape$Types$Sent, source, outcome)
 						}),
 					model),
 				_List_Nil);
@@ -17326,7 +17350,7 @@ var $author$project$Tape$Step$sendStep = F5(
 				_Utils_update(
 					held,
 					{
-						gE: A2($author$project$Tape$Types$Sent, source, outcome)
+						gF: A2($author$project$Tape$Types$Sent, source, outcome)
 					}),
 				model);
 			var fields = _v5;
@@ -17334,11 +17358,11 @@ var $author$project$Tape$Step$sendStep = F5(
 				_Utils_update(
 					fields,
 					{
-						bh: A3(
+						bg: A3(
 							$elm$core$Dict$insert,
 							$author$project$Tape$Report$stemText(source.eV),
-							source.a7,
-							fields.bh)
+							source.a6,
+							fields.bg)
 					}));
 		};
 		var next = F2(
@@ -17349,7 +17373,7 @@ var $author$project$Tape$Step$sendStep = F5(
 						_Utils_update(
 							held,
 							{
-								gE: A2($author$project$Tape$Types$Sending, source, to)
+								gF: A2($author$project$Tape$Types$Sending, source, to)
 							}),
 						model));
 				var waited = _v4.a;
@@ -17475,13 +17499,13 @@ var $author$project$Tape$Step$stepImport = F2(
 						_Utils_update(
 							fields,
 							{
-								aR: 0,
+								f_: 0,
 								b: $author$project$Tape$Types$Empty($author$project$Tape$Types$Fresh)
 							})) : _Utils_Tuple2(
 						_Utils_update(
 							fields,
 							{
-								aR: 1,
+								f_: 1,
 								b: $author$project$Tape$Types$Empty($author$project$Tape$Types$Fresh)
 							}),
 						_List_Nil);
@@ -17562,9 +17586,9 @@ var $author$project$Tape$Step$stepImport = F2(
 							return A2(
 								$author$project$Tape$Step$make,
 								{
-									bV: $author$project$Tape$Settings$defaults(take),
+									bU: $author$project$Tape$Settings$defaults(take),
 									e$: take,
-									gE: $author$project$Tape$Types$Unmade
+									gF: $author$project$Tape$Types$Unmade
 								},
 								model);
 						} else {
@@ -17577,7 +17601,7 @@ var $author$project$Tape$Step$stepImport = F2(
 						var number = _v5.a;
 						var result = _v5.b;
 						var held = _v0.b.a;
-						var _v6 = held.gE;
+						var _v6 = held.gF;
 						switch (_v6.$) {
 							case 1:
 								var asked = _v6.a;
@@ -17592,7 +17616,7 @@ var $author$project$Tape$Step$stepImport = F2(
 												_Utils_update(
 													held,
 													{
-														gE: A2($author$project$Tape$Types$Made, source, 0)
+														gF: A2($author$project$Tape$Types$Made, source, 0)
 													}),
 												model),
 											_List_Nil);
@@ -17604,7 +17628,7 @@ var $author$project$Tape$Step$stepImport = F2(
 												_Utils_update(
 													held,
 													{
-														gE: $author$project$Tape$Types$Unmakeable(refusal)
+														gF: $author$project$Tape$Types$Unmakeable(refusal)
 													}),
 												model),
 											_List_Nil);
@@ -17629,7 +17653,7 @@ var $author$project$Tape$Step$stepImport = F2(
 					if (_v0.b.$ === 3) {
 						var _v9 = _v0.a;
 						var held = _v0.b.a;
-						var _v10 = $author$project$Tape$Step$madeOf(held.gE);
+						var _v10 = $author$project$Tape$Step$madeOf(held.gF);
 						if (!_v10.$) {
 							if (_v10.a.b === 1) {
 								var _v11 = _v10.a;
@@ -17641,7 +17665,7 @@ var $author$project$Tape$Step$stepImport = F2(
 										_Utils_update(
 											held,
 											{
-												gE: A2($author$project$Tape$Types$Made, source, 0)
+												gF: A2($author$project$Tape$Types$Made, source, 0)
 											}),
 										model),
 									_List_Nil);
@@ -17661,7 +17685,7 @@ var $author$project$Tape$Step$stepImport = F2(
 					if (_v0.b.$ === 3) {
 						var reply = _v0.a.a;
 						var held = _v0.b.a;
-						var _v16 = $author$project$Tape$Step$sendingOf(held.gE);
+						var _v16 = $author$project$Tape$Step$sendingOf(held.gF);
 						if (!_v16.$) {
 							var _v17 = _v16.a;
 							var source = _v17.a;
@@ -17678,7 +17702,7 @@ var $author$project$Tape$Step$stepImport = F2(
 					if (_v0.b.$ === 3) {
 						var _v18 = _v0.a;
 						var held = _v0.b.a;
-						var _v19 = $author$project$Tape$Step$sendingOf(held.gE);
+						var _v19 = $author$project$Tape$Step$sendingOf(held.gF);
 						if (!_v19.$) {
 							var _v20 = _v19.a;
 							var source = _v20.a;
@@ -17688,12 +17712,12 @@ var $author$project$Tape$Step$stepImport = F2(
 									{
 										fl: $author$project$Tape$Card$NotRead,
 										fp: $author$project$Tape$Types$Idle,
-										aR: 1,
+										f_: 1,
 										b: $author$project$Tape$Types$Holding(
 											_Utils_update(
 												held,
 												{
-													gE: A2(
+													gF: A2(
 														$author$project$Tape$Types$Sent,
 														source,
 														$author$project$Tape$Types$Failed($author$project$Tape$Types$LinkGone))
@@ -17704,7 +17728,7 @@ var $author$project$Tape$Step$stepImport = F2(
 							return _Utils_Tuple2(
 								_Utils_update(
 									fields,
-									{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, aR: 1}),
+									{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, f_: 1}),
 								_List_Nil);
 						}
 					} else {
@@ -17712,14 +17736,14 @@ var $author$project$Tape$Step$stepImport = F2(
 						return _Utils_Tuple2(
 							_Utils_update(
 								fields,
-								{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, aR: 1}),
+								{fl: $author$project$Tape$Card$NotRead, fp: $author$project$Tape$Types$Idle, f_: 1}),
 							_List_Nil);
 					}
 				case 10:
 					if (_v0.b.$ === 3) {
 						var what = _v0.a.a;
 						var held = _v0.b.a;
-						var _v22 = $author$project$Tape$Step$sendingOf(held.gE);
+						var _v22 = $author$project$Tape$Step$sendingOf(held.gF);
 						if (!_v22.$) {
 							var _v23 = _v22.a;
 							var source = _v23.a;
@@ -17784,11 +17808,11 @@ var $author$project$Tape$Step$timedOut = F2(
 	function (tick, model) {
 		var fields = model;
 		var _v0 = _Utils_Tuple2(
-			_Utils_eq(tick, fields.gx),
+			_Utils_eq(tick, fields.gy),
 			fields.b);
 		if (_v0.a && (_v0.b.$ === 3)) {
 			var held = _v0.b.a;
-			var _v1 = $author$project$Tape$Step$sendingOf(held.gE);
+			var _v1 = $author$project$Tape$Step$sendingOf(held.gF);
 			if (!_v1.$) {
 				var _v2 = _v1.a;
 				var source = _v2.a;
@@ -17966,7 +17990,7 @@ var $author$project$Update$Wire$problem = function (reason) {
 };
 var $author$project$Update$Types$Progress = F2(
 	function (done, total) {
-		return {at: done, am: total};
+		return {au: done, am: total};
 	});
 var $author$project$Update$Wire$progress = function (key) {
 	return A3(
@@ -17977,7 +18001,7 @@ var $author$project$Update$Wire$progress = function (key) {
 };
 var $author$project$Update$Types$Release = F9(
 	function (version, seal, format, binSize, bk2Size, binSha, bk2Sha, binCrc, source) {
-		return {ff: binCrc, fg: binSha, fh: binSize, fi: bk2Sha, dS: bk2Size, d5: format, dy: seal, dC: source, b6: version};
+		return {ff: binCrc, fg: binSha, fh: binSize, fi: bk2Sha, dR: bk2Size, d5: format, dx: seal, dB: source, b5: version};
 	});
 var $elm$json$Json$Decode$map7 = _Json_map7;
 var $author$project$Update$Types$Chosen = 1;
@@ -18103,7 +18127,7 @@ var $author$project$Update$Wire$event = A2(
 					F3(
 						function (open, webusb, win) {
 							return $author$project$Update$Types$Begun(
-								{gc: open, e4: webusb, e7: win});
+								{gd: open, e4: webusb, e7: win});
 						}),
 					A2($elm$json$Json$Decode$field, 'open', $elm$json$Json$Decode$bool),
 					A2($elm$json$Json$Decode$field, 'webusb', $elm$json$Json$Decode$bool),
@@ -18353,7 +18377,7 @@ var $author$project$Update$Types$PickCancelled = function (a) {
 var $author$project$Update$Types$PickDevice = {$: 8};
 var $author$project$Update$Types$PickPort = {$: 11};
 var $author$project$Update$Types$PickingDevice = function (a) {
-	return {$: 10, a: a};
+	return {$: 12, a: a};
 };
 var $author$project$Update$Types$Post = F2(
 	function (a, b) {
@@ -18378,6 +18402,7 @@ var $author$project$Update$Types$StoppedBefore = F3(
 		return {$: 7, a: a, b: b, c: c};
 	});
 var $author$project$Update$Types$Touched = 1;
+var $author$project$Update$Types$Untouched = 0;
 var $author$project$Update$Types$stoppedAfterOf = function (stage) {
 	switch (stage.$) {
 		case 8:
@@ -18416,7 +18441,7 @@ var $author$project$Update$Types$Restarting = {$: 0};
 var $author$project$Update$Types$RestartingSelf = {$: 1};
 var $author$project$Update$Hand$waitAgain = F2(
 	function (unit, failure) {
-		var _v0 = _Utils_Tuple2(failure, unit.dz);
+		var _v0 = _Utils_Tuple2(failure, unit.dy);
 		switch (_v0.a.$) {
 			case 5:
 				return _Utils_Tuple2($author$project$Update$Types$RestartingSelf, 180);
@@ -18481,68 +18506,6 @@ var $author$project$Update$Hand$afterAgain = function (stage) {
 		},
 		$author$project$Update$Types$stoppedAfterOf(stage));
 };
-var $author$project$Update$Types$confirmOf = function (stage) {
-	switch (stage.$) {
-		case 4:
-			var unit = stage.a;
-			var release = stage.b;
-			return $elm$core$Maybe$Just(
-				_Utils_Tuple2(unit, release));
-		case 0:
-			return $elm$core$Maybe$Nothing;
-		case 1:
-			return $elm$core$Maybe$Nothing;
-		case 2:
-			return $elm$core$Maybe$Nothing;
-		case 3:
-			return $elm$core$Maybe$Nothing;
-		case 5:
-			return $elm$core$Maybe$Nothing;
-		case 6:
-			return $elm$core$Maybe$Nothing;
-		case 7:
-			return $elm$core$Maybe$Nothing;
-		case 8:
-			return $elm$core$Maybe$Nothing;
-		case 9:
-			return $elm$core$Maybe$Nothing;
-		default:
-			return $elm$core$Maybe$Nothing;
-	}
-};
-var $author$project$Update$Types$Untouched = 0;
-var $author$project$Update$Hand$inUpdateMode = function (failure) {
-	switch (failure.$) {
-		case 2:
-			var bk2 = failure.a;
-			return $elm$core$Maybe$Just(
-				{cR: bk2, c3: 0});
-		case 3:
-			var inDfu = failure.a;
-			return $elm$core$Maybe$Just(inDfu);
-		case 4:
-			var inDfu = failure.a;
-			return $elm$core$Maybe$Just(inDfu);
-		case 5:
-			var inDfu = failure.a;
-			return $elm$core$Maybe$Just(inDfu);
-		case 6:
-			var inDfu = failure.a;
-			return $elm$core$Maybe$Just(inDfu);
-		case 0:
-			return $elm$core$Maybe$Nothing;
-		case 1:
-			return $elm$core$Maybe$Nothing;
-		case 7:
-			return $elm$core$Maybe$Nothing;
-		case 8:
-			return $elm$core$Maybe$Nothing;
-		case 9:
-			return $elm$core$Maybe$Nothing;
-		default:
-			return $elm$core$Maybe$Nothing;
-	}
-};
 var $author$project$Update$Types$runningOf = function (stage) {
 	switch (stage.$) {
 		case 5:
@@ -18573,13 +18536,142 @@ var $author$project$Update$Types$runningOf = function (stage) {
 			return $elm$core$Maybe$Nothing;
 	}
 };
+var $author$project$Update$Types$byHandOf = function (stage) {
+	var _v0 = $author$project$Update$Types$runningOf(stage);
+	if (!_v0.$) {
+		switch (_v0.a.c.$) {
+			case 0:
+				switch (_v0.a.c.a.$) {
+					case 11:
+						var _v1 = _v0.a;
+						var unit = _v1.a;
+						var release = _v1.b;
+						var bk2 = _v1.c.a.a;
+						return $elm$core$Maybe$Just(
+							_Utils_Tuple3(unit, release, bk2));
+					case 12:
+						var _v2 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 0:
+						var _v3 = _v0.a;
+						var _v4 = _v3.c.a;
+						return $elm$core$Maybe$Nothing;
+					case 1:
+						var _v5 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 2:
+						var _v6 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 3:
+						var _v7 = _v0.a;
+						var _v8 = _v7.c.a;
+						return $elm$core$Maybe$Nothing;
+					case 4:
+						var _v9 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 5:
+						var _v10 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 6:
+						var _v11 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 7:
+						var _v12 = _v0.a;
+						var _v13 = _v12.c.a;
+						return $elm$core$Maybe$Nothing;
+					case 8:
+						var _v14 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 9:
+						var _v15 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					default:
+						var _v16 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+				}
+			case 1:
+				var _v17 = _v0.a;
+				var _v18 = _v17.c;
+				return $elm$core$Maybe$Nothing;
+			default:
+				var _v19 = _v0.a;
+				var _v20 = _v19.c;
+				return $elm$core$Maybe$Nothing;
+		}
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Types$confirmOf = function (stage) {
+	switch (stage.$) {
+		case 4:
+			var unit = stage.a;
+			var release = stage.b;
+			return $elm$core$Maybe$Just(
+				_Utils_Tuple2(unit, release));
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 2:
+			return $elm$core$Maybe$Nothing;
+		case 3:
+			return $elm$core$Maybe$Nothing;
+		case 5:
+			return $elm$core$Maybe$Nothing;
+		case 6:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 8:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Update$Hand$inUpdateMode = function (failure) {
+	switch (failure.$) {
+		case 2:
+			var bk2 = failure.a;
+			return $elm$core$Maybe$Just(
+				{b9: bk2, ck: 0});
+		case 3:
+			var inDfu = failure.a;
+			return $elm$core$Maybe$Just(inDfu);
+		case 4:
+			var inDfu = failure.a;
+			return $elm$core$Maybe$Just(inDfu);
+		case 5:
+			var inDfu = failure.a;
+			return $elm$core$Maybe$Just(inDfu);
+		case 6:
+			var inDfu = failure.a;
+			return $elm$core$Maybe$Just(inDfu);
+		case 0:
+			return $elm$core$Maybe$Nothing;
+		case 1:
+			return $elm$core$Maybe$Nothing;
+		case 7:
+			return $elm$core$Maybe$Nothing;
+		case 8:
+			return $elm$core$Maybe$Nothing;
+		case 9:
+			return $elm$core$Maybe$Nothing;
+		case 10:
+			return $elm$core$Maybe$Nothing;
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
 var $author$project$Update$Types$pickingOf = function (stage) {
 	var _v0 = $author$project$Update$Types$runningOf(stage);
 	if (!_v0.$) {
 		switch (_v0.a.c.$) {
 			case 0:
 				switch (_v0.a.c.a.$) {
-					case 10:
+					case 12:
 						var _v1 = _v0.a;
 						var unit = _v1.a;
 						var release = _v1.b;
@@ -18616,17 +18708,23 @@ var $author$project$Update$Types$pickingOf = function (stage) {
 					case 8:
 						var _v13 = _v0.a;
 						return $elm$core$Maybe$Nothing;
-					default:
+					case 9:
 						var _v14 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					case 10:
+						var _v15 = _v0.a;
+						return $elm$core$Maybe$Nothing;
+					default:
+						var _v16 = _v0.a;
 						return $elm$core$Maybe$Nothing;
 				}
 			case 1:
-				var _v15 = _v0.a;
-				var _v16 = _v15.c;
-				return $elm$core$Maybe$Nothing;
-			default:
 				var _v17 = _v0.a;
 				var _v18 = _v17.c;
+				return $elm$core$Maybe$Nothing;
+			default:
+				var _v19 = _v0.a;
+				var _v20 = _v19.c;
 				return $elm$core$Maybe$Nothing;
 		}
 	} else {
@@ -18736,8 +18834,11 @@ var $author$project$Update$Hand$unsavedOf = function (stage) {
 			case 9:
 				var _v12 = _v0.a;
 				return $elm$core$Maybe$Nothing;
-			default:
+			case 10:
 				var _v13 = _v0.a;
+				return $elm$core$Maybe$Nothing;
+			default:
+				var _v14 = _v0.a;
 				return $elm$core$Maybe$Nothing;
 		}
 	} else {
@@ -18756,13 +18857,13 @@ var $author$project$Update$Hand$hand = F2(
 						{b: stage}),
 					reqs);
 			});
-		var pickAgain = function (_v80) {
-			var unit = _v80.a;
-			var release = _v80.b;
-			var failure = _v80.c;
-			var _v79 = $author$project$Update$Hand$inUpdateMode(failure);
-			if (!_v79.$) {
-				var inDfu = _v79.a;
+		var pickAgain = function (_v85) {
+			var unit = _v85.a;
+			var release = _v85.b;
+			var failure = _v85.c;
+			var _v84 = $author$project$Update$Hand$inUpdateMode(failure);
+			if (!_v84.$) {
+				var inDfu = _v84.a;
 				return A2(
 					go,
 					A3(
@@ -18845,7 +18946,7 @@ var $author$project$Update$Hand$hand = F2(
 								release,
 								$author$project$Update$Types$Pre(
 									$author$project$Update$Types$PickingDevice(
-										{cR: 1, c3: 1}))),
+										{b9: 1, ck: 1}))),
 							_List_Nil);
 					}
 				} else {
@@ -18900,16 +19001,30 @@ var $author$project$Update$Hand$hand = F2(
 							var _v18 = _v11.a;
 							var _v19 = _v11.b;
 							var _v20 = _v11.c;
-							return ignore;
+							var _v21 = $author$project$Update$Types$byHandOf(fields.b);
+							if (!_v21.$) {
+								var _v22 = _v21.a;
+								var unit = _v22.a;
+								var release = _v22.b;
+								return A2(
+									go,
+									A2(
+										$author$project$Update$Types$Ready,
+										unit,
+										$author$project$Update$Types$Got(release)),
+									_List_Nil);
+							} else {
+								return ignore;
+							}
 						}
 					}
 				}
 			case 10:
-				var _v21 = $author$project$Update$Hand$unsavedOf(fields.b);
-				if (!_v21.$) {
-					var _v22 = _v21.a;
-					var unit = _v22.a;
-					var release = _v22.b;
+				var _v23 = $author$project$Update$Hand$unsavedOf(fields.b);
+				if (!_v23.$) {
+					var _v24 = _v23.a;
+					var unit = _v24.a;
+					var release = _v24.b;
 					return A2(
 						go,
 						A3(
@@ -18926,13 +19041,13 @@ var $author$project$Update$Hand$hand = F2(
 					return ignore;
 				}
 			case 11:
-				var _v23 = $author$project$Update$Hand$unsavedOf(fields.b);
-				if (!_v23.$) {
-					if (!_v23.a.c.$) {
-						var _v24 = _v23.a;
-						var unit = _v24.a;
-						var release = _v24.b;
-						var loaded = _v24.c.a;
+				var _v25 = $author$project$Update$Hand$unsavedOf(fields.b);
+				if (!_v25.$) {
+					if (!_v25.a.c.$) {
+						var _v26 = _v25.a;
+						var unit = _v26.a;
+						var release = _v26.b;
+						var loaded = _v26.c.a;
 						return A2(
 							go,
 							A3(
@@ -18951,50 +19066,69 @@ var $author$project$Update$Hand$hand = F2(
 									unit.U)
 								]));
 					} else {
-						var _v25 = _v23.a;
-						var _v26 = _v25.c;
+						var _v27 = _v25.a;
+						var _v28 = _v27.c;
 						return ignore;
 					}
 				} else {
 					return ignore;
 				}
 			case 5:
-				var _v27 = _Utils_Tuple2(
+				var _v29 = _Utils_Tuple2(
 					$author$project$Update$Types$pickingOf(fields.b),
 					$author$project$Update$Types$stoppedBeforeOf(fields.b));
-				if (!_v27.a.$) {
+				if (!_v29.a.$) {
 					return _Utils_Tuple2(
 						model,
 						_List_fromArray(
 							[$author$project$Update$Types$PickDevice]));
 				} else {
-					if (!_v27.b.$) {
-						var _v28 = _v27.a;
-						var stopped = _v27.b.a;
+					if (!_v29.b.$) {
+						var _v30 = _v29.a;
+						var stopped = _v29.b.a;
 						return pickAgain(stopped);
 					} else {
-						var _v29 = _v27.a;
-						var _v30 = _v27.b;
-						return ignore;
+						var _v31 = _v29.a;
+						var _v32 = _v29.b;
+						var _v33 = $author$project$Update$Types$byHandOf(fields.b);
+						if (!_v33.$) {
+							var _v34 = _v33.a;
+							var unit = _v34.a;
+							var release = _v34.b;
+							var bk2 = _v34.c;
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre(
+										$author$project$Update$Types$PickingDevice(
+											{b9: bk2, ck: 0}))),
+								_List_fromArray(
+									[$author$project$Update$Types$PickDevice]));
+						} else {
+							return ignore;
+						}
 					}
 				}
 			case 6:
-				var _v31 = _Utils_Tuple2(
+				var _v35 = _Utils_Tuple2(
 					$author$project$Update$Types$stoppedBeforeOf(fields.b),
 					$author$project$Update$Types$stoppedAfterOf(fields.b));
-				if (!_v31.a.$) {
-					var stopped = _v31.a.a;
+				if (!_v35.a.$) {
+					var stopped = _v35.a.a;
 					return pickAgain(stopped);
 				} else {
-					if (!_v31.b.$) {
-						switch (_v31.b.a.c.b.$) {
+					if (!_v35.b.$) {
+						switch (_v35.b.a.c.b.$) {
 							case 0:
-								var _v32 = _v31.a;
-								var _v33 = _v31.b.a;
-								var unit = _v33.a;
-								var release = _v33.b;
-								var _v34 = _v33.c;
-								var bk2 = _v34.a;
+								var _v36 = _v35.a;
+								var _v37 = _v35.b.a;
+								var unit = _v37.a;
+								var release = _v37.b;
+								var _v38 = _v37.c;
+								var bk2 = _v38.a;
 								return A2(
 									go,
 									A3(
@@ -19003,43 +19137,43 @@ var $author$project$Update$Hand$hand = F2(
 										release,
 										$author$project$Update$Types$Pre(
 											$author$project$Update$Types$PickingDevice(
-												{cR: bk2, c3: 1}))),
+												{b9: bk2, ck: 1}))),
 									_List_fromArray(
 										[$author$project$Update$Types$PickDevice]));
 							case 1:
-								var _v35 = _v31.a;
-								var _v36 = _v31.b.a;
-								var _v37 = _v36.c;
+								var _v39 = _v35.a;
+								var _v40 = _v35.b.a;
+								var _v41 = _v40.c;
 								return ignore;
 							case 2:
-								var _v38 = _v31.a;
-								var _v39 = _v31.b.a;
-								var _v40 = _v39.c;
+								var _v42 = _v35.a;
+								var _v43 = _v35.b.a;
+								var _v44 = _v43.c;
 								return ignore;
 							case 3:
-								var _v41 = _v31.a;
-								var _v42 = _v31.b.a;
-								var _v43 = _v42.c;
+								var _v45 = _v35.a;
+								var _v46 = _v35.b.a;
+								var _v47 = _v46.c;
 								return ignore;
 							case 4:
-								var _v44 = _v31.a;
-								var _v45 = _v31.b.a;
-								var _v46 = _v45.c;
+								var _v48 = _v35.a;
+								var _v49 = _v35.b.a;
+								var _v50 = _v49.c;
 								return ignore;
 							case 5:
-								var _v47 = _v31.a;
-								var _v48 = _v31.b.a;
-								var _v49 = _v48.c;
+								var _v51 = _v35.a;
+								var _v52 = _v35.b.a;
+								var _v53 = _v52.c;
 								return ignore;
 							default:
-								var _v50 = _v31.a;
-								var _v51 = _v31.b.a;
-								var _v52 = _v51.c;
+								var _v54 = _v35.a;
+								var _v55 = _v35.b.a;
+								var _v56 = _v55.c;
 								return ignore;
 						}
 					} else {
-						var _v53 = _v31.a;
-						var _v54 = _v31.b;
+						var _v57 = _v35.a;
+						var _v58 = _v35.b;
 						return ignore;
 					}
 				}
@@ -19049,19 +19183,19 @@ var $author$project$Update$Hand$hand = F2(
 					ignore,
 					A2(
 						$elm$core$Maybe$map,
-						function (_v55) {
-							var stage = _v55.a;
-							var reqs = _v55.b;
+						function (_v59) {
+							var stage = _v59.a;
+							var reqs = _v59.b;
 							return A2(go, stage, reqs);
 						},
 						$author$project$Update$Hand$afterAgain(fields.b)));
 			case 8:
-				var _v56 = $author$project$Update$Types$stoppedBeforeOf(fields.b);
-				if (!_v56.$) {
-					var _v57 = _v56.a;
-					var unit = _v57.a;
-					var release = _v57.b;
-					var failure = _v57.c;
+				var _v60 = $author$project$Update$Types$stoppedBeforeOf(fields.b);
+				if (!_v60.$) {
+					var _v61 = _v60.a;
+					var unit = _v61.a;
+					var release = _v61.b;
+					var failure = _v61.c;
 					switch (failure.$) {
 						case 0:
 							return A2(
@@ -19147,6 +19281,18 @@ var $author$project$Update$Hand$hand = F2(
 									[
 										A3($author$project$Update$Step$status, unit.U, 0, 0)
 									]));
+						case 11:
+							return A2(
+								go,
+								A3(
+									$author$project$Update$Types$Running,
+									unit,
+									release,
+									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
+								_List_fromArray(
+									[
+										A3($author$project$Update$Step$status, unit.U, 0, 0)
+									]));
 						case 3:
 							return ignore;
 						case 4:
@@ -19162,25 +19308,25 @@ var $author$project$Update$Hand$hand = F2(
 						ignore,
 						A2(
 							$elm$core$Maybe$map,
-							function (_v59) {
-								var stage = _v59.a;
-								var reqs = _v59.b;
+							function (_v63) {
+								var stage = _v63.a;
+								var reqs = _v63.b;
 								return A2(go, stage, reqs);
 							},
 							$author$project$Update$Hand$afterAgain(fields.b)));
 				}
 			case 9:
-				var _v60 = $author$project$Update$Types$stoppedAfterOf(fields.b);
-				if (!_v60.$) {
-					var _v61 = _v60.a;
-					var unit = _v61.a;
-					var release = _v61.b;
-					var _v62 = _v61.c;
-					var bk2 = _v62.a;
-					var failure = _v62.b;
-					var _v63 = A2($author$project$Update$Hand$waitAgain, unit, failure);
-					var wait = _v63.a;
-					var secs = _v63.b;
+				var _v64 = $author$project$Update$Types$stoppedAfterOf(fields.b);
+				if (!_v64.$) {
+					var _v65 = _v64.a;
+					var unit = _v65.a;
+					var release = _v65.b;
+					var _v66 = _v65.c;
+					var bk2 = _v66.a;
+					var failure = _v66.b;
+					var _v67 = A2($author$project$Update$Hand$waitAgain, unit, failure);
+					var wait = _v67.a;
+					var secs = _v67.b;
 					return A2(
 						go,
 						A3(
@@ -19197,20 +19343,20 @@ var $author$project$Update$Hand$hand = F2(
 					return ignore;
 				}
 			case 12:
-				var _v64 = $author$project$Update$Types$stoppedBeforeOf(fields.b);
-				if (!_v64.$) {
-					switch (_v64.a.c.$) {
+				var _v68 = $author$project$Update$Types$stoppedBeforeOf(fields.b);
+				if (!_v68.$) {
+					switch (_v68.a.c.$) {
 						case 8:
-							var _v65 = _v64.a;
-							var unit = _v65.a;
-							var release = _v65.b;
+							var _v69 = _v68.a;
+							var unit = _v69.a;
+							var release = _v69.b;
 							return A2(
 								go,
 								A3(
 									$author$project$Update$Types$Running,
 									_Utils_update(
 										unit,
-										{dz: $elm$core$Maybe$Nothing}),
+										{dy: $elm$core$Maybe$Nothing}),
 									release,
 									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
 								_List_fromArray(
@@ -19218,16 +19364,16 @@ var $author$project$Update$Hand$hand = F2(
 										A3($author$project$Update$Step$status, unit.U, 0, 0)
 									]));
 						case 9:
-							var _v66 = _v64.a;
-							var unit = _v66.a;
-							var release = _v66.b;
+							var _v70 = _v68.a;
+							var unit = _v70.a;
+							var release = _v70.b;
 							return A2(
 								go,
 								A3(
 									$author$project$Update$Types$Running,
 									_Utils_update(
 										unit,
-										{dz: $elm$core$Maybe$Nothing}),
+										{dy: $elm$core$Maybe$Nothing}),
 									release,
 									$author$project$Update$Types$Pre($author$project$Update$Types$Checking)),
 								_List_fromArray(
@@ -19235,33 +19381,36 @@ var $author$project$Update$Hand$hand = F2(
 										A3($author$project$Update$Step$status, unit.U, 0, 0)
 									]));
 						case 0:
-							var _v67 = _v64.a;
+							var _v71 = _v68.a;
 							return ignore;
 						case 1:
-							var _v68 = _v64.a;
+							var _v72 = _v68.a;
 							return ignore;
 						case 2:
-							var _v69 = _v64.a;
+							var _v73 = _v68.a;
 							return ignore;
 						case 3:
-							var _v70 = _v64.a;
+							var _v74 = _v68.a;
 							return ignore;
 						case 4:
-							var _v71 = _v64.a;
-							var _v72 = _v71.c;
+							var _v75 = _v68.a;
+							var _v76 = _v75.c;
 							return ignore;
 						case 5:
-							var _v73 = _v64.a;
+							var _v77 = _v68.a;
 							return ignore;
 						case 6:
-							var _v74 = _v64.a;
-							var _v75 = _v74.c;
+							var _v78 = _v68.a;
+							var _v79 = _v78.c;
 							return ignore;
 						case 7:
-							var _v76 = _v64.a;
+							var _v80 = _v68.a;
+							return ignore;
+						case 10:
+							var _v81 = _v68.a;
 							return ignore;
 						default:
-							var _v77 = _v64.a;
+							var _v82 = _v68.a;
 							return ignore;
 					}
 				} else {
@@ -19273,8 +19422,8 @@ var $author$project$Update$Hand$hand = F2(
 					$author$project$Update$Types$Closing,
 					_List_fromArray(
 						[$author$project$Update$Types$End]));
-				var _v78 = fields.b;
-				switch (_v78.$) {
+				var _v83 = fields.b;
+				switch (_v83.$) {
 					case 5:
 						return ignore;
 					case 10:
@@ -19340,17 +19489,23 @@ var $author$project$Update$holding = function (_v0) {
 					case 9:
 						var _v14 = _v1.a;
 						return true;
-					default:
+					case 10:
 						var _v15 = _v1.a;
+						return true;
+					case 11:
+						var _v16 = _v1.a;
+						return true;
+					default:
+						var _v17 = _v1.a;
 						return true;
 				}
 			case 1:
-				var _v16 = _v1.a;
-				var _v17 = _v16.c;
-				return true;
-			default:
 				var _v18 = _v1.a;
 				var _v19 = _v18.c;
+				return true;
+			default:
+				var _v20 = _v1.a;
+				var _v21 = _v20.c;
 				return true;
 		}
 	} else {
@@ -19390,24 +19545,24 @@ var $author$project$Update$Step$answerFor = F2(
 				var answer = _v0.b;
 				return _Utils_eq(got, ticket) ? $elm$core$Maybe$Just(answer) : $elm$core$Maybe$Nothing;
 			},
-			incoming.br);
+			incoming.bq);
 	});
 var $author$project$Update$Step$classify = function (event) {
-	var none = {br: $elm$core$Maybe$Nothing, aG: $elm$core$Maybe$Nothing, b9: $elm$core$Maybe$Nothing, bs: $elm$core$Maybe$Nothing, ce: false, a0: $elm$core$Maybe$Nothing, by: $elm$core$Maybe$Nothing, ct: $elm$core$Maybe$Nothing, bT: $elm$core$Maybe$Nothing, b5: $elm$core$Maybe$Nothing, cL: $elm$core$Maybe$Nothing, cM: $elm$core$Maybe$Nothing};
+	var none = {bq: $elm$core$Maybe$Nothing, as: $elm$core$Maybe$Nothing, b8: $elm$core$Maybe$Nothing, br: $elm$core$Maybe$Nothing, ce: false, a$: $elm$core$Maybe$Nothing, bx: $elm$core$Maybe$Nothing, cu: $elm$core$Maybe$Nothing, bS: $elm$core$Maybe$Nothing, b4: $elm$core$Maybe$Nothing, cM: $elm$core$Maybe$Nothing, cN: $elm$core$Maybe$Nothing};
 	switch (event.$) {
 		case 0:
 			var carried = event.a;
 			return _Utils_update(
 				none,
 				{
-					b9: $elm$core$Maybe$Just(carried)
+					b8: $elm$core$Maybe$Just(carried)
 				});
 		case 1:
 			var carried = event.a;
 			return _Utils_update(
 				none,
 				{
-					bT: $elm$core$Maybe$Just(carried)
+					bS: $elm$core$Maybe$Just(carried)
 				});
 		case 2:
 			return _Utils_update(
@@ -19419,7 +19574,7 @@ var $author$project$Update$Step$classify = function (event) {
 			return _Utils_update(
 				none,
 				{
-					br: $elm$core$Maybe$Just(
+					bq: $elm$core$Maybe$Just(
 						_Utils_Tuple2(ticket, answer))
 				});
 		case 4:
@@ -19427,49 +19582,49 @@ var $author$project$Update$Step$classify = function (event) {
 			return _Utils_update(
 				none,
 				{
-					a0: $elm$core$Maybe$Just(carried)
+					a$: $elm$core$Maybe$Just(carried)
 				});
 		case 5:
 			var carried = event.a;
 			return _Utils_update(
 				none,
 				{
-					cM: $elm$core$Maybe$Just(carried)
+					cN: $elm$core$Maybe$Just(carried)
 				});
 		case 6:
 			var carried = event.a;
 			return _Utils_update(
 				none,
 				{
-					by: $elm$core$Maybe$Just(carried)
+					bx: $elm$core$Maybe$Just(carried)
 				});
 		case 7:
 			var carried = event.a;
 			return _Utils_update(
 				none,
 				{
-					cL: $elm$core$Maybe$Just(carried)
+					cM: $elm$core$Maybe$Just(carried)
 				});
 		case 8:
 			var carried = event.a;
 			return _Utils_update(
 				none,
 				{
-					aG: $elm$core$Maybe$Just(carried)
+					as: $elm$core$Maybe$Just(carried)
 				});
 		case 9:
 			var why = event.a;
 			return _Utils_update(
 				none,
 				{
-					bs: $elm$core$Maybe$Just(why)
+					br: $elm$core$Maybe$Just(why)
 				});
 		case 11:
 			var why = event.a;
 			return _Utils_update(
 				none,
 				{
-					bs: $elm$core$Maybe$Just(why)
+					br: $elm$core$Maybe$Just(why)
 				});
 		case 10:
 			return none;
@@ -19480,18 +19635,44 @@ var $author$project$Update$Step$classify = function (event) {
 			return _Utils_update(
 				none,
 				{
-					ct: $elm$core$Maybe$Just(id)
+					cu: $elm$core$Maybe$Just(id)
 				});
 		default:
 			var ticket = event.a;
 			return _Utils_update(
 				none,
 				{
-					br: $elm$core$Maybe$Just(
+					bq: $elm$core$Maybe$Just(
 						_Utils_Tuple2(ticket, $author$project$Update$Types$Gone)),
-					b5: $elm$core$Maybe$Just(ticket)
+					b4: $elm$core$Maybe$Just(ticket)
 				});
 	}
+};
+var $author$project$Update$Bootloader$Named = function (a) {
+	return {$: 0, a: a};
+};
+var $author$project$Update$Bootloader$Unread = {$: 1};
+var $author$project$Update$Bootloader$fromStatus = function (lines) {
+	return $elm$core$List$head(
+		A2(
+			$elm$core$List$filterMap,
+			function (line) {
+				var _v0 = $elm$core$String$words(line);
+				if ((_v0.b && (_v0.a === 'bootloader')) && _v0.b.b) {
+					if (_v0.b.a === 'unknown') {
+						var _v1 = _v0.b;
+						return $elm$core$Maybe$Just($author$project$Update$Bootloader$Unread);
+					} else {
+						var _v2 = _v0.b;
+						var version = _v2.a;
+						return $elm$core$Maybe$Just(
+							$author$project$Update$Bootloader$Named(version));
+					}
+				} else {
+					return $elm$core$Maybe$Nothing;
+				}
+			},
+			lines));
 };
 var $author$project$Update$Read$selfUpdateOf = function (lines) {
 	return $elm$core$List$head(
@@ -19506,7 +19687,7 @@ var $author$project$Update$Read$selfUpdateOf = function (lines) {
 						$elm$core$Maybe$andThen,
 						function (version) {
 							return (version >= 1) ? $elm$core$Maybe$Just(
-								{b6: version}) : $elm$core$Maybe$Nothing;
+								{b5: version}) : $elm$core$Maybe$Nothing;
 						},
 						$elm$core$String$toInt(number));
 				} else {
@@ -19536,10 +19717,11 @@ var $author$project$Update$Read$readStatus = function (lines) {
 					lines)));
 	};
 	return {
-		b8: after('bank2'),
+		b7: after('bank2'),
+		dT: $author$project$Update$Bootloader$fromStatus(lines),
 		fk: after('build'),
 		er: A2($elm$core$List$member, 'state MODIFIED', lines),
-		dz: $author$project$Update$Read$selfUpdateOf(lines),
+		dy: $author$project$Update$Read$selfUpdateOf(lines),
 		U: A2(
 			$elm$core$Maybe$andThen,
 			$author$project$Update$Read$unitId,
@@ -19651,6 +19833,9 @@ var $author$project$Update$Types$Done = F3(
 	function (a, b, c) {
 		return {$: 6, a: a, b: b, c: c};
 	});
+var $author$project$Update$Types$EnterByHand = function (a) {
+	return {$: 11, a: a};
+};
 var $author$project$Update$Types$EnteringDfu = function (a) {
 	return {$: 8, a: a};
 };
@@ -19676,6 +19861,9 @@ var $author$project$Update$Types$NotBack = function (a) {
 };
 var $author$project$Update$Types$NothingFlashed = function (a) {
 	return {$: 1, a: a};
+};
+var $author$project$Update$Types$ProbingConsole = function (a) {
+	return {$: 10, a: a};
 };
 var $author$project$Update$Types$Put = F2(
 	function (a, b) {
@@ -19706,6 +19894,9 @@ var $author$project$Update$Types$Unfinished = function (a) {
 };
 var $author$project$Update$Types$Unsaved = function (a) {
 	return {$: 0, a: a};
+};
+var $author$project$Update$Types$UntestedBootloader = function (a) {
+	return {$: 11, a: a};
 };
 var $author$project$Update$Types$Verifying = {$: 5};
 var $author$project$Update$Types$Write = function (a) {
@@ -19743,12 +19934,12 @@ var $author$project$Update$Step$afresh = F2(
 		return _Utils_update(
 			now,
 			{
-				dz: A2(
+				dy: A2(
 					$elm$core$Maybe$andThen,
 					function (_v0) {
-						return now.dz;
+						return now.dy;
 					},
-					confirmed.dz),
+					confirmed.dy),
 				U: function () {
 					var _v1 = now.U;
 					if (!_v1.$) {
@@ -19854,12 +20045,12 @@ var $author$project$Update$Read$verdict = F2(
 						$elm$core$Maybe$andThen,
 						A2($elm$core$Basics$composeR, $author$project$Update$Read$trimPlus, $author$project$Update$Read$lastWord),
 						unit.fk);
-					var hash = $author$project$Update$Read$lastWord(release.b6);
+					var hash = $author$project$Update$Read$lastWord(release.b5);
 					if (_Utils_eq(hash, $elm$core$Maybe$Nothing) || (!_Utils_eq(runs, hash))) {
 						return $author$project$Update$Types$NotFinished(
-							'The unit says build ' + (A2($elm$core$Maybe$withDefault, '(none)', unit.fk) + (': the new firmware (' + (release.b6 + ') isn\'t the one running'))));
+							'The unit says build ' + (A2($elm$core$Maybe$withDefault, '(none)', unit.fk) + (': the new firmware (' + (release.b5 + ') isn\'t the one running'))));
 					} else {
-						var _v1 = unit.b8;
+						var _v1 = unit.b7;
 						if (!_v1.$) {
 							var bank2 = _v1.a;
 							var _v2 = $author$project$Update$Read$foreignSlot('bank2 ' + bank2);
@@ -19867,7 +20058,7 @@ var $author$project$Update$Read$verdict = F2(
 								var foreign = _v2.a;
 								return $author$project$Update$Types$NotFinished(foreign);
 							} else {
-								return (A2($elm$core$String$startsWith, 'open ', bank2) && A2($elm$core$String$endsWith, ' seal=' + release.dy, bank2)) ? $author$project$Update$Types$Installed(unit) : $author$project$Update$Types$NeedsInstall('bank2 ' + bank2);
+								return (A2($elm$core$String$startsWith, 'open ', bank2) && A2($elm$core$String$endsWith, ' seal=' + release.dx, bank2)) ? $author$project$Update$Types$Installed(unit) : $author$project$Update$Types$NeedsInstall('bank2 ' + bank2);
 							}
 						} else {
 							return $author$project$Update$Types$NeedsInstall('no bank2 line');
@@ -19904,7 +20095,7 @@ var $author$project$Update$Step$finish = F5(
 								unit,
 								release,
 								bk2,
-								$author$project$Update$Types$Unfinished('The unit says ' + (said + (', not bank2 open ' + (release.b6 + (' seal=' + (release.dy + ' (a staged CHIMERA.BK2 stays on the card for the next start)')))))))
+								$author$project$Update$Types$Unfinished('The unit says ' + (said + (', not bank2 open ' + (release.b5 + (' seal=' + (release.dx + ' (a staged CHIMERA.BK2 stays on the card for the next start)')))))))
 						}),
 					_List_Nil);
 			default:
@@ -19978,12 +20169,23 @@ var $author$project$Update$Read$loadedOf = function (lines) {
 				$elm$core$String$startsWith('project \"'),
 				lines)));
 };
+var $author$project$Update$Step$probeSecs = 5;
+var $author$project$Update$Step$restartedInstead = F2(
+	function (unit, result) {
+		if (!result.$) {
+			var answer = result.a;
+			var back = $author$project$Update$Read$unitOf(answer);
+			return (!_Utils_eq(unit.U, $elm$core$Maybe$Nothing)) && (_Utils_eq(back.U, unit.U) && _Utils_eq(back.dT, $elm$core$Maybe$Nothing));
+		} else {
+			return false;
+		}
+	});
 var $author$project$Update$Read$sealOpen = F2(
 	function (release, unit) {
-		var _v0 = unit.b8;
+		var _v0 = unit.b7;
 		if (!_v0.$) {
 			var bank2 = _v0.a;
-			return A2($elm$core$String$startsWith, 'open ', bank2) && A2($elm$core$String$endsWith, ' seal=' + release.dy, bank2);
+			return A2($elm$core$String$startsWith, 'open ', bank2) && A2($elm$core$String$endsWith, ' seal=' + release.dx, bank2);
 		} else {
 			return false;
 		}
@@ -20002,13 +20204,29 @@ var $author$project$Update$Read$staging = F2(
 		switch (answer.$) {
 			case 0:
 				var end = answer.b;
-				return $author$project$Update$Read$isOk(end) ? $elm$core$Result$Ok(0) : (A2($author$project$Update$Read$oldPutRefusal, end, release.dS) ? $elm$core$Result$Ok(1) : ((A2($elm$core$String$contains, 'not a bank-2 image', end) && (release.d5 !== 2)) ? $elm$core$Result$Ok(1) : $elm$core$Result$Err('The unit refused CHIMERA.BK2: ' + end)));
+				return $author$project$Update$Read$isOk(end) ? $elm$core$Result$Ok(0) : (A2($author$project$Update$Read$oldPutRefusal, end, release.dR) ? $elm$core$Result$Ok(1) : ((A2($elm$core$String$contains, 'not a bank-2 image', end) && (release.d5 !== 2)) ? $elm$core$Result$Ok(1) : $elm$core$Result$Err('The unit refused CHIMERA.BK2: ' + end)));
 			case 1:
 				return $elm$core$Result$Err('The unit stopped answering while CHIMERA.BK2 was copied');
 			default:
 				return $elm$core$Result$Err('The unit was disconnected while CHIMERA.BK2 was copied');
 		}
 	});
+var $author$project$Update$Bootloader$tested = _List_fromArray(
+	['1.09', '1.10', '1.11']);
+var $author$project$Update$Bootloader$untested = function (maybeLoader) {
+	if (!maybeLoader.$) {
+		if (!maybeLoader.a.$) {
+			var version = maybeLoader.a.a;
+			return A2($elm$core$List$member, version, $author$project$Update$Bootloader$tested) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just(
+				$author$project$Update$Bootloader$Named(version));
+		} else {
+			var _v1 = maybeLoader.a;
+			return $elm$core$Maybe$Just($author$project$Update$Bootloader$Unread);
+		}
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
 var $author$project$Update$Read$verdictWhy = function (outcome) {
 	switch (outcome.$) {
 		case 0:
@@ -20034,7 +20252,7 @@ var $author$project$Update$Step$runningOn = F5(
 					reqs);
 			});
 		var ignore = _Utils_Tuple2(fields, _List_Nil);
-		var both = release.dS + release.fh;
+		var both = release.dR + release.fh;
 		var copyFirst = function (now) {
 			var copy = F2(
 				function (next, reqs) {
@@ -20046,16 +20264,16 @@ var $author$project$Update$Step$runningOn = F5(
 							}),
 						reqs);
 				});
-			var _v94 = _Utils_Tuple2(
-				now.dz,
+			var _v100 = _Utils_Tuple2(
+				now.dy,
 				A2($author$project$Update$Read$sealOpen, release, now));
-			if (!_v94.a.$) {
-				if (_v94.b) {
+			if (!_v100.a.$) {
+				if (_v100.b) {
 					return A2(
 						copy,
 						$author$project$Update$Types$Pre(
 							$author$project$Update$Types$CopyingBin(
-								{at: release.dS, am: both})),
+								{au: release.dR, am: both})),
 						_List_fromArray(
 							[
 								A3($author$project$Update$Types$PutBin, release, $author$project$Update$Step$binRemote, now.U)
@@ -20065,19 +20283,19 @@ var $author$project$Update$Step$runningOn = F5(
 						copy,
 						$author$project$Update$Types$Pre(
 							$author$project$Update$Types$Copying(
-								{at: 0, am: both})),
+								{au: 0, am: both})),
 						_List_fromArray(
 							[
 								A2($author$project$Update$Types$Put, release, now.U)
 							]));
 				}
 			} else {
-				var _v95 = _v94.a;
+				var _v101 = _v100.a;
 				return A2(
 					copy,
 					$author$project$Update$Types$Pre(
 						$author$project$Update$Types$Copying(
-							{at: 0, am: release.dS})),
+							{au: 0, am: release.dR})),
 					_List_fromArray(
 						[
 							A2($author$project$Update$Types$Put, release, now.U)
@@ -20102,7 +20320,7 @@ var $author$project$Update$Step$runningOn = F5(
 							A2(
 								$author$project$Update$Types$Writing,
 								at,
-								{at: 0, am: 1}),
+								{au: 0, am: 1}),
 							_List_fromArray(
 								[
 									$author$project$Update$Types$Write(release)
@@ -20164,25 +20382,41 @@ var $author$project$Update$Step$runningOn = F5(
 										} else {
 											var _v5 = _v4.b;
 											var now = A2($author$project$Update$Step$afresh, unit, answer);
-											return now.er ? _Utils_Tuple2(
-												_Utils_update(
-													fields,
-													{
-														b: A3(
-															$author$project$Update$Types$Running,
-															now,
-															release,
-															$author$project$Update$Types$Pre(
-																$author$project$Update$Types$ReadingProject(1)))
-													}),
-												_List_fromArray(
-													[
-														A5($author$project$Update$Types$Ask, 1, 'ed since 0', 2000, 0, now.U)
-													])) : copyFirst(now);
+											var _v6 = $author$project$Update$Bootloader$untested(now.dT);
+											if (!_v6.$) {
+												var loader = _v6.a;
+												return _Utils_Tuple2(
+													_Utils_update(
+														fields,
+														{
+															b: A3(
+																$author$project$Update$Types$StoppedBefore,
+																now,
+																release,
+																$author$project$Update$Types$UntestedBootloader(loader))
+														}),
+													_List_Nil);
+											} else {
+												return now.er ? _Utils_Tuple2(
+													_Utils_update(
+														fields,
+														{
+															b: A3(
+																$author$project$Update$Types$Running,
+																now,
+																release,
+																$author$project$Update$Types$Pre(
+																	$author$project$Update$Types$ReadingProject(1)))
+														}),
+													_List_fromArray(
+														[
+															A5($author$project$Update$Types$Ask, 1, 'ed since 0', 2000, 0, now.U)
+														])) : copyFirst(now);
+											}
 										}
 									}
 								default:
-									var _v6 = _v2.a;
+									var _v7 = _v2.a;
 									return copyFirst(unit);
 							}
 						} else {
@@ -20190,30 +20424,30 @@ var $author$project$Update$Step$runningOn = F5(
 						}
 					case 1:
 						var page = run.a.a;
-						var _v7 = A2($author$project$Update$Step$answerFor, 1, incoming);
-						if (!_v7.$) {
-							switch (_v7.a.$) {
+						var _v8 = A2($author$project$Update$Step$answerFor, 1, incoming);
+						if (!_v8.$) {
+							switch (_v8.a.$) {
 								case 0:
-									var _v8 = _v7.a;
-									var lines = _v8.a;
-									var end = _v8.b;
-									var _v9 = _Utils_Tuple2(
+									var _v9 = _v8.a;
+									var lines = _v9.a;
+									var end = _v9.b;
+									var _v10 = _Utils_Tuple2(
 										$author$project$Update$Read$loadedOf(lines),
 										$elm$core$String$words(end));
-									if (!_v9.a.$) {
-										var loaded = _v9.a.a;
+									if (!_v10.a.$) {
+										var loaded = _v10.a.a;
 										return before(
 											$author$project$Update$Types$Unsaved(loaded));
 									} else {
-										if (((((_v9.b.b && (_v9.b.a === 'OK')) && _v9.b.b.b) && _v9.b.b.b.b) && (_v9.b.b.b.a === 'more')) && (!_v9.b.b.b.b.b)) {
-											var _v10 = _v9.a;
-											var _v11 = _v9.b;
-											var _v12 = _v11.b;
-											var next = _v12.a;
+										if (((((_v10.b.b && (_v10.b.a === 'OK')) && _v10.b.b.b) && _v10.b.b.b.b) && (_v10.b.b.b.a === 'more')) && (!_v10.b.b.b.b.b)) {
+											var _v11 = _v10.a;
+											var _v12 = _v10.b;
 											var _v13 = _v12.b;
-											var _v14 = $elm$core$String$toInt(next);
-											if (!_v14.$) {
-												var from = _v14.a;
+											var next = _v13.a;
+											var _v14 = _v13.b;
+											var _v15 = $elm$core$String$toInt(next);
+											if (!_v15.$) {
+												var from = _v15.a;
 												return (_Utils_cmp(page, $author$project$Update$Step$sincePages) < 0) ? A2(
 													to,
 													$author$project$Update$Types$Pre(
@@ -20234,17 +20468,17 @@ var $author$project$Update$Step$runningOn = F5(
 													$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing));
 											}
 										} else {
-											var _v15 = _v9.a;
+											var _v16 = _v10.a;
 											return before(
 												$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing));
 										}
 									}
 								case 1:
-									var _v16 = _v7.a;
+									var _v17 = _v8.a;
 									return before(
 										$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing));
 								default:
-									var _v17 = _v7.a;
+									var _v18 = _v8.a;
 									return before(
 										$author$project$Update$Types$NothingFlashed('The unit isn\'t connected'));
 							}
@@ -20253,12 +20487,12 @@ var $author$project$Update$Step$runningOn = F5(
 						}
 					case 2:
 						var asNew = run.a.a;
-						var _v18 = A2($author$project$Update$Step$answerFor, 2, incoming);
-						if (!_v18.$) {
-							switch (_v18.a.$) {
+						var _v19 = A2($author$project$Update$Step$answerFor, 2, incoming);
+						if (!_v19.$) {
+							switch (_v19.a.$) {
 								case 0:
-									var _v19 = _v18.a;
-									var end = _v19.b;
+									var _v20 = _v19.a;
+									var end = _v20.b;
 									return $author$project$Update$Read$isOk(end) ? A2(
 										to,
 										$author$project$Update$Types$Pre(
@@ -20276,11 +20510,11 @@ var $author$project$Update$Step$runningOn = F5(
 											])) : before(
 										$author$project$Update$Types$NothingFlashed('The project couldn\'t be saved: ' + end)));
 								case 1:
-									var _v20 = _v18.a;
+									var _v21 = _v19.a;
 									return before(
 										$author$project$Update$Types$NothingFlashed('The unit didn\'t answer the save'));
 								default:
-									var _v21 = _v18.a;
+									var _v22 = _v19.a;
 									return before(
 										$author$project$Update$Types$NothingFlashed('The unit was disconnected during the save'));
 							}
@@ -20288,13 +20522,13 @@ var $author$project$Update$Step$runningOn = F5(
 							return ignore;
 						}
 					case 3:
-						var _v22 = run.a;
-						var _v23 = A2($author$project$Update$Step$answerFor, 2, incoming);
-						if (!_v23.$) {
-							switch (_v23.a.$) {
+						var _v23 = run.a;
+						var _v24 = A2($author$project$Update$Step$answerFor, 2, incoming);
+						if (!_v24.$) {
+							switch (_v24.a.$) {
 								case 0:
-									var _v24 = _v23.a;
-									var end = _v24.b;
+									var _v25 = _v24.a;
+									var end = _v25.b;
 									return $author$project$Update$Read$isOk(end) ? A2(
 										to,
 										$author$project$Update$Types$Pre(
@@ -20305,11 +20539,11 @@ var $author$project$Update$Step$runningOn = F5(
 											])) : before(
 										$author$project$Update$Types$NothingFlashed('The changes couldn\'t be discarded: ' + end));
 								case 1:
-									var _v25 = _v23.a;
+									var _v26 = _v24.a;
 									return before(
 										$author$project$Update$Types$NothingFlashed('The unit didn\'t answer the reload'));
 								default:
-									var _v26 = _v23.a;
+									var _v27 = _v24.a;
 									return before(
 										$author$project$Update$Types$NothingFlashed('The unit was disconnected during the reload'));
 							}
@@ -20318,15 +20552,15 @@ var $author$project$Update$Step$runningOn = F5(
 						}
 					case 4:
 						var polls = run.a.a;
-						var _v27 = A2($author$project$Update$Step$answerFor, 0, incoming);
-						if (!_v27.$) {
-							switch (_v27.a.$) {
+						var _v28 = A2($author$project$Update$Step$answerFor, 0, incoming);
+						if (!_v28.$) {
+							switch (_v28.a.$) {
 								case 0:
-									var answer = _v27.a;
+									var answer = _v28.a;
 									var end = answer.b;
-									var _v28 = A2($author$project$Update$Read$otherUnit, unit, answer);
-									if (!_v28.$) {
-										var other = _v28.a;
+									var _v29 = A2($author$project$Update$Read$otherUnit, unit, answer);
+									if (!_v29.$) {
+										var other = _v29.a;
 										return before(
 											$author$project$Update$Types$OtherUnitBefore(other));
 									} else {
@@ -20342,7 +20576,7 @@ var $author$project$Update$Step$runningOn = F5(
 											$author$project$Update$Types$Unsaved($elm$core$Maybe$Nothing)));
 									}
 								case 1:
-									var _v29 = _v27.a;
+									var _v30 = _v28.a;
 									return (polls < 20) ? A2(
 										to,
 										$author$project$Update$Types$Pre(
@@ -20353,7 +20587,7 @@ var $author$project$Update$Step$runningOn = F5(
 											])) : before(
 										$author$project$Update$Types$NothingFlashed('The unit stopped answering after the save'));
 								default:
-									var _v30 = _v27.a;
+									var _v31 = _v28.a;
 									return before(
 										$author$project$Update$Types$NothingFlashed('The unit was disconnected after the save'));
 							}
@@ -20361,11 +20595,11 @@ var $author$project$Update$Step$runningOn = F5(
 							return ignore;
 						}
 					case 5:
-						var _v31 = _Utils_Tuple2(
-							incoming.a0,
+						var _v32 = _Utils_Tuple2(
+							incoming.a$,
 							A2($author$project$Update$Step$answerFor, 3, incoming));
-						if (!_v31.a.$) {
-							var progress = _v31.a.a;
+						if (!_v32.a.$) {
+							var progress = _v32.a.a;
 							return A2(
 								to,
 								$author$project$Update$Types$Pre(
@@ -20378,33 +20612,33 @@ var $author$project$Update$Step$runningOn = F5(
 													progress.am,
 													A2(
 														$elm$core$Maybe$map,
-														function (_v32) {
+														function (_v33) {
 															return both;
 														},
-														unit.dz))
+														unit.dy))
 											}))),
 								_List_Nil);
 						} else {
-							if (!_v31.b.$) {
-								var _v33 = _v31.a;
-								var answer = _v31.b.a;
-								var _v34 = _Utils_Tuple2(
+							if (!_v32.b.$) {
+								var _v34 = _v32.a;
+								var answer = _v32.b.a;
+								var _v35 = _Utils_Tuple2(
 									A2($author$project$Update$Read$staging, release, answer),
-									unit.dz);
-								if (!_v34.a.$) {
-									if ((!_v34.a.a) && (!_v34.b.$)) {
-										var _v35 = _v34.a.a;
+									unit.dy);
+								if (!_v35.a.$) {
+									if ((!_v35.a.a) && (!_v35.b.$)) {
+										var _v36 = _v35.a.a;
 										return A2(
 											to,
 											$author$project$Update$Types$Pre(
 												$author$project$Update$Types$CopyingBin(
-													{at: release.dS, am: both})),
+													{au: release.dR, am: both})),
 											_List_fromArray(
 												[
 													A3($author$project$Update$Types$PutBin, release, $author$project$Update$Step$binRemote, unit.U)
 												]));
 									} else {
-										var bk2 = _v34.a.a;
+										var bk2 = _v35.a.a;
 										return _Utils_Tuple2(
 											_Utils_update(
 												fields,
@@ -20413,7 +20647,7 @@ var $author$project$Update$Step$runningOn = F5(
 														$author$project$Update$Types$Running,
 														_Utils_update(
 															unit,
-															{dz: $elm$core$Maybe$Nothing}),
+															{dy: $elm$core$Maybe$Nothing}),
 														release,
 														$author$project$Update$Types$Pre(
 															$author$project$Update$Types$EnteringDfu(bk2)))
@@ -20424,35 +20658,35 @@ var $author$project$Update$Step$runningOn = F5(
 												]));
 									}
 								} else {
-									var why = _v34.a.a;
+									var why = _v35.a.a;
 									return before(
 										$author$project$Update$Types$NothingFlashed(why));
 								}
 							} else {
-								var _v36 = _v31.a;
-								var _v37 = _v31.b;
+								var _v37 = _v32.a;
+								var _v38 = _v32.b;
 								return ignore;
 							}
 						}
 					case 6:
-						var _v38 = _Utils_Tuple2(
-							incoming.a0,
+						var _v39 = _Utils_Tuple2(
+							incoming.a$,
 							A2($author$project$Update$Step$answerFor, 4, incoming));
-						if (!_v38.a.$) {
-							var progress = _v38.a.a;
+						if (!_v39.a.$) {
+							var progress = _v39.a.a;
 							return A2(
 								to,
 								$author$project$Update$Types$Pre(
 									$author$project$Update$Types$CopyingBin(
-										{at: release.dS + progress.at, am: both})),
+										{au: release.dR + progress.au, am: both})),
 								_List_Nil);
 						} else {
-							if (!_v38.b.$) {
-								switch (_v38.b.a.$) {
+							if (!_v39.b.$) {
+								switch (_v39.b.a.$) {
 									case 0:
-										var _v39 = _v38.a;
-										var _v40 = _v38.b.a;
-										var end = _v40.b;
+										var _v40 = _v39.a;
+										var _v41 = _v39.b.a;
+										var end = _v41.b;
 										return $author$project$Update$Read$isOk(end) ? A2(
 											to,
 											$author$project$Update$Types$Pre($author$project$Update$Types$InstallingSelf),
@@ -20468,37 +20702,37 @@ var $author$project$Update$Step$runningOn = F5(
 												])) : before(
 											$author$project$Update$Types$NothingFlashed('The unit refused CHIMERA.BIN: ' + end));
 									case 1:
-										var _v41 = _v38.a;
-										var _v42 = _v38.b.a;
+										var _v42 = _v39.a;
+										var _v43 = _v39.b.a;
 										return before(
 											$author$project$Update$Types$NothingFlashed('The unit stopped answering while CHIMERA.BIN was copied'));
 									default:
-										var _v43 = _v38.a;
-										var _v44 = _v38.b.a;
+										var _v44 = _v39.a;
+										var _v45 = _v39.b.a;
 										return before(
 											$author$project$Update$Types$NothingFlashed('The unit was disconnected while CHIMERA.BIN was copied'));
 								}
 							} else {
-								var _v45 = _v38.a;
-								var _v46 = _v38.b;
+								var _v46 = _v39.a;
+								var _v47 = _v39.b;
 								return ignore;
 							}
 						}
 					case 7:
-						var _v47 = run.a;
-						var _v48 = _Utils_Tuple2(
-							incoming.b5,
+						var _v48 = run.a;
+						var _v49 = _Utils_Tuple2(
+							incoming.b4,
 							A2($author$project$Update$Step$answerFor, 5, incoming));
-						_v48$0:
+						_v49$0:
 						while (true) {
-							if (!_v48.b.$) {
-								switch (_v48.b.a.$) {
+							if (!_v49.b.$) {
+								switch (_v49.b.a.$) {
 									case 0:
-										if ((!_v48.a.$) && (_v48.a.a === 5)) {
-											break _v48$0;
+										if ((!_v49.a.$) && (_v49.a.a === 5)) {
+											break _v49$0;
 										} else {
-											var _v50 = _v48.b.a;
-											var end = _v50.b;
+											var _v51 = _v49.b.a;
+											var end = _v51.b;
 											return A2($elm$core$String$startsWith, 'OK bank1 verified ', end) ? A2(
 												to,
 												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$RestartingSelf),
@@ -20521,10 +20755,10 @@ var $author$project$Update$Step$runningOn = F5(
 												$author$project$Update$Types$SelfRefused(end))));
 										}
 									case 2:
-										if ((!_v48.a.$) && (_v48.a.a === 5)) {
-											break _v48$0;
+										if ((!_v49.a.$) && (_v49.a.a === 5)) {
+											break _v49$0;
 										} else {
-											var _v51 = _v48.b.a;
+											var _v52 = _v49.b.a;
 											return A2(
 												to,
 												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$RestartingSelf),
@@ -20534,10 +20768,10 @@ var $author$project$Update$Step$runningOn = F5(
 													]));
 										}
 									default:
-										if ((!_v48.a.$) && (_v48.a.a === 5)) {
-											break _v48$0;
+										if ((!_v49.a.$) && (_v49.a.a === 5)) {
+											break _v49$0;
 										} else {
-											var _v52 = _v48.b.a;
+											var _v53 = _v49.b.a;
 											return A2(
 												to,
 												A2($author$project$Update$Types$Post, 0, $author$project$Update$Types$RestartingSelf),
@@ -20548,32 +20782,32 @@ var $author$project$Update$Step$runningOn = F5(
 										}
 								}
 							} else {
-								if ((!_v48.a.$) && (_v48.a.a === 5)) {
-									break _v48$0;
+								if ((!_v49.a.$) && (_v49.a.a === 5)) {
+									break _v49$0;
 								} else {
-									var _v53 = _v48.b;
+									var _v54 = _v49.b;
 									return ignore;
 								}
 							}
 						}
-						var _v49 = _v48.a.a;
+						var _v50 = _v49.a.a;
 						return before(
 							$author$project$Update$Types$NothingFlashed('The unit was disconnected before the install was sent'));
 					case 8:
 						var bk2 = run.a.a;
-						var _v61 = _Utils_Tuple2(
-							incoming.b5,
+						var _v62 = _Utils_Tuple2(
+							incoming.b4,
 							A2($author$project$Update$Step$answerFor, 6, incoming));
-						_v61$0:
+						_v62$0:
 						while (true) {
-							if (!_v61.b.$) {
-								switch (_v61.b.a.$) {
+							if (!_v62.b.$) {
+								switch (_v62.b.a.$) {
 									case 0:
-										if ((!_v61.a.$) && (_v61.a.a === 6)) {
-											break _v61$0;
+										if ((!_v62.a.$) && (_v62.a.a === 6)) {
+											break _v62$0;
 										} else {
-											var _v63 = _v61.b.a;
-											var end = _v63.b;
+											var _v64 = _v62.b.a;
+											var end = _v64.b;
 											return $author$project$Update$Read$isOk(end) ? A2(
 												to,
 												$author$project$Update$Types$Pre(
@@ -20585,10 +20819,10 @@ var $author$project$Update$Step$runningOn = F5(
 												$author$project$Update$Types$NothingFlashed('The unit refused update mode: ' + end));
 										}
 									case 2:
-										if ((!_v61.a.$) && (_v61.a.a === 6)) {
-											break _v61$0;
+										if ((!_v62.a.$) && (_v62.a.a === 6)) {
+											break _v62$0;
 										} else {
-											var _v64 = _v61.b.a;
+											var _v65 = _v62.b.a;
 											return A2(
 												to,
 												$author$project$Update$Types$Pre(
@@ -20599,36 +20833,72 @@ var $author$project$Update$Step$runningOn = F5(
 													]));
 										}
 									default:
-										if ((!_v61.a.$) && (_v61.a.a === 6)) {
-											break _v61$0;
+										if ((!_v62.a.$) && (_v62.a.a === 6)) {
+											break _v62$0;
 										} else {
-											var _v65 = _v61.b.a;
+											var _v66 = _v62.b.a;
 											return before(
 												$author$project$Update$Types$DfuSilent(bk2));
 										}
 								}
 							} else {
-								if ((!_v61.a.$) && (_v61.a.a === 6)) {
-									break _v61$0;
+								if ((!_v62.a.$) && (_v62.a.a === 6)) {
+									break _v62$0;
 								} else {
-									var _v66 = _v61.b;
+									var _v67 = _v62.b;
 									return ignore;
 								}
 							}
 						}
-						var _v62 = _v61.a.a;
+						var _v63 = _v62.a.a;
 						return before(
 							$author$project$Update$Types$NothingFlashed('The unit was disconnected before the request for update mode was sent'));
 					case 9:
 						var bk2 = run.a.a;
-						return A2(
-							$elm$core$Maybe$withDefault,
-							ignore,
-							A2(
-								$elm$core$Maybe$map,
-								device(
-									{cR: bk2, c3: 0}),
-								incoming.by));
+						var _v68 = _Utils_Tuple3(incoming.bx, unit.U, unit.dT);
+						if (!_v68.a.$) {
+							if (((_v68.a.a.$ === 1) && (!_v68.b.$)) && (_v68.c.$ === 1)) {
+								var _v69 = _v68.a.a;
+								var _v70 = _v68.c;
+								return A2(
+									to,
+									$author$project$Update$Types$Pre(
+										$author$project$Update$Types$ProbingConsole(bk2)),
+									_List_fromArray(
+										[
+											A3($author$project$Update$Types$Back, $author$project$Update$Step$probeSecs, false, unit.U)
+										]));
+							} else {
+								var picked = _v68.a.a;
+								return A2(
+									device,
+									{b9: bk2, ck: 0},
+									picked);
+							}
+						} else {
+							var _v71 = _v68.a;
+							return ignore;
+						}
+					case 10:
+						var bk2 = run.a.a;
+						var _v72 = incoming.as;
+						if (!_v72.$) {
+							var result = _v72.a;
+							return A2($author$project$Update$Step$restartedInstead, unit, result) ? A2(
+								to,
+								$author$project$Update$Types$Pre(
+									$author$project$Update$Types$EnterByHand(bk2)),
+								_List_Nil) : A2(
+								to,
+								$author$project$Update$Types$Pre(
+									$author$project$Update$Types$PickingDevice(
+										{b9: bk2, ck: 0})),
+								_List_Nil);
+						} else {
+							return ignore;
+						}
+					case 11:
+						return ignore;
 					default:
 						var at = run.a.a;
 						return A2(
@@ -20637,34 +20907,34 @@ var $author$project$Update$Step$runningOn = F5(
 							A2(
 								$elm$core$Maybe$map,
 								device(at),
-								incoming.by));
+								incoming.bx));
 				}
 			case 1:
 				var at = run.a;
 				var cut = F2(
 					function (started, why) {
-						return (started || (at.c3 === 1)) ? A2(
+						return (started || (at.ck === 1)) ? A2(
 							after,
-							at.cR,
+							at.b9,
 							$author$project$Update$Types$WriteCut(why)) : before(
 							A2($author$project$Update$Types$Guarded, at, why));
 					});
-				var _v67 = _Utils_Tuple2(incoming.cM, incoming.cL);
-				if (!_v67.a.$) {
-					var progress = _v67.a.a;
+				var _v73 = _Utils_Tuple2(incoming.cN, incoming.cM);
+				if (!_v73.a.$) {
+					var progress = _v73.a.a;
 					return A2(
 						to,
 						A2($author$project$Update$Types$Writing, at, progress),
 						_List_Nil);
 				} else {
-					if (!_v67.b.$) {
-						var _v68 = _v67.a;
-						var outcome = _v67.b.a;
+					if (!_v73.b.$) {
+						var _v74 = _v73.a;
+						var outcome = _v73.b.a;
 						switch (outcome.$) {
 							case 0:
 								return A2(
 									to,
-									A2($author$project$Update$Types$Post, at.cR, $author$project$Update$Types$Restarting),
+									A2($author$project$Update$Types$Post, at.b9, $author$project$Update$Types$Restarting),
 									_List_fromArray(
 										[
 											A3($author$project$Update$Types$Back, 120, false, unit.U)
@@ -20688,12 +20958,12 @@ var $author$project$Update$Step$runningOn = F5(
 								var why = outcome.a;
 								return A2(
 									after,
-									at.cR,
+									at.b9,
 									$author$project$Update$Types$LeaveFailed(why));
 						}
 					} else {
-						var _v70 = _v67.a;
-						var _v71 = _v67.b;
+						var _v76 = _v73.a;
+						var _v77 = _v73.b;
 						return ignore;
 					}
 				}
@@ -20701,35 +20971,35 @@ var $author$project$Update$Step$runningOn = F5(
 				switch (run.b.$) {
 					case 1:
 						var bk2 = run.a;
-						var _v54 = run.b;
-						var _v55 = incoming.aG;
-						if (!_v55.$) {
-							if (_v55.a.$ === 1) {
-								var cause = _v55.a.a;
+						var _v55 = run.b;
+						var _v56 = incoming.as;
+						if (!_v56.$) {
+							if (_v56.a.$ === 1) {
+								var cause = _v56.a.a;
 								return A2(
 									after,
 									bk2,
 									$author$project$Update$Types$SelfNotBack(cause));
 							} else {
-								if (!_v55.a.a.$) {
-									var answer = _v55.a.a;
+								if (!_v56.a.a.$) {
+									var answer = _v56.a.a;
 									var lines = answer.a;
-									var _v56 = $author$project$Update$Read$bank1Last(lines);
-									if (!_v56.$) {
-										switch (_v56.a.a) {
+									var _v57 = $author$project$Update$Read$bank1Last(lines);
+									if (!_v57.$) {
+										switch (_v57.a.a) {
 											case 'aborted':
-												var _v57 = _v56.a;
-												var why = _v57.b;
+												var _v58 = _v57.a;
+												var why = _v58.b;
 												return before(
 													$author$project$Update$Types$SelfAborted(why));
 											case 'ok':
-												var _v58 = _v56.a;
-												var crc = _v58.b;
+												var _v59 = _v57.a;
+												var crc = _v59.b;
 												if (A2($author$project$Update$Read$crcEq, crc, release.ff)) {
-													var _v59 = A2($author$project$Update$Read$verdict, release, answer);
-													switch (_v59.$) {
+													var _v60 = A2($author$project$Update$Read$verdict, release, answer);
+													switch (_v60.$) {
 														case 0:
-															var now = _v59.a;
+															var now = _v60.a;
 															return _Utils_Tuple2(
 																_Utils_update(
 																	fields,
@@ -20749,7 +21019,7 @@ var $author$project$Update$Step$runningOn = F5(
 																		A2($author$project$Update$Step$install, unit.U, 0)
 																	]));
 														default:
-															var why = _v59.a;
+															var why = _v60.a;
 															return A2(
 																after,
 																bk2,
@@ -20762,9 +21032,9 @@ var $author$project$Update$Step$runningOn = F5(
 														$author$project$Update$Types$Unfinished('The unit says bank1 last ok ' + (crc + (', not this release\'s CHIMERA.BIN (' + (release.ff + ')')))));
 												}
 											default:
-												var _v60 = _v56.a;
-												var word = _v60.a;
-												var rest = _v60.b;
+												var _v61 = _v57.a;
+												var word = _v61.a;
+												var rest = _v61.b;
 												return A2(
 													after,
 													bk2,
@@ -20777,7 +21047,7 @@ var $author$project$Update$Step$runningOn = F5(
 											$author$project$Update$Types$Unfinished('The unit\'s status has no bank1 line'));
 									}
 								} else {
-									var answer = _v55.a.a;
+									var answer = _v56.a.a;
 									return A2(
 										after,
 										bk2,
@@ -20794,21 +21064,21 @@ var $author$project$Update$Step$runningOn = F5(
 						}
 					case 0:
 						var bk2 = run.a;
-						var _v72 = run.b;
-						var _v73 = incoming.aG;
-						if (!_v73.$) {
-							if (_v73.a.$ === 1) {
-								var cause = _v73.a.a;
+						var _v78 = run.b;
+						var _v79 = incoming.as;
+						if (!_v79.$) {
+							if (_v79.a.$ === 1) {
+								var cause = _v79.a.a;
 								return A2(
 									after,
 									bk2,
 									$author$project$Update$Types$NotBack(cause));
 							} else {
-								var answer = _v73.a.a;
-								var _v74 = A2($author$project$Update$Read$verdict, release, answer);
-								switch (_v74.$) {
+								var answer = _v79.a.a;
+								var _v80 = A2($author$project$Update$Read$verdict, release, answer);
+								switch (_v80.$) {
 									case 0:
-										var now = _v74.a;
+										var now = _v80.a;
 										return _Utils_Tuple2(
 											_Utils_update(
 												fields,
@@ -20835,14 +21105,14 @@ var $author$project$Update$Step$runningOn = F5(
 													$author$project$Update$Types$Post,
 													bk2,
 													$author$project$Update$Types$CopyingLate(
-														{at: 0, am: release.dS})),
+														{au: 0, am: release.dR})),
 												_List_fromArray(
 													[
 														A2($author$project$Update$Types$Put, release, unit.U)
 													]));
 										}
 									default:
-										var why = _v74.a;
+										var why = _v80.a;
 										return A2(
 											after,
 											bk2,
@@ -20854,11 +21124,11 @@ var $author$project$Update$Step$runningOn = F5(
 						}
 					case 2:
 						var bk2 = run.a;
-						var _v76 = _Utils_Tuple2(
-							incoming.a0,
+						var _v82 = _Utils_Tuple2(
+							incoming.a$,
 							A2($author$project$Update$Step$answerFor, 3, incoming));
-						if (!_v76.a.$) {
-							var progress = _v76.a.a;
+						if (!_v82.a.$) {
+							var progress = _v82.a.a;
 							return A2(
 								to,
 								A2(
@@ -20867,12 +21137,12 @@ var $author$project$Update$Step$runningOn = F5(
 									$author$project$Update$Types$CopyingLate(progress)),
 								_List_Nil);
 						} else {
-							if (!_v76.b.$) {
-								switch (_v76.b.a.$) {
+							if (!_v82.b.$) {
+								switch (_v82.b.a.$) {
 									case 0:
-										var _v77 = _v76.a;
-										var _v78 = _v76.b.a;
-										var end = _v78.b;
+										var _v83 = _v82.a;
+										var _v84 = _v82.b.a;
+										var end = _v84.b;
 										return A2($elm$core$String$startsWith, 'OK staged:', end) ? A2(
 											after,
 											bk2,
@@ -20893,35 +21163,35 @@ var $author$project$Update$Step$runningOn = F5(
 											bk2,
 											$author$project$Update$Types$Unfinished('Copying CHIMERA.BK2 after the flash: ' + end)));
 									case 1:
-										var _v79 = _v76.a;
-										var _v80 = _v76.b.a;
+										var _v85 = _v82.a;
+										var _v86 = _v82.b.a;
 										return A2(
 											after,
 											bk2,
 											$author$project$Update$Types$Unfinished('The unit stopped answering while CHIMERA.BK2 was copied'));
 									default:
-										var _v81 = _v76.a;
-										var _v82 = _v76.b.a;
+										var _v87 = _v82.a;
+										var _v88 = _v82.b.a;
 										return A2(
 											after,
 											bk2,
 											$author$project$Update$Types$Unfinished('The unit was disconnected while CHIMERA.BK2 was copied'));
 								}
 							} else {
-								var _v83 = _v76.a;
-								var _v84 = _v76.b;
+								var _v89 = _v82.a;
+								var _v90 = _v82.b;
 								return ignore;
 							}
 						}
 					case 3:
 						var bk2 = run.a;
 						var tries = run.b.a;
-						var _v85 = A2($author$project$Update$Step$answerFor, 7, incoming);
-						if (!_v85.$) {
-							switch (_v85.a.$) {
+						var _v91 = A2($author$project$Update$Step$answerFor, 7, incoming);
+						if (!_v91.$) {
+							switch (_v91.a.$) {
 								case 0:
-									var _v86 = _v85.a;
-									var end = _v86.b;
+									var _v92 = _v91.a;
+									var end = _v92.b;
 									return A2($elm$core$String$startsWith, 'OK bank2 open ', end) ? A2(
 										to,
 										A2($author$project$Update$Types$Post, bk2, $author$project$Update$Types$RestartingAfterInstall),
@@ -20949,7 +21219,7 @@ var $author$project$Update$Step$runningOn = F5(
 										$author$project$Update$Types$Unfinished(
 											$author$project$Update$Read$installRefusal(end)))));
 								case 2:
-									var _v87 = _v85.a;
+									var _v93 = _v91.a;
 									return A2(
 										to,
 										A2($author$project$Update$Types$Post, bk2, $author$project$Update$Types$RestartingAfterInstall),
@@ -20958,7 +21228,7 @@ var $author$project$Update$Step$runningOn = F5(
 												A3($author$project$Update$Types$Back, 60, true, unit.U)
 											]));
 								default:
-									var _v88 = _v85.a;
+									var _v94 = _v91.a;
 									return A2(
 										after,
 										bk2,
@@ -20969,17 +21239,17 @@ var $author$project$Update$Step$runningOn = F5(
 						}
 					case 4:
 						var bk2 = run.a;
-						var _v89 = run.b;
-						var _v90 = incoming.aG;
-						if (!_v90.$) {
-							if (_v90.a.$ === 1) {
-								var cause = _v90.a.a;
+						var _v95 = run.b;
+						var _v96 = incoming.as;
+						if (!_v96.$) {
+							if (_v96.a.$ === 1) {
+								var cause = _v96.a.a;
 								return A2(
 									after,
 									bk2,
 									$author$project$Update$Types$NotBack(cause));
 							} else {
-								var answer = _v90.a.a;
+								var answer = _v96.a.a;
 								return A5($author$project$Update$Step$finish, unit, release, bk2, answer, fields);
 							}
 						} else {
@@ -20987,10 +21257,10 @@ var $author$project$Update$Step$runningOn = F5(
 						}
 					default:
 						var bk2 = run.a;
-						var _v91 = run.b;
-						var _v92 = A2($author$project$Update$Step$answerFor, 8, incoming);
-						if (!_v92.$) {
-							var answer = _v92.a;
+						var _v97 = run.b;
+						var _v98 = A2($author$project$Update$Step$answerFor, 8, incoming);
+						if (!_v98.$) {
+							var answer = _v98.a;
 							return A5($author$project$Update$Step$finish, unit, release, bk2, answer, fields);
 						} else {
 							return ignore;
@@ -21002,7 +21272,7 @@ var $author$project$Update$Step$running = F5(
 	function (incoming, unit, release, run, fields) {
 		var answered = function () {
 			var _v4 = _Utils_Tuple2(
-				incoming.aG,
+				incoming.as,
 				A2($author$project$Update$Step$answerFor, 8, incoming));
 			if (!_v4.a.$) {
 				if (!_v4.a.a.$) {
@@ -21075,13 +21345,13 @@ var $author$project$Update$Step$step = F2(
 		var _v0 = fields.b;
 		switch (_v0.$) {
 			case 0:
-				var _v1 = incoming.b9;
+				var _v1 = incoming.b8;
 				if (!_v1.$) {
 					var begun = _v1.a;
 					var opened = _Utils_update(
 						fields,
 						{e4: begun.e4, e7: begun.e7});
-					var _v2 = _Utils_Tuple2(fields.eq, begun.gc);
+					var _v2 = _Utils_Tuple2(fields.eq, begun.gd);
 					if (_v2.a === 1) {
 						var _v3 = _v2.a;
 						return _Utils_Tuple2(
@@ -21127,7 +21397,7 @@ var $author$project$Update$Step$step = F2(
 				var rel = _v0.b;
 				var _v6 = _Utils_Tuple2(
 					A2($author$project$Update$Step$answerFor, 0, incoming),
-					incoming.bT);
+					incoming.bS);
 				if (!_v6.a.$) {
 					var answer = _v6.a.a;
 					return A3(
@@ -21154,7 +21424,7 @@ var $author$project$Update$Step$step = F2(
 			case 3:
 				var unit = _v0.a;
 				var prev = _v0.b;
-				var _v10 = _Utils_Tuple2(incoming.bT, incoming.ce);
+				var _v10 = _Utils_Tuple2(incoming.bS, incoming.ce);
 				if (!_v10.a.$) {
 					var release = _v10.a.a;
 					return to(
@@ -21176,7 +21446,7 @@ var $author$project$Update$Step$step = F2(
 				var unit = _v0.a;
 				var release = _v0.b;
 				var run = _v0.c;
-				var _v13 = incoming.bs;
+				var _v13 = incoming.br;
 				if (!_v13.$) {
 					var why = _v13.a;
 					switch (run.$) {
@@ -21212,7 +21482,7 @@ var $author$project$Update$Step$step = F2(
 									$author$project$Update$Types$StoppedAfter,
 									unit,
 									release,
-									at.cR,
+									at.b9,
 									$author$project$Update$Types$GarbledAfter(why)));
 						default:
 							var bk2 = run.a;
@@ -21225,7 +21495,7 @@ var $author$project$Update$Step$step = F2(
 									$author$project$Update$Types$GarbledAfter(why)));
 					}
 				} else {
-					var _v16 = incoming.ct;
+					var _v16 = incoming.cu;
 					if (!_v16.$) {
 						var maybeId = _v16.a;
 						var id = A2($elm$core$Maybe$withDefault, 'unknown', maybeId);
@@ -21244,7 +21514,7 @@ var $author$project$Update$Step$step = F2(
 										$author$project$Update$Types$StoppedAfter,
 										unit,
 										release,
-										at.cR,
+										at.b9,
 										$author$project$Update$Types$OtherUnit(id)));
 							default:
 								var bk2 = run.a;
@@ -21389,26 +21659,26 @@ var $author$project$Ui$Control$roundAway = function (x) {
 };
 var $author$project$Ui$Control$onStep = F2(
 	function (p, v) {
-		return (p.gr > 0) ? ($author$project$Ui$Control$roundAway(v / p.gr) * p.gr) : v;
+		return (p.gs > 0) ? ($author$project$Ui$Control$roundAway(v / p.gs) * p.gs) : v;
 	});
 var $author$project$Ui$Control$stored = F2(
 	function (p, v) {
 		return $elm$core$Basics$round(
-			A3($elm$core$Basics$clamp, p.dk, p.df, v) * 10000) / 10000;
+			A3($elm$core$Basics$clamp, p.dj, p.de, v) * 10000) / 10000;
 	});
 var $author$project$Ui$Control$scaleOf = function (p) {
-	return p.cA;
+	return p.cB;
 };
 var $author$project$Ui$Control$valueAt = F2(
 	function (p, t) {
 		var _v0 = $author$project$Ui$Control$scaleOf(p);
 		if (!_v0) {
-			return p.dk + (t * (p.df - p.dk));
+			return p.dj + (t * (p.de - p.dj));
 		} else {
-			return p.dk * A2(
+			return p.dj * A2(
 				$elm$core$Basics$pow,
 				2,
-				t * A2($elm$core$Basics$logBase, 2, p.df / p.dk));
+				t * A2($elm$core$Basics$logBase, 2, p.de / p.dj));
 		}
 	});
 var $author$project$Ui$Control$atNorm = F2(
@@ -21421,7 +21691,7 @@ var $author$project$Ui$Control$atNorm = F2(
 			$author$project$Ui$Control$stored,
 			p,
 			function () {
-				var _v0 = p.dc;
+				var _v0 = p.db;
 				switch (_v0) {
 					case 1:
 						return A2($author$project$Ui$Control$onStep, p, v);
@@ -21436,7 +21706,7 @@ var $author$project$Ui$Control$atNorm = F2(
 	});
 var $author$project$Ui$Routes$cables = function (_v0) {
 	var r = _v0;
-	return r.as;
+	return r.at;
 };
 var $author$project$Ui$Routes$destOption = function (_v0) {
 	var i = _v0.a;
@@ -21452,7 +21722,7 @@ var $author$project$View$EnginePage$boxAt = function (t) {
 };
 var $author$project$Ui$Control$Default = {$: 2};
 var $author$project$View$EnginePage$isChoice = function (p) {
-	var _v0 = p.dc;
+	var _v0 = p.db;
 	switch (_v0) {
 		case 0:
 			return false;
@@ -21469,23 +21739,23 @@ var $author$project$Ui$Control$want = F3(
 		var d = _v0;
 		var first = A2(
 			$elm$core$Maybe$withDefault,
-			d.cr,
+			d.cs,
 			A2(
 				$elm$core$Maybe$map,
 				$elm$core$Tuple$first,
 				A2(
 					$elm$core$Dict$get,
 					$author$project$Addr$key(a),
-					d.aY)));
+					d.aX)));
 		return {
-			cr: d.cr + 1,
-			aY: A3(
+			cs: d.cs + 1,
+			aX: A3(
 				$elm$core$Dict$insert,
 				$author$project$Addr$key(a),
 				_Utils_Tuple2(
 					first,
 					_Utils_Tuple2(a, w)),
-				d.aY)
+				d.aX)
 		};
 	});
 var $author$project$View$EnginePage$want = F3(
@@ -21506,23 +21776,23 @@ var $author$project$View$EnginePage$described = F2(
 				function (idx) {
 					return A3(
 						$author$project$View$EnginePage$want,
-						param.cP,
+						param.cQ,
 						$author$project$Ui$Control$Option(idx),
 						state);
 				},
 				$author$project$Protocol$optIndex(
 					$elm$core$Basics$round(param.ft)))) : A3(
 			$author$project$View$EnginePage$want,
-			param.cP,
+			param.cQ,
 			$author$project$Ui$Control$Number(param.ft),
 			state);
 	});
 var $author$project$Ui$Control$nudged = F2(
 	function (p, n) {
 		var notch = function (_v6) {
-			return A2($author$project$Ui$Control$atNorm, p, n.c4 + (n.cT * n.dO));
+			return A2($author$project$Ui$Control$atNorm, p, n.c3 + (n.cT * n.dN));
 		};
-		var _v0 = _Utils_Tuple2(p.dc, p.gr > 0);
+		var _v0 = _Utils_Tuple2(p.db, p.gs > 0);
 		switch (_v0.a) {
 			case 1:
 				if (_v0.b) {
@@ -21534,7 +21804,7 @@ var $author$project$Ui$Control$nudged = F2(
 							A2(
 								$author$project$Ui$Control$valueAt,
 								p,
-								A3($elm$core$Basics$clamp, 0, 1, n.c4)) / p.gr) + n.cT) * p.gr);
+								A3($elm$core$Basics$clamp, 0, 1, n.c3)) / p.gs) + n.cT) * p.gs);
 				} else {
 					var _v2 = _v0.a;
 					return notch(0);
@@ -21557,7 +21827,7 @@ var $author$project$View$EnginePage$paramOf = F2(
 			var p = _v0.a;
 			return $elm$core$Maybe$Just(p);
 		} else {
-			return A3($author$project$Schema$paramIn, m.V, a, m.ay);
+			return A3($author$project$Schema$paramIn, m.V, a, m.az);
 		}
 	});
 var $author$project$Model$refusal = F2(
@@ -21589,7 +21859,7 @@ var $author$project$View$EnginePage$intendParam = F3(
 					function (p) {
 						return A3(
 							$author$project$View$EnginePage$want,
-							p.cP,
+							p.cQ,
 							$author$project$Ui$Control$Number(
 								A2($author$project$Ui$Control$atNorm, p, t)),
 							s);
@@ -21603,7 +21873,7 @@ var $author$project$View$EnginePage$intendParam = F3(
 					function (p) {
 						return A3(
 							$author$project$View$EnginePage$want,
-							p.cP,
+							p.cQ,
 							$author$project$Ui$Control$Number(
 								A2($author$project$Ui$Control$nudged, p, n)),
 							s);
@@ -21627,7 +21897,7 @@ var $author$project$View$EnginePage$intendParam = F3(
 							var asked = _v1.a;
 							return A3(
 								$author$project$View$EnginePage$want,
-								p.cP,
+								p.cQ,
 								$author$project$Ui$Control$Default,
 								_Utils_update(
 									s,
@@ -21636,13 +21906,13 @@ var $author$project$View$EnginePage$intendParam = F3(
 											A2(
 												$elm$core$List$cons,
 												{
-													bO: p,
-													dE: A2($author$project$Model$refusal, p.cP, m)
+													bN: p,
+													dD: A2($author$project$Model$refusal, p.cQ, m)
 												},
 												A2(
 													$elm$core$List$filter,
 													function (ask) {
-														return !_Utils_eq(ask.bO.cP, p.cP);
+														return !_Utils_eq(ask.bN.cQ, p.cQ);
 													},
 													asked)))
 									}));
@@ -21748,10 +22018,10 @@ var $author$project$View$EnginePage$partRoute = F3(
 								$author$project$Protocol$amountToInt(x));
 						} else {
 							var _v4 = _v3.a;
-							return _Utils_Tuple2(c, r.cQ);
+							return _Utils_Tuple2(c, r.cR);
 						}
 					} else {
-						return _Utils_Tuple2(c, r.cQ);
+						return _Utils_Tuple2(c, r.cR);
 					}
 				}
 			},
@@ -21800,7 +22070,7 @@ var $author$project$View$EnginePage$intend = F3(
 					return A3(
 						$author$project$View$EnginePage$wantRoute,
 						c,
-						$author$project$View$EnginePage$boxAt(n.c4 + (n.cT * n.dO)),
+						$author$project$View$EnginePage$boxAt(n.c3 + (n.cT * n.dN)),
 						s);
 				case 2:
 					return s;
@@ -21847,7 +22117,7 @@ var $author$project$Ui$Control$On = function (a) {
 };
 var $author$project$Ui$Control$chosen = function (i) {
 	return {
-		bv: $author$project$Ui$Control$On(i),
+		bu: $author$project$Ui$Control$On(i),
 		Q: $author$project$Ui$Control$Clear
 	};
 };
@@ -21864,9 +22134,9 @@ var $author$project$Ui$Control$dimmedChoice = F2(
 			});
 	});
 var $author$project$Ui$Control$NoValue = {$: 2};
-var $author$project$Ui$Control$noValue = {bv: $author$project$Ui$Control$NoValue, Q: $author$project$Ui$Control$Clear};
+var $author$project$Ui$Control$noValue = {bu: $author$project$Ui$Control$NoValue, Q: $author$project$Ui$Control$Clear};
 var $author$project$Ui$Control$NotInList = {$: 1};
-var $author$project$Ui$Control$notInList = {bv: $author$project$Ui$Control$NotInList, Q: $author$project$Ui$Control$Clear};
+var $author$project$Ui$Control$notInList = {bu: $author$project$Ui$Control$NotInList, Q: $author$project$Ui$Control$Clear};
 var $author$project$Ui$Control$Refused = function (a) {
 	return {$: 1, a: a};
 };
@@ -21892,7 +22162,7 @@ var $author$project$View$EnginePage$chosen = F2(
 								var option = _v4.a;
 								return _Utils_eq(option, index);
 							},
-							p.bK));
+							p.bJ));
 				},
 				$author$project$Protocol$optIndex(
 					$elm$core$Basics$round(value)));
@@ -21905,7 +22175,7 @@ var $author$project$View$EnginePage$chosen = F2(
 			}
 		};
 		var c = function () {
-			var _v1 = A2($author$project$Model$shown, p.cP, m);
+			var _v1 = A2($author$project$Model$shown, p.cQ, m);
 			if (!_v1.$) {
 				var v = _v1.a;
 				var _v2 = v.c$;
@@ -21913,17 +22183,17 @@ var $author$project$View$EnginePage$chosen = F2(
 					var dim = _v2.a;
 					return A2(
 						$author$project$Ui$Control$dimmedChoice,
-						dim.aC,
+						dim.aD,
 						on(
-							A2($author$project$Ui$Control$atNorm, p, dim.bJ)));
+							A2($author$project$Ui$Control$atNorm, p, dim.bI)));
 				} else {
-					return on(v.aV);
+					return on(v.aU);
 				}
 			} else {
 				return $author$project$Ui$Control$noValue;
 			}
 		}();
-		var _v0 = A2($author$project$Model$refusal, p.cP, m);
+		var _v0 = A2($author$project$Model$refusal, p.cQ, m);
 		if (!_v0.$) {
 			var why = _v0.a;
 			return A2($author$project$Ui$Control$refusedChoice, why, c);
@@ -21933,7 +22203,7 @@ var $author$project$View$EnginePage$chosen = F2(
 	});
 var $author$project$Ui$Control$current = function (_v0) {
 	var c = _v0;
-	var _v1 = c.bv;
+	var _v1 = c.bu;
 	switch (_v1.$) {
 		case 0:
 			var i = _v1.a;
@@ -21953,9 +22223,9 @@ var $author$project$Ui$Control$normOf = F2(
 			function () {
 				var _v0 = $author$project$Ui$Control$scaleOf(p);
 				if (!_v0) {
-					return _Utils_eq(p.df, p.dk) ? 0 : ((v - p.dk) / (p.df - p.dk));
+					return _Utils_eq(p.de, p.dj) ? 0 : ((v - p.dj) / (p.de - p.dj));
 				} else {
-					return ((p.dk <= 0) || ((v <= 0) || _Utils_eq(p.df, p.dk))) ? 0 : (A2($elm$core$Basics$logBase, 2, v / p.dk) / A2($elm$core$Basics$logBase, 2, p.df / p.dk));
+					return ((p.dj <= 0) || ((v <= 0) || _Utils_eq(p.de, p.dj))) ? 0 : (A2($elm$core$Basics$logBase, 2, v / p.dj) / A2($elm$core$Basics$logBase, 2, p.de / p.dj));
 				}
 			}());
 	});
@@ -22004,18 +22274,18 @@ var $author$project$Ui$Control$wanted = F2(
 			A2(
 				$elm$core$Dict$get,
 				$author$project$Addr$key(a),
-				d.aY));
+				d.aX));
 	});
 var $author$project$Ui$Control$wheelNorm = function (p) {
 	var travel = function () {
 		var _v0 = $author$project$Ui$Control$scaleOf(p);
 		if (!_v0) {
-			return p.df - p.dk;
+			return p.de - p.dj;
 		} else {
-			return A2($elm$core$Basics$logBase, 2, p.df / p.dk);
+			return A2($elm$core$Basics$logBase, 2, p.de / p.dj);
 		}
 	}();
-	return (travel <= 0) ? (1 / 64) : A2($elm$core$Basics$max, 1 / 64, p.gr / travel);
+	return (travel <= 0) ? (1 / 64) : A2($elm$core$Basics$max, 1 / 64, p.gs / travel);
 };
 var $author$project$View$EnginePage$paramTarget = F3(
 	function (m, s, a) {
@@ -22023,7 +22293,7 @@ var $author$project$View$EnginePage$paramTarget = F3(
 			$elm$core$Maybe$andThen,
 			function (p) {
 				var local = function () {
-					var _v4 = A2($author$project$Ui$Control$wanted, p.cP, s.af);
+					var _v4 = A2($author$project$Ui$Control$wanted, p.cQ, s.af);
 					if (!_v4.$) {
 						var w = _v4.a;
 						return $elm$core$Maybe$Just(w);
@@ -22031,7 +22301,7 @@ var $author$project$View$EnginePage$paramTarget = F3(
 						return A2(
 							$elm$core$Maybe$andThen,
 							$author$project$View$EnginePage$wantOf,
-							A2($author$project$Model$pending, p.cP, m));
+							A2($author$project$Model$pending, p.cQ, m));
 					}
 				}();
 				return $author$project$View$EnginePage$isChoice(p) ? A2(
@@ -22040,7 +22310,7 @@ var $author$project$View$EnginePage$paramTarget = F3(
 						return $author$project$Ui$Control$Discrete(
 							{
 								dY: i,
-								bK: A2($elm$core$List$map, $elm$core$Tuple$first, p.bK)
+								bJ: A2($elm$core$List$map, $elm$core$Tuple$first, p.bJ)
 							});
 					},
 					function () {
@@ -22066,26 +22336,26 @@ var $author$project$View$EnginePage$paramTarget = F3(
 					function (v) {
 						return $author$project$Ui$Control$Continuous(
 							{
-								bJ: function () {
+								bI: function () {
 									if (!local.$) {
 										switch (local.a.$) {
 											case 0:
 												var x = local.a.a;
 												return A2($author$project$Ui$Control$normOf, p, x);
 											case 1:
-												return v.bJ;
+												return v.bI;
 											default:
 												var _v3 = local.a;
-												return v.bJ;
+												return v.bI;
 										}
 									} else {
-										return v.bJ;
+										return v.bI;
 									}
 								}(),
-								dO: $author$project$Ui$Control$wheelNorm(p)
+								dN: $author$project$Ui$Control$wheelNorm(p)
 							});
 					},
-					A2($author$project$Model$shown, p.cP, m));
+					A2($author$project$Model$shown, p.cQ, m));
 			},
 			A2($author$project$View$EnginePage$paramOf, m, a));
 	});
@@ -22099,8 +22369,8 @@ var $author$project$View$EnginePage$target = F3(
 			return $elm$core$Maybe$Just(
 				$author$project$Ui$Control$Continuous(
 					{
-						bJ: $author$project$View$EnginePage$normOfBox(n),
-						dO: $author$project$View$EnginePage$routeWheel
+						bI: $author$project$View$EnginePage$normOfBox(n),
+						dN: $author$project$View$EnginePage$routeWheel
 					}));
 		} else {
 			return A3($author$project$View$EnginePage$paramTarget, m, s, a);
@@ -22131,8 +22401,8 @@ var $author$project$Ui$Control$at = F2(
 	});
 var $author$project$Ui$Control$dragIndex = F3(
 	function (_v0, startY, y) {
-		var n = _v0.f1;
-		var from = _v0.c4;
+		var n = _v0.f2;
+		var from = _v0.c3;
 		return A3(
 			$elm$core$Basics$clamp,
 			0,
@@ -22142,8 +22412,8 @@ var $author$project$Ui$Control$dragIndex = F3(
 	});
 var $author$project$Ui$Control$dragNorm = F3(
 	function (_v0, startY, y) {
-		var px = _v0.bb;
-		var from = _v0.c4;
+		var px = _v0.ba;
+		var from = _v0.c3;
 		return A3($elm$core$Basics$clamp, 0, 1, from + ((startY - y) / px));
 	});
 var $author$project$Ui$Control$positionOf = F2(
@@ -22184,7 +22454,7 @@ var $author$project$Ui$Control$update = F3(
 					var from = _v1.a;
 					return _Utils_Tuple2(
 						$author$project$Ui$Control$Dragging(
-							{cP: a, c4: from, dG: y, e1: t}),
+							{cQ: a, c3: from, dF: y, e1: t}),
 						_List_Nil);
 				} else {
 					return _Utils_Tuple2(held, _List_Nil);
@@ -22196,21 +22466,21 @@ var $author$project$Ui$Control$update = F3(
 					return _Utils_Tuple2(
 						held,
 						function () {
-							var _v3 = d.c4;
+							var _v3 = d.c3;
 							if (!_v3.$) {
 								var c = _v3.a;
 								return _List_fromArray(
 									[
 										A2(
 										$author$project$Ui$Control$SetNorm,
-										d.cP,
+										d.cQ,
 										A3(
 											$author$project$Ui$Control$dragNorm,
 											{
-												c4: c.bJ,
-												bb: $author$project$Ui$Control$travelPx(d.e1)
+												c3: c.bI,
+												ba: $author$project$Ui$Control$travelPx(d.e1)
 											},
-											d.dG,
+											d.dF,
 											y))
 									]);
 							} else {
@@ -22223,13 +22493,13 @@ var $author$project$Ui$Control$update = F3(
 										function (i) {
 											return _List_fromArray(
 												[
-													A2($author$project$Ui$Control$SetOption, d.cP, i)
+													A2($author$project$Ui$Control$SetOption, d.cQ, i)
 												]);
 										},
 										A2(
 											$elm$core$Maybe$andThen,
 											function (i) {
-												return A2($author$project$Ui$Control$at, i, o.bK);
+												return A2($author$project$Ui$Control$at, i, o.bJ);
 											},
 											A2(
 												$elm$core$Maybe$map,
@@ -22237,13 +22507,13 @@ var $author$project$Ui$Control$update = F3(
 													return A3(
 														$author$project$Ui$Control$dragIndex,
 														{
-															c4: from,
-															f1: $elm$core$List$length(o.bK)
+															c3: from,
+															f2: $elm$core$List$length(o.bJ)
 														},
-														d.dG,
+														d.dF,
 														y);
 												},
-												A2($author$project$Ui$Control$positionOf, o.dY, o.bK)))));
+												A2($author$project$Ui$Control$positionOf, o.dY, o.bJ)))));
 							}
 						}());
 				} else {
@@ -22273,7 +22543,7 @@ var $author$project$Ui$Control$update = F3(
 										A2(
 										$author$project$Ui$Control$Nudge,
 										a,
-										{cT: sign, c4: c.bJ, dO: c.dO})
+										{cT: sign, c3: c.bI, dN: c.dN})
 									]);
 							} else {
 								var o = _v4.a.a;
@@ -22296,11 +22566,11 @@ var $author$project$Ui$Control$update = F3(
 													A3(
 														$elm$core$Basics$clamp,
 														0,
-														$elm$core$List$length(o.bK) - 1,
+														$elm$core$List$length(o.bJ) - 1,
 														p + sign),
-													o.bK);
+													o.bJ);
 											},
-											A2($author$project$Ui$Control$positionOf, o.dY, o.bK))));
+											A2($author$project$Ui$Control$positionOf, o.dY, o.bJ))));
 							}
 						} else {
 							return _List_Nil;
@@ -22346,7 +22616,7 @@ var $author$project$View$EnginePage$hand = F3(
 			$author$project$Ui$Control$update,
 			A2($author$project$View$EnginePage$target, m, s),
 			h,
-			s.a1);
+			s.a0);
 		var drag = _v0.a;
 		var intents = _v0.b;
 		return _Utils_Tuple2(
@@ -22355,7 +22625,7 @@ var $author$project$View$EnginePage$hand = F3(
 				$author$project$View$EnginePage$intend(m),
 				_Utils_update(
 					s,
-					{a1: drag}),
+					{a0: drag}),
 				intents),
 			unread);
 	});
@@ -22403,13 +22673,13 @@ var $author$project$Ui$Routes$add = F2(
 		return _Utils_update(
 			r,
 			{
-				as: _Utils_ap(
+				at: _Utils_ap(
 					A2(
 						$elm$core$List$filter,
 						function (x) {
-							return (!_Utils_eq(x.c4, c.c4)) || (!_Utils_eq(x.dL, c.dL));
+							return (!_Utils_eq(x.c3, c.c3)) || (!_Utils_eq(x.dK, c.dK));
 						},
-						r.as),
+						r.at),
 					_List_fromArray(
 						[c]))
 			});
@@ -22429,7 +22699,7 @@ var $author$project$View$EnginePage$lookup = function (k) {
 };
 var $author$project$Ui$Routes$new = F2(
 	function (ss, ds) {
-		return {as: _List_Nil, c_: ds, cG: ss};
+		return {at: _List_Nil, c_: ds, cH: ss};
 	});
 var $author$project$Ui$Routes$Dest = F2(
 	function (a, b) {
@@ -22442,7 +22712,7 @@ var $author$project$Ui$Routes$dest = function (_v0) {
 };
 var $author$project$Schema$matrix = function (_v0) {
 	var s = _v0;
-	return s.cp;
+	return s.cq;
 };
 var $author$project$Ui$Routes$Source = F2(
 	function (a, b) {
@@ -22465,13 +22735,13 @@ var $author$project$View$EnginePage$partJacks = function (m) {
 					return _Utils_Tuple3(
 						A2($elm$core$String$left, i, k),
 						A2($elm$core$String$dropLeft, i + 1, k),
-						r.cQ);
+						r.cR);
 				},
 				$elm$core$List$head(
 					A2($elm$core$String$indexes, ':', k)));
 		},
 		$elm$core$Dict$toList(m.ac));
-	var mtx = $author$project$Schema$matrix(m.cp);
+	var mtx = $author$project$Schema$matrix(m.cq);
 	var indexed = function (make) {
 		return A2(
 			$elm$core$Basics$composeR,
@@ -22524,8 +22794,8 @@ var $author$project$View$EnginePage$partJacks = function (m) {
 		routed);
 	return {
 		c_: A2(indexed, $author$project$Ui$Routes$dest, named),
-		dw: routed,
-		cG: A2(indexed, $author$project$Ui$Routes$source, mtx.cG)
+		dv: routed,
+		cH: A2(indexed, $author$project$Ui$Routes$source, mtx.cH)
 	};
 };
 var $author$project$View$EnginePage$partBay = function (m) {
@@ -22539,14 +22809,14 @@ var $author$project$View$EnginePage$partBay = function (m) {
 			F3(
 				function (from, to, key) {
 					return {
-						cP: key,
-						cQ: $author$project$Ui$Routes$amount(
+						cQ: key,
+						cR: $author$project$Ui$Routes$amount(
 							$elm$core$Basics$round((a * 100) / 127)),
-						c4: from,
-						dL: to
+						c3: from,
+						dK: to
 					};
 				}),
-			A2($author$project$View$EnginePage$lookup, s, jacks.cG),
+			A2($author$project$View$EnginePage$lookup, s, jacks.cH),
 			A2($author$project$View$EnginePage$lookup, d, jacks.c_),
 			$author$project$Addr$fromWire(s + (':' + d)));
 	};
@@ -22555,9 +22825,9 @@ var $author$project$View$EnginePage$partBay = function (m) {
 		$author$project$Ui$Routes$add,
 		A2(
 			$author$project$Ui$Routes$new,
-			A2($elm$core$List$map, $elm$core$Tuple$second, jacks.cG),
+			A2($elm$core$List$map, $elm$core$Tuple$second, jacks.cH),
 			A2($elm$core$List$map, $elm$core$Tuple$second, jacks.c_)),
-		A2($elm$core$List$filterMap, cable, jacks.dw));
+		A2($elm$core$List$filterMap, cable, jacks.dv));
 };
 var $author$project$View$EnginePage$wordOf = function (jack) {
 	return A2(
@@ -22584,7 +22854,7 @@ var $author$project$View$EnginePage$partCell = F3(
 					function (s, d) {
 						return s + (':' + d);
 					}),
-				A2($author$project$View$EnginePage$wordOf, from, jacks.cG),
+				A2($author$project$View$EnginePage$wordOf, from, jacks.cH),
 				A2($author$project$View$EnginePage$wordOf, to, jacks.c_)));
 	});
 var $author$project$Addr$Pad = F2(
@@ -22752,7 +23022,7 @@ var $author$project$Layout$Shared$builtRoutes = function (p) {
 				var dest = _v0.b.a;
 				var amount = _v0.c.a;
 				return $elm$core$Result$Ok(
-					{cQ: amount, cZ: dest, dC: source});
+					{cR: amount, cZ: dest, dB: source});
 			} else {
 				var s = _v0.a;
 				var d = _v0.b;
@@ -22792,21 +23062,21 @@ var $author$project$View$EnginePage$routesNow = F2(
 												var k = _v0.a;
 												return _Utils_eq(k, i);
 											},
-											q.bK));
+											q.bJ));
 								},
 								$author$project$Ui$Control$current(
 									A2($author$project$View$EnginePage$chosen, m, q)));
 						},
 						A2($author$project$View$EnginePage$paramOf, m, a));
 				};
-				var amount = A2($author$project$View$EnginePage$paramOf, m, r.cQ);
+				var amount = A2($author$project$View$EnginePage$paramOf, m, r.cR);
 				return {
-					cQ: amount,
-					c4: A2(
+					cR: amount,
+					c3: A2(
 						$elm$core$Maybe$map,
 						$author$project$Ui$Routes$source,
-						option(r.dC)),
-					a9: A2(
+						option(r.dB)),
+					a8: A2(
 						$elm$core$Maybe$withDefault,
 						false,
 						A3(
@@ -22814,13 +23084,13 @@ var $author$project$View$EnginePage$routesNow = F2(
 							F2(
 								function (v, ap) {
 									return _Utils_cmp(
-										$elm$core$Basics$abs(v.aV),
-										ap.gr / 2) > -1;
+										$elm$core$Basics$abs(v.aU),
+										ap.gs / 2) > -1;
 								}),
-							A2($author$project$Model$shown, r.cQ, m),
+							A2($author$project$Model$shown, r.cR, m),
 							amount)),
-					aB: r,
-					dL: A2(
+					aC: r,
+					dK: A2(
 						$elm$core$Maybe$map,
 						$author$project$Ui$Routes$dest,
 						option(r.cZ))
@@ -22848,7 +23118,7 @@ var $author$project$View$EnginePage$bayEffect = F4(
 					return A2(
 						$elm$core$List$any,
 						function (c) {
-							return _Utils_eq(c.c4, from) && _Utils_eq(c.dL, to);
+							return _Utils_eq(c.c3, from) && _Utils_eq(c.dK, to);
 						},
 						$author$project$Ui$Routes$cables(
 							$author$project$View$EnginePage$partBay(m))) ? _Utils_Tuple2(s, _List_Nil) : _Utils_Tuple2(
@@ -22882,10 +23152,10 @@ var $author$project$View$EnginePage$bayEffect = F4(
 					if (A2(
 						$elm$core$List$any,
 						function (r) {
-							return r.a9 && (_Utils_eq(
-								r.c4,
+							return r.a8 && (_Utils_eq(
+								r.c3,
 								$elm$core$Maybe$Just(from)) && _Utils_eq(
-								r.dL,
+								r.dK,
 								$elm$core$Maybe$Just(to)));
 						},
 						routes)) {
@@ -22897,7 +23167,7 @@ var $author$project$View$EnginePage$bayEffect = F4(
 								A2(
 									$elm$core$Basics$composeR,
 									function ($) {
-										return $.a9;
+										return $.a8;
 									},
 									$elm$core$Basics$not),
 								routes));
@@ -22913,21 +23183,21 @@ var $author$project$View$EnginePage$bayEffect = F4(
 											function (ap) {
 												return A3(
 													$author$project$View$EnginePage$want,
-													ap.cP,
+													ap.cQ,
 													$author$project$Ui$Control$Number(
 														A2($author$project$Ui$Control$atNorm, ap, $author$project$View$EnginePage$newCable)),
 													st);
 											},
-											A2($author$project$View$EnginePage$paramOf, m, r.aB.cQ)));
+											A2($author$project$View$EnginePage$paramOf, m, r.aC.cR)));
 								}(
 									A3(
 										$author$project$View$EnginePage$want,
-										r.aB.cZ,
+										r.aC.cZ,
 										$author$project$Ui$Control$Option(
 											$author$project$Ui$Routes$destOption(to)),
 										A3(
 											$author$project$View$EnginePage$want,
-											r.aB.dC,
+											r.aC.dB,
 											$author$project$Ui$Control$Option(
 												$author$project$Ui$Routes$sourceOption(from)),
 											s))),
@@ -22975,17 +23245,17 @@ var $author$project$View$EnginePage$bayEffect = F4(
 							function (r) {
 								return A2(
 									$author$project$View$EnginePage$want,
-									r.aB.cQ,
+									r.aC.cR,
 									$author$project$Ui$Control$Number(0));
 							},
 							s,
 							A2(
 								$elm$core$List$filter,
 								function (r) {
-									return r.a9 && (_Utils_eq(
-										r.c4,
+									return r.a8 && (_Utils_eq(
+										r.c3,
 										$elm$core$Maybe$Just(from)) && _Utils_eq(
-										r.dL,
+										r.dK,
 										$elm$core$Maybe$Just(to)));
 								},
 								A2($author$project$View$EnginePage$routesNow, m, p))),
@@ -23004,7 +23274,7 @@ var $author$project$View$EnginePage$bayKey = function (id) {
 };
 var $author$project$Ui$PatchBay$Bay = $elm$core$Basics$identity;
 var $author$project$Ui$PatchBay$PatchView = 0;
-var $author$project$Ui$PatchBay$init = {aS: $elm$core$Maybe$Nothing, gD: 0};
+var $author$project$Ui$PatchBay$init = {aR: $elm$core$Maybe$Nothing, gE: 0};
 var $author$project$View$EnginePage$bayOf = F2(
 	function (id, s) {
 		return A2(
@@ -23016,7 +23286,7 @@ var $author$project$View$EnginePage$bayOf = F2(
 				A2(
 					$elm$core$Dict$get,
 					$author$project$View$EnginePage$bayKey(id),
-					s.a$)));
+					s.a_)));
 	});
 var $author$project$Protocol$Name = function (a) {
 	return {$: 1, a: a};
@@ -23029,29 +23299,29 @@ var $author$project$View$EnginePage$defaultsHeard = F2(
 			var asked = _v0.a;
 			var unsent = function (ask) {
 				return !_Utils_eq(
-					A2($author$project$Ui$Control$wanted, ask.bO.cP, state.af),
+					A2($author$project$Ui$Control$wanted, ask.bN.cQ, state.af),
 					$elm$core$Maybe$Nothing);
 			};
 			var refusedWord = function (ask) {
-				var _v1 = A2($author$project$Model$refusal, ask.bO.cP, model);
+				var _v1 = A2($author$project$Model$refusal, ask.bN.cQ, model);
 				if (!_v1.$) {
 					var why = _v1.a;
 					return (!unsent(ask)) && (A2($elm$core$String$startsWith, 'takes ', why) && (!_Utils_eq(
 						$elm$core$Maybe$Just(why),
-						ask.dE)));
+						ask.dD)));
 				} else {
 					return false;
 				}
 			};
 			var open = function (ask) {
 				return unsent(ask) || (!_Utils_eq(
-					A2($author$project$Model$pending, ask.bO.cP, model),
+					A2($author$project$Model$pending, ask.bN.cQ, model),
 					$elm$core$Maybe$Nothing));
 			};
 			return A2($elm$core$List$any, refusedWord, asked) ? A3(
 				$elm$core$List$foldl,
 				function (ask) {
-					return $author$project$View$EnginePage$described(ask.bO);
+					return $author$project$View$EnginePage$described(ask.bN);
 				},
 				_Utils_update(
 					state,
@@ -23077,7 +23347,7 @@ var $author$project$Ui$Control$flush = function (_v0) {
 			A2(
 				$elm$core$List$sortBy,
 				$elm$core$Tuple$first,
-				$elm$core$Dict$values(d.aY))),
+				$elm$core$Dict$values(d.aX))),
 		$author$project$Ui$Control$empty);
 };
 var $author$project$View$EnginePage$mainTakes = function (state) {
@@ -23225,7 +23495,7 @@ var $author$project$Ui$Page$update = F2(
 				return _Utils_Tuple2(
 					_Utils_update(
 						s,
-						{bk: t}),
+						{bj: t}),
 					$author$project$Ui$Page$StoreTheme(t));
 			case 1:
 				var chip = msg.a;
@@ -23233,7 +23503,7 @@ var $author$project$Ui$Page$update = F2(
 					_Utils_update(
 						s,
 						{
-							a5: A2($author$project$Ui$Chip$toggle, chip, s.a5)
+							a4: A2($author$project$Ui$Chip$toggle, chip, s.a4)
 						}),
 					$author$project$Ui$Page$NoEffect);
 			default:
@@ -23242,7 +23512,7 @@ var $author$project$Ui$Page$update = F2(
 					_Utils_update(
 						s,
 						{
-							ck: A2($author$project$Ui$Module$update, m, s.ck)
+							cl: A2($author$project$Ui$Module$update, m, s.cl)
 						}),
 					$author$project$Ui$Page$NoEffect);
 		}
@@ -23267,7 +23537,7 @@ var $author$project$Ui$PatchBay$update = F2(
 				return _Utils_Tuple2(
 					_Utils_update(
 						b,
-						{gD: v}),
+						{gE: v}),
 					_List_Nil);
 			case 1:
 				var s = msg.a;
@@ -23275,7 +23545,7 @@ var $author$project$Ui$PatchBay$update = F2(
 					_Utils_update(
 						b,
 						{
-							aS: $elm$core$Maybe$Just(s)
+							aR: $elm$core$Maybe$Just(s)
 						}),
 					_List_Nil);
 			case 2:
@@ -23283,9 +23553,9 @@ var $author$project$Ui$PatchBay$update = F2(
 				return _Utils_Tuple2(
 					_Utils_update(
 						b,
-						{aS: $elm$core$Maybe$Nothing}),
+						{aR: $elm$core$Maybe$Nothing}),
 					function () {
-						var _v2 = b.aS;
+						var _v2 = b.aR;
 						if (!_v2.$) {
 							var s = _v2.a;
 							return _List_fromArray(
@@ -23300,7 +23570,7 @@ var $author$project$Ui$PatchBay$update = F2(
 				return _Utils_Tuple2(
 					_Utils_update(
 						b,
-						{aS: $elm$core$Maybe$Nothing}),
+						{aR: $elm$core$Maybe$Nothing}),
 					_List_Nil);
 			case 4:
 				var s = msg.a;
@@ -23349,7 +23619,7 @@ var $author$project$View$EnginePage$update = F3(
 				var picked = _v2.b;
 				var shut = _Utils_update(
 					s,
-					{bG: menu});
+					{bF: menu});
 				return function (_v3) {
 					var st = _v3.a;
 					var asks = _v3.b;
@@ -23366,13 +23636,13 @@ var $author$project$View$EnginePage$update = F3(
 							picked)));
 			case 2:
 				var pm = msg.a;
-				var _v4 = A2($author$project$Ui$Page$update, pm, s.bN);
+				var _v4 = A2($author$project$Ui$Page$update, pm, s.bM);
 				var page = _v4.a;
 				var effect = _v4.b;
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
-						{bN: page}),
+						{bM: page}),
 					_List_Nil,
 					function () {
 						if (effect.$ === 1) {
@@ -23411,11 +23681,11 @@ var $author$project$View$EnginePage$update = F3(
 							_Utils_update(
 								s,
 								{
-									a$: A3(
+									a_: A3(
 										$elm$core$Dict$insert,
 										$author$project$View$EnginePage$bayKey(id),
 										_Utils_Tuple2(id, bay),
-										s.a$)
+										s.a_)
 								}),
 							_List_Nil),
 						effects));
@@ -23424,7 +23694,7 @@ var $author$project$View$EnginePage$update = F3(
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
-						{b$: t}),
+						{b_: t}),
 					_List_Nil,
 					$elm$core$Maybe$Nothing);
 			case 5:
@@ -23484,7 +23754,7 @@ var $author$project$View$EnginePage$update = F3(
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
-						{aU: v}),
+						{aT: v}),
 					_List_Nil,
 					$elm$core$Maybe$Nothing);
 			case 8:
@@ -23492,7 +23762,7 @@ var $author$project$View$EnginePage$update = F3(
 				return _Utils_Tuple3(
 					_Utils_update(
 						s,
-						{aU: 0}),
+						{aT: 0}),
 					_List_fromArray(
 						[
 							$author$project$Model$FollowPart(p)
@@ -23504,7 +23774,7 @@ var $author$project$View$EnginePage$update = F3(
 					_Utils_update(
 						s,
 						{
-							bB: $elm$core$Maybe$Just(k)
+							bA: $elm$core$Maybe$Just(k)
 						}),
 					_List_Nil,
 					$elm$core$Maybe$Nothing);
@@ -23534,7 +23804,7 @@ var $author$project$Main$update = F2(
 							app,
 							{
 								R: offer,
-								bN: A2($author$project$View$EnginePage$follow, unit, app.bN),
+								bM: A2($author$project$View$EnginePage$follow, unit, app.bM),
 								U: unit
 							}),
 						$elm$core$Platform$Cmd$batch(
@@ -23622,7 +23892,7 @@ var $author$project$Main$update = F2(
 								A2($elm$core$Tuple$mapFirst, $author$project$Main$UpdatePanel, $author$project$Update$beginStuck));
 						default:
 							var m = msg.a;
-							var _v10 = A3($author$project$View$EnginePage$update, m, app.U, app.bN);
+							var _v10 = A3($author$project$View$EnginePage$update, m, app.U, app.bM);
 							var page = _v10.a;
 							var asks = _v10.b;
 							var store = _v10.c;
@@ -23633,7 +23903,7 @@ var $author$project$Main$update = F2(
 								_Utils_update(
 									app,
 									{
-										bN: A2($author$project$View$EnginePage$follow, unit, page),
+										bM: A2($author$project$View$EnginePage$follow, unit, page),
 										U: unit
 									}),
 								$elm$core$Platform$Cmd$batch(
@@ -24016,7 +24286,7 @@ var $elm$html$Html$Attributes$boolProperty = F2(
 	});
 var $elm$html$Html$Attributes$selected = $elm$html$Html$Attributes$boolProperty('selected');
 var $author$project$Tape$View$choices = function (held) {
-	var settings = held.bV;
+	var settings = held.bU;
 	var shapeIs = function (wanted) {
 		var _v3 = _Utils_Tuple2(settings.fK, wanted);
 		if (!_v3.a.$) {
@@ -24165,16 +24435,16 @@ var $author$project$Tape$View$choices = function (held) {
 							_Utils_Tuple3(
 							'512',
 							$author$project$Tape$Types$SetTop(0),
-							!table.gz),
+							!table.gA),
 							_Utils_Tuple3(
 							'1024',
 							$author$project$Tape$Types$SetTop(1),
-							table.gz === 1)
+							table.gA === 1)
 						]))
 				]);
 		}
 	}();
-	var _v0 = held.gE;
+	var _v0 = held.gF;
 	switch (_v0.$) {
 		case 4:
 			return _List_Nil;
@@ -24191,7 +24461,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'START (S)',
 								'start',
-								settings.dF,
+								settings.dE,
 								$author$project$Tape$Types$SetStart,
 								_List_fromArray(
 									[
@@ -24211,7 +24481,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'NAME',
 								'name',
-								settings.a7,
+								settings.a6,
 								$author$project$Tape$Types$SetName,
 								_List_fromArray(
 									[
@@ -24232,7 +24502,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'START (S)',
 								'start',
-								settings.dF,
+								settings.dE,
 								$author$project$Tape$Types$SetStart,
 								_List_fromArray(
 									[
@@ -24252,7 +24522,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'NAME',
 								'name',
-								settings.a7,
+								settings.a6,
 								$author$project$Tape$Types$SetName,
 								_List_fromArray(
 									[
@@ -24273,7 +24543,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'START (S)',
 								'start',
-								settings.dF,
+								settings.dE,
 								$author$project$Tape$Types$SetStart,
 								_List_fromArray(
 									[
@@ -24293,7 +24563,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'NAME',
 								'name',
-								settings.a7,
+								settings.a6,
 								$author$project$Tape$Types$SetName,
 								_List_fromArray(
 									[
@@ -24314,7 +24584,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'START (S)',
 								'start',
-								settings.dF,
+								settings.dE,
 								$author$project$Tape$Types$SetStart,
 								_List_fromArray(
 									[
@@ -24334,7 +24604,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'NAME',
 								'name',
-								settings.a7,
+								settings.a6,
 								$author$project$Tape$Types$SetName,
 								_List_fromArray(
 									[
@@ -24355,7 +24625,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'START (S)',
 								'start',
-								settings.dF,
+								settings.dE,
 								$author$project$Tape$Types$SetStart,
 								_List_fromArray(
 									[
@@ -24375,7 +24645,7 @@ var $author$project$Tape$View$choices = function (held) {
 								$author$project$Tape$View$field,
 								'NAME',
 								'name',
-								settings.a7,
+								settings.a6,
 								$author$project$Tape$Types$SetName,
 								_List_fromArray(
 									[
@@ -24419,7 +24689,7 @@ var $author$project$Tape$View$fact = F2(
 	});
 var $author$project$Tape$View$problemText = function (refusal) {
 	var said = function () {
-		var _v0 = refusal.gg;
+		var _v0 = refusal.gh;
 		switch (_v0.$) {
 			case 0:
 				return 'Not a WAV the editor reads: it takes PCM (8 to 32-bit) or 32-bit float WAVs.';
@@ -24650,7 +24920,7 @@ var $author$project$Tape$View$rootName = function (cents) {
 var $author$project$Tape$View$sourceFacts = function (source) {
 	return _List_fromArray(
 		[
-			A2($author$project$Tape$View$fact, 'NAME', source.a7),
+			A2($author$project$Tape$View$fact, 'NAME', source.a6),
 			A2(
 			$author$project$Tape$View$fact,
 			'FILE',
@@ -24663,7 +24933,7 @@ var $author$project$Tape$View$sourceFacts = function (source) {
 			$author$project$Tape$View$fact,
 			'SOURCE',
 			function () {
-				var _v0 = source.go;
+				var _v0 = source.gp;
 				if (!_v0) {
 					return A2($author$project$Tape$Settings$seconds, source.d7, source.eK) + (' s at ' + ($author$project$Tape$View$hz(source.eK) + ' · 12-BIT'));
 				} else {
@@ -24674,17 +24944,17 @@ var $author$project$Tape$View$sourceFacts = function (source) {
 			$author$project$Tape$View$fact,
 			'ROOT',
 			function () {
-				var _v1 = _Utils_Tuple2(source.go, source.gf);
+				var _v1 = _Utils_Tuple2(source.gp, source.gg);
 				if (_v1.a === 1) {
 					var _v2 = _v1.a;
 					return 'THE NOTE\'S';
 				} else {
 					if (!_v1.b) {
 						var _v3 = _v1.a;
-						return $author$project$Tape$View$rootName(source.gm) + ' · UNPITCHED';
+						return $author$project$Tape$View$rootName(source.gn) + ' · UNPITCHED';
 					} else {
 						var _v4 = _v1.a;
-						return $author$project$Tape$View$rootName(source.gm);
+						return $author$project$Tape$View$rootName(source.gn);
 					}
 				}
 			}()),
@@ -24745,7 +25015,7 @@ var $author$project$Tape$View$work = F3(
 				$author$project$Tape$Types$SendIt);
 		};
 		var canMake = function () {
-			var _v3 = A2($author$project$Tape$Settings$args, held.e$, held.bV);
+			var _v3 = A2($author$project$Tape$Settings$args, held.e$, held.bU);
 			if (!_v3.$) {
 				return true;
 			} else {
@@ -24753,7 +25023,7 @@ var $author$project$Tape$View$work = F3(
 			}
 		}();
 		var another = A2($author$project$Tape$View$btn, 'CHOOSE ANOTHER WAV', $author$project$Tape$Types$Choose);
-		var _v0 = held.gE;
+		var _v0 = held.gF;
 		switch (_v0.$) {
 			case 0:
 				return _List_fromArray(
@@ -24959,7 +25229,7 @@ var $author$project$Ui$Module$full = function (_v0) {
 	var c = _v0;
 	return _Utils_update(
 		c,
-		{dD: 1});
+		{dC: 1});
 };
 var $elm$html$Html$Attributes$id = $elm$html$Html$Attributes$stringProperty('id');
 var $author$project$Ui$Page$Config = $elm$core$Basics$identity;
@@ -24968,7 +25238,7 @@ var $author$project$Ui$Page$link = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{aR: l});
+			{f_: l});
 	});
 var $author$project$Tape$View$meta = function (stage) {
 	switch (stage.$) {
@@ -24980,7 +25250,7 @@ var $author$project$Tape$View$meta = function (stage) {
 			return 'READING';
 		case 3:
 			var held = stage.a;
-			var _v1 = held.gE;
+			var _v1 = held.gF;
 			switch (_v1.$) {
 				case 0:
 					return 'CHOOSE';
@@ -25013,23 +25283,23 @@ var $author$project$Ui$Page$meta = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dh: s});
+			{dg: s});
 	});
 var $author$project$Ui$Page$modules = F2(
 	function (ms, _v0) {
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{cq: ms});
+			{cr: ms});
 	});
 var $author$project$Ui$Module$Half = 0;
 var $author$project$Ui$Module$new = F2(
 	function (c, title) {
-		return {cS: _List_Nil, cV: c, db: _List_Nil, dg: _List_Nil, dp: '', dD: 0, dJ: _List_Nil, b2: title};
+		return {cS: _List_Nil, cV: c, da: _List_Nil, df: _List_Nil, $7: '', dC: 0, dI: _List_Nil, b1: title};
 	});
 var $author$project$Ui$Page$Offline = {$: 0};
 var $author$project$Ui$Page$new = function (title) {
-	return {cS: _List_Nil, aR: $author$project$Ui$Page$Offline, dh: '', cq: _List_Nil, dr: _List_Nil, dI: _List_Nil, b2: title, cJ: _List_Nil};
+	return {cS: _List_Nil, f_: $author$project$Ui$Page$Offline, dg: '', cr: _List_Nil, dq: _List_Nil, dH: _List_Nil, b1: title, cK: _List_Nil};
 };
 var $author$project$Tape$Card$View$say = function (line) {
 	return A2(
@@ -25406,7 +25676,7 @@ var $author$project$Tape$Card$View$row = F5(
 var $author$project$Tape$Card$View$view = F2(
 	function (kib, model) {
 		var fields = model;
-		var _v0 = _Utils_Tuple2(fields.aR, fields.fl);
+		var _v0 = _Utils_Tuple2(fields.f_, fields.fl);
 		if (_v0.a === 1) {
 			var _v1 = _v0.a;
 			return _List_fromArray(
@@ -25449,7 +25719,7 @@ var $author$project$Tape$Card$View$view = F2(
 						return _Utils_Tuple3(
 							entry,
 							kind,
-							A3($author$project$Tape$Card$View$nameOf, fields.bh, kind, entry.eV));
+							A3($author$project$Tape$Card$View$nameOf, fields.bg, kind, entry.eV));
 					};
 					var rows = $elm$core$List$isEmpty(entries) ? _List_fromArray(
 						[
@@ -25524,7 +25794,7 @@ var $author$project$Ui$Module$Id = F2(
 	});
 var $author$project$Ui$Module$idOf = function (_v0) {
 	var c = _v0;
-	return A2($author$project$Ui$Module$Id, c.cV, c.b2);
+	return A2($author$project$Ui$Module$Id, c.cV, c.b1);
 };
 var $author$project$Ui$Tokens$label = A2($elm$core$Basics$composeR, $author$project$Ui$Tokens$name, $elm$core$String$toUpper);
 var $elm$html$Html$main_ = _VirtualDom_node('main');
@@ -25548,7 +25818,7 @@ var $author$project$Ui$Row$Whole = function (a) {
 };
 var $author$project$Ui$Module$isFull = function (_v0) {
 	var c = _v0;
-	return c.dD === 1;
+	return c.dC === 1;
 };
 var $author$project$Ui$Row$pairUp = function (modules) {
 	if (!modules.b) {
@@ -25610,7 +25880,7 @@ var $author$project$Ui$Page$tab = function (t) {
 				_List_Nil,
 				_List_fromArray(
 					[
-						$elm$html$Html$text(t.a7)
+						$elm$html$Html$text(t.a6)
 					]))
 			]));
 };
@@ -25754,7 +26024,7 @@ var $elm$html$Html$small = _VirtualDom_node('small');
 var $author$project$Ui$Module$view = F2(
 	function (_v0, _v1) {
 		var fold = _v0.fJ;
-		var toggle = _v0.gy;
+		var toggle = _v0.gz;
 		var c = _v1;
 		var folded = fold === 1;
 		return A2(
@@ -25803,13 +26073,13 @@ var $author$project$Ui$Module$view = F2(
 									_List_Nil,
 									_List_fromArray(
 										[
-											$elm$html$Html$text(c.b2),
+											$elm$html$Html$text(c.b1),
 											A2(
 											$elm$html$Html$small,
 											_List_Nil,
 											_List_fromArray(
 												[
-													$elm$html$Html$text(c.dp)
+													$elm$html$Html$text(c.$7)
 												]))
 										])),
 									A2(
@@ -25838,7 +26108,7 @@ var $author$project$Ui$Module$view = F2(
 															]))
 													]));
 										},
-										c.dJ))
+										c.dI))
 								])),
 							A2(
 							$elm$html$Html$div,
@@ -25846,7 +26116,7 @@ var $author$project$Ui$Module$view = F2(
 								[
 									$elm$html$Html$Attributes$class('hmenu')
 								]),
-							c.dg)
+							c.df)
 						])),
 				folded ? _List_Nil : _List_fromArray(
 					[
@@ -25857,7 +26127,7 @@ var $author$project$Ui$Module$view = F2(
 								$elm$html$Html$Attributes$class('body')
 							]),
 						c.cS),
-						$author$project$Ui$Module$jackRow(c.db)
+						$author$project$Ui$Module$jackRow(c.da)
 					])));
 	});
 var $author$project$Ui$Row$view = F3(
@@ -25884,7 +26154,7 @@ var $author$project$Ui$Row$view = F3(
 					}
 				}()));
 		var one = $author$project$Ui$Module$view(
-			{fJ: fold, gy: toggle});
+			{fJ: fold, gz: toggle});
 		switch (row.$) {
 			case 0:
 				var a = row.a;
@@ -25948,9 +26218,9 @@ var $author$project$Ui$Page$view = F3(
 				return !A2(
 					$author$project$Ui$Chip$member,
 					$author$project$Ui$Module$chipOf(m),
-					s.a5);
+					s.a4);
 			},
-			c.cq);
+			c.cr);
 		var foldAll = function (f) {
 			return toMsg(
 				$author$project$Ui$Page$Folding(
@@ -25974,13 +26244,13 @@ var $author$project$Ui$Page$view = F3(
 							]));
 				}),
 			_List_Nil,
-			c.cq);
+			c.cr);
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
 					$elm$html$Html$Attributes$class('ui page'),
-					$author$project$Ui$Tokens$themed(s.bk)
+					$author$project$Ui$Tokens$themed(s.bj)
 				]),
 			_List_fromArray(
 				[
@@ -26028,9 +26298,9 @@ var $author$project$Ui$Page$view = F3(
 													$elm$html$Html$text('MANUAL')
 												])),
 										_Utils_ap(
-											A2($elm$core$List$map, $author$project$Ui$Page$tab, c.dr),
+											A2($elm$core$List$map, $author$project$Ui$Page$tab, c.dq),
 											_Utils_ap(
-												$elm$core$List$isEmpty(c.cJ) ? _List_Nil : A2(
+												$elm$core$List$isEmpty(c.cK) ? _List_Nil : A2(
 													$elm$core$List$cons,
 													A2(
 														$elm$html$Html$span,
@@ -26039,7 +26309,7 @@ var $author$project$Ui$Page$view = F3(
 																$elm$html$Html$Attributes$class('sep')
 															]),
 														_List_Nil),
-													A2($elm$core$List$map, $author$project$Ui$Page$tab, c.cJ)),
+													A2($elm$core$List$map, $author$project$Ui$Page$tab, c.cK)),
 												_List_fromArray(
 													[
 														A2(
@@ -26060,13 +26330,13 @@ var $author$project$Ui$Page$view = F3(
 																				[
 																					_Utils_Tuple2(
 																					'on',
-																					_Utils_eq(t, s.bk))
+																					_Utils_eq(t, s.bj))
 																				])),
 																			A2(
 																			$elm$html$Html$Attributes$attribute,
 																			'aria-pressed',
 																			$author$project$Ui$Page$ariaBool(
-																				_Utils_eq(t, s.bk))),
+																				_Utils_eq(t, s.bj))),
 																			$elm$html$Html$Events$onClick(
 																			toMsg(
 																				$author$project$Ui$Page$ChoseTheme(t)))
@@ -26085,7 +26355,7 @@ var $author$project$Ui$Page$view = F3(
 																$elm$html$Html$Attributes$class('unit')
 															]),
 														function () {
-															var _v2 = c.aR;
+															var _v2 = c.f_;
 															if (_v2.$ === 1) {
 																var l = _v2.a;
 																return _List_fromArray(
@@ -26140,13 +26410,13 @@ var $author$project$Ui$Page$view = F3(
 																	_Utils_Tuple2('chip', true),
 																	_Utils_Tuple2(
 																	'off',
-																	A2($author$project$Ui$Chip$member, chip, s.a5))
+																	A2($author$project$Ui$Chip$member, chip, s.a4))
 																])),
 															A2(
 															$elm$html$Html$Attributes$attribute,
 															'aria-pressed',
 															$author$project$Ui$Page$ariaBool(
-																!A2($author$project$Ui$Chip$member, chip, s.a5))),
+																!A2($author$project$Ui$Chip$member, chip, s.a4))),
 															$elm$html$Html$Events$onClick(
 															toMsg(
 																$author$project$Ui$Page$ToggleChip(chip)))
@@ -26198,7 +26468,7 @@ var $author$project$Ui$Page$view = F3(
 									_List_fromArray(
 										[x]));
 							},
-							c.dI))),
+							c.dH))),
 					A2(
 					$elm$html$Html$main_,
 					_List_Nil,
@@ -26217,7 +26487,7 @@ var $author$project$Ui$Page$view = F3(
 									_List_Nil,
 									_List_fromArray(
 										[
-											$elm$html$Html$text(c.b2)
+											$elm$html$Html$text(c.b1)
 										])),
 									A2(
 									$elm$html$Html$span,
@@ -26227,7 +26497,7 @@ var $author$project$Ui$Page$view = F3(
 										]),
 									_List_fromArray(
 										[
-											$elm$html$Html$text(c.dh)
+											$elm$html$Html$text(c.dg)
 										]))
 								])),
 						_Utils_ap(
@@ -26244,7 +26514,7 @@ var $author$project$Ui$Page$view = F3(
 										A2(
 											$author$project$Ui$Row$view,
 											A2($elm$core$Basics$composeR, $author$project$Ui$Page$Folding, toMsg),
-											s.ck),
+											s.cl),
 										$author$project$Ui$Row$pairUp(shown)))
 								]) : _List_Nil,
 							$elm$core$List$isEmpty(c.cS) ? _List_Nil : _List_fromArray(
@@ -26284,7 +26554,7 @@ var $author$project$Tape$View$view = F4(
 											$elm$html$Html$Attributes$class('upd tape'),
 											$elm$html$Html$Attributes$id('tape-drop')
 										]),
-									A3($author$project$Tape$View$body, fields.aR, fields.fp, fields.b)))
+									A3($author$project$Tape$View$body, fields.f_, fields.fp, fields.b)))
 							]),
 						$author$project$Ui$Module$full(
 							A2($author$project$Ui$Module$new, 16, 'IMPORT'))),
@@ -26393,7 +26663,7 @@ var $author$project$Update$View$change = F2(
 			$author$project$Update$View$fact,
 			'UPDATE',
 			$author$project$Update$View$showVersion(unit.fk) + (' → ' + $author$project$Update$View$showVersion(
-				$elm$core$Maybe$Just(release.b6))));
+				$elm$core$Maybe$Just(release.b5))));
 	});
 var $author$project$Update$Types$Cancel = {$: 4};
 var $author$project$Update$Types$Go = {$: 3};
@@ -26511,63 +26781,64 @@ var $author$project$Update$View$bootloaderSteps = _List_fromArray(
 					]))
 			]))
 	]);
+var $author$project$Update$View$sdList = A2(
+	$elm$html$Html$ol,
+	_List_Nil,
+	_List_fromArray(
+		[
+			A2(
+			$elm$html$Html$li,
+			_List_Nil,
+			_List_fromArray(
+				[
+					$elm$html$Html$text('Get CHIMERA.BIN and CHIMERA.BK2 from the '),
+					A2(
+					$elm$html$Html$a,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$href($author$project$Links$latestUrl),
+							$elm$html$Html$Attributes$target('_blank'),
+							$elm$html$Html$Attributes$rel('noopener')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text('release page')
+						])),
+					$elm$html$Html$text('.')
+				])),
+			A2(
+			$elm$html$Html$li,
+			_List_Nil,
+			_List_fromArray(
+				[
+					$elm$html$Html$text('Hold MENU while you power the unit on, then press button 3 (SD card access).')
+				])),
+			A2(
+			$elm$html$Html$li,
+			_List_Nil,
+			_List_fromArray(
+				[
+					$elm$html$Html$text('Copy both files to the card\'s top folder (choose Replace), and eject it.')
+				])),
+			A2(
+			$elm$html$Html$li,
+			_List_Nil,
+			_List_fromArray(
+				[
+					$elm$html$Html$text('Press MENU, step with − / + until it shows CHIMERA.BIN, and press button 1.')
+				])),
+			A2(
+			$elm$html$Html$li,
+			_List_Nil,
+			_List_fromArray(
+				[
+					$elm$html$Html$text('Chimera installs CHIMERA.BK2 on its first start. Leave it on while the screen says DON\'T POWER OFF.')
+				]))
+		]));
 var $author$project$Update$View$sdSteps = _List_fromArray(
 	[
 		$author$project$Update$View$say('Or use the SD card instead:'),
-		A2(
-		$elm$html$Html$ol,
-		_List_Nil,
-		_List_fromArray(
-			[
-				A2(
-				$elm$html$Html$li,
-				_List_Nil,
-				_List_fromArray(
-					[
-						$elm$html$Html$text('Get CHIMERA.BIN and CHIMERA.BK2 from the '),
-						A2(
-						$elm$html$Html$a,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$href($author$project$Links$latestUrl),
-								$elm$html$Html$Attributes$target('_blank'),
-								$elm$html$Html$Attributes$rel('noopener')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text('release page')
-							])),
-						$elm$html$Html$text('.')
-					])),
-				A2(
-				$elm$html$Html$li,
-				_List_Nil,
-				_List_fromArray(
-					[
-						$elm$html$Html$text('Hold MENU while you power the unit on, then press button 3 (SD card access).')
-					])),
-				A2(
-				$elm$html$Html$li,
-				_List_Nil,
-				_List_fromArray(
-					[
-						$elm$html$Html$text('Copy both files to the card\'s top folder (choose Replace), and eject it.')
-					])),
-				A2(
-				$elm$html$Html$li,
-				_List_Nil,
-				_List_fromArray(
-					[
-						$elm$html$Html$text('Press MENU, step with − / + until it shows CHIMERA.BIN, and press button 1.')
-					])),
-				A2(
-				$elm$html$Html$li,
-				_List_Nil,
-				_List_fromArray(
-					[
-						$elm$html$Html$text('Chimera installs CHIMERA.BK2 on its first start. Leave it on while the screen says DON\'T POWER OFF.')
-					]))
-			]))
+		$author$project$Update$View$sdList
 	]);
 var $author$project$Update$View$failedAfter = F2(
 	function (self, failure) {
@@ -26759,6 +27030,14 @@ var $author$project$Update$View$failedAfter = F2(
 var $author$project$Update$Types$DiscardAndUpdate = {$: 11};
 var $author$project$Update$Types$Pick = {$: 5};
 var $author$project$Update$Types$SaveAndUpdate = {$: 10};
+var $author$project$Update$View$bootloaderName = function (loader) {
+	if (!loader.$) {
+		var version = loader.a;
+		return 'bootloader ' + version;
+	} else {
+		return 'an unknown bootloader';
+	}
+};
 var $author$project$Update$View$driverSteps = _List_fromArray(
 	[
 		$author$project$Update$View$say('On Windows, the browser needs a driver for update mode, once:'),
@@ -26817,6 +27096,27 @@ var $author$project$Update$View$driverSteps = _List_fromArray(
 					]))
 			]))
 	]);
+var $author$project$Links$bootloaderGuideUrl = 'https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md';
+var $author$project$Update$View$guideLink = A2(
+	$elm$html$Html$p,
+	_List_Nil,
+	_List_fromArray(
+		[
+			$elm$html$Html$text('Which bootloader the unit has, and moving between them: '),
+			A2(
+			$elm$html$Html$a,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$href($author$project$Links$bootloaderGuideUrl),
+					$elm$html$Html$Attributes$target('_blank'),
+					$elm$html$Html$Attributes$rel('noopener')
+				]),
+			_List_fromArray(
+				[
+					$elm$html$Html$text('The bootloader: 1.09, 1.10 and 1.11')
+				])),
+			$elm$html$Html$text('.')
+		]));
 var $author$project$Update$View$leaveUpdateMode = $author$project$Update$View$say('To leave update mode without updating: unplug the USB cable and plug it back in; the unit starts its old firmware as before (CHIMERA.BK2 may already be on the card: that is harmless).');
 var $author$project$Update$Types$UseDfu = {$: 12};
 var $author$project$Update$View$selfWayOut = function (webusb) {
@@ -26835,7 +27135,7 @@ var $author$project$Update$View$selfWayOut = function (webusb) {
 					]))));
 };
 var $author$project$Update$View$wayOut = function (inDfu) {
-	var _v0 = inDfu.c3;
+	var _v0 = inDfu.ck;
 	if (!_v0) {
 		return A2($elm$core$List$cons, $author$project$Update$View$leaveUpdateMode, $author$project$Update$View$bootloaderSteps);
 	} else {
@@ -26843,7 +27143,7 @@ var $author$project$Update$View$wayOut = function (inDfu) {
 	}
 };
 var $author$project$Update$View$written = function (inDfu) {
-	var _v0 = inDfu.c3;
+	var _v0 = inDfu.ck;
 	if (!_v0) {
 		return $author$project$Update$View$say('Nothing has been written.');
 	} else {
@@ -26924,6 +27224,22 @@ var $author$project$Update$View$failedBefore = F4(
 					[
 						$author$project$Update$View$say('THE UNIT THAT ANSWERED IS ANOTHER ONE (unit ' + (id + '), not the one you chose to update.')),
 						$author$project$Update$View$say('Nothing was written. Unplug the other units, connect this one, then press TRY AGAIN.'),
+						$author$project$Update$View$buttons(
+						_List_fromArray(
+							[
+								A2($author$project$Update$View$btn, 'TRY AGAIN', $author$project$Update$Types$TryAgain),
+								A2($author$project$Update$View$btn, 'CLOSE', $author$project$Update$Types$Close)
+							]))
+					]);
+			case 11:
+				var loader = failure.a;
+				return _List_fromArray(
+					[
+						$author$project$Update$View$say(
+						'The unit runs ' + ($author$project$Update$View$bootloaderName(loader) + (', and this update is tested behind ' + (A2($elm$core$String$join, ', ', $author$project$Update$Bootloader$tested) + ' only: nothing flashed.')))),
+						$author$project$Update$View$say('Install from the card with the bootloader menu instead:'),
+						$author$project$Update$View$sdList,
+						$author$project$Update$View$guideLink,
 						$author$project$Update$View$buttons(
 						_List_fromArray(
 							[
@@ -27172,7 +27488,7 @@ var $author$project$Update$View$ready = F3(
 							A2(
 								$author$project$Update$View$fact,
 								function () {
-									var _v2 = release.dC;
+									var _v2 = release.dB;
 									if (!_v2) {
 										return 'LATEST';
 									} else {
@@ -27180,8 +27496,8 @@ var $author$project$Update$View$ready = F3(
 									}
 								}(),
 								$author$project$Update$View$showVersion(
-									$elm$core$Maybe$Just(release.b6))),
-							(fields.e4 || (!_Utils_eq(unit.dz, $elm$core$Maybe$Nothing))) ? _List_fromArray(
+									$elm$core$Maybe$Just(release.b5))),
+							(fields.e4 || (!_Utils_eq(unit.dy, $elm$core$Maybe$Nothing))) ? _List_fromArray(
 								[
 									$author$project$Update$View$say(
 									A2(
@@ -27219,7 +27535,7 @@ var $author$project$Update$View$runningText = F2(
 		switch (run.$) {
 			case 0:
 				switch (run.a.$) {
-					case 10:
+					case 12:
 						return A2(
 							$elm$core$List$cons,
 							$author$project$Update$View$say('The unit is in update mode (its screen goes dark). The browser asks which device to use: press CHOOSE UPDATE DEVICE and pick STM32 BOOTLOADER.'),
@@ -27285,10 +27601,28 @@ var $author$project$Update$View$runningText = F2(
 							[
 								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
 							]);
-					default:
+					case 9:
 						return _List_fromArray(
 							[
 								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					case 10:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('Don\'t unplug the unit or power it off.')
+							]);
+					default:
+						return _List_fromArray(
+							[
+								$author$project$Update$View$say('THE UNIT RESTARTED INSTEAD OF ENTERING UPDATE MODE. Nothing has been written: it still plays.'),
+								$author$project$Update$View$say('Behind bootloader 1.10 or 1.11, Chimera 0.4.1 can\'t enter update mode itself: turn the unit off, hold MENU while turning it on, press button 2 (DFU Mode), then choose the device.'),
+								$author$project$Update$View$say('Once its screen is dark, press CHOOSE UPDATE DEVICE and pick STM32 BOOTLOADER.'),
+								$author$project$Update$View$buttons(
+								_List_fromArray(
+									[
+										A2($author$project$Update$View$btn, 'CHOOSE UPDATE DEVICE', $author$project$Update$Types$Pick),
+										A2($author$project$Update$View$btn, 'CANCEL', $author$project$Update$Types$Cancel)
+									]))
 							]);
 				}
 			case 1:
@@ -27336,7 +27670,7 @@ var $author$project$Update$View$runningText = F2(
 		}
 	});
 var $author$project$Update$View$percent = function (pr) {
-	return (pr.am <= 0) ? 0 : A2($elm$core$Basics$min, 100, ((pr.at * 100) / pr.am) | 0);
+	return (pr.am <= 0) ? 0 : A2($elm$core$Basics$min, 100, ((pr.au * 100) / pr.am) | 0);
 };
 var $author$project$Update$View$stages = F3(
 	function (self, release, run) {
@@ -27375,6 +27709,10 @@ var $author$project$Update$View$stages = F3(
 							return $elm$core$Maybe$Nothing;
 						case 9:
 							return $elm$core$Maybe$Nothing;
+						case 10:
+							return $elm$core$Maybe$Nothing;
+						case 11:
+							return $elm$core$Maybe$Nothing;
 						default:
 							return $elm$core$Maybe$Nothing;
 					}
@@ -27404,7 +27742,7 @@ var $author$project$Update$View$stages = F3(
 			[
 				'CHECKING',
 				'INSTALLING ' + $author$project$Update$View$showVersion(
-				$elm$core$Maybe$Just(release.b6)),
+				$elm$core$Maybe$Just(release.b5)),
 				'RESTARTING · INSTALLING BANK 2'
 			]) : _List_fromArray(
 			['CHECKING', 'COPYING BANK 2', 'RESTARTING INTO UPDATE MODE', 'WRITING FIRMWARE', 'INSTALLING']);
@@ -27435,6 +27773,10 @@ var $author$project$Update$View$stages = F3(
 							case 8:
 								return 2;
 							case 9:
+								return 2;
+							case 10:
+								return 2;
+							case 11:
 								return 2;
 							default:
 								return 2;
@@ -27574,7 +27916,7 @@ var $author$project$Update$View$body = function (fields) {
 					$elm$core$List$cons,
 					A3(
 						$author$project$Update$View$stages,
-						!_Utils_eq(unit.dz, $elm$core$Maybe$Nothing),
+						!_Utils_eq(unit.dy, $elm$core$Maybe$Nothing),
 						release,
 						run),
 					A2($author$project$Update$View$runningText, fields.e7, run)));
@@ -27590,7 +27932,7 @@ var $author$project$Update$View$body = function (fields) {
 					$author$project$Update$View$showVersion(was.fk) + (' → ' + $author$project$Update$View$showVersion(now.fk))),
 					$author$project$Update$View$say(
 					'Done. The unit runs ' + ($author$project$Update$View$showVersion(
-						$elm$core$Maybe$Just(release.b6)) + '.')),
+						$elm$core$Maybe$Just(release.b5)) + '.')),
 					$author$project$Update$View$buttons(
 					_List_fromArray(
 						[
@@ -27614,7 +27956,7 @@ var $author$project$Update$View$body = function (fields) {
 				A2($author$project$Update$View$change, unit, release),
 				A2(
 					$author$project$Update$View$failedAfter,
-					!_Utils_eq(unit.dz, $elm$core$Maybe$Nothing),
+					!_Utils_eq(unit.dy, $elm$core$Maybe$Nothing),
 					failure));
 	}
 };
@@ -27639,15 +27981,19 @@ var $author$project$Update$View$runTitle = F2(
 						return 'COPYING BANK 2';
 					case 6:
 						return 'INSTALLING ' + $author$project$Update$View$showVersion(
-							$elm$core$Maybe$Just(release.b6));
+							$elm$core$Maybe$Just(release.b5));
 					case 7:
 						var _v3 = run.a;
 						return 'INSTALLING ' + $author$project$Update$View$showVersion(
-							$elm$core$Maybe$Just(release.b6));
+							$elm$core$Maybe$Just(release.b5));
 					case 8:
 						return 'RESTARTING INTO UPDATE MODE';
 					case 9:
 						return 'RESTARTING INTO UPDATE MODE';
+					case 10:
+						return 'RESTARTING INTO UPDATE MODE';
+					case 11:
+						return 'ENTER UPDATE MODE BY HAND';
 					default:
 						return 'CHOOSE THE UPDATE DEVICE';
 				}
@@ -27773,7 +28119,7 @@ var $author$project$Ui$Module$note = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dp: s});
+			{$7: s});
 	});
 var $author$project$Transport$linkText = function (l) {
 	switch (l) {
@@ -27786,7 +28132,7 @@ var $author$project$Transport$linkText = function (l) {
 		case 3:
 			return $elm$core$Maybe$Just('THE UNIT WAS DISCONNECTED');
 		default:
-			return $elm$core$Maybe$Just('USE CHROME OR EDGE');
+			return $elm$core$Maybe$Just('USE CHROME, EDGE OR ANOTHER CHROMIUM BROWSER: THIS ONE CAN\'T REACH THE UNIT');
 	}
 };
 var $author$project$Model$needsNewer = 'THIS EDITOR NEEDS CHIMERA 0.4 OR LATER.';
@@ -27870,7 +28216,7 @@ var $author$project$Model$stageNotice = function (m) {
 	return $elm$core$Maybe$Just($author$project$Model$needsNewer);
 };
 var $author$project$Model$notice = function (m) {
-	var _v0 = m.aR;
+	var _v0 = m.f_;
 	if (!_v0.$) {
 		var l = _v0.a;
 		return (!(!l)) ? $author$project$Transport$linkText(l) : $author$project$Model$stageNotice(m);
@@ -27967,12 +28313,12 @@ var $author$project$Model$noticeText = function (n) {
 	switch (n.$) {
 		case 0:
 			var r = n.a;
-			var _v1 = A2($elm$core$Maybe$andThen, $author$project$Protocol$encode, r.bh);
+			var _v1 = A2($elm$core$Maybe$andThen, $author$project$Protocol$encode, r.bg);
 			if (!_v1.$) {
 				var sent = _v1.a;
-				return 'THE UNIT REFUSED ' + (sent + (': ' + r.aZ));
+				return 'THE UNIT REFUSED ' + (sent + (': ' + r.aY));
 			} else {
-				return 'THE UNIT REFUSED: ' + r.aZ;
+				return 'THE UNIT REFUSED: ' + r.aY;
 			}
 		case 1:
 			var raw = n.a;
@@ -28013,7 +28359,7 @@ var $author$project$Model$notices = function (m) {
 	return m.P;
 };
 var $author$project$Model$noticesLost = function (m) {
-	return m.av;
+	return m.aw;
 };
 var $author$project$View$EnginePage$saidModule = function (m) {
 	if ($elm$core$List$isEmpty(
@@ -28039,9 +28385,9 @@ var $author$project$View$EnginePage$saidModule = function (m) {
 				_List_fromArray(
 					[
 						$elm$html$Html$text(
-						$author$project$Model$noticeText(k.a8)),
+						$author$project$Model$noticeText(k.a7)),
 						$elm$html$Html$text(
-						(k.dK > 1) ? (' ×' + $elm$core$String$fromInt(k.dK)) : '')
+						(k.dJ > 1) ? (' ×' + $elm$core$String$fromInt(k.dJ)) : '')
 					]));
 		};
 		return _List_fromArray(
@@ -28102,14 +28448,14 @@ var $author$project$View$EnginePage$connectPage = F2(
 				return n;
 			} else {
 				return _Utils_eq(
-					m.aR,
+					m.f_,
 					$elm$core$Maybe$Just(0)) ? 'READING THE UNIT' : 'NOT CONNECTED';
 			}
 		}();
 		return A3(
 			$author$project$Ui$Page$view,
 			$author$project$View$EnginePage$PageMsg,
-			s.bN,
+			s.bM,
 			A2(
 				$author$project$Ui$Page$modules,
 				_Utils_ap(
@@ -28183,9 +28529,9 @@ var $author$project$View$EnginePage$connectPage = F2(
 											var url = _v0.a;
 											return _Utils_ap(
 												(_Utils_eq(
-													m.gC,
+													m.gD,
 													$elm$core$Maybe$Just(0)) && _Utils_eq(
-													m.aR,
+													m.f_,
 													$elm$core$Maybe$Just(0))) ? _List_fromArray(
 													[
 														A2(
@@ -28281,7 +28627,7 @@ var $author$project$Layout$Shared$active = F2(
 				var item = _v3.b;
 				var order = _v4.a;
 				var best = _v4.b;
-				var k = $author$project$Addr$key(item.bO.cP);
+				var k = $author$project$Addr$key(item.bN.cQ);
 				var _v1 = A2($elm$core$Dict$get, k, best);
 				if (_v1.$ === 1) {
 					return _Utils_Tuple2(
@@ -28323,12 +28669,12 @@ var $author$project$Layout$Shared$active = F2(
 										_Utils_eq(pn.e2, $elm$core$Maybe$Nothing),
 										{
 											ek: A3($author$project$Layout$Shared$labelOf, pg, pn, p),
-											bO: p
+											bN: p
 										});
 								},
-								pn.ge);
+								pn.gf);
 						},
-						A2($elm$core$List$filter, shown, pg.gd));
+						A2($elm$core$List$filter, shown, pg.ge));
 				},
 				$author$project$Schema$pages(sch)));
 		var keys = _v0.a;
@@ -28349,7 +28695,7 @@ var $author$project$Ui$PadStrip$icons = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{c8: f});
+			{c7: f});
 	});
 var $author$project$Layout$Shared$index = function (items) {
 	return $elm$core$Dict$fromList(
@@ -28357,7 +28703,7 @@ var $author$project$Layout$Shared$index = function (items) {
 			$elm$core$List$map,
 			function (i) {
 				return _Utils_Tuple2(
-					$author$project$Addr$key(i.bO.cP),
+					$author$project$Addr$key(i.bN.cQ),
 					i);
 			},
 			items));
@@ -28390,26 +28736,26 @@ var $author$project$Layout$Page$EnvPage = function (a) {
 var $author$project$Ui$Chip$Envelopes = 9;
 var $author$project$Layout$Shared$Auto = 0;
 var $author$project$Layout$Shared$auto = function (a) {
-	return {cP: a, ar: 0};
+	return {cQ: a, ar: 0};
 };
 var $author$project$Layout$Shared$AsFader = 3;
 var $author$project$Layout$Shared$fader = function (a) {
-	return {cP: a, ar: 3};
+	return {cQ: a, ar: 3};
 };
 var $author$project$Layout$Shared$Group = F2(
 	function (title, slots) {
-		return {cE: slots, b2: title};
+		return {cF: slots, b1: title};
 	});
 var $author$project$Layout$Shared$group = $author$project$Layout$Shared$Group;
 var $author$project$Layout$Shared$AsKnob = 1;
 var $author$project$Layout$Shared$knob = function (a) {
-	return {cP: a, ar: 1};
+	return {cQ: a, ar: 1};
 };
 var $author$project$Layout$Shared$Half = 0;
 var $author$project$Layout$Shared$Module = $elm$core$Basics$identity;
 var $author$project$Layout$Shared$module_ = F2(
 	function (c, t) {
-		return {cV: c, bz: _List_Nil, aM: _List_Nil, cl: _List_Nil, dp: '', cB: $elm$core$Maybe$Nothing, dD: 0, b2: t};
+		return {cV: c, by: _List_Nil, aM: _List_Nil, cm: _List_Nil, $7: '', cC: $elm$core$Maybe$Nothing, dC: 0, b1: t};
 	});
 var $author$project$Layout$Shared$Band = F2(
 	function (a, b) {
@@ -28422,10 +28768,10 @@ var $author$project$Layout$Shared$ScreenAt = $elm$core$Basics$identity;
 var $author$project$Ui$Screen$Tall = 1;
 var $author$project$Layout$Shared$tall = function (page) {
 	return {
-		aF: A2($author$project$Layout$Shared$Band, 1, $elm$core$Maybe$Nothing),
-		bA: $elm$core$Maybe$Nothing,
-		bN: $author$project$Layout$Page$Drawn(page),
-		bd: _List_Nil
+		aG: A2($author$project$Layout$Shared$Band, 1, $elm$core$Maybe$Nothing),
+		bz: $elm$core$Maybe$Nothing,
+		bM: $author$project$Layout$Page$Drawn(page),
+		bc: _List_Nil
 	};
 };
 var $author$project$Layout$Shared$withGroups = F2(
@@ -28440,7 +28786,7 @@ var $author$project$Layout$Shared$withHeader = F2(
 		var m = _v0;
 		return _Utils_update(
 			m,
-			{cl: h});
+			{cm: h});
 	});
 var $author$project$Layout$Shared$withScreen = F2(
 	function (s, _v0) {
@@ -28448,7 +28794,7 @@ var $author$project$Layout$Shared$withScreen = F2(
 		return _Utils_update(
 			m,
 			{
-				cB: $elm$core$Maybe$Just(s)
+				cC: $elm$core$Maybe$Just(s)
 			});
 	});
 var $author$project$Layout$Shared$envelope = function (e) {
@@ -28536,14 +28882,14 @@ var $author$project$Ui$Chip$Filter = 6;
 var $author$project$Layout$Shared$NextSlice = {$: 2};
 var $author$project$Layout$Shared$AsMenu = 5;
 var $author$project$Layout$Shared$menu = function (a) {
-	return {cP: a, ar: 5};
+	return {cQ: a, ar: 5};
 };
 var $author$project$Layout$Shared$withExtras = F2(
 	function (xs, _v0) {
 		var m = _v0;
 		return _Utils_update(
 			m,
-			{bz: xs});
+			{by: xs});
 	});
 var $author$project$Layout$Shared$filterMod = function () {
 	var a = $author$project$Addr$named($author$project$Addr$Filter);
@@ -28601,15 +28947,15 @@ var $author$project$Layout$Page$LfoPage = function (a) {
 var $author$project$Ui$Chip$Lfos = 10;
 var $author$project$Layout$Shared$AsHero = 2;
 var $author$project$Layout$Shared$hero = function (a) {
-	return {cP: a, ar: 2};
+	return {cQ: a, ar: 2};
 };
 var $author$project$Ui$Screen$Strip = 0;
 var $author$project$Layout$Shared$strip = function (page) {
 	return {
-		aF: A2($author$project$Layout$Shared$Band, 0, $elm$core$Maybe$Nothing),
-		bA: $elm$core$Maybe$Nothing,
-		bN: $author$project$Layout$Page$Drawn(page),
-		bd: _List_Nil
+		aG: A2($author$project$Layout$Shared$Band, 0, $elm$core$Maybe$Nothing),
+		bz: $elm$core$Maybe$Nothing,
+		bM: $author$project$Layout$Page$Drawn(page),
+		bc: _List_Nil
 	};
 };
 var $author$project$Layout$Shared$lfo = function (l) {
@@ -28678,14 +29024,14 @@ var $author$project$Layout$Shared$whole = function (_v0) {
 	var m = _v0;
 	return _Utils_update(
 		m,
-		{dD: 1});
+		{dC: 1});
 };
 var $author$project$Layout$Shared$withNote = F2(
 	function (n, _v0) {
 		var m = _v0;
 		return _Utils_update(
 			m,
-			{dp: n});
+			{$7: n});
 	});
 var $author$project$Layout$Shared$mod = A2(
 	$author$project$Layout$Shared$withExtras,
@@ -28940,15 +29286,15 @@ var $author$project$Layout$Shared$GaugeOf = function (a) {
 var $author$project$Layout$Shared$gauge = F2(
 	function (page, f) {
 		return {
-			aF: $author$project$Layout$Shared$GaugeOf(f),
-			bA: $elm$core$Maybe$Nothing,
-			bN: page,
-			bd: _List_Nil
+			aG: $author$project$Layout$Shared$GaugeOf(f),
+			bz: $elm$core$Maybe$Nothing,
+			bM: page,
+			bc: _List_Nil
 		};
 	});
 var $author$project$Layout$Shared$AsHeroFader = 4;
 var $author$project$Layout$Shared$heroFader = function (a) {
-	return {cP: a, ar: 4};
+	return {cQ: a, ar: 4};
 };
 var $author$project$Layout$Shared$withChip = F2(
 	function (c, _v0) {
@@ -29195,19 +29541,19 @@ var $author$project$Layout$Shared$withFallback = F2(
 		return _Utils_update(
 			s,
 			{
-				bA: $elm$core$Maybe$Just(g)
+				bz: $elm$core$Maybe$Just(g)
 			});
 	});
 var $author$project$Layout$Shared$withFocus = F2(
 	function (f, _v0) {
 		var s = _v0;
-		var _v1 = s.aF;
+		var _v1 = s.aG;
 		if (!_v1.$) {
 			var shape = _v1.a;
 			return _Utils_update(
 				s,
 				{
-					aF: A2(
+					aG: A2(
 						$author$project$Layout$Shared$Band,
 						shape,
 						$elm$core$Maybe$Just(f))
@@ -29216,7 +29562,7 @@ var $author$project$Layout$Shared$withFocus = F2(
 			return _Utils_update(
 				s,
 				{
-					aF: $author$project$Layout$Shared$GaugeOf(f)
+					aG: $author$project$Layout$Shared$GaugeOf(f)
 				});
 		}
 	});
@@ -29875,7 +30221,7 @@ var $author$project$Layout$Shared$withReads = F2(
 		var s = _v0;
 		return _Utils_update(
 			s,
-			{bd: rs});
+			{bc: rs});
 	});
 var $author$project$Layout$Va$mode = A2(
 	$author$project$Layout$Shared$withGroups,
@@ -29997,7 +30343,7 @@ var $author$project$Layout$Va$modules = _Utils_ap(
 var $author$project$View$EnginePage$layout = F2(
 	function (e, tab) {
 		var one = function (ms) {
-			return {ci: ms, cD: ms};
+			return {ci: ms, cE: ms};
 		};
 		switch (e) {
 			case 0:
@@ -30011,7 +30357,7 @@ var $author$project$View$EnginePage$layout = F2(
 			default:
 				return {
 					ci: $author$project$Layout$Drum$every,
-					cD: function () {
+					cE: function () {
 						if (!tab.$) {
 							return $author$project$Layout$Drum$kit;
 						} else {
@@ -30030,7 +30376,7 @@ var $author$project$Ui$Selector$Config = $elm$core$Basics$identity;
 var $author$project$Ui$Selector$fromOptions = F2(
 	function (a, opts) {
 		return (($elm$core$List$length(opts) >= 4) && ($elm$core$List$length(opts) <= 8)) ? $elm$core$Maybe$Just(
-			{cP: a, ek: '', bK: opts}) : $elm$core$Maybe$Nothing;
+			{cQ: a, ek: '', bJ: opts}) : $elm$core$Maybe$Nothing;
 	});
 var $author$project$Ui$Toggle$Config = $elm$core$Basics$identity;
 var $author$project$Ui$Toggle$Three = F3(
@@ -30040,9 +30386,9 @@ var $author$project$Ui$Toggle$Three = F3(
 var $author$project$Ui$Toggle$three = F4(
 	function (a, x, y, z) {
 		return {
-			cP: a,
+			cQ: a,
 			ek: '',
-			bR: A3($author$project$Ui$Toggle$Three, x, y, z)
+			bQ: A3($author$project$Ui$Toggle$Three, x, y, z)
 		};
 	});
 var $author$project$Ui$Toggle$Two = F2(
@@ -30052,9 +30398,9 @@ var $author$project$Ui$Toggle$Two = F2(
 var $author$project$Ui$Toggle$two = F3(
 	function (a, x, y) {
 		return {
-			cP: a,
+			cQ: a,
 			ek: '',
-			bR: A2($author$project$Ui$Toggle$Two, x, y)
+			bQ: A2($author$project$Ui$Toggle$Two, x, y)
 		};
 	});
 var $author$project$Ui$Toggle$fromOptions = F2(
@@ -30109,7 +30455,7 @@ var $author$project$View$EnginePage$MenuMsg = function (a) {
 };
 var $author$project$Ui$Control$choice = function (_v0) {
 	var c = _v0;
-	return c.bv;
+	return c.bu;
 };
 var $author$project$Ui$Control$choiceText = F2(
 	function (opts, ch) {
@@ -30159,8 +30505,8 @@ var $author$project$Ui$Control$reading = F2(
 		return {
 			K: $author$project$Ui$Control$Known(
 				{
-					bJ: A3($elm$core$Basics$clamp, 0, 1, n),
-					aC: t
+					bI: A3($elm$core$Basics$clamp, 0, 1, n),
+					aD: t
 				}),
 			Q: $author$project$Ui$Control$Clear
 		};
@@ -30184,8 +30530,8 @@ var $author$project$View$EnginePage$choiceReading = F2(
 								k / A2(
 									$elm$core$Basics$max,
 									1,
-									$elm$core$List$length(p.bK) - 1),
-								A2($author$project$Ui$Control$choiceText, p.bK, ch));
+									$elm$core$List$length(p.bJ) - 1),
+								A2($author$project$Ui$Control$choiceText, p.bJ, ch));
 						},
 						$elm$core$List$head(
 							A2(
@@ -30201,7 +30547,7 @@ var $author$project$View$EnginePage$choiceReading = F2(
 											var o = _v1.a;
 											return _Utils_Tuple2(k, o);
 										}),
-									p.bK)))));
+									p.bJ)))));
 			} else {
 				return $author$project$Ui$Control$missing;
 			}
@@ -30217,7 +30563,7 @@ var $author$project$Ui$Knob$hero = function (_v0) {
 	var c = _v0;
 	return _Utils_update(
 		c,
-		{dB: 1});
+		{dA: 1});
 };
 var $author$project$Ui$Knob$label = F2(
 	function (l, _v0) {
@@ -30231,12 +30577,12 @@ var $author$project$Ui$Tokens$Chars = $elm$core$Basics$identity;
 var $author$project$Ui$Tokens$readoutChars = 8;
 var $author$project$Ui$Knob$new = F2(
 	function (a, p) {
-		return {cP: a, cg: $author$project$Ui$Tokens$readoutChars, ek: '', dt: p, dB: 0};
+		return {cQ: a, cg: $author$project$Ui$Tokens$readoutChars, ek: '', ds: p, dA: 0};
 	});
 var $author$project$Ui$Control$Bipolar = 1;
 var $author$project$Ui$Control$Unipolar = 0;
 var $author$project$Ui$Control$polarity = function (r) {
-	return ((r.dk < 0) && (r.df > 0)) ? 1 : 0;
+	return ((r.dj < 0) && (r.de > 0)) ? 1 : 0;
 };
 var $author$project$Ui$Control$Hero = 1;
 var $author$project$Ui$Control$Knob = 0;
@@ -30604,7 +30950,7 @@ var $author$project$Ui$Control$norm = function (_v0) {
 	var _v1 = r.K;
 	if (!_v1.$) {
 		var k = _v1.a;
-		return $elm$core$Maybe$Just(k.bJ);
+		return $elm$core$Maybe$Just(k.bI);
 	} else {
 		return $elm$core$Maybe$Nothing;
 	}
@@ -30623,7 +30969,7 @@ var $author$project$Ui$Control$text = function (_v0) {
 	var _v1 = r.K;
 	if (!_v1.$) {
 		var k = _v1.a;
-		return k.aC;
+		return k.aD;
 	} else {
 		return '--';
 	}
@@ -30722,7 +31068,7 @@ var $author$project$Ui$Control$Width = $elm$core$Basics$identity;
 var $author$project$Ui$Control$width = function (w) {
 	return {
 		cf: $author$project$Ui$Tokens$charsCount(w.cf),
-		bb: A2($elm$core$Basics$max, 0, w.bb)
+		ba: A2($elm$core$Basics$max, 0, w.ba)
 	};
 };
 var $author$project$Ui$Knob$width = function (_v0) {
@@ -30730,16 +31076,16 @@ var $author$project$Ui$Knob$width = function (_v0) {
 	return $author$project$Ui$Control$width(
 		{
 			cf: $author$project$Ui$Tokens$oneMore(c.cg),
-			bb: $author$project$Ui$Control$snap16(
+			ba: $author$project$Ui$Control$snap16(
 				A2(
 					$elm$core$Basics$max,
-					$author$project$Ui$Knob$diameter(c.dB) + 8,
+					$author$project$Ui$Knob$diameter(c.dA) + 8,
 					$author$project$Ui$Control$labelPx(c.ek)))
 		});
 };
 var $author$project$Ui$Control$widthText = function (_v0) {
 	var w = _v0;
-	return 'max(' + ($elm$core$String$fromInt(w.bb) + ('px, ' + ($elm$core$String$fromInt(w.cf) + 'ch)')));
+	return 'max(' + ($elm$core$String$fromInt(w.ba) + ('px, ' + ($elm$core$String$fromInt(w.cf) + 'ch)')));
 };
 var $author$project$Ui$Control$widthStyle = function (w) {
 	return A2(
@@ -30751,7 +31097,7 @@ var $author$project$Ui$Knob$view = F2(
 	function (config, r) {
 		var c = config;
 		var travel = function () {
-			var _v0 = c.dB;
+			var _v0 = c.dA;
 			if (!_v0) {
 				return 0;
 			} else {
@@ -30759,7 +31105,7 @@ var $author$project$Ui$Knob$view = F2(
 			}
 		}();
 		var d = $elm$core$String$fromInt(
-			$author$project$Ui$Knob$diameter(c.dB)) + 'px';
+			$author$project$Ui$Knob$diameter(c.dA)) + 'px';
 		return A3(
 			$author$project$Ui$Control$cell,
 			_Utils_ap(
@@ -30768,10 +31114,10 @@ var $author$project$Ui$Knob$view = F2(
 						$elm$html$Html$Attributes$classList(
 						_List_fromArray(
 							[
-								_Utils_Tuple2('hero', c.dB === 1),
+								_Utils_Tuple2('hero', c.dA === 1),
 								_Utils_Tuple2(
 								'bip',
-								$author$project$Ui$Control$isBipolar(c.dt))
+								$author$project$Ui$Control$isBipolar(c.ds))
 							])),
 						$elm$html$Html$Attributes$classList(
 						_List_fromArray(
@@ -30803,12 +31149,12 @@ var $author$project$Ui$Knob$view = F2(
 								A2($elm$html$Html$Attributes$style, 'height', d),
 								_Utils_ap(
 									A2($author$project$Ui$Control$slider, c.ek, r),
-									A2($author$project$Ui$Control$grab, c.cP, travel))))),
+									A2($author$project$Ui$Control$grab, c.cQ, travel))))),
 					_List_fromArray(
 						[
 							A2(
 							$author$project$Ui$Knob$face,
-							$author$project$Ui$Knob$polarityFill(c.dt),
+							$author$project$Ui$Knob$polarityFill(c.ds),
 							$author$project$Ui$Control$norm(r))
 						])),
 					A2($author$project$Ui$Control$readout, c.cg, r)
@@ -30827,7 +31173,7 @@ var $author$project$View$EnginePage$choiceKnob = F3(
 				A2(
 					$author$project$Ui$Knob$view,
 					c,
-					A2($author$project$View$EnginePage$choiceReading, ctx.u, item.bO)));
+					A2($author$project$View$EnginePage$choiceReading, ctx.u, item.bN)));
 		}(
 			A3(
 				$author$project$View$EnginePage$when,
@@ -30838,9 +31184,9 @@ var $author$project$View$EnginePage$choiceKnob = F3(
 					item.ek,
 					A2(
 						$author$project$Ui$Knob$new,
-						item.bO.cP,
+						item.bN.cQ,
 						$author$project$Ui$Control$polarity(
-							{df: 1, dk: 0})))));
+							{de: 1, dj: 0})))));
 	});
 var $author$project$Ui$Menu$Config = $elm$core$Basics$identity;
 var $author$project$Ui$Menu$InHeader = 1;
@@ -30848,7 +31194,7 @@ var $author$project$Ui$Menu$inHeader = function (_v0) {
 	var c = _v0;
 	return _Utils_update(
 		c,
-		{cu: 1});
+		{cv: 1});
 };
 var $author$project$Ui$Menu$label = F2(
 	function (l, _v0) {
@@ -30866,13 +31212,13 @@ var $author$project$Ui$Control$optionList = function (_v0) {
 var $author$project$Ui$Menu$new = F2(
 	function (a, opts) {
 		return {
-			cP: a,
-			c6: function (_v0) {
+			cQ: a,
+			c5: function (_v0) {
 				return $elm$core$Maybe$Nothing;
 			},
 			ek: '',
-			bK: $author$project$Ui$Control$optionList(opts),
-			cu: 0
+			bJ: $author$project$Ui$Control$optionList(opts),
+			cv: 0
 		};
 	});
 var $author$project$Ui$Control$Options = F2(
@@ -30956,7 +31302,7 @@ var $author$project$Ui$Screen$encodeSpec = function (s) {
 					_Utils_Tuple2(
 					'page',
 					$elm$json$Json$Encode$int(
-						$author$project$Protocol$pageNoToInt(s.bN))),
+						$author$project$Protocol$pageNoToInt(s.bM))),
 					_Utils_Tuple2(
 					'region',
 					$elm$json$Json$Encode$string(
@@ -30996,7 +31342,7 @@ var $author$project$Ui$Screen$encodeSpec = function (s) {
 										$elm$json$Json$Encode$float(v)
 									]));
 						},
-						s.dM))
+						s.dL))
 				]),
 			_Utils_ap(
 				s.W ? _List_fromArray(
@@ -31018,7 +31364,7 @@ var $author$project$Ui$Screen$encodeSpec = function (s) {
 										$elm$json$Json$Encode$list,
 										$elm$json$Json$Encode$int,
 										_List_fromArray(
-											[frame.dN, frame.c7])))
+											[frame.dM, frame.c6])))
 								]);
 						case 0:
 							return _List_Nil;
@@ -31031,26 +31377,26 @@ var $elm$html$Html$Attributes$alt = $elm$html$Html$Attributes$stringProperty('al
 var $author$project$Ui$Screen$crop = function (g) {
 	switch (g.$) {
 		case 0:
-			return {fF: 'algo_chart', c7: 112, dN: 176};
+			return {fF: 'algo_chart', c6: 112, dM: 176};
 		case 1:
-			return {fF: 'op_wave', c7: 53, dN: 162};
+			return {fF: 'op_wave', c6: 53, dM: 162};
 		case 2:
-			return {fF: 'env_a', c7: 89, dN: 128};
+			return {fF: 'env_a', c6: 89, dM: 128};
 		case 3:
-			return {fF: 'env_b', c7: 89, dN: 128};
+			return {fF: 'env_b', c6: 89, dM: 128};
 		case 4:
-			return {fF: 'lfo_classic', c7: 53, dN: 162};
+			return {fF: 'lfo_classic', c6: 53, dM: 162};
 		case 5:
-			return {fF: 'flt_clean', c7: 89, dN: 128};
+			return {fF: 'flt_clean', c6: 89, dM: 128};
 		case 6:
-			return {fF: 'va_scope', c7: 53, dN: 162};
+			return {fF: 'va_scope', c6: 53, dM: 162};
 		default:
 			var p = g.a;
 			return {
 				fF: 'pad' + $elm$core$String$fromInt(
 					$author$project$Ui$Pad$number(p)),
-				c7: 51,
-				dN: 56
+				c6: 51,
+				dM: 56
 			};
 	}
 };
@@ -31085,19 +31431,19 @@ var $author$project$Ui$Screen$size = function (art) {
 	if (!art.$) {
 		var g = art.a;
 		return _Utils_Tuple2(
-			$author$project$Ui$Screen$crop(g).dN,
-			$author$project$Ui$Screen$crop(g).c7);
+			$author$project$Ui$Screen$crop(g).dM,
+			$author$project$Ui$Screen$crop(g).c6);
 	} else {
 		var d = art.a;
-		var _v1 = _Utils_Tuple2(d.T, d.go);
+		var _v1 = _Utils_Tuple2(d.T, d.gp);
 		switch (_v1.a.$) {
 			case 2:
 				var p = _v1.a.a;
 				return _Utils_Tuple2(
 					$author$project$Ui$Screen$crop(
-						$author$project$Ui$Screen$PadIcon(p)).dN,
+						$author$project$Ui$Screen$PadIcon(p)).dM,
 					$author$project$Ui$Screen$crop(
-						$author$project$Ui$Screen$PadIcon(p)).c7);
+						$author$project$Ui$Screen$PadIcon(p)).c6);
 			case 0:
 				if (!_v1.b) {
 					var _v2 = _v1.a;
@@ -31110,17 +31456,17 @@ var $author$project$Ui$Screen$size = function (art) {
 				}
 			default:
 				var frame = _v1.a.a;
-				return _Utils_Tuple2(frame.dN, frame.c7);
+				return _Utils_Tuple2(frame.dM, frame.c6);
 		}
 	}
 };
 var $author$project$Ui$Screen$spec = function (_v0) {
 	var c = _v0;
-	var _v1 = c.aF;
+	var _v1 = c.aG;
 	if (_v1.$ === 1) {
 		var d = _v1.a;
 		return $elm$core$Maybe$Just(
-			{W: c.W, o: c.o, X: d.X, aa: d.aa, bN: d.bN, T: d.T, dM: c.G});
+			{W: c.W, o: c.o, X: d.X, aa: d.aa, bM: d.bM, T: d.T, dL: c.G});
 	} else {
 		return $elm$core$Maybe$Nothing;
 	}
@@ -31128,17 +31474,17 @@ var $author$project$Ui$Screen$spec = function (_v0) {
 var $author$project$Ui$Control$pxWidth = function (px) {
 	return {
 		cf: 0,
-		bb: A2($elm$core$Basics$max, 0, px)
+		ba: A2($elm$core$Basics$max, 0, px)
 	};
 };
 var $author$project$Ui$Screen$width = function (_v0) {
 	var c = _v0;
 	return $author$project$Ui$Control$pxWidth(
-		$author$project$Ui$Screen$size(c.aF).a * c.a_);
+		$author$project$Ui$Screen$size(c.aG).a * c.aZ);
 };
 var $author$project$Ui$Screen$view = function (config) {
 	var c = config;
-	var _v0 = $author$project$Ui$Screen$size(c.aF);
+	var _v0 = $author$project$Ui$Screen$size(c.aG);
 	var w = _v0.a;
 	var h = _v0.b;
 	return A2(
@@ -31181,9 +31527,9 @@ var $author$project$Ui$Screen$view = function (config) {
 									$elm$core$Basics$composeR,
 									$author$project$Ui$Screen$image(c.L),
 									$elm$core$List$singleton),
-								c.bA)));
+								c.bz)));
 				} else {
-					var _v2 = c.aF;
+					var _v2 = c.aG;
 					if (!_v2.$) {
 						var g = _v2.a;
 						return A2($author$project$Ui$Screen$image, c.L, g);
@@ -31236,14 +31582,14 @@ var $author$project$Ui$Menu$widest = function (opts) {
 var $author$project$Ui$Tokens$HeaderValueFace = 4;
 var $author$project$Ui$Menu$width = function (_v0) {
 	var c = _v0;
-	var _v1 = c.cu;
+	var _v1 = c.cv;
 	if (!_v1) {
 		return $author$project$Ui$Control$width(
 			{
 				cf: $author$project$Ui$Tokens$oneMore(
 					$author$project$Ui$Tokens$oneMore(
-						$author$project$Ui$Menu$widest(c.bK))),
-				bb: $author$project$Ui$Control$snap16(
+						$author$project$Ui$Menu$widest(c.bJ))),
+				ba: $author$project$Ui$Control$snap16(
 					A2(
 						$elm$core$Basics$max,
 						56,
@@ -31257,7 +31603,7 @@ var $author$project$Ui$Menu$width = function (_v0) {
 				A2(
 					$elm$core$String$repeat,
 					$author$project$Ui$Tokens$charsCount(
-						$author$project$Ui$Menu$widest(c.bK)),
+						$author$project$Ui$Menu$widest(c.bJ)),
 					'M')));
 	}
 };
@@ -31266,7 +31612,7 @@ var $author$project$Ui$Menu$view = F3(
 		var c = config;
 		var open = _Utils_eq(
 			state,
-			$author$project$Ui$Menu$Showing(c.cP));
+			$author$project$Ui$Menu$Showing(c.cQ));
 		var popup = open ? A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -31302,10 +31648,10 @@ var $author$project$Ui$Menu$view = F3(
 										$elm$core$Maybe$Just(i),
 										$author$project$Ui$Control$current(ch)))),
 								$elm$html$Html$Events$onClick(
-								A2($author$project$Ui$Menu$Choose, c.cP, i))
+								A2($author$project$Ui$Menu$Choose, c.cQ, i))
 							]),
 						function () {
-							var _v2 = c.c6(i);
+							var _v2 = c.c5(i);
 							if (!_v2.$) {
 								var g = _v2.a;
 								return _List_fromArray(
@@ -31321,9 +31667,9 @@ var $author$project$Ui$Menu$view = F3(
 							}
 						}());
 				},
-				c.bK)) : $elm$html$Html$text('');
+				c.bJ)) : $elm$html$Html$text('');
 		var toggle = $elm$html$Html$Events$onClick(
-			open ? $author$project$Ui$Menu$Close : $author$project$Ui$Menu$Open(c.cP));
+			open ? $author$project$Ui$Menu$Close : $author$project$Ui$Menu$Open(c.cQ));
 		var popupAttrs = _List_fromArray(
 			[
 				A2($elm$html$Html$Attributes$attribute, 'aria-haspopup', 'listbox'),
@@ -31340,8 +31686,8 @@ var $author$project$Ui$Menu$view = F3(
 				$elm$json$Json$Decode$andThen,
 				$author$project$Ui$Menu$escape,
 				A2($elm$json$Json$Decode$field, 'key', $elm$json$Json$Decode$string))) : $elm$html$Html$Attributes$class('');
-		var name = A2($author$project$Ui$Control$choiceText, c.bK, ch);
-		var _v0 = c.cu;
+		var name = A2($author$project$Ui$Control$choiceText, c.bJ, ch);
+		var _v0 = c.cv;
 		if (!_v0) {
 			return A3(
 				$author$project$Ui$Control$cell,
@@ -31350,7 +31696,7 @@ var $author$project$Ui$Menu$view = F3(
 					$elm$html$Html$Attributes$class('mnc'),
 					A2(
 						$elm$core$List$cons,
-						$author$project$Ui$Control$choiceAddr(c.cP),
+						$author$project$Ui$Control$choiceAddr(c.cQ),
 						A2(
 							$elm$core$List$cons,
 							onEscape,
@@ -31383,7 +31729,7 @@ var $author$project$Ui$Menu$view = F3(
 					$elm$html$Html$Attributes$class('hmn'),
 					A2(
 						$elm$core$List$cons,
-						$author$project$Ui$Control$choiceAddr(c.cP),
+						$author$project$Ui$Control$choiceAddr(c.cQ),
 						A2(
 							$elm$core$List$cons,
 							onEscape,
@@ -31419,7 +31765,7 @@ var $author$project$Ui$Menu$view = F3(
 										'width',
 										$elm$core$String$fromInt(
 											$author$project$Ui$Tokens$charsCount(
-												$author$project$Ui$Menu$widest(c.bK))) + 'ch')
+												$author$project$Ui$Menu$widest(c.bJ))) + 'ch')
 									]),
 								_List_fromArray(
 									[
@@ -31432,7 +31778,7 @@ var $author$project$Ui$Menu$view = F3(
 	});
 var $author$project$View$EnginePage$menuOf = F3(
 	function (ctx, header, item) {
-		var _v0 = $author$project$Ui$Control$options(item.bO.bK);
+		var _v0 = $author$project$Ui$Control$options(item.bN.bJ);
 		if (!_v0.$) {
 			var opts = _v0.a;
 			return A2(
@@ -31447,9 +31793,9 @@ var $author$project$View$EnginePage$menuOf = F3(
 						A2(
 							$author$project$Ui$Menu$label,
 							item.ek,
-							A2($author$project$Ui$Menu$new, item.bO.cP, opts))),
-					ctx.bg.bG,
-					A2($author$project$View$EnginePage$chosen, ctx.u, item.bO)));
+							A2($author$project$Ui$Menu$new, item.bN.cQ, opts))),
+					ctx.bf.bF,
+					A2($author$project$View$EnginePage$chosen, ctx.u, item.bN)));
 		} else {
 			return A3($author$project$View$EnginePage$choiceKnob, ctx, item, false);
 		}
@@ -31470,10 +31816,10 @@ var $author$project$Ui$Selector$geometry = function (opts) {
 	var n = $elm$core$List$length(opts);
 	var radius = (n > 5) ? 50 : 40;
 	return {
-		c7: (2 * radius) + 18,
-		bS: radius,
-		dD: (n > 5) ? 270 : A2($elm$core$Basics$min, 240, 60 * (n - 1)),
-		dN: (2 * (radius + ((widest + 8) / 2))) + 4
+		c6: (2 * radius) + 18,
+		bR: radius,
+		dC: (n > 5) ? 270 : A2($elm$core$Basics$min, 240, 60 * (n - 1)),
+		dM: (2 * (radius + ((widest + 8) / 2))) + 4
 	};
 };
 var $author$project$Ui$Selector$width = function (_v0) {
@@ -31484,7 +31830,7 @@ var $author$project$Ui$Selector$width = function (_v0) {
 				$elm$core$Basics$max,
 				$author$project$Ui$Control$labelPx(c.ek),
 				$elm$core$Basics$ceiling(
-					$author$project$Ui$Selector$geometry(c.bK).dN))));
+					$author$project$Ui$Selector$geometry(c.bJ).dM))));
 };
 var $author$project$Ui$Selector$view = F2(
 	function (config, ch) {
@@ -31492,7 +31838,7 @@ var $author$project$Ui$Selector$view = F2(
 		var px = function (v) {
 			return $elm$core$String$fromFloat(v) + 'px';
 		};
-		var n = $elm$core$List$length(c.bK);
+		var n = $elm$core$List$length(c.bJ);
 		var here = A2(
 			$elm$core$Maybe$map,
 			$elm$core$Tuple$first,
@@ -31506,12 +31852,12 @@ var $author$project$Ui$Selector$view = F2(
 							$elm$core$Maybe$Just(i),
 							$author$project$Ui$Control$current(ch));
 					},
-					A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, c.bK))));
-		var g = $author$project$Ui$Selector$geometry(c.bK);
-		var cy = g.bS + 12;
-		var cx = g.dN / 2;
+					A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, c.bJ))));
+		var g = $author$project$Ui$Selector$geometry(c.bJ);
+		var cy = g.bR + 12;
+		var cx = g.dM / 2;
 		var angle = function (i) {
-			return ((-g.dD) / 2) + ((g.dD * i) / A2($elm$core$Basics$max, 1, n - 1));
+			return ((-g.dC) / 2) + ((g.dC * i) / A2($elm$core$Basics$max, 1, n - 1));
 		};
 		return A3(
 			$author$project$Ui$Control$cell,
@@ -31534,7 +31880,7 @@ var $author$project$Ui$Selector$view = F2(
 						])),
 				A2(
 					$elm$core$List$cons,
-					$author$project$Ui$Control$choiceAddr(c.cP),
+					$author$project$Ui$Control$choiceAddr(c.cQ),
 					A2(
 						$elm$core$List$cons,
 						$author$project$Ui$Control$widthStyle(
@@ -31552,11 +31898,11 @@ var $author$project$Ui$Selector$view = F2(
 							A2(
 							$elm$html$Html$Attributes$style,
 							'width',
-							px(g.dN)),
+							px(g.dM)),
 							A2(
 							$elm$html$Html$Attributes$style,
 							'height',
-							px(g.c7)),
+							px(g.c6)),
 							$author$project$Ui$Control$ariaRole('radiogroup'),
 							$author$project$Ui$Control$ariaLabel(c.ek)
 						]),
@@ -31579,7 +31925,7 @@ var $author$project$Ui$Selector$view = F2(
 										'top',
 										px(cy - 17))
 									]),
-								A2($author$project$Ui$Control$grab, c.cP, 0)),
+								A2($author$project$Ui$Control$grab, c.cQ, 0)),
 							_List_fromArray(
 								[
 									A2(
@@ -31620,25 +31966,25 @@ var $author$project$Ui$Selector$view = F2(
 												$elm$html$Html$Attributes$style,
 												'left',
 												px(
-													cx + ((g.bS + 4) * $elm$core$Basics$sin(
+													cx + ((g.bR + 4) * $elm$core$Basics$sin(
 														$elm$core$Basics$degrees(
 															angle(k)))))),
 												A2(
 												$elm$html$Html$Attributes$style,
 												'top',
 												px(
-													cy - ((g.bS - 4) * $elm$core$Basics$cos(
+													cy - ((g.bR - 4) * $elm$core$Basics$cos(
 														$elm$core$Basics$degrees(
 															angle(k)))))),
 												$elm$html$Html$Events$onClick(
-												A2($author$project$Ui$Control$Pick, c.cP, i))
+												A2($author$project$Ui$Control$Pick, c.cQ, i))
 											]),
 										_List_fromArray(
 											[
 												$elm$html$Html$text(w)
 											]));
 								}),
-							c.bK)))
+							c.bJ)))
 				]));
 	});
 var $author$project$Ui$Toggle$options = function (p) {
@@ -31668,7 +32014,7 @@ var $author$project$Ui$Toggle$width = function (_v0) {
 			A2(
 				$elm$core$List$map,
 				A2($elm$core$Basics$composeR, $elm$core$Tuple$second, $author$project$Ui$Toggle$wordPx),
-				$author$project$Ui$Toggle$options(c.bR))));
+				$author$project$Ui$Toggle$options(c.bQ))));
 	return $author$project$Ui$Control$pxWidth(
 		$author$project$Ui$Control$snap16(
 			A2(
@@ -31679,7 +32025,7 @@ var $author$project$Ui$Toggle$width = function (_v0) {
 var $author$project$Ui$Toggle$view = F2(
 	function (config, ch) {
 		var c = config;
-		var opts = $author$project$Ui$Toggle$options(c.bR);
+		var opts = $author$project$Ui$Toggle$options(c.bQ);
 		var n = $elm$core$List$length(opts);
 		var here = A2(
 			$elm$core$Maybe$map,
@@ -31708,7 +32054,7 @@ var $author$project$Ui$Toggle$view = F2(
 			}
 		}();
 		var ball = function () {
-			var _v3 = _Utils_Tuple2(c.bR, here);
+			var _v3 = _Utils_Tuple2(c.bQ, here);
 			_v3$2:
 			while (true) {
 				if (_v3.b.$ === 1) {
@@ -31745,7 +32091,7 @@ var $author$project$Ui$Toggle$view = F2(
 				$elm$html$Html$Attributes$class('tgc'),
 				A2(
 					$elm$core$List$cons,
-					$author$project$Ui$Control$choiceAddr(c.cP),
+					$author$project$Ui$Control$choiceAddr(c.cQ),
 					A2(
 						$elm$core$List$cons,
 						$author$project$Ui$Control$widthStyle(
@@ -31786,7 +32132,7 @@ var $author$project$Ui$Toggle$view = F2(
 										return _List_fromArray(
 											[
 												$elm$html$Html$Events$onClick(
-												A2($author$project$Ui$Control$Pick, c.cP, i))
+												A2($author$project$Ui$Control$Pick, c.cQ, i))
 											]);
 									} else {
 										return _List_Nil;
@@ -31828,7 +32174,7 @@ var $author$project$Ui$Toggle$view = F2(
 												$elm$core$String$fromInt(
 													$author$project$Ui$Toggle$wordPx(w)) + 'px'),
 												$elm$html$Html$Events$onClick(
-												A2($author$project$Ui$Control$Pick, c.cP, i))
+												A2($author$project$Ui$Control$Pick, c.cQ, i))
 											]),
 										_List_fromArray(
 											[
@@ -31841,11 +32187,11 @@ var $author$project$Ui$Toggle$view = F2(
 	});
 var $author$project$View$EnginePage$autoChoice = F2(
 	function (ctx, item) {
-		var p = item.bO;
+		var p = item.bN;
 		var now = A2($author$project$View$EnginePage$chosen, ctx.u, p);
 		var _v0 = _Utils_Tuple2(
-			A2($author$project$Ui$Toggle$fromOptions, p.cP, p.bK),
-			A2($author$project$Ui$Selector$fromOptions, p.cP, p.bK));
+			A2($author$project$Ui$Toggle$fromOptions, p.cQ, p.bJ),
+			A2($author$project$Ui$Selector$fromOptions, p.cQ, p.bJ));
 		if (!_v0.a.$) {
 			var t = _v0.a.a;
 			return A2(
@@ -31879,7 +32225,7 @@ var $author$project$Ui$Fader$hero = function (_v0) {
 	var c = _v0;
 	return _Utils_update(
 		c,
-		{dB: 1});
+		{dA: 1});
 };
 var $author$project$Ui$Fader$label = F2(
 	function (l, _v0) {
@@ -31891,7 +32237,7 @@ var $author$project$Ui$Fader$label = F2(
 var $author$project$Ui$Fader$Regular = 0;
 var $author$project$Ui$Fader$new = F2(
 	function (a, p) {
-		return {cP: a, cg: $author$project$Ui$Tokens$readoutChars, ek: '', dt: p, dB: 0};
+		return {cQ: a, cg: $author$project$Ui$Tokens$readoutChars, ek: '', ds: p, dA: 0};
 	});
 var $author$project$Ui$Control$refused = F2(
 	function (why, _v0) {
@@ -31905,15 +32251,15 @@ var $author$project$Ui$Control$refused = F2(
 var $author$project$View$EnginePage$reading = F2(
 	function (m, p) {
 		var r = function () {
-			var _v1 = A2($author$project$Model$shown, p.cP, m);
+			var _v1 = A2($author$project$Model$shown, p.cQ, m);
 			if (!_v1.$) {
 				var v = _v1.a;
-				return A2($author$project$Ui$Control$reading, v.bJ, v.aC);
+				return A2($author$project$Ui$Control$reading, v.bI, v.aD);
 			} else {
 				return $author$project$Ui$Control$missing;
 			}
 		}();
-		var _v0 = A2($author$project$Model$refusal, p.cP, m);
+		var _v0 = A2($author$project$Model$refusal, p.cQ, m);
 		if (!_v0.$) {
 			var why = _v0.a;
 			return A2($author$project$Ui$Control$refused, why, r);
@@ -31927,7 +32273,7 @@ var $author$project$Ui$Fader$width = function (_v0) {
 	return $author$project$Ui$Control$width(
 		{
 			cf: $author$project$Ui$Tokens$oneMore(c.cg),
-			bb: $author$project$Ui$Control$snap16(
+			ba: $author$project$Ui$Control$snap16(
 				A2(
 					$elm$core$Basics$max,
 					44,
@@ -31948,10 +32294,10 @@ var $author$project$Ui$Fader$view = F2(
 						$elm$html$Html$Attributes$classList(
 						_List_fromArray(
 							[
-								_Utils_Tuple2('hero', c.dB === 1),
+								_Utils_Tuple2('hero', c.dA === 1),
 								_Utils_Tuple2(
 								'bip',
-								$author$project$Ui$Control$isBipolar(c.dt))
+								$author$project$Ui$Control$isBipolar(c.ds))
 							])),
 						$elm$html$Html$Attributes$classList(
 						_List_fromArray(
@@ -31977,7 +32323,7 @@ var $author$project$Ui$Fader$view = F2(
 						$elm$html$Html$Attributes$class('fd'),
 						_Utils_ap(
 							A2($author$project$Ui$Control$slider, c.ek, r),
-							A2($author$project$Ui$Control$grab, c.cP, 2))),
+							A2($author$project$Ui$Control$grab, c.cQ, 2))),
 					A2(
 						$elm$core$List$cons,
 						A2(
@@ -31992,7 +32338,7 @@ var $author$project$Ui$Fader$view = F2(
 							if (!_v0.$) {
 								var t = _v0.a;
 								return _Utils_ap(
-									$author$project$Ui$Control$isBipolar(c.dt) ? _List_fromArray(
+									$author$project$Ui$Control$isBipolar(c.ds) ? _List_fromArray(
 										[
 											A2(
 											$elm$html$Html$i,
@@ -32042,7 +32388,7 @@ var $author$project$View$EnginePage$contFader = F3(
 				A2(
 					$author$project$Ui$Fader$view,
 					c,
-					A2($author$project$View$EnginePage$reading, ctx.u, item.bO)));
+					A2($author$project$View$EnginePage$reading, ctx.u, item.bN)));
 		}(
 			A3(
 				$author$project$View$EnginePage$when,
@@ -32053,8 +32399,8 @@ var $author$project$View$EnginePage$contFader = F3(
 					item.ek,
 					A2(
 						$author$project$Ui$Fader$new,
-						item.bO.cP,
-						$author$project$Ui$Control$polarity(item.bO)))));
+						item.bN.cQ,
+						$author$project$Ui$Control$polarity(item.bN)))));
 	});
 var $author$project$View$EnginePage$contKnob = F3(
 	function (ctx, item, big) {
@@ -32065,7 +32411,7 @@ var $author$project$View$EnginePage$contKnob = F3(
 				A2(
 					$author$project$Ui$Knob$view,
 					c,
-					A2($author$project$View$EnginePage$reading, ctx.u, item.bO)));
+					A2($author$project$View$EnginePage$reading, ctx.u, item.bN)));
 		}(
 			A3(
 				$author$project$View$EnginePage$when,
@@ -32076,14 +32422,14 @@ var $author$project$View$EnginePage$contKnob = F3(
 					item.ek,
 					A2(
 						$author$project$Ui$Knob$new,
-						item.bO.cP,
-						$author$project$Ui$Control$polarity(item.bO)))));
+						item.bN.cQ,
+						$author$project$Ui$Control$polarity(item.bN)))));
 	});
 var $author$project$View$EnginePage$control = F2(
 	function (ctx, _v0) {
 		var item = _v0.a;
 		var as_ = _v0.b;
-		var p = item.bO;
+		var p = item.bN;
 		if ($author$project$View$EnginePage$isChoice(p)) {
 			switch (as_) {
 				case 1:
@@ -32112,7 +32458,7 @@ var $author$project$View$EnginePage$control = F2(
 				case 5:
 					return A3($author$project$View$EnginePage$contKnob, ctx, item, false);
 				default:
-					var _v3 = p.cA;
+					var _v3 = p.cB;
 					if (_v3 === 1) {
 						return A3($author$project$View$EnginePage$contKnob, ctx, item, false);
 					} else {
@@ -32157,7 +32503,7 @@ var $author$project$View$EnginePage$padBay = F2(
 				A2(
 					$elm$core$Maybe$map,
 					function ($) {
-						return $.bK;
+						return $.bJ;
 					},
 					A2(
 						$elm$core$Maybe$andThen,
@@ -32165,7 +32511,7 @@ var $author$project$View$EnginePage$padBay = F2(
 							return A2(
 								$author$project$View$EnginePage$paramOf,
 								m,
-								f(r.aB));
+								f(r.aC));
 						},
 						$elm$core$List$head(routes))));
 		};
@@ -32179,7 +32525,7 @@ var $author$project$View$EnginePage$padBay = F2(
 					$author$project$Ui$Routes$source,
 					options(
 						function ($) {
-							return $.dC;
+							return $.dB;
 						})),
 				A2(
 					$elm$core$List$map,
@@ -32192,14 +32538,14 @@ var $author$project$View$EnginePage$padBay = F2(
 				$elm$core$List$filterMap,
 				function (r) {
 					var _v0 = _Utils_Tuple3(
-						r.a9,
-						_Utils_Tuple2(r.c4, r.dL),
+						r.a8,
+						_Utils_Tuple2(r.c3, r.dK),
 						A2(
 							$elm$core$Maybe$andThen,
 							function (ap) {
-								return A2($author$project$Model$shown, ap.cP, m);
+								return A2($author$project$Model$shown, ap.cQ, m);
 							},
-							r.cQ));
+							r.cR));
 					if (((_v0.a && (!_v0.b.a.$)) && (!_v0.b.b.$)) && (!_v0.c.$)) {
 						var _v1 = _v0.b;
 						var from = _v1.a.a;
@@ -32207,10 +32553,10 @@ var $author$project$View$EnginePage$padBay = F2(
 						var v = _v0.c.a;
 						return $elm$core$Maybe$Just(
 							{
-								cP: r.aB.cQ,
-								cQ: $author$project$Ui$Routes$amountFromNorm(v.bJ),
-								c4: from,
-								dL: to
+								cQ: r.aC.cR,
+								cR: $author$project$Ui$Routes$amountFromNorm(v.bI),
+								c3: from,
+								dK: to
 							});
 					} else {
 						return $elm$core$Maybe$Nothing;
@@ -32256,7 +32602,7 @@ var $author$project$Ui$Routes$amountText = function (_v0) {
 };
 var $author$project$Ui$PatchBay$attenuverterChars = $author$project$Ui$Tokens$oneMore($author$project$Ui$Tokens$readoutChars);
 var $author$project$Ui$PatchBay$attenuverterWidth = $author$project$Ui$Control$width(
-	{cf: $author$project$Ui$PatchBay$attenuverterChars, bb: 78});
+	{cf: $author$project$Ui$PatchBay$attenuverterChars, ba: 78});
 var $elm$svg$Svg$Attributes$class = _VirtualDom_attribute('class');
 var $author$project$Ui$PatchBay$destName = $author$project$Ui$Routes$destName;
 var $elm$svg$Svg$Attributes$height = _VirtualDom_attribute('height');
@@ -32269,7 +32615,7 @@ var $author$project$Ui$Routes$sign = function (_v0) {
 	return (a < 0) ? 1 : 0;
 };
 var $author$project$Ui$PatchBay$signClass = function (c) {
-	var _v0 = $author$project$Ui$Routes$sign(c.cQ);
+	var _v0 = $author$project$Ui$Routes$sign(c.cR);
 	if (!_v0) {
 		return 'adds';
 	} else {
@@ -32287,7 +32633,7 @@ var $author$project$Ui$PatchBay$attenuverter = function (_v0) {
 	var ring = (2 * $elm$core$Basics$pi) * 7;
 	var c = w.aI;
 	var f = $elm$core$Basics$abs(
-		$author$project$Ui$Routes$amountValue(c.cQ)) / 100;
+		$author$project$Ui$Routes$amountValue(c.cR)) / 100;
 	return A2(
 		$elm$html$Html$div,
 		_Utils_ap(
@@ -32306,16 +32652,16 @@ var $author$project$Ui$PatchBay$attenuverter = function (_v0) {
 					$elm$core$String$fromFloat(y) + 'px'),
 					$author$project$Ui$Control$ariaRole('slider'),
 					$author$project$Ui$Control$ariaLabel(
-					$author$project$Ui$PatchBay$sourceName(c.c4) + (' to ' + $author$project$Ui$PatchBay$destName(c.dL))),
+					$author$project$Ui$PatchBay$sourceName(c.c3) + (' to ' + $author$project$Ui$PatchBay$destName(c.dK))),
 					$author$project$Ui$Control$ariaValueText(
-					$author$project$Ui$Routes$amountText(c.cQ)),
+					$author$project$Ui$Routes$amountText(c.cR)),
 					$elm$html$Html$Events$onDoubleClick(
-					A2($author$project$Ui$PatchBay$Unpatch, c.c4, c.dL))
+					A2($author$project$Ui$PatchBay$Unpatch, c.c3, c.dK))
 				]),
 			A2(
 				$elm$core$List$map,
 				$elm$html$Html$Attributes$map($author$project$Ui$PatchBay$Hand),
-				A2($author$project$Ui$Control$drag, c.cP, 3))),
+				A2($author$project$Ui$Control$drag, c.cQ, 3))),
 		_List_fromArray(
 			[
 				A2(
@@ -32366,20 +32712,20 @@ var $author$project$Ui$PatchBay$attenuverter = function (_v0) {
 				_List_fromArray(
 					[
 						$elm$html$Html$text(
-						$author$project$Ui$Routes$amountText(c.cQ))
+						$author$project$Ui$Routes$amountText(c.cR))
 					]))
 			]));
 };
 var $author$project$Ui$PatchBay$curve = function (w) {
 	var sag = 18 + ($elm$core$Basics$abs(w.ap - w.ao) * 0.12);
-	return {ca: 38, cb: w.ao + sag, cc: 62, cd: w.ap + sag, cN: 0, cO: 100, ao: w.ao, ap: w.ap};
+	return {ca: 38, cb: w.ao + sag, cc: 62, cd: w.ap + sag, cO: 0, cP: 100, ao: w.ao, ap: w.ap};
 };
 var $elm$svg$Svg$g = $elm$svg$Svg$trustedNode('g');
 var $elm$svg$Svg$Attributes$strokeOpacity = _VirtualDom_attribute('stroke-opacity');
 var $author$project$Ui$PatchBay$cable = function (w) {
 	var n = $elm$core$String$fromFloat;
 	var c = $author$project$Ui$PatchBay$curve(w);
-	var d = 'M' + (n(c.cN) + (' ' + (n(c.ao) + ('C' + (n(c.ca) + (' ' + (n(c.cb) + (' ' + (n(c.cc) + (' ' + (n(c.cd) + (' ' + (n(c.cO) + (' ' + n(c.ap)))))))))))))));
+	var d = 'M' + (n(c.cO) + (' ' + (n(c.ao) + ('C' + (n(c.ca) + (' ' + (n(c.cb) + (' ' + (n(c.cc) + (' ' + (n(c.cd) + (' ' + (n(c.cP) + (' ' + n(c.ap)))))))))))))));
 	return A2(
 		$elm$svg$Svg$g,
 		_List_fromArray(
@@ -32406,7 +32752,7 @@ var $author$project$Ui$PatchBay$cable = function (w) {
 						$elm$svg$Svg$Attributes$strokeOpacity(
 						n(
 							0.45 + ((0.55 * $elm$core$Basics$abs(
-								$author$project$Ui$Routes$amountValue(w.aI.cQ))) / 100)))
+								$author$project$Ui$Routes$amountValue(w.aI.cR))) / 100)))
 					]),
 				_List_Nil)
 			]));
@@ -32423,7 +32769,7 @@ var $author$project$Ui$PatchBay$midpoint = function (w) {
 			return (((((u * u) * u) * p0) + ((((3 * u) * u) * w.al) * p1)) + ((((3 * u) * w.al) * w.al) * p2)) + (((w.al * w.al) * w.al) * p3);
 		});
 	return _Utils_Tuple2(
-		A4(bez, c.cN, c.ca, c.cc, c.cO),
+		A4(bez, c.cO, c.ca, c.cc, c.cP),
 		A4(bez, c.ao, c.cb, c.cd, c.ap));
 };
 var $elm$html$Html$Events$onMouseUp = function (msg) {
@@ -32436,7 +32782,7 @@ var $author$project$Ui$PatchBay$pitch = 32;
 var $elm$svg$Svg$Attributes$preserveAspectRatio = _VirtualDom_attribute('preserveAspectRatio');
 var $author$project$Ui$Routes$sources = function (_v0) {
 	var r = _v0;
-	return r.cG;
+	return r.cH;
 };
 var $author$project$Ui$PatchBay$spread = F2(
 	function (n, k) {
@@ -32514,11 +32860,11 @@ var $author$project$Ui$PatchBay$patch = F2(
 					A2(
 						$elm$core$Maybe$withDefault,
 						0,
-						A2(rowOf, c.dL, dsts)),
+						A2(rowOf, c.dK, dsts)),
 					A2(
 						$elm$core$Maybe$withDefault,
 						0,
-						A2(rowOf, c.c4, srcs)));
+						A2(rowOf, c.c3, srcs)));
 			},
 			$author$project$Ui$Routes$cables(routes));
 		var n = $elm$core$List$length(ordered);
@@ -32540,8 +32886,8 @@ var $author$project$Ui$PatchBay$patch = F2(
 										ap: y2
 									};
 								}),
-							A2(rowOf, c.c4, srcs),
-							A2(rowOf, c.dL, dsts));
+							A2(rowOf, c.c3, srcs),
+							A2(rowOf, c.dK, dsts));
 					}),
 				ordered));
 		var lit = A2(
@@ -32552,7 +32898,7 @@ var $author$project$Ui$PatchBay$patch = F2(
 					return $.aI;
 				},
 				function ($) {
-					return $.c4;
+					return $.c3;
 				}),
 			wires);
 		var litDst = A2(
@@ -32563,7 +32909,7 @@ var $author$project$Ui$PatchBay$patch = F2(
 					return $.aI;
 				},
 				function ($) {
-					return $.dL;
+					return $.dK;
 				}),
 			wires);
 		return A2(
@@ -32713,9 +33059,9 @@ var $elm$html$Html$td = _VirtualDom_node('td');
 var $author$project$Ui$MatrixGrid$patched = F2(
 	function (hand, c) {
 		var a = $elm$core$Basics$abs(
-			$author$project$Ui$Routes$amountValue(c.cQ));
+			$author$project$Ui$Routes$amountValue(c.cR));
 		var _v0 = function () {
-			var _v1 = $author$project$Ui$Routes$sign(c.cQ);
+			var _v1 = $author$project$Ui$Routes$sign(c.cR);
 			if (!_v1) {
 				return _Utils_Tuple2('adds', 'var(--mod)');
 			} else {
@@ -32743,11 +33089,11 @@ var $author$project$Ui$MatrixGrid$patched = F2(
 				A2(
 					$elm$core$List$map,
 					$elm$html$Html$Attributes$map(hand),
-					A2($author$project$Ui$Control$drag, c.cP, 3))),
+					A2($author$project$Ui$Control$drag, c.cQ, 3))),
 			_List_fromArray(
 				[
 					$elm$html$Html$text(
-					$author$project$Ui$Routes$amountText(c.cQ))
+					$author$project$Ui$Routes$amountText(c.cR))
 				]));
 	});
 var $author$project$Ui$MatrixGrid$cell = F5(
@@ -32755,7 +33101,7 @@ var $author$project$Ui$MatrixGrid$cell = F5(
 		var _v0 = A2(
 			$elm$core$List$filter,
 			function (c) {
-				return _Utils_eq(c.c4, src) && _Utils_eq(c.dL, dst);
+				return _Utils_eq(c.c3, src) && _Utils_eq(c.dK, dst);
 			},
 			$author$project$Ui$Routes$cables(routes));
 		if (_v0.b) {
@@ -32886,13 +33232,13 @@ var $author$project$Ui$PatchBay$view = F2(
 													[
 														_Utils_Tuple2(
 														'on',
-														_Utils_eq(v, bay.gD))
+														_Utils_eq(v, bay.gE))
 													])),
 												A2(
 												$elm$html$Html$Attributes$attribute,
 												'aria-pressed',
 												$author$project$Ui$PatchBay$ariaBool(
-													_Utils_eq(v, bay.gD))),
+													_Utils_eq(v, bay.gE))),
 												$elm$html$Html$Events$onClick(
 												$author$project$Ui$PatchBay$ShowAs(v))
 											]),
@@ -32908,9 +33254,9 @@ var $author$project$Ui$PatchBay$view = F2(
 									])))
 						])),
 					function () {
-					var _v2 = bay.gD;
+					var _v2 = bay.gE;
 					if (!_v2) {
-						return A2($author$project$Ui$PatchBay$patch, bay.aS, routes);
+						return A2($author$project$Ui$PatchBay$patch, bay.aR, routes);
 					} else {
 						return A2(
 							$author$project$Ui$MatrixGrid$view,
@@ -32965,7 +33311,7 @@ var $author$project$View$EnginePage$extra = F2(
 						A2(
 							$elm$core$Basics$composeR,
 							function ($) {
-								return $.gd;
+								return $.ge;
 							},
 							A2(
 								$elm$core$Basics$composeR,
@@ -33015,7 +33361,7 @@ var $author$project$View$EnginePage$extra = F2(
 											$author$project$Ui$Control$readout,
 											$author$project$View$EnginePage$sourceChars,
 											function () {
-												var _v1 = ctx.u.dC;
+												var _v1 = ctx.u.dB;
 												if (!_v1.$) {
 													var t = _v1.a;
 													return A2($author$project$Ui$Control$reading, 0, t);
@@ -33049,7 +33395,7 @@ var $author$project$View$EnginePage$extra = F2(
 						A2(
 							$author$project$View$EnginePage$bayOf,
 							$author$project$View$EnginePage$PadBay(pad),
-							ctx.bg),
+							ctx.bf),
 						A2($author$project$View$EnginePage$padBay, ctx.u, pad)));
 			default:
 				return A2(
@@ -33062,14 +33408,14 @@ var $author$project$View$EnginePage$extra = F2(
 							$author$project$View$EnginePage$BayMsg($author$project$View$EnginePage$PartBay),
 							A2(
 								$author$project$Ui$PatchBay$view,
-								A2($author$project$View$EnginePage$bayOf, $author$project$View$EnginePage$PartBay, ctx.bg),
+								A2($author$project$View$EnginePage$bayOf, $author$project$View$EnginePage$PartBay, ctx.bf),
 								$author$project$View$EnginePage$partBay(ctx.u)))
 						]));
 		}
 	});
 var $author$project$Layout$Shared$extras = function (_v0) {
 	var m = _v0;
-	return m.bz;
+	return m.by;
 };
 var $author$project$Layout$Shared$fill = F2(
 	function (items, _v0) {
@@ -33084,7 +33430,7 @@ var $author$project$Layout$Shared$fill = F2(
 				$elm$core$List$map,
 				function (g) {
 					return _Utils_Tuple2(
-						g.b2,
+						g.b1,
 						A2(
 							$elm$core$List$filterMap,
 							function (s) {
@@ -33101,34 +33447,34 @@ var $author$project$Layout$Shared$fill = F2(
 												$author$project$Addr$key(a),
 												items);
 										},
-										$elm$core$Result$toMaybe(s.cP)));
+										$elm$core$Result$toMaybe(s.cQ)));
 							},
-							g.cE));
+							g.cF));
 				},
 				m.aM));
 	});
 var $author$project$Layout$Shared$header = function (_v0) {
 	var m = _v0;
-	return A2($elm$core$List$filterMap, $elm$core$Result$toMaybe, m.cl);
+	return A2($elm$core$List$filterMap, $elm$core$Result$toMaybe, m.cm);
 };
 var $author$project$Layout$Shared$isWhole = function (_v0) {
 	var m = _v0;
-	return m.dD === 1;
+	return m.dC === 1;
 };
 var $author$project$Ui$Module$menus = F2(
 	function (ms, _v0) {
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dg: ms});
+			{df: ms});
 	});
 var $author$project$Layout$Shared$note = function (_v0) {
 	var m = _v0;
-	return m.dp;
+	return m.$7;
 };
 var $author$project$Layout$Shared$screen = function (_v0) {
 	var m = _v0;
-	return m.cB;
+	return m.cC;
 };
 var $author$project$Layout$Page$padLabel = function (n) {
 	return 'PAD' + $elm$core$String$fromInt(
@@ -33228,7 +33574,7 @@ var $author$project$Schema$pageNumber = F2(
 		return A2(
 			$elm$core$Maybe$map,
 			function ($) {
-				return $.f1;
+				return $.f2;
 			},
 			$elm$core$List$head(
 				A2(
@@ -33256,13 +33602,13 @@ var $author$project$Ui$Screen$drawn = F3(
 	function (e, n, s) {
 		return {
 			W: false,
-			aF: $author$project$Ui$Screen$Drawn(
-				{X: $elm$core$Maybe$Nothing, aa: $elm$core$Maybe$Nothing, bN: n, T: $author$project$Ui$Screen$ScreenArt, go: s}),
+			aG: $author$project$Ui$Screen$Drawn(
+				{X: $elm$core$Maybe$Nothing, aa: $elm$core$Maybe$Nothing, bM: n, T: $author$project$Ui$Screen$ScreenArt, gp: s}),
 			L: '',
 			o: $author$project$Ui$Screen$OnEngine(e),
-			bA: $elm$core$Maybe$Nothing,
+			bz: $elm$core$Maybe$Nothing,
 			G: _List_Nil,
-			a_: 1
+			aZ: 1
 		};
 	});
 var $author$project$Ui$Screen$fallback = F2(
@@ -33271,19 +33617,19 @@ var $author$project$Ui$Screen$fallback = F2(
 		return _Utils_update(
 			c,
 			{
-				bA: $elm$core$Maybe$Just(g)
+				bz: $elm$core$Maybe$Just(g)
 			});
 	});
 var $author$project$Ui$Screen$focus = F2(
 	function (f, _v0) {
 		var c = _v0;
-		var _v1 = c.aF;
+		var _v1 = c.aG;
 		if (_v1.$ === 1) {
 			var d = _v1.a;
 			return _Utils_update(
 				c,
 				{
-					aF: $author$project$Ui$Screen$Drawn(
+					aG: $author$project$Ui$Screen$Drawn(
 						_Utils_update(
 							d,
 							{
@@ -33301,32 +33647,32 @@ var $author$project$Ui$Screen$gauge = F3(
 	function (e, n, f) {
 		return {
 			W: false,
-			aF: $author$project$Ui$Screen$Drawn(
+			aG: $author$project$Ui$Screen$Drawn(
 				{
 					X: $elm$core$Maybe$Just(f),
 					aa: $elm$core$Maybe$Nothing,
-					bN: n,
+					bM: n,
 					T: $author$project$Ui$Screen$Glyph(
-						{c7: 90, dN: 120}),
-					go: 0
+						{c6: 90, dM: 120}),
+					gp: 0
 				}),
 			L: '',
 			o: $author$project$Ui$Screen$OnEngine(e),
-			bA: $elm$core$Maybe$Nothing,
+			bz: $elm$core$Maybe$Nothing,
 			G: _List_Nil,
-			a_: 1
+			aZ: 1
 		};
 	});
 var $author$project$Ui$Screen$onPad = F2(
 	function (p, _v0) {
 		var c = _v0;
-		var _v1 = c.aF;
+		var _v1 = c.aG;
 		if (_v1.$ === 1) {
 			var d = _v1.a;
 			return _Utils_update(
 				c,
 				{
-					aF: $author$project$Ui$Screen$Drawn(
+					aG: $author$project$Ui$Screen$Drawn(
 						_Utils_update(
 							d,
 							{
@@ -33410,14 +33756,14 @@ var $author$project$Layout$Shared$screenConfig = F3(
 			A2(
 				$elm$core$Maybe$map,
 				$author$project$Ui$Screen$onPad,
-				$author$project$Layout$Page$pad(s.bN)),
+				$author$project$Layout$Page$pad(s.bM)),
 			$elm$core$Maybe$withDefault($elm$core$Basics$identity),
 			A3(
 				$elm$core$Basics$apR,
-				A2($elm$core$Maybe$map, $author$project$Ui$Screen$fallback, s.bA),
+				A2($elm$core$Maybe$map, $author$project$Ui$Screen$fallback, s.bz),
 				$elm$core$Maybe$withDefault($elm$core$Basics$identity),
 				function () {
-					var _v1 = s.aF;
+					var _v1 = s.aG;
 					if (!_v1.$) {
 						var shape = _v1.a;
 						var f = _v1.b;
@@ -33434,15 +33780,15 @@ var $author$project$Layout$Shared$screenConfig = F3(
 	});
 var $author$project$Layout$Shared$screenPage = function (_v0) {
 	var s = _v0;
-	return s.bN;
+	return s.bM;
 };
 var $author$project$Layout$Shared$screenReads = function (_v0) {
 	var s = _v0;
-	return A2($elm$core$List$filterMap, $elm$core$Result$toMaybe, s.bd);
+	return A2($elm$core$List$filterMap, $elm$core$Result$toMaybe, s.bc);
 };
 var $author$project$Schema$addresses = function (_v0) {
 	var s = _v0;
-	return $elm$core$List$reverse(s.ba);
+	return $elm$core$List$reverse(s.a9);
 };
 var $author$project$View$EnginePage$drawn = F3(
 	function (inSchema, at, told) {
@@ -33453,14 +33799,14 @@ var $author$project$View$EnginePage$drawn = F3(
 			if (!_v0.b.$) {
 				var dim = _v0.a.a;
 				var param = _v0.b.a;
-				return A2($author$project$Ui$Control$atNorm, param, dim.bJ);
+				return A2($author$project$Ui$Control$atNorm, param, dim.bI);
 			} else {
 				var _v1 = _v0.b;
-				return told.aV;
+				return told.aU;
 			}
 		} else {
 			var _v2 = _v0.a;
-			return told.aV;
+			return told.aU;
 		}
 	});
 var $author$project$Schema$pageAddresses = F2(
@@ -33483,22 +33829,22 @@ var $author$project$Schema$pageAddresses = F2(
 					A2(
 						$elm$core$Basics$composeR,
 						function ($) {
-							return $.gd;
+							return $.ge;
 						},
 						$elm$core$List$concatMap(
 							A2(
 								$elm$core$Basics$composeR,
 								function ($) {
-									return $.ge;
+									return $.gf;
 								},
 								$elm$core$List$map(
 									function ($) {
-										return $.cP;
+										return $.cQ;
 									})))),
 					A2(
 						$elm$core$List$filter,
 						function (pg) {
-							return _Utils_eq(pg.f1, n);
+							return _Utils_eq(pg.f2, n);
 						},
 						s.aj))).b);
 	});
@@ -33614,7 +33960,7 @@ var $author$project$View$EnginePage$pageVals = F4(
 			A2(
 				$elm$core$Basics$composeR,
 				function ($) {
-					return $.a7;
+					return $.a6;
 				},
 				$author$project$Layout$Page$variantSelector),
 			A2(
@@ -33625,12 +33971,12 @@ var $author$project$View$EnginePage$pageVals = F4(
 				A2(
 					$elm$core$List$concatMap,
 					function ($) {
-						return $.gd;
+						return $.ge;
 					},
 					A2(
 						$elm$core$List$filter,
 						function (pg) {
-							return _Utils_eq(pg.f1, n);
+							return _Utils_eq(pg.f2, n);
 						},
 						$author$project$Schema$pages(sch)))));
 		var own = A2($author$project$Schema$pageAddresses, n, sch);
@@ -33697,21 +34043,21 @@ var $author$project$Ui$Module$summary = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dJ: s});
+			{dI: s});
 	});
 var $author$project$View$EnginePage$summaryOf = F2(
 	function (ctx, i) {
 		return _Utils_Tuple2(
 			i.ek,
-			$author$project$View$EnginePage$isChoice(i.bO) ? A2(
+			$author$project$View$EnginePage$isChoice(i.bN) ? A2(
 				$author$project$Ui$Control$choiceText,
-				i.bO.bK,
-				A2($author$project$View$EnginePage$chosen, ctx.u, i.bO)) : $author$project$Ui$Control$text(
-				A2($author$project$View$EnginePage$reading, ctx.u, i.bO)));
+				i.bN.bJ,
+				A2($author$project$View$EnginePage$chosen, ctx.u, i.bN)) : $author$project$Ui$Control$text(
+				A2($author$project$View$EnginePage$reading, ctx.u, i.bN)));
 	});
 var $author$project$Layout$Shared$title = function (_v0) {
 	var m = _v0;
-	return m.b2;
+	return m.b1;
 };
 var $author$project$View$EnginePage$moduleOf = F2(
 	function (ctx, md) {
@@ -33830,25 +34176,25 @@ var $author$project$Ui$Screen$new = F2(
 	function (e, g) {
 		return {
 			W: false,
-			aF: $author$project$Ui$Screen$Crop(g),
+			aG: $author$project$Ui$Screen$Crop(g),
 			L: '',
 			o: $author$project$Ui$Screen$OnEngine(e),
-			bA: $elm$core$Maybe$Nothing,
+			bz: $elm$core$Maybe$Nothing,
 			G: _List_Nil,
-			a_: 1
+			aZ: 1
 		};
 	});
 var $author$project$Ui$PadStrip$new = F2(
 	function (kit, name) {
 		return {
-			c8: function (p) {
+			c7: function (p) {
 				return A2(
 					$author$project$Ui$Screen$new,
 					4,
 					$author$project$Ui$Screen$PadIcon(p));
 			},
 			ej: kit,
-			a7: name
+			a6: name
 		};
 	});
 var $author$project$Layout$Shared$Placed = function (a) {
@@ -33865,13 +34211,13 @@ var $author$project$Layout$Shared$addresses = function (_v0) {
 				A2(
 					$elm$core$Basics$composeR,
 					function ($) {
-						return $.cE;
+						return $.cF;
 					},
 					$elm$core$List$filterMap(
 						A2(
 							$elm$core$Basics$composeR,
 							function ($) {
-								return $.cP;
+								return $.cQ;
 							},
 							$elm$core$Result$toMaybe))),
 				m.aM),
@@ -33885,7 +34231,7 @@ var $author$project$Layout$Shared$addresses = function (_v0) {
 								$elm$core$List$concatMap,
 								function (r) {
 									return _List_fromArray(
-										[r.dC, r.cZ, r.cQ]);
+										[r.dB, r.cZ, r.cR]);
 								},
 								$author$project$Layout$Shared$padRoutes(p));
 						case 0:
@@ -33898,7 +34244,7 @@ var $author$project$Layout$Shared$addresses = function (_v0) {
 							return _List_Nil;
 					}
 				},
-				m.bz)));
+				m.by)));
 };
 var $author$project$Layout$Shared$place = function (every) {
 	var holder = A3(
@@ -33921,7 +34267,7 @@ var $author$project$Layout$Shared$place = function (every) {
 	return function (item) {
 		var _v0 = A2(
 			$elm$core$Dict$get,
-			$author$project$Addr$key(item.bO.cP),
+			$author$project$Addr$key(item.bN.cQ),
 			holder);
 		if (!_v0.$) {
 			var m = _v0.a;
@@ -33988,20 +34334,20 @@ var $author$project$Ui$Screen$padIcon = F2(
 	function (n, p) {
 		return {
 			W: false,
-			aF: $author$project$Ui$Screen$Drawn(
+			aG: $author$project$Ui$Screen$Drawn(
 				{
 					X: $elm$core$Maybe$Nothing,
 					aa: $elm$core$Maybe$Just(p),
-					bN: n,
+					bM: n,
 					T: $author$project$Ui$Screen$PadIconOf(p),
-					go: 0
+					gp: 0
 				}),
 			L: '',
 			o: $author$project$Ui$Screen$OnEngine(4),
-			bA: $elm$core$Maybe$Just(
+			bz: $elm$core$Maybe$Just(
 				$author$project$Ui$Screen$PadIcon(p)),
 			G: _List_Nil,
-			a_: 1
+			aZ: 1
 		};
 	});
 var $author$project$View$EnginePage$padIcon = F2(
@@ -34027,7 +34373,7 @@ var $author$project$View$EnginePage$padIcon = F2(
 								function (v) {
 									return _List_fromArray(
 										[
-											_Utils_Tuple2(machine, v.aV)
+											_Utils_Tuple2(machine, v.aU)
 										]);
 								},
 								A2($author$project$Model$shown, machine, m))),
@@ -34052,7 +34398,7 @@ var $author$project$View$EnginePage$padName = F2(
 			A2(
 				$elm$core$Maybe$map,
 				function ($) {
-					return $.aC;
+					return $.aD;
 				},
 				A2(
 					$elm$core$Maybe$andThen,
@@ -34071,7 +34417,7 @@ var $author$project$View$EnginePage$partName = F2(
 		var _v0 = A2(
 			$elm$core$Dict$get,
 			$author$project$Unit$partNumber(pt),
-			m.az);
+			m.aA);
 		if (!_v0.$) {
 			var e = _v0.a;
 			return $author$project$Unit$engineName(e);
@@ -34082,12 +34428,12 @@ var $author$project$View$EnginePage$partName = F2(
 				A2(
 					$elm$core$Maybe$map,
 					function ($) {
-						return $.a7;
+						return $.a6;
 					},
 					A2(
 						$elm$core$Dict$get,
 						$author$project$Unit$partNumber(pt),
-						m.bX)));
+						m.bW)));
 		}
 	});
 var $author$project$View$EnginePage$partTabs = F2(
@@ -34098,11 +34444,11 @@ var $author$project$View$EnginePage$partTabs = F2(
 				return {
 					dY: (_Utils_eq(
 						m.ez,
-						$elm$core$Maybe$Just(pt)) && (!s.aU)) ? 0 : 1,
+						$elm$core$Maybe$Just(pt)) && (!s.aT)) ? 0 : 1,
 					eb: $author$project$View$EnginePage$GoPart(pt),
 					eh: 'P' + $elm$core$String$fromInt(
 						$author$project$Unit$partNumber(pt)),
-					a7: A2($author$project$View$EnginePage$partName, m, pt)
+					a6: A2($author$project$View$EnginePage$partName, m, pt)
 				};
 			},
 			$author$project$Unit$allParts);
@@ -34112,7 +34458,7 @@ var $author$project$Ui$Page$parts = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{dr: ts});
+			{dq: ts});
 	});
 var $author$project$Ui$Page$strip = F2(
 	function (s, _v0) {
@@ -34120,7 +34466,7 @@ var $author$project$Ui$Page$strip = F2(
 		return _Utils_update(
 			c,
 			{
-				dI: _List_fromArray(
+				dH: _List_fromArray(
 					[s])
 			});
 	});
@@ -34133,25 +34479,25 @@ var $author$project$View$EnginePage$unitTabs = F2(
 	function (m, s) {
 		return _Utils_ap(
 			$elm$core$List$isEmpty(
-				$author$project$Schema$pages(m.ay)) ? _List_Nil : _List_fromArray(
+				$author$project$Schema$pages(m.az)) ? _List_Nil : _List_fromArray(
 				[
 					{
-					dY: (s.aU === 1) ? 0 : 1,
+					dY: (s.aT === 1) ? 0 : 1,
 					eb: $author$project$View$EnginePage$Show(1),
 					eh: 'UNIT',
-					a7: 'MIXER'
+					a6: 'MIXER'
 				}
 				]),
 			_Utils_ap(
 				_Utils_eq(
-					m.gC,
+					m.gD,
 					$elm$core$Maybe$Just(0)) ? _List_fromArray(
 					[
-						{dY: 1, eb: $author$project$View$EnginePage$OpenUpdate, eh: 'FIRMWARE', a7: 'UPDATE'}
+						{dY: 1, eb: $author$project$View$EnginePage$OpenUpdate, eh: 'FIRMWARE', a6: 'UPDATE'}
 					]) : _List_Nil,
 				_List_fromArray(
 					[
-						{dY: 1, eb: $author$project$View$EnginePage$OpenTape, eh: 'TAPE', a7: 'IMPORT'}
+						{dY: 1, eb: $author$project$View$EnginePage$OpenTape, eh: 'TAPE', a6: 'IMPORT'}
 					])));
 	});
 var $author$project$Ui$Page$units = F2(
@@ -34159,7 +34505,7 @@ var $author$project$Ui$Page$units = F2(
 		var c = _v0;
 		return _Utils_update(
 			c,
-			{cJ: ts});
+			{cK: ts});
 	});
 var $author$project$Ui$PadStrip$PadTab = function (a) {
 	return {$: 1, a: a};
@@ -34237,7 +34583,7 @@ var $author$project$Ui$PadStrip$view = F2(
 							_List_fromArray(
 								[
 									$author$project$Ui$Screen$view(
-									c.c8(p)),
+									c.c7(p)),
 									A2(
 									$elm$html$Html$span,
 									_List_Nil,
@@ -34252,7 +34598,7 @@ var $author$project$Ui$PadStrip$view = F2(
 													$author$project$Ui$Pad$label(p))
 												])),
 											$elm$html$Html$text(
-											c.a7(p))
+											c.a6(p))
 										]))
 								]));
 					},
@@ -34272,19 +34618,19 @@ var $author$project$View$EnginePage$engineOwn = F4(
 					},
 					m.ez)),
 			$author$project$Unit$engineName(e));
-		var lay = A2($author$project$View$EnginePage$layout, e, s.b$);
+		var lay = A2($author$project$View$EnginePage$layout, e, s.b_);
 		var items = A2($author$project$Layout$Shared$active, m.m, m.V);
 		var rest = A2($author$project$View$EnginePage$other, items, lay.ci);
 		var ctx = {
 			o: e,
 			aQ: $author$project$Layout$Shared$index(items),
 			u: m,
-			bg: s
+			bf: s
 		};
 		return A3(
 			$author$project$Ui$Page$view,
 			$author$project$View$EnginePage$PageMsg,
-			s.bN,
+			s.bM,
 			A2(
 				$author$project$Ui$Page$modules,
 				_Utils_ap(
@@ -34293,7 +34639,7 @@ var $author$project$View$EnginePage$engineOwn = F4(
 						A2(
 							$elm$core$List$map,
 							$author$project$View$EnginePage$moduleOf(ctx),
-							lay.cD),
+							lay.cE),
 						$elm$core$List$isEmpty(rest) ? _List_Nil : _List_fromArray(
 							[
 								A2($author$project$View$EnginePage$otherModule, ctx, rest)
@@ -34314,7 +34660,7 @@ var $author$project$View$EnginePage$engineOwn = F4(
 												$author$project$Ui$PadStrip$new,
 												'DRUM',
 												$author$project$View$EnginePage$padName(m))),
-										s.b$)));
+										s.b_)));
 						case 0:
 							return $elm$core$Basics$identity;
 						case 2:
@@ -34385,7 +34731,7 @@ var $author$project$Layout$Mixer$gather = F2(
 					return (A2(
 						$elm$core$List$member,
 						$author$project$Addr$key(a),
-						seen.bP) || A2(
+						seen.bO) || A2(
 						$elm$core$List$any,
 						function (_v3) {
 							var b = _v3.a;
@@ -34404,13 +34750,13 @@ var $author$project$Layout$Mixer$gather = F2(
 				A2(
 					$elm$core$Basics$composeR,
 					function ($) {
-						return $.ge;
+						return $.gf;
 					},
 					$elm$core$List$map(
 						function (p) {
-							return _Utils_Tuple2(p.cP, p.ek);
+							return _Utils_Tuple2(p.cQ, p.ek);
 						})),
-				pg.gd));
+				pg.ge));
 		if ($elm$core$List$isEmpty(cells)) {
 			return seen;
 		} else {
@@ -34445,10 +34791,10 @@ var $author$project$Layout$Mixer$gather = F2(
 					seen.aj,
 					_List_fromArray(
 						[
-							{bu: cells, eg: key, dI: strip, b_: sub}
+							{bt: cells, eg: key, dH: strip, bZ: sub}
 						])),
-				bP: _Utils_ap(
-					seen.bP,
+				bO: _Utils_ap(
+					seen.bO,
 					A2(
 						$elm$core$List$map,
 						A2($elm$core$Basics$composeR, $elm$core$Tuple$first, $author$project$Addr$key),
@@ -34479,21 +34825,21 @@ var $author$project$Layout$Mixer$pictures = _List_fromArray(
 			$author$project$Layout$Mixer$GaugeOn,
 			'CHR',
 			0,
-			{c7: 60, dN: 80})),
+			{c6: 60, dM: 80})),
 		_Utils_Tuple2(
 		'DLY',
 		A3(
 			$author$project$Layout$Mixer$GaugeOn,
 			'DLY',
 			2,
-			{c7: 60, dN: 60})),
+			{c6: 60, dM: 60})),
 		_Utils_Tuple2(
 		'REV',
 		A3(
 			$author$project$Layout$Mixer$GaugeOn,
 			'REV',
 			5,
-			{c7: 60, dN: 64})),
+			{c6: 60, dM: 64})),
 		_Utils_Tuple2(
 		'MST',
 		$author$project$Layout$Mixer$ArtOn('MST'))
@@ -34533,7 +34879,7 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 	var seen = A3(
 		$elm$core$List$foldl,
 		$author$project$Layout$Mixer$gather,
-		{aj: _List_Nil, bP: _List_Nil},
+		{aj: _List_Nil, bO: _List_Nil},
 		$author$project$Schema$pages(sch));
 	var pagesOf = function (k) {
 		return A2(
@@ -34547,13 +34893,13 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 		A2(
 			$elm$core$List$filter,
 			function (p) {
-				return (!p.dI) && A2(
+				return (!p.dH) && A2(
 					$elm$core$List$any,
 					function (_v3) {
 						var l = _v3.b;
 						return $author$project$Layout$Mixer$isLevel(l);
 					},
-					p.bu);
+					p.bt);
 			},
 			seen.aj));
 	var keys = function (keep) {
@@ -34561,7 +34907,7 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 			$elm$core$List$foldl,
 			F2(
 				function (p, acc) {
-					return (keep(p.dI) && (!A2($elm$core$List$member, p.eg, acc))) ? _Utils_ap(
+					return (keep(p.dH) && (!A2($elm$core$List$member, p.eg, acc))) ? _Utils_ap(
 						acc,
 						_List_fromArray(
 							[p.eg])) : acc;
@@ -34578,18 +34924,18 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 					$elm$core$List$map,
 					function (p) {
 						return _Utils_Tuple2(
-							p.b_,
-							A2($elm$core$List$map, $elm$core$Tuple$first, p.bu));
+							p.bZ,
+							A2($elm$core$List$map, $elm$core$Tuple$first, p.bt));
 					},
 					pagesOf(k)),
 				eB: $author$project$Layout$Mixer$pictureOf(
 					A2(
 						$elm$core$List$map,
 						function (p) {
-							return _Utils_Tuple2(p.b_, _List_Nil);
+							return _Utils_Tuple2(p.bZ, _List_Nil);
 						},
 						pagesOf(k))),
-				b2: _Utils_eq(
+				b1: _Utils_eq(
 					A2(
 						$elm$core$Maybe$map,
 						function ($) {
@@ -34610,7 +34956,7 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 				A2(
 					$elm$core$List$filter,
 					function (e) {
-						return _Utils_eq(e.eg, label) || _Utils_eq(e.b2, label);
+						return _Utils_eq(e.eg, label) || _Utils_eq(e.b1, label);
 					},
 					effects)));
 	};
@@ -34676,12 +35022,12 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 						var a = _v0.a;
 						var l = _v0.b;
 						return {
-							cP: a,
+							cQ: a,
 							d1: effectOf(l)
 						};
 					},
 					on('SND')),
-				b2: $author$project$Layout$Mixer$shortTitle(k)
+				b1: $author$project$Layout$Mixer$shortTitle(k)
 			};
 		});
 	return {
@@ -34694,7 +35040,7 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 					'OUT',
 					_List_fromArray(
 						[
-							_Utils_Tuple2(p.b_, p.bu)
+							_Utils_Tuple2(p.bZ, p.bt)
 						]));
 			},
 			masterPage),
@@ -34707,7 +35053,7 @@ var $author$project$Layout$Mixer$desk = function (sch) {
 					A2(
 						$elm$core$List$map,
 						function (p) {
-							return _Utils_Tuple2(p.b_, p.bu);
+							return _Utils_Tuple2(p.bZ, p.bt);
 						},
 						pagesOf(k)));
 			},
@@ -34752,7 +35098,7 @@ var $author$project$View$EnginePage$fxTab = F3(
 					$elm$html$Html$text(
 					_Utils_ap(
 						(!i) ? '' : '→ ',
-						fx.b2))
+						fx.b1))
 				]));
 	});
 var $author$project$Ui$Screen$OnMixer = {$: 1};
@@ -34760,44 +35106,44 @@ var $author$project$Ui$Screen$mixerArt = F2(
 	function (n, sh) {
 		return {
 			W: true,
-			aF: $author$project$Ui$Screen$Drawn(
-				{X: $elm$core$Maybe$Nothing, aa: $elm$core$Maybe$Nothing, bN: n, T: $author$project$Ui$Screen$ScreenArt, go: sh}),
+			aG: $author$project$Ui$Screen$Drawn(
+				{X: $elm$core$Maybe$Nothing, aa: $elm$core$Maybe$Nothing, bM: n, T: $author$project$Ui$Screen$ScreenArt, gp: sh}),
 			L: '',
 			o: $author$project$Ui$Screen$OnMixer,
-			bA: $elm$core$Maybe$Nothing,
+			bz: $elm$core$Maybe$Nothing,
 			G: _List_Nil,
-			a_: 1
+			aZ: 1
 		};
 	});
 var $author$project$Ui$Screen$mixerGauge = F3(
 	function (pageNo, cell, frame) {
 		return {
 			W: true,
-			aF: $author$project$Ui$Screen$Drawn(
+			aG: $author$project$Ui$Screen$Drawn(
 				{
 					X: $elm$core$Maybe$Just(cell),
 					aa: $elm$core$Maybe$Nothing,
-					bN: pageNo,
+					bM: pageNo,
 					T: $author$project$Ui$Screen$Glyph(frame),
-					go: 0
+					gp: 0
 				}),
 			L: '',
 			o: $author$project$Ui$Screen$OnMixer,
-			bA: $elm$core$Maybe$Nothing,
+			bz: $elm$core$Maybe$Nothing,
 			G: _List_Nil,
-			a_: 4
+			aZ: 4
 		};
 	});
 var $author$project$View$EnginePage$mixerGlyph = F2(
 	function (m, s) {
-		var effects = $author$project$Layout$Mixer$desk(m.ay).d2;
+		var effects = $author$project$Layout$Mixer$desk(m.az).d2;
 		var picked = function () {
 			var _v1 = A2(
 				$elm$core$List$filter,
 				function (fx) {
 					return _Utils_eq(
 						$elm$core$Maybe$Just(fx.eg),
-						s.bB);
+						s.bA);
 				},
 				effects);
 			if (_v1.b) {
@@ -34814,10 +35160,10 @@ var $author$project$View$EnginePage$mixerGlyph = F2(
 					function (n) {
 						return A2(
 							$author$project$Ui$Screen$values,
-							A4($author$project$View$EnginePage$pageVals, m.ay, m, n, _List_Nil),
+							A4($author$project$View$EnginePage$pageVals, m.az, m, n, _List_Nil),
 							make(n));
 					},
-					A2($author$project$Schema$pageNumber, label, m.ay));
+					A2($author$project$Schema$pageNumber, label, m.az));
 			});
 		return A2(
 			$elm$core$Maybe$andThen,
@@ -34854,7 +35200,7 @@ var $author$project$View$EnginePage$stripView = F2(
 		var sound = A2(
 			$elm$core$Maybe$andThen,
 			function (n) {
-				return A2($elm$core$Dict$get, n, ctx.u.bX);
+				return A2($elm$core$Dict$get, n, ctx.u.bW);
 			},
 			st.ez);
 		var setup = function (xs) {
@@ -34913,7 +35259,7 @@ var $author$project$View$EnginePage$stripView = F2(
 				},
 				A2(
 					$elm$core$Dict$get,
-					$author$project$Addr$key(snd.cP),
+					$author$project$Addr$key(snd.cQ),
 					ctx.aQ));
 		};
 		var section = F2(
@@ -34950,7 +35296,7 @@ var $author$project$View$EnginePage$stripView = F2(
 							_List_Nil,
 							_List_fromArray(
 								[
-									$elm$html$Html$text(st.b2),
+									$elm$html$Html$text(st.b1),
 									A2(
 									$elm$html$Html$small,
 									_List_Nil,
@@ -34963,7 +35309,7 @@ var $author$project$View$EnginePage$stripView = F2(
 												A2(
 													$elm$core$Maybe$map,
 													function ($) {
-														return $.a7;
+														return $.a6;
 													},
 													sound)))
 										]))
@@ -35017,14 +35363,14 @@ var $author$project$View$EnginePage$stripView = F2(
 	});
 var $author$project$View$EnginePage$mixerPage = F4(
 	function (m, s, status, e) {
-		var d = $author$project$Layout$Mixer$desk(m.ay);
+		var d = $author$project$Layout$Mixer$desk(m.az);
 		var picked = function () {
 			var _v2 = A2(
 				$elm$core$List$filter,
 				function (fx) {
 					return _Utils_eq(
 						$elm$core$Maybe$Just(fx.eg),
-						s.bB);
+						s.bA);
 				},
 				d.d2);
 			if (_v2.b) {
@@ -35037,14 +35383,14 @@ var $author$project$View$EnginePage$mixerPage = F4(
 		var ctx = {
 			o: e,
 			aQ: $author$project$Layout$Shared$index(
-				A2($author$project$Layout$Shared$active, m.ay, m.V)),
+				A2($author$project$Layout$Shared$active, m.az, m.V)),
 			u: m,
-			bg: s
+			bf: s
 		};
 		return A3(
 			$author$project$Ui$Page$view,
 			$author$project$View$EnginePage$PageMsg,
-			s.bN,
+			s.bM,
 			A2(
 				$author$project$Ui$Page$body,
 				_List_fromArray(
@@ -35167,7 +35513,7 @@ var $author$project$View$EnginePage$mixerPage = F4(
 																	A2(
 																		$elm$core$Maybe$map,
 																		function ($) {
-																			return $.b2;
+																			return $.b1;
 																		},
 																		picked)))
 															]))
@@ -35225,7 +35571,7 @@ var $author$project$View$EnginePage$mixerPage = F4(
 	});
 var $author$project$View$EnginePage$enginePage = F4(
 	function (m, s, status, e) {
-		var _v0 = s.aU;
+		var _v0 = s.aT;
 		if (_v0 === 1) {
 			return A4($author$project$View$EnginePage$mixerPage, m, s, status, e);
 		} else {
@@ -35237,7 +35583,7 @@ var $author$project$View$EnginePage$view = F2(
 		var _v0 = _Utils_Tuple3(
 			$author$project$Model$notice(m),
 			m.aJ,
-			m.aR);
+			m.f_);
 		if ((((_v0.a.$ === 1) && (!_v0.b.$)) && (!_v0.c.$)) && (!_v0.c.a)) {
 			var _v1 = _v0.a;
 			var e = _v0.b.a;
@@ -35264,7 +35610,7 @@ var $author$project$Main$view = function (app) {
 				$author$project$Update$View$view,
 				A2($elm$core$Basics$composeR, $author$project$View$EnginePage$PageMsg, $author$project$Main$Page),
 				$author$project$Main$Updating,
-				app.bN.bN,
+				app.bM.bM,
 				updating);
 		case 2:
 			var taping = _v0.a.a;
@@ -35272,7 +35618,7 @@ var $author$project$Main$view = function (app) {
 				$author$project$Tape$View$view,
 				A2($elm$core$Basics$composeR, $author$project$View$EnginePage$PageMsg, $author$project$Main$Page),
 				$author$project$Main$Taping,
-				app.bN.bN,
+				app.bM.bM,
 				taping);
 		default:
 			if (_v0.b.$ === 2) {
@@ -35334,17 +35680,17 @@ var $author$project$Main$view = function (app) {
 							A2(
 							$elm$html$Html$map,
 							$author$project$Main$Page,
-							A2($author$project$View$EnginePage$view, app.U, app.bN))
+							A2($author$project$View$EnginePage$view, app.U, app.bM))
 						]));
 			} else {
 				var _v2 = _v0.a;
 				return A2(
 					$elm$html$Html$map,
 					$author$project$Main$Page,
-					A2($author$project$View$EnginePage$view, app.U, app.bN));
+					A2($author$project$View$EnginePage$view, app.U, app.bM));
 			}
 	}
 };
 var $author$project$Main$main = $elm$browser$Browser$element(
-	{fT: $author$project$Main$init, gs: $author$project$Main$subscriptions, gB: $author$project$Main$update, gD: $author$project$Main$view});
+	{fT: $author$project$Main$init, gt: $author$project$Main$subscriptions, gC: $author$project$Main$update, gE: $author$project$Main$view});
 _Platform_export({'Main':{'init':$author$project$Main$main($elm$json$Json$Decode$value)(0)}});}(this));

@@ -5341,7 +5341,7 @@ var $elm$url$Url$Http = 0;
 var $elm$url$Url$Https = 1;
 var $elm$url$Url$Url = F6(
 	function (protocol, host, port_, path, query, fragment) {
-		return {ai: fragment, bS: host, ak: path, b9: port_, cc: protocol, cd: query};
+		return {aj: fragment, bS: host, ab: path, b9: port_, cc: protocol, cd: query};
 	});
 var $elm$core$String$contains = _String_contains;
 var $elm$core$String$length = _String_length;
@@ -7120,7 +7120,7 @@ var $elm$core$List$take = F2(
 var $author$project$Route$parse = F2(
 	function (_v0, url) {
 		var root = _v0;
-		var path = $author$project$Route$segments(url.ak);
+		var path = $author$project$Route$segments(url.ab);
 		return _Utils_eq(
 			A2(
 				$elm$core$List$take,
@@ -7176,7 +7176,7 @@ var $author$project$Main$arrive = F3(
 			return A2($author$project$Menu$shows, $author$project$Features$editor, parsed) ? parsed : $author$project$Route$NotFound;
 		}(
 			A2($author$project$Route$parse, model.j, url));
-		var fragment = A2($elm$core$Maybe$map, $author$project$Anchor$fromFragment, url.ai);
+		var fragment = A2($elm$core$Maybe$map, $author$project$Anchor$fromFragment, url.aj);
 		var settle = function () {
 			if (!arrival) {
 				return $elm$core$Platform$Cmd$none;
@@ -7216,7 +7216,7 @@ var $author$project$Main$arrive = F3(
 		return _Utils_Tuple2(
 			_Utils_update(
 				model,
-				{E: docs, ai: fragment, K: route}),
+				{E: docs, aj: fragment, K: route}),
 			$elm$core$Platform$Cmd$batch(
 				_List_fromArray(
 					[fetch, settle])));
@@ -8259,7 +8259,7 @@ var $author$project$Release$decoder = A8(
 		function (v, name, st, published, notes, _v0, page) {
 			var files = _v0.a;
 			var unreadable = _v0.b;
-			return {by: files, a7: name, b5: notes, b7: page, be: published, dJ: st, bu: unreadable, ae: v};
+			return {by: files, a7: name, b5: notes, b7: page, be: published, dJ: st, bu: unreadable, af: v};
 		}),
 	A2($elm$json$Json$Decode$field, 'tag_name', $author$project$Release$version),
 	A2(
@@ -8303,7 +8303,7 @@ var $author$project$Release$listDecoder = A2(
 					return _Utils_update(
 						acc,
 						{
-							ac: A2($elm$core$List$cons, r, acc.ac)
+							ad: A2($elm$core$List$cons, r, acc.ad)
 						});
 				} else {
 					return _Utils_update(
@@ -8316,7 +8316,7 @@ var $author$project$Release$listDecoder = A2(
 						});
 				}
 			}),
-		{ac: _List_Nil, bi: _List_Nil}),
+		{ad: _List_Nil, bi: _List_Nil}),
 	$elm$json$Json$Decode$list($elm$json$Json$Decode$value));
 var $author$project$Main$init = F3(
 	function (flags, url, key) {
@@ -8327,9 +8327,9 @@ var $author$project$Main$init = F3(
 			{
 				j: $author$project$Route$base(flags.j),
 				E: $author$project$Docs$empty,
-				ai: $elm$core$Maybe$Nothing,
+				aj: $elm$core$Maybe$Nothing,
 				a$: key,
-				ac: $author$project$Remote$Loading,
+				ad: $author$project$Remote$Loading,
 				K: $author$project$Route$NotFound
 			});
 		var model = _v0.a;
@@ -8608,11 +8608,11 @@ var $author$project$Guide$step = F2(
 								A2($author$project$Guide$run, '`', trimmed)) : _Utils_Tuple2(
 								'~',
 								A2($author$project$Guide$run, '~', trimmed))),
-						aj: false
-					})) : (blank ? kept(scan) : (((indent >= 4) && (scan.ar || scan.aj)) ? kept(
+						ak: false
+					})) : (blank ? kept(scan) : (((indent >= 4) && (scan.ar || scan.ak)) ? kept(
 				_Utils_update(
 					scan,
-					{aj: true})) : _Utils_update(
+					{ak: true})) : _Utils_update(
 				scan,
 				{
 					ar: blank,
@@ -8620,7 +8620,7 @@ var $author$project$Guide$step = F2(
 						$elm$core$List$cons,
 						$author$project$Guide$closeInLine(line),
 						scan.W),
-					aj: false
+					ak: false
 				})));
 		}
 	});
@@ -8632,7 +8632,7 @@ var $author$project$Guide$closeVoidTags = function (markdown) {
 			A3(
 				$elm$core$List$foldl,
 				$author$project$Guide$step,
-				{ar: true, W: _List_Nil, at: $elm$core$Maybe$Nothing, aj: false},
+				{ar: true, W: _List_Nil, at: $elm$core$Maybe$Nothing, ak: false},
 				$elm$core$String$lines(markdown)).W));
 };
 var $dillonkearns$elm_markdown$Markdown$Parser$problemToString = function (problem) {
@@ -13021,7 +13021,7 @@ var $dillonkearns$elm_markdown$Markdown$CodeBlock$openingFence = A2(
 					function (indent, _v0) {
 						var character = _v0.a;
 						var length = _v0.b;
-						return {aD: character, aj: indent, a2: length};
+						return {aD: character, ak: indent, a2: length};
 					})),
 			$dillonkearns$elm_markdown$Whitespace$upToThreeSpaces),
 		A2($elm$parser$Parser$Advanced$andThen, $dillonkearns$elm_markdown$Markdown$CodeBlock$colToIndentation, $elm$parser$Parser$Advanced$getCol)),
@@ -13106,7 +13106,7 @@ var $dillonkearns$elm_markdown$Markdown$CodeBlock$remainingBlockHelp = function 
 												body,
 												A3($elm$core$String$slice, start, end, source))));
 								})),
-						$dillonkearns$elm_markdown$Markdown$CodeBlock$codeBlockLine(fence.aj)),
+						$dillonkearns$elm_markdown$Markdown$CodeBlock$codeBlockLine(fence.ak)),
 					$elm$parser$Parser$Advanced$getOffset),
 				$elm$parser$Parser$Advanced$getSource)
 			]));
@@ -16391,7 +16391,7 @@ var $elm$url$Url$toString = function (url) {
 	return A3(
 		$elm$url$Url$addPrefixed,
 		'#',
-		url.ai,
+		url.aj,
 		A3(
 			$elm$url$Url$addPrefixed,
 			'?',
@@ -16401,7 +16401,7 @@ var $elm$url$Url$toString = function (url) {
 					$elm$url$Url$addPort,
 					url.b9,
 					_Utils_ap(http, url.bS)),
-				url.ak)));
+				url.ab)));
 };
 var $author$project$Main$update = F2(
 	function (msg, model) {
@@ -16452,7 +16452,7 @@ var $author$project$Main$update = F2(
 					A2(
 						$elm$core$Maybe$withDefault,
 						$elm$core$Platform$Cmd$none,
-						A2($elm$core$Maybe$map, $author$project$Main$scrollTo, model.ai))) : _Utils_Tuple2(
+						A2($elm$core$Maybe$map, $author$project$Main$scrollTo, model.aj))) : _Utils_Tuple2(
 					_Utils_update(
 						model,
 						{
@@ -16465,10 +16465,10 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							ac: $author$project$Main$fromResult(result)
+							ad: $author$project$Main$fromResult(result)
 						}),
 					function () {
-						var _v1 = _Utils_Tuple2(model.K, model.ai);
+						var _v1 = _Utils_Tuple2(model.K, model.aj);
 						if ((_v1.a.$ === 6) && (!_v1.b.$)) {
 							var _v2 = _v1.a;
 							var id = _v1.b.a;
@@ -19214,7 +19214,7 @@ var $author$project$Release$latest = function (releases) {
 			$elm$core$List$sortWith,
 			F2(
 				function (a, b) {
-					return A2($author$project$Version$compare, b.ae, a.ae);
+					return A2($author$project$Version$compare, b.af, a.af);
 				}),
 			A2(
 				$elm$core$List$filter,
@@ -19245,7 +19245,7 @@ var $author$project$Release$current = function (list) {
 			s.dJ,
 			$elm$core$Maybe$Just(1));
 	};
-	var _v0 = $author$project$Release$latest(list.ac);
+	var _v0 = $author$project$Release$latest(list.ad);
 	if (!_v0.$) {
 		var r = _v0.a;
 		return A2(
@@ -19448,7 +19448,7 @@ var $author$project$Main$currentLine = F2(
 					_List_fromArray(
 						[
 							$elm$html$Html$text(
-							$author$project$Version$toString(r.ae))
+							$author$project$Version$toString(r.af))
 						])),
 					A2(
 					$elm$html$Html$span,
@@ -19497,7 +19497,7 @@ var $author$project$Main$noneReadable = _List_fromArray(
 		$elm$html$Html$text('.')
 	]);
 var $author$project$Main$current = function (model) {
-	var _v0 = model.ac;
+	var _v0 = model.ad;
 	switch (_v0.$) {
 		case 2:
 			var list = _v0.a;
@@ -19625,7 +19625,7 @@ var $author$project$Main$home = function (model) {
 							_List_Nil,
 							_List_fromArray(
 								[
-									$elm$html$Html$text('It installs from the PreenFM3\'s own SD card, and you can switch back to the original firmware. Chimera is in alpha: some features aren\'t finished, and you may run into bugs.')
+									$elm$html$Html$text('It installs from the PreenFM3\'s own SD card, and you can switch back to the original firmware.')
 								])),
 							$author$project$Main$current(model)
 						]))
@@ -19778,7 +19778,7 @@ var $author$project$Main$offer = F2(
 				_List_fromArray(
 					[
 						$elm$html$Html$text(
-						$author$project$Version$toString(r.ae)),
+						$author$project$Version$toString(r.af)),
 						A2(
 						$elm$html$Html$span,
 						_List_fromArray(
@@ -19807,7 +19807,7 @@ var $author$project$Main$offer = F2(
 								$author$project$Main$href(
 								A2(
 									$author$project$Href$withFragment,
-									$author$project$Anchor$release(r.ae),
+									$author$project$Anchor$release(r.af),
 									A2($author$project$Route$href, base, $author$project$Route$Releases)))
 							]),
 						_List_fromArray(
@@ -19852,7 +19852,7 @@ var $author$project$Main$downloads = function (model) {
 					$elm$html$Html$text('LATEST RELEASE')
 				])),
 		function () {
-			var _v0 = model.ac;
+			var _v0 = model.ad;
 			switch (_v0.$) {
 				case 0:
 					return $author$project$Main$loading;
@@ -19912,6 +19912,7 @@ var $author$project$Main$downloads = function (model) {
 			}
 		}());
 };
+var $author$project$Href$bootloaderGuide = 'https://github.com/joegiralt/chimera/blob/main/docs/guide/BOOTLOADER.md';
 var $author$project$Href$homebrew = 'https://brew.sh';
 var $author$project$Href$stockBootloader = 'https://github.com/Ixox/preenfm3/releases/tag/v1.03';
 var $author$project$Main$fromZeroThree = function () {
@@ -20173,11 +20174,9 @@ var $author$project$Main$fromZeroThree = function () {
 			_List_Nil,
 			_List_fromArray(
 				[
-					$elm$html$Html$text('Chimera runs on the stock PreenFM3 bootloader 1.09, which a unit running 0.3 already has. The bootloader is Ixox\'s: if you ever need it, '),
+					$elm$html$Html$text('Chimera runs on the stock PreenFM3 bootloader 1.09, which a unit running 0.3 already has (Ixox\'s '),
 					file('p3_boot_1_09.bin'),
-					$elm$html$Html$text(' is inside '),
-					file('pfm3_firmware_1_03.zip'),
-					$elm$html$Html$text(' on '),
+					$elm$html$Html$text(' is in '),
 					A2(
 					$elm$html$Html$a,
 					_List_fromArray(
@@ -20188,7 +20187,18 @@ var $author$project$Main$fromZeroThree = function () {
 						[
 							$elm$html$Html$text('the PreenFM3 v1.03 release')
 						])),
-					$elm$html$Html$text(', with Ixox\'s instructions.')
+					$elm$html$Html$text('), or 1.10 or 1.11, which Ixox\'s PreenFM3 V2 brings (his web console puts on 1.11 today). Chimera doesn\'t run on PreenFM3 V3 mainboards yet: behind 1.11 they show No valid firmware. Behind 1.10 or 1.11, Chimera 0.4.1 and older can\'t enter DFU mode by themselves: update them from the card, with the editor\'s UPDATE, or from the bootloader menu\'s DFU Mode (button 2). '),
+					A2(
+					$elm$html$Html$a,
+					_List_fromArray(
+						[
+							$author$project$Main$href($author$project$Href$bootloaderGuide)
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text('The bootloader guide')
+						])),
+					$elm$html$Html$text(' says which one you have and how to move between them.')
 				]))
 		]);
 }();
@@ -20251,7 +20261,7 @@ var $author$project$Main$releaseView = F3(
 						$elm$html$Html$text(
 							A2(
 								$elm$core$Maybe$withDefault,
-								'Chimera ' + $author$project$Version$toString(r.ae),
+								'Chimera ' + $author$project$Version$toString(r.af),
 								r.a7)),
 						_Utils_ap(
 							function () {
@@ -20376,7 +20386,7 @@ var $author$project$Main$releases = function (model) {
 					$elm$html$Html$text('Releases')
 				])),
 		function () {
-			var _v0 = model.ac;
+			var _v0 = model.ad;
 			switch (_v0.$) {
 				case 0:
 					return $author$project$Main$loading;
@@ -20394,16 +20404,16 @@ var $author$project$Main$releases = function (model) {
 						$elm$core$List$sortWith,
 						F2(
 							function (a, b) {
-								return A2($author$project$Version$compare, b.ae, a.ae);
+								return A2($author$project$Version$compare, b.af, a.af);
 							}),
-						list.ac);
+						list.ad);
 					var ids = $author$project$Anchor$unique(
 						A2(
 							$elm$core$List$map,
 							A2(
 								$elm$core$Basics$composeR,
 								function ($) {
-									return $.ae;
+									return $.af;
 								},
 								$author$project$Anchor$release),
 							sorted));
@@ -20528,32 +20538,37 @@ var $author$project$NotFound$view = function (base) {
 var $author$project$PreviousManuals$all = _List_fromArray(
 	[
 		{
-		ak: _List_fromArray(
+		ab: _List_fromArray(
 			['manual', 'preenfm3', '0.4']),
-		ae: '0.4.0'
+		af: '0.4.1'
 	},
 		{
-		ak: _List_fromArray(
-			['docs']),
-		ae: '0.3.0'
+		ab: _List_fromArray(
+			['manual', 'preenfm3', '0.4']),
+		af: '0.4.0'
 	},
 		{
-		ak: _List_fromArray(
+		ab: _List_fromArray(
 			['docs']),
-		ae: '0.2.0'
+		af: '0.3.0'
 	},
 		{
-		ak: _List_fromArray(
+		ab: _List_fromArray(
 			['docs']),
-		ae: '0.1.0'
+		af: '0.2.0'
+	},
+		{
+		ab: _List_fromArray(
+			['docs']),
+		af: '0.1.0'
 	}
 	]);
 var $author$project$PreviousManuals$href = function (previous) {
 	return $author$project$Href$repo(
 		_Utils_ap(
 			_List_fromArray(
-				['tree', 'v' + previous.ae]),
-			previous.ak));
+				['tree', 'v' + previous.af]),
+			previous.ab));
 };
 var $author$project$PreviousManuals$view = A2(
 	$elm$html$Html$p,
@@ -20589,7 +20604,7 @@ var $author$project$PreviousManuals$view = A2(
 							]),
 						_List_fromArray(
 							[
-								$elm$html$Html$text(previous.ae)
+								$elm$html$Html$text(previous.af)
 							]));
 				},
 				$author$project$PreviousManuals$all))));
